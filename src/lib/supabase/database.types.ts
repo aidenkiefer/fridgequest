@@ -114,11 +114,13 @@ export type Database = {
           apron: string;
           display_name: string | null;
           expression: string;
+          eye_color: string;
           hair_color: string;
           hairstyle: string;
           hat: string;
           id: string;
           onboarded_at: string | null;
+          presentation: string;
           skin_color: string;
         };
         ComputedFields: never;
@@ -126,22 +128,26 @@ export type Database = {
           apron?: string;
           display_name?: string | null;
           expression?: string;
+          eye_color?: string;
           hair_color?: string;
           hairstyle?: string;
           hat?: string;
           id?: string;
           onboarded_at?: string | null;
+          presentation?: string;
           skin_color?: string;
         };
         Update: {
           apron?: string;
           display_name?: string | null;
           expression?: string;
+          eye_color?: string;
           hair_color?: string;
           hairstyle?: string;
           hat?: string;
           id?: string;
           onboarded_at?: string | null;
+          presentation?: string;
           skin_color?: string;
         };
         Relationships: [];
@@ -287,6 +293,10 @@ export type Database = {
           p_request_id: string;
           p_time_zone?: string;
         };
+        Returns: string;
+      };
+      save_personal_recipe: {
+        Args: { p_ingredients: Json; p_recipe_id?: string; p_steps: Json; p_title: string };
         Returns: string;
       };
     };

@@ -1,98 +1,298 @@
+export const nameLimit = 12;
+
+export const presentations = ["woman", "androgynous", "man"] as const;
+export type Presentation = (typeof presentations)[number];
+
 export const options = {
   skin: {
-    default: "Peach",
-    fair: "Fair",
-    tan: "Tan",
-    brown: "Brown",
-    deep: "Deep",
+    milk: "Milk",
+    almond: "Almond",
+    egg: "Egg",
+    latte: "Latte",
+    caramel: "Caramel",
+    chocolate: "Chocolate",
+    darkChocolate: "Dark Chocolate",
   },
   hairColor: {
-    default: "Chestnut",
-    black: "Black",
-    auburn: "Auburn",
-    blonde: "Blonde",
-    silver: "Silver",
+    cocoa: "Cocoa",
+    espresso: "Espresso",
+    paprika: "Paprika",
+    honey: "Honey",
+    sesame: "Sesame",
   },
-  hairstyle: { default: "Swoop", curls: "Curls", braids: "Braids" },
-  expression: { default: "Smile", wink: "Wink", grin: "Grin" },
+  eyeColor: {
+    cocoa: "Cocoa",
+    honey: "Honey",
+    matcha: "Matcha",
+    blueberry: "Blueberry",
+    tea: "Tea",
+  },
+  hairstyle: {
+    braids: "Braids",
+    bob: "Bob",
+    waves: "Waves",
+    swoop: "Swoop",
+    curls: "Curls",
+    crop: "Crop",
+    short: "Short",
+    sidepart: "Side part",
+    buzz: "Buzz",
+  },
+  expression: {
+    smile: "Smile",
+    wink: "Wink",
+    grin: "Grin",
+    calm: "Calm",
+    blink: "Blink",
+    wonder: "Wonder",
+    smirk: "Smirk",
+    steady: "Steady",
+    laugh: "Laugh",
+  },
 };
 
+export const looks = {
+  woman: {
+    hairstyle: { braids: "Braids", bob: "Bob", waves: "Waves" },
+    expression: { smile: "Smile", wink: "Wink", grin: "Grin" },
+  },
+  androgynous: {
+    hairstyle: { swoop: "Swoop", curls: "Curls", crop: "Crop" },
+    expression: { calm: "Calm", blink: "Blink", wonder: "Wonder" },
+  },
+  man: {
+    hairstyle: { short: "Short", sidepart: "Side part", buzz: "Buzz" },
+    expression: { smirk: "Smirk", steady: "Steady", laugh: "Laugh" },
+  },
+} as const;
+
 export const skins = {
-  default: { face: "#ffcb97", shade: "#eb906e", hand: "#ffbf8d", blush: "#fa857c" },
-  fair: { face: "#ffe3c4", shade: "#e8b48a", hand: "#f3d0aa", blush: "#f0a090" },
-  tan: { face: "#e0a36c", shade: "#b56e3e", hand: "#d49258", blush: "#d46a62" },
-  brown: { face: "#b56b43", shade: "#7d4529", hand: "#a45d38", blush: "#c45a52" },
-  deep: { face: "#7a4330", shade: "#4f291c", hand: "#6a3826", blush: "#a34a48" },
+  milk: { face: "#fff4e4", shade: "#e6d0b6", hand: "#f7ead8", blush: "#f0b4aa" },
+  almond: { face: "#f0c9a4", shade: "#d2a078", hand: "#e6bc94", blush: "#e09080" },
+  egg: { face: "#f3dc9a", shade: "#d2b56a", hand: "#ead08c", blush: "#e0a070" },
+  latte: { face: "#e8c09a", shade: "#c49268", hand: "#dcb08a", blush: "#d88878" },
+  caramel: { face: "#c4844e", shade: "#9a5c30", hand: "#b47440", blush: "#c46858" },
+  chocolate: { face: "#8a4e32", shade: "#5c301e", hand: "#7a4228", blush: "#a05048" },
+  darkChocolate: {
+    face: "#4e2c20",
+    shade: "#2e1812",
+    hand: "#422418",
+    blush: "#7a3c38",
+  },
 } as const;
 
 export const hairColors = {
-  default: { hair: "#7e4241", shine: "#c4704c" },
-  black: { hair: "#2b1a22", shine: "#5c3d48" },
-  auburn: { hair: "#a33a2a", shine: "#d46a4c" },
-  blonde: { hair: "#d4a24a", shine: "#f0d48a" },
-  silver: { hair: "#8f868c", shine: "#d2cbd0" },
+  cocoa: { hair: "#7e4241", shine: "#c4704c" },
+  espresso: { hair: "#2b1a22", shine: "#5c3d48" },
+  paprika: { hair: "#a33a2a", shine: "#d46a4c" },
+  honey: { hair: "#d4a24a", shine: "#f0d48a" },
+  sesame: { hair: "#8f868c", shine: "#d2cbd0" },
+} as const;
+
+export const eyeColors = {
+  cocoa: "#5a3224",
+  honey: "#c4922a",
+  matcha: "#4f8a3c",
+  blueberry: "#3a5a9c",
+  tea: "#8a5a28",
 } as const;
 
 // MVP clothing stays locked. Later cosmetics can reopen these slots.
 export const lockedLook = { apron: "white", hat: "toque" } as const;
 
 export type Chef = {
-  [K in keyof typeof options]: keyof (typeof options)[K];
+  presentation: Presentation;
+  skin: keyof typeof options.skin;
+  hairColor: keyof typeof options.hairColor;
+  eyeColor: keyof typeof options.eyeColor;
+  hairstyle: keyof typeof options.hairstyle;
+  expression: keyof typeof options.expression;
 };
 
 type ChefRow = {
+  presentation?: string | null;
   hairstyle?: string | null;
   expression?: string | null;
   skin_color?: string | null;
   hair_color?: string | null;
+  eye_color?: string | null;
 };
 
-function isOption<K extends keyof Chef>(
-  field: K,
+// Older saved keys, kept so an existing profile still loads a matching look.
+const skinAliases: Record<string, Chef["skin"]> = {
+  default: "latte",
+  fair: "milk",
+  tan: "caramel",
+  brown: "chocolate",
+  deep: "darkChocolate",
+};
+
+const hairAliases: Record<string, Chef["hairColor"]> = {
+  default: "cocoa",
+  black: "espresso",
+  auburn: "paprika",
+  blonde: "honey",
+  silver: "sesame",
+};
+
+const hairstyleAliases: Record<string, Chef["hairstyle"]> = {
+  default: "swoop",
+};
+
+const expressionSlots: Record<string, 0 | 1 | 2> = {
+  default: 0,
+  smile: 0,
+  wink: 1,
+  grin: 2,
+};
+
+function isKey<T extends Record<string, unknown>>(
+  table: T,
   value: unknown,
-): value is Chef[K] {
-  return typeof value === "string" && Object.hasOwn(options[field], value);
+): value is keyof T & string {
+  return typeof value === "string" && Object.hasOwn(table, value);
 }
 
-// A new profile has no row. Older saved looks keep hair and expression.
+function isPresentation(value: unknown): value is Presentation {
+  return presentations.includes(value as Presentation);
+}
+
+function mapSkin(value: unknown): Chef["skin"] {
+  if (isKey(options.skin, value)) return value;
+  if (typeof value === "string" && skinAliases[value]) return skinAliases[value];
+  return "latte";
+}
+
+function mapHairColor(value: unknown): Chef["hairColor"] {
+  if (isKey(options.hairColor, value)) return value;
+  if (typeof value === "string" && hairAliases[value]) {
+    return hairAliases[value];
+  }
+  return "cocoa";
+}
+
+function mapEyeColor(value: unknown): Chef["eyeColor"] {
+  return isKey(options.eyeColor, value) ? value : "cocoa";
+}
+
+function mapHairstyle(value: unknown): Chef["hairstyle"] | null {
+  if (isKey(options.hairstyle, value)) return value;
+  if (typeof value === "string" && hairstyleAliases[value]) {
+    return hairstyleAliases[value];
+  }
+  return null;
+}
+
+function presentationForHairstyle(
+  hairstyle: Chef["hairstyle"],
+): Presentation | null {
+  for (const presentation of presentations) {
+    if (Object.hasOwn(looks[presentation].hairstyle, hairstyle)) {
+      return presentation;
+    }
+  }
+  return null;
+}
+
+function firstHairstyle(presentation: Presentation): Chef["hairstyle"] {
+  return Object.keys(looks[presentation].hairstyle)[0] as Chef["hairstyle"];
+}
+
+function expressionKeys(presentation: Presentation) {
+  return Object.keys(looks[presentation].expression) as Chef["expression"][];
+}
+
+function mapExpression(
+  value: unknown,
+  presentation: Presentation,
+): Chef["expression"] {
+  const keys = expressionKeys(presentation);
+  if (typeof value === "string" && keys.includes(value as Chef["expression"])) {
+    return value as Chef["expression"];
+  }
+  if (typeof value === "string" && value in expressionSlots) {
+    return keys[expressionSlots[value]];
+  }
+  return keys[0];
+}
+
+export function lookFor(presentation: Presentation) {
+  return looks[presentation];
+}
+
+export function withPresentation(
+  chef: Chef,
+  presentation: Presentation,
+): Chef {
+  const look = looks[presentation];
+  return {
+    ...chef,
+    presentation,
+    hairstyle: Object.hasOwn(look.hairstyle, chef.hairstyle)
+      ? chef.hairstyle
+      : firstHairstyle(presentation),
+    expression: Object.hasOwn(look.expression, chef.expression)
+      ? chef.expression
+      : expressionKeys(presentation)[0],
+  };
+}
+
+export function tagName(name: string) {
+  const chars = Array.from(name.trim());
+  if (chars.length === 0) return "";
+  if (chars.length <= nameLimit) return chars.join("");
+  return `${chars.slice(0, nameLimit).join("")}…`;
+}
+
+// A new profile has no row. Older saved looks keep a matching hairstyle.
 // Missing or unknown appearance keys fall back independently. Clothing is ignored.
 export function readChef(row: ChefRow | null): Chef {
+  const hairstyle = mapHairstyle(row?.hairstyle) ?? "swoop";
+  const presentation = isPresentation(row?.presentation)
+    ? row.presentation
+    : (presentationForHairstyle(hairstyle) ?? "androgynous");
+  const fittedHairstyle = Object.hasOwn(looks[presentation].hairstyle, hairstyle)
+    ? hairstyle
+    : firstHairstyle(presentation);
+
   return {
-    skin: isOption("skin", row?.skin_color) ? row.skin_color : "default",
-    hairColor: isOption("hairColor", row?.hair_color)
-      ? row.hair_color
-      : "default",
-    hairstyle: isOption("hairstyle", row?.hairstyle)
-      ? row.hairstyle
-      : "default",
-    expression: isOption("expression", row?.expression)
-      ? row.expression
-      : "default",
+    presentation,
+    skin: mapSkin(row?.skin_color),
+    hairColor: mapHairColor(row?.hair_color),
+    eyeColor: mapEyeColor(row?.eye_color),
+    hairstyle: fittedHairstyle,
+    expression: mapExpression(row?.expression, presentation),
   };
 }
 
 export function parseProfile(form: FormData) {
   const name = form.get("display_name");
+  const presentation = form.get("presentation");
   const skin = form.get("skin");
   const hairColor = form.get("hairColor");
+  const eyeColor = form.get("eyeColor");
   const hairstyle = form.get("hairstyle");
   const expression = form.get("expression");
 
   if (
     typeof name !== "string" ||
-    Array.from(name.trim()).length > 60 ||
-    !isOption("skin", skin) ||
-    !isOption("hairColor", hairColor) ||
-    !isOption("hairstyle", hairstyle) ||
-    !isOption("expression", expression)
+    Array.from(name.trim()).length > nameLimit ||
+    !isPresentation(presentation) ||
+    !isKey(options.skin, skin) ||
+    !isKey(options.hairColor, hairColor) ||
+    !isKey(options.eyeColor, eyeColor) ||
+    !isKey(looks[presentation].hairstyle, hairstyle) ||
+    !isKey(looks[presentation].expression, expression)
   ) {
     return null;
   }
 
   return {
     display_name: name.trim() || null,
+    presentation,
     skin_color: skin,
     hair_color: hairColor,
+    eye_color: eyeColor,
     hairstyle,
     expression,
     ...lockedLook,

@@ -6,11 +6,11 @@ Confirmed stage timing stays in `docs/feature-stages.md`. MVP gamification is st
 
 ## MVP look
 
-Avatar creation focuses on physical appearance: skin color, hair color, hairstyle, and expression. Every chef wears the same starter clothes: a white apron and a white chef’s hat. Those clothes are not a shop item yet, and they are not chosen during MVP setup.
+Avatar creation focuses on physical appearance: a three-stop presentation slider, skin color, hair color, eye color, hairstyle, and expression. Color choices use food names only, such as Milk, Almond, Egg, Latte, Caramel, Chocolate, and Dark Chocolate for skin. Every chef wears the same starter clothes: a white apron and a white chef’s hat. Those clothes are not a shop item yet, and they are not chosen during MVP setup.
 
-Eye color is left out of the MVP sprite. The chef is drawn on a 40×44 pixel grid, and each eye is a small ink block with a one-pixel highlight. An iris color would not read as a natural eye at that size.
+Each presentation stop offers three hairstyles and three expressions. The chef name is capped at 12 characters and shown on a name tag under the preview.
 
-Saved profiles from the earlier apron and hat picker keep their hairstyle and expression. Missing skin or hair color falls back to the starter peach skin and chestnut hair. Clothing always renders as the locked white apron and white chef’s hat.
+Saved profiles keep a matching hairstyle and expression. Older color keys map onto the food-named set. A name longer than 12 characters still loads; the name tag shows the first 12 characters, and saving asks the cook to shorten it. Clothing always renders as the locked white apron and white chef’s hat.
 
 ## Later currency
 

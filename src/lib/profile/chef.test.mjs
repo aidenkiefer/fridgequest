@@ -1,14 +1,24 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { lockedLook, options, parseProfile, readChef } from "./chef.ts";
+import {
+  lockedLook,
+  looks,
+  options,
+  parseProfile,
+  readChef,
+  tagName,
+  withPresentation,
+} from "./chef.ts";
 
 function profileForm(name = "  Mo  ") {
   const form = new FormData();
   form.set("display_name", name);
-  form.set("skin", "tan");
-  form.set("hairColor", "auburn");
+  form.set("presentation", "androgynous");
+  form.set("skin", "caramel");
+  form.set("hairColor", "paprika");
+  form.set("eyeColor", "matcha");
   form.set("hairstyle", "curls");
-  form.set("expression", "wink");
+  form.set("expression", "blink");
   form.set("apron", "mint");
   form.set("hat", "beret");
   return form;
@@ -16,41 +26,77 @@ function profileForm(name = "  Mo  ") {
 
 test("new chefs use defaults and unknown choices fall back independently", () => {
   const defaults = {
-    skin: "default",
-    hairColor: "default",
-    hairstyle: "default",
-    expression: "default",
+    presentation: "androgynous",
+    skin: "latte",
+    hairColor: "cocoa",
+    eyeColor: "cocoa",
+    hairstyle: "swoop",
+    expression: "calm",
   };
   assert.deepEqual(readChef(null), defaults);
   assert.deepEqual(
     readChef({
       hairstyle: "braids",
       expression: "unrecognized",
-      skin_color: "deep",
-      hair_color: "silver",
+      skin_color: "darkChocolate",
+      hair_color: "sesame",
+      eye_color: "blueberry",
     }),
     {
-      skin: "deep",
-      hairColor: "silver",
+      presentation: "woman",
+      skin: "darkChocolate",
+      hairColor: "sesame",
+      eyeColor: "blueberry",
       hairstyle: "braids",
-      expression: "default",
+      expression: "smile",
     },
   );
 });
 
-test("older saved profiles keep hair and expression and ignore clothing", () => {
+test("older saved profiles keep a matching look and ignore clothing", () => {
   assert.deepEqual(
     readChef({
       hairstyle: "curls",
       expression: "grin",
     }),
     {
-      skin: "default",
-      hairColor: "default",
+      presentation: "androgynous",
+      skin: "latte",
+      hairColor: "cocoa",
+      eyeColor: "cocoa",
       hairstyle: "curls",
-      expression: "grin",
+      expression: "wonder",
     },
   );
+  assert.deepEqual(
+    readChef({
+      hairstyle: "default",
+      expression: "default",
+      skin_color: "default",
+      hair_color: "black",
+    }),
+    {
+      presentation: "androgynous",
+      skin: "latte",
+      hairColor: "espresso",
+      eyeColor: "cocoa",
+      hairstyle: "swoop",
+      expression: "calm",
+    },
+  );
+  assert.equal(readChef({ skin_color: "deep" }).skin, "darkChocolate");
+  assert.equal(readChef({ skin_color: "fair" }).skin, "milk");
+});
+
+test("each presentation keeps three hairstyles and three expressions", () => {
+  for (const presentation of Object.keys(looks)) {
+    assert.equal(Object.keys(looks[presentation].hairstyle).length, 3);
+    assert.equal(Object.keys(looks[presentation].expression).length, 3);
+  }
+  const switched = withPresentation(readChef({ hairstyle: "braids" }), "man");
+  assert.equal(switched.presentation, "man");
+  assert.equal(switched.hairstyle, "short");
+  assert.equal(switched.expression, "smirk");
 });
 
 test("only appearance fields are submitted, with locked clothing and an optional trimmed name", () => {
@@ -60,33 +106,51 @@ test("only appearance fields are submitted, with locked clothing and an optional
   const saved = parseProfile(form);
   assert.deepEqual(saved, {
     display_name: "Mo",
-    skin_color: "tan",
-    hair_color: "auburn",
+    presentation: "androgynous",
+    skin_color: "caramel",
+    hair_color: "paprika",
+    eye_color: "matcha",
     hairstyle: "curls",
-    expression: "wink",
+    expression: "blink",
     apron: lockedLook.apron,
     hat: lockedLook.hat,
   });
   assert.deepEqual(readChef(saved), {
-    skin: "tan",
-    hairColor: "auburn",
+    presentation: "androgynous",
+    skin: "caramel",
+    hairColor: "paprika",
+    eyeColor: "matcha",
     hairstyle: "curls",
-    expression: "wink",
+    expression: "blink",
   });
   assert.equal(parseProfile(profileForm("   ")).display_name, null);
   assert.equal(
-    parseProfile(profileForm("a".repeat(60))).display_name.length,
-    60,
+    parseProfile(profileForm("a".repeat(12))).display_name.length,
+    12,
   );
-  assert.equal(parseProfile(profileForm("a".repeat(61))), null);
+  assert.equal(parseProfile(profileForm("a".repeat(13))), null);
+  assert.equal(tagName("Remy"), "Remy");
+  assert.equal(tagName("TwelveChars!"), "TwelveChars!");
+  assert.equal(tagName("LongerChefName"), "LongerChefNa…");
 });
 
 test("missing and unsupported choices cannot be saved", () => {
-  for (const field of Object.keys(options)) {
+  for (const field of [
+    "presentation",
+    "skin",
+    "hairColor",
+    "eyeColor",
+    "hairstyle",
+    "expression",
+  ]) {
     const form = profileForm();
     form.delete(field);
     assert.equal(parseProfile(form), null);
     form.set(field, "constructor");
     assert.equal(parseProfile(form), null);
   }
+  const mismatched = profileForm();
+  mismatched.set("hairstyle", "braids");
+  assert.equal(parseProfile(mismatched), null);
+  assert.equal(Object.hasOwn(options.skin, "fair"), false);
 });

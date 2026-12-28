@@ -3,29 +3,44 @@
 import { type FormEvent, useState, useTransition } from "react";
 import { saveProfile } from "@/app/profile/actions";
 import {
+  eyeColors,
   hairColors,
+  lookFor,
+  nameLimit,
   options,
+  presentations,
   skins,
+  tagName,
+  withPresentation,
   type Chef,
+  type Presentation,
 } from "@/lib/profile/chef";
 import { ChefAvatar } from "./chef-avatar";
 
-const groups = [
+const colorGroups = [
   ["skin", "Skin color"],
   ["hairColor", "Hair color"],
-  ["hairstyle", "Hairstyle"],
-  ["expression", "Expression"],
+  ["eyeColor", "Eye color"],
 ] as const;
 
-const swatches: Partial<Record<(typeof groups)[number][0], Record<string, string>>> =
-  {
-    skin: Object.fromEntries(
-      Object.entries(skins).map(([key, value]) => [key, value.face]),
-    ),
-    hairColor: Object.fromEntries(
-      Object.entries(hairColors).map(([key, value]) => [key, value.hair]),
-    ),
-  };
+const swatches = {
+  skin: Object.fromEntries(
+    Object.entries(skins).map(([key, value]) => [key, value.face]),
+  ),
+  hairColor: Object.fromEntries(
+    Object.entries(hairColors).map(([key, value]) => [key, value.hair]),
+  ),
+  eyeColor: eyeColors,
+};
+
+const presentationStops: Record<
+  Presentation,
+  { label: string; value: number }
+> = {
+  woman: { label: "Woman", value: 0 },
+  androgynous: { label: "Androgynous", value: 1 },
+  man: { label: "Man", value: 2 },
+};
 
 function Sparkles({ className }: { className: string }) {
   return (
@@ -40,6 +55,93 @@ function Sparkles({ className }: { className: string }) {
   );
 }
 
+function GenderMarks({ presentation }: { presentation: Presentation }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 28 16"
+      className="h-5 w-9"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+    >
+      {presentation !== "man" && (
+        <>
+          <circle cx={presentation === "woman" ? 14 : 10} cy="6" r="3.2" />
+          <path
+            d={
+              presentation === "woman"
+                ? "M14 9.2v5.2M11.6 12.2h4.8"
+                : "M10 9.2v5.2M7.6 12.2h4.8"
+            }
+          />
+        </>
+      )}
+      {presentation !== "woman" && (
+        <>
+          <circle cx={presentation === "man" ? 12 : 17} cy="8" r="3.2" />
+          <path
+            d={
+              presentation === "man"
+                ? "M14.4 5.6 19 1.2M16.2 1.2H19v2.8"
+                : "M19.4 5.6 24 1.2M21.2 1.2H24v2.8"
+            }
+          />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function Choice({
+  name,
+  value,
+  text,
+  checked,
+  swatch,
+  onChange,
+}: {
+  name: string;
+  value: string;
+  text: string;
+  checked: boolean;
+  swatch?: string;
+  onChange: () => void;
+}) {
+  return (
+    <label className="cursor-pointer">
+      <input
+        type="radio"
+        name={name}
+        value={value}
+        checked={checked}
+        onChange={onChange}
+        className="peer sr-only"
+      />
+      <span className="flex min-h-11 items-center justify-center gap-1 rounded-lg border-2 border-border bg-[#fffdf5] px-1 text-sm font-semibold shadow-[0_2px_0_var(--border)] peer-checked:translate-y-0.5 peer-checked:bg-[#ffdf80] peer-checked:shadow-none peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#244e92] active:translate-y-0.5">
+        {swatch && (
+          <span
+            aria-hidden="true"
+            className="h-3 w-3 shrink-0 rounded-sm border border-border"
+            style={{ backgroundColor: swatch }}
+          />
+        )}
+        {checked && (
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 9 7"
+            className="w-3 shrink-0"
+            fill="currentColor"
+          >
+            <path d="M0 3h2v1h1v1h1V3h1V2h1V1h1V0h2v2H8v1H7v1H6v1H5v1H4v1H2V6H1V5H0z" />
+          </svg>
+        )}
+        {text}
+      </span>
+    </label>
+  );
+}
+
 export function ChefEditor({
   initialChef,
   initialName,
@@ -51,9 +153,12 @@ export function ChefEditor({
   const [name, setName] = useState(initialName);
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
+  const look = lookFor(chef.presentation);
+  const nameChars = Array.from(name.trim());
+  const nameTooLong = nameChars.length > nameLimit;
+  const plate = tagName(name);
 
   function save(event: FormEvent<HTMLFormElement>) {
-    // A function-valued form action resets the radio group after submission.
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     startTransition(async () => {
@@ -80,16 +185,37 @@ export function ChefEditor({
       className="grid gap-3 sm:grid-cols-[2fr_3fr] sm:gap-6"
       onChange={() => setMessage("")}
     >
-      <div className="flex h-36 items-center justify-center gap-3 rounded-xl border-3 border-border bg-[#bcf1df] bg-[repeating-conic-gradient(#ffffff40_0%_25%,transparent_0%_50%)] bg-size-[32px_32px] p-1 sm:h-96 sm:py-16">
-        <Sparkles className="mb-10 w-7" />
-        <ChefAvatar chef={chef} />
-        <Sparkles className="mt-10 w-7 rotate-180" />
+      <div className="flex h-[32rem] flex-col items-center justify-between gap-2 overflow-hidden rounded-xl border-3 border-border bg-[#bcf1df] bg-[repeating-conic-gradient(#ffffff40_0%_25%,transparent_0%_50%)] bg-size-[32px_32px] px-2 py-3 sm:h-auto sm:min-h-[40rem] sm:self-stretch sm:py-5">
+        <div className="flex min-h-0 flex-1 items-center justify-center gap-2">
+          <Sparkles className="mb-16 w-6 shrink-0 sm:w-7" />
+          <ChefAvatar
+            chef={chef}
+            className="h-auto w-[min(78%,15rem)] sm:w-[17rem]"
+          />
+          <Sparkles className="mt-16 w-6 shrink-0 rotate-180 sm:w-7" />
+        </div>
+        <div className="w-[min(100%,18rem)] -rotate-1 rounded-sm border-3 border-border bg-[#fff4c4] px-3 py-2 text-center shadow-[3px_3px_0_var(--border)]">
+          <p
+            className="text-sm tracking-[0.22em] text-muted"
+            style={{ fontFamily: "var(--font-display), monospace" }}
+          >
+            HELLO, CHEF
+          </p>
+          <p
+            className="min-h-12 text-[2.6rem] leading-none tracking-wide text-[#412334] sm:text-5xl"
+            style={{ fontFamily: "var(--font-display), monospace" }}
+          >
+            {plate || "______"}
+          </p>
+        </div>
       </div>
       <fieldset disabled={pending} className="grid min-w-0 gap-3">
         <label className="grid gap-1 font-bold">
           <span>
             Chef name{" "}
-            <span className="text-sm font-normal text-muted">(optional)</span>
+            <span className="text-sm font-normal text-muted">
+              (optional, up to {nameLimit} characters)
+            </span>
           </span>
           <input
             type="text"
@@ -97,50 +223,100 @@ export function ChefEditor({
             autoComplete="nickname"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            maxLength={60}
+            maxLength={nameTooLong ? undefined : nameLimit}
             className="min-h-11 w-full rounded-lg border-2 border-border bg-[#fffdf5] px-3 font-normal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#244e92]"
           />
         </label>
+        {nameTooLong && (
+          <p className="text-sm font-semibold text-accent">
+            This saved name is longer than {nameLimit} characters. Shorten it to
+            save. The name tag shows the first {nameLimit}.
+          </p>
+        )}
         <p className="text-sm text-muted">
           Every chef wears a white apron and a white chef’s hat.
         </p>
-        {groups.map(([field, label]) => (
+        <fieldset className="grid gap-2">
+          <legend className="mb-1 font-bold">Presentation</legend>
+          <input type="hidden" name="presentation" value={chef.presentation} />
+          <div className="grid gap-1">
+            <div className="grid grid-cols-3 place-items-center">
+              {presentations.map((stop) => (
+                <GenderMarks key={stop} presentation={stop} />
+              ))}
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={2}
+              step={1}
+              value={presentationStops[chef.presentation].value}
+              aria-valuetext={presentationStops[chef.presentation].label}
+              aria-label="Presentation"
+              onChange={(event) => {
+                const next = presentations[Number(event.target.value)];
+                if (next) setChef(withPresentation(chef, next));
+              }}
+              className="h-11 w-full accent-[#ba3141]"
+            />
+          </div>
+          <div className="grid grid-cols-3 text-center text-sm font-semibold">
+            {presentations.map((presentation) => (
+              <button
+                key={presentation}
+                type="button"
+                onClick={() => setChef(withPresentation(chef, presentation))}
+                className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg ${
+                  chef.presentation === presentation
+                    ? "bg-[#ffdf80]"
+                    : "text-muted"
+                }`}
+              >
+                <GenderMarks presentation={presentation} />
+                {presentationStops[presentation].label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        {colorGroups.map(([field, label]) => (
           <fieldset
             key={field}
             className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3"
           >
             <legend className="mb-1 font-bold">{label}</legend>
             {Object.entries(options[field]).map(([value, text]) => (
-              <label key={value} className="cursor-pointer">
-                <input
-                  type="radio"
-                  name={field}
-                  value={value}
-                  checked={chef[field] === value}
-                  onChange={() => setChef({ ...chef, [field]: value })}
-                  className="peer sr-only"
-                />
-                <span className="flex min-h-11 items-center justify-center gap-1 rounded-lg border-2 border-border bg-[#fffdf5] px-1 text-sm font-semibold shadow-[0_2px_0_var(--border)] peer-checked:translate-y-0.5 peer-checked:bg-[#ffdf80] peer-checked:shadow-none peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#244e92] active:translate-y-0.5">
-                  {swatches[field]?.[value] && (
-                    <span
-                      aria-hidden="true"
-                      className="h-3 w-3 shrink-0 rounded-sm border border-border"
-                      style={{ backgroundColor: swatches[field]?.[value] }}
-                    />
-                  )}
-                  {chef[field] === value && (
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 9 7"
-                      className="w-3 shrink-0"
-                      fill="currentColor"
-                    >
-                      <path d="M0 3h2v1h1v1h1V3h1V2h1V1h1V0h2v2H8v1H7v1H6v1H5v1H4v1H2V6H1V5H0z" />
-                    </svg>
-                  )}
-                  {text}
-                </span>
-              </label>
+              <Choice
+                key={value}
+                name={field}
+                value={value}
+                text={text}
+                checked={chef[field] === value}
+                swatch={swatches[field][value as keyof (typeof swatches)[typeof field]]}
+                onChange={() => setChef({ ...chef, [field]: value })}
+              />
+            ))}
+          </fieldset>
+        ))}
+        {(
+          [
+            ["hairstyle", "Hairstyle", look.hairstyle],
+            ["expression", "Expression", look.expression],
+          ] as const
+        ).map(([field, label, choices]) => (
+          <fieldset
+            key={field}
+            className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3"
+          >
+            <legend className="mb-1 font-bold">{label}</legend>
+            {Object.entries(choices).map(([value, text]) => (
+              <Choice
+                key={value}
+                name={field}
+                value={value}
+                text={text}
+                checked={chef[field] === value}
+                onChange={() => setChef({ ...chef, [field]: value })}
+              />
             ))}
           </fieldset>
         ))}
