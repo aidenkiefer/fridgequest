@@ -33,17 +33,7 @@ async function PantryScreen() {
 
   const account = await getAuthenticatedUser();
   if (!account) {
-    return (
-      <div className="grid gap-3">
-        <PantrySignInNotice />
-        <Link
-          href="/pantry/setup"
-          className="inline-flex min-h-12 items-center justify-center font-bold underline underline-offset-4"
-        >
-          Kitchen setup
-        </Link>
-      </div>
-    );
+    return <PantrySignInNotice />;
   }
 
   const [catalogResult, itemsResult] = await Promise.all([
