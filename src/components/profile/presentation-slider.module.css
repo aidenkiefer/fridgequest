@@ -1,0 +1,82 @@
+.wrap {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.track {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0.15rem;
+  top: 50%;
+  height: 0.9rem;
+  transform: translateY(-50%);
+  border: 3px solid var(--border);
+  background: #fff4c4;
+  box-shadow: 3px 3px 0 var(--border);
+}
+
+.notches {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0.7rem;
+  top: 50%;
+  display: flex;
+  justify-content: space-between;
+  transform: translateY(-50%);
+}
+
+.notches span {
+  width: 0.35rem;
+  height: 0.35rem;
+  background: var(--border);
+}
+
+.slider {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.slider:focus-visible {
+  outline: 3px solid #244e92;
+  outline-offset: 2px;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 0.9rem;
+  background: transparent;
+  border: none;
+}
+
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 2rem;
+  height: 2rem;
+  margin-top: -0.7rem;
+  border: none;
+  border-radius: 0;
+  background: url("./pixel-tomato.svg") center / 2rem 2rem no-repeat;
+  image-rendering: pixelated;
+}
+
+.slider::-moz-range-track {
+  height: 0.9rem;
+  background: transparent;
+  border: none;
+}
+
+.slider::-moz-range-thumb {
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 0;
+  background: url("./pixel-tomato.svg") center / 2rem 2rem no-repeat;
+  image-rendering: pixelated;
+}

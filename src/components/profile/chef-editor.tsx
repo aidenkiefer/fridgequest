@@ -21,6 +21,7 @@ import {
 import { ChefAvatar } from "./chef-avatar";
 import { pacifico, permanentMarker } from "./name-tag-fonts";
 import { PixelName } from "./pixel-name";
+import sliderStyles from "./presentation-slider.module.css";
 
 const colorGroups = [
   ["skin", "Skin color"],
@@ -265,12 +266,7 @@ export function ChefEditor({
       </div>
       <fieldset disabled={pending} className="grid min-w-0 gap-3">
         <label className="grid gap-1 font-bold">
-          <span>
-            Chef name{" "}
-            <span className="text-sm font-normal text-muted">
-              (optional, up to {nameLimit} characters)
-            </span>
-          </span>
+          Chef name
           <input
             type="text"
             name="display_name"
@@ -287,11 +283,8 @@ export function ChefEditor({
             save. The name tag shows the first {nameLimit}.
           </p>
         )}
-        <p className="text-sm text-muted">
-          Every chef wears a white apron and a white chef’s hat.
-        </p>
         <fieldset className="grid gap-2">
-          <legend className="mb-1 font-bold">Presentation</legend>
+          <legend className="sr-only">Presentation</legend>
           <input type="hidden" name="presentation" value={chef.presentation} />
           <div className="grid gap-1">
             <div className="grid grid-cols-3 place-items-center">
@@ -299,37 +292,28 @@ export function ChefEditor({
                 <GenderMarks key={stop} presentation={stop} />
               ))}
             </div>
-            <input
-              type="range"
-              min={0}
-              max={2}
-              step={1}
-              value={presentationStops[chef.presentation].value}
-              aria-valuetext={presentationStops[chef.presentation].label}
-              aria-label="Presentation"
-              onChange={(event) => {
-                const next = presentations[Number(event.target.value)];
-                if (next) setChef(withPresentation(chef, next));
-              }}
-              className="h-11 w-full accent-[#ba3141]"
-            />
-          </div>
-          <div className="grid grid-cols-3 text-center text-sm font-semibold">
-            {presentations.map((presentation) => (
-              <button
-                key={presentation}
-                type="button"
-                onClick={() => setChef(withPresentation(chef, presentation))}
-                className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg ${
-                  chef.presentation === presentation
-                    ? "bg-[#ffdf80]"
-                    : "text-muted"
-                }`}
-              >
-                <GenderMarks presentation={presentation} />
-                {presentationStops[presentation].label}
-              </button>
-            ))}
+            <div className={sliderStyles.wrap}>
+              <div className={sliderStyles.track} aria-hidden="true" />
+              <div className={sliderStyles.notches} aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={2}
+                step={1}
+                value={presentationStops[chef.presentation].value}
+                aria-valuetext={presentationStops[chef.presentation].label}
+                aria-label="Presentation"
+                onChange={(event) => {
+                  const next = presentations[Number(event.target.value)];
+                  if (next) setChef(withPresentation(chef, next));
+                }}
+                className={sliderStyles.slider}
+              />
+            </div>
           </div>
         </fieldset>
         {colorGroups.map(([field, label]) => (
