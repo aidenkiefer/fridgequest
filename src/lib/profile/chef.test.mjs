@@ -102,15 +102,31 @@ test("older saved profiles keep a matching look and ignore clothing", () => {
   assert.equal(readChef({ personality: "loud" }).personality, "bold");
 });
 
-test("each presentation keeps three hairstyles and three expressions", () => {
+test("each presentation keeps the starter looks and adds more hairstyles and expressions", () => {
   for (const presentation of Object.keys(looks)) {
-    assert.equal(Object.keys(looks[presentation].hairstyle).length, 3);
-    assert.equal(Object.keys(looks[presentation].expression).length, 3);
+    assert.equal(Object.keys(looks[presentation].hairstyle).length, 6);
+    assert.equal(Object.keys(looks[presentation].expression).length, 6);
   }
+  assert.equal(looks.woman.hairstyle.ponytail, "Ponytail");
+  assert.equal(looks.androgynous.hairstyle.locs, "Locs");
+  assert.equal(looks.man.hairstyle.fade, "Fade");
+  assert.equal(looks.woman.expression.shy, "Shy");
+  assert.equal(looks.androgynous.expression.sleepy, "Sleepy");
+  assert.equal(looks.man.expression.cool, "Cool");
   const switched = withPresentation(readChef({ hairstyle: "braids" }), "man");
   assert.equal(switched.presentation, "man");
   assert.equal(switched.hairstyle, "short");
   assert.equal(switched.expression, "smirk");
+  const kept = withPresentation(
+    readChef({
+      presentation: "woman",
+      hairstyle: "bun",
+      expression: "proud",
+    }),
+    "woman",
+  );
+  assert.equal(kept.hairstyle, "bun");
+  assert.equal(kept.expression, "proud");
 });
 
 test("only appearance fields are submitted, with locked clothing and an optional trimmed name", () => {
@@ -147,6 +163,11 @@ test("only appearance fields are submitted, with locked clothing and an optional
     12,
   );
   assert.equal(parseProfile(profileForm("a".repeat(13))), null);
+  const broader = profileForm();
+  broader.set("hairstyle", "shag");
+  broader.set("expression", "determined");
+  assert.equal(parseProfile(broader).hairstyle, "shag");
+  assert.equal(parseProfile(broader).expression, "determined");
   assert.equal(tagName("Remy"), "Remy");
   assert.equal(tagName("TwelveChars!"), "TwelveChars!");
   assert.equal(tagName("LongerChefName"), "LongerChefNa…");
