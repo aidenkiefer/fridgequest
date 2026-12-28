@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
+import { PostMealButton } from "@/components/friends/post-meal-button";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
 import { DishPlaceholder } from "@/components/profile/dish-art";
 import { KitchenStats } from "@/components/profile/kitchen-stats";
@@ -104,13 +105,16 @@ export function MealLog({
                     <DishPlaceholder size={72} />
                   )}
                 </div>
-                <div className="min-w-0 self-center">
+                <div className="min-w-0 flex-1 self-center">
                   <h2 className={`${pixel.className} text-2xl leading-none`}>
                     {meal.title}
                   </h2>
                   <p className="mt-2 text-sm font-semibold text-muted">
                     Cooked {formatCookedAt(meal.cookedAt)}
                   </p>
+                  <div className="mt-3">
+                    <PostMealButton mealId={meal.id} posted={Boolean(meal.postedAt)} />
+                  </div>
                 </div>
               </article>
             </li>

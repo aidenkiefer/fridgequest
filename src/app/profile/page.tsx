@@ -62,6 +62,12 @@ async function ProfileContent() {
             </Link>
             <Link
               className="flex min-h-11 items-center font-semibold underline underline-offset-4"
+              href="/friends"
+            >
+              Friends
+            </Link>
+            <Link
+              className="flex min-h-11 items-center font-semibold underline underline-offset-4"
               href="/login"
             >
               Account

@@ -30,6 +30,31 @@ export type Database = {
           },
         ];
       };
+      friendships: {
+        Row: {
+          addressee_id: string;
+          created_at: string;
+          id: string;
+          requester_id: string;
+          status: Database["public"]["Enums"]["friendship_status"];
+        };
+        ComputedFields: never;
+        Insert: {
+          addressee_id: string;
+          created_at?: string;
+          id?: string;
+          requester_id?: string;
+          status?: Database["public"]["Enums"]["friendship_status"];
+        };
+        Update: {
+          addressee_id?: string;
+          created_at?: string;
+          id?: string;
+          requester_id?: string;
+          status?: Database["public"]["Enums"]["friendship_status"];
+        };
+        Relationships: [];
+      };
       grocery_items: {
         Row: {
           id: string;
@@ -156,6 +181,7 @@ export type Database = {
           cooked_at: string;
           id: string;
           photo_path: string | null;
+          posted_at: string | null;
           recipe_id: string | null;
           title: string;
           user_id: string;
@@ -165,6 +191,7 @@ export type Database = {
           cooked_at?: string;
           id?: string;
           photo_path?: string | null;
+          posted_at?: string | null;
           recipe_id?: string | null;
           title: string;
           user_id?: string;
@@ -173,6 +200,7 @@ export type Database = {
           cooked_at?: string;
           id?: string;
           photo_path?: string | null;
+          posted_at?: string | null;
           recipe_id?: string | null;
           title?: string;
           user_id?: string;
@@ -238,6 +266,7 @@ export type Database = {
           display_name: string | null;
           expression: string;
           eye_color: string;
+          friend_code: string;
           hair_color: string;
           hairstyle: string;
           hat: string;
@@ -254,6 +283,7 @@ export type Database = {
           display_name?: string | null;
           expression?: string;
           eye_color?: string;
+          friend_code?: string;
           hair_color?: string;
           hairstyle?: string;
           hat?: string;
@@ -269,6 +299,7 @@ export type Database = {
           display_name?: string | null;
           expression?: string;
           eye_color?: string;
+          friend_code?: string;
           hair_color?: string;
           hairstyle?: string;
           hat?: string;
@@ -418,6 +449,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_friend: { Args: { p_friendship_id: string }; Returns: undefined };
       add_recipe_missing_to_grocery: {
         Args: { p_recipe_id: string; p_today: string };
         Returns: number;
@@ -432,6 +464,15 @@ export type Database = {
         Returns: string;
       };
       create_grocery_share: { Args: Record<PropertyKey, never>; Returns: string };
+      decline_friend: { Args: { p_friendship_id: string }; Returns: undefined };
+      ensure_friend_code: { Args: Record<PropertyKey, never>; Returns: string };
+      lookup_cook: {
+        Args: { p_code: string };
+        Returns: {
+          display_name: string;
+          id: string;
+        }[];
+      };
       read_shared_grocery_list: {
         Args: { p_token: string };
         Returns: {
@@ -440,6 +481,8 @@ export type Database = {
           unit: Database["public"]["Enums"]["quantity_unit"];
         }[];
       };
+      remove_friend: { Args: { p_other_id: string }; Returns: undefined };
+      request_friend: { Args: { p_code: string }; Returns: string };
       save_personal_recipe: {
         Args: { p_ingredients: Json; p_recipe_id?: string; p_steps: Json; p_title: string };
         Returns: string;
@@ -448,6 +491,7 @@ export type Database = {
       stock_grocery_item: { Args: { p_item_id: string }; Returns: string };
     };
     Enums: {
+      friendship_status: "pending" | "accepted";
       ingredient_category: "produce" | "dairy" | "protein" | "pantry" | "other";
       quantity_unit: "count" | "g" | "ml";
       recipe_source: "personal" | "themealdb" | "original";
@@ -566,6 +610,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      friendship_status: ["pending", "accepted"],
       ingredient_category: ["produce", "dairy", "protein", "pantry", "other"],
       quantity_unit: ["count", "g", "ml"],
       recipe_source: ["personal", "themealdb", "original"],

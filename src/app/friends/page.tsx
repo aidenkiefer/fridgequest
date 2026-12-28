@@ -1,0 +1,205 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
+import { KitchenLoader } from "@/components/kitchen-loader";
+import { FriendCode } from "@/components/friends/friend-code";
+import { FriendsFeed, type FeedEntry } from "@/components/friends/friends-feed";
+import { FriendsPanel } from "@/components/friends/friends-panel";
+import { FriendsSignInNotice } from "@/components/friends/sign-in-notice";
+import { card, pixel } from "@/components/friends/styles";
+import {
+  cookName,
+  otherCookId,
+  toFeedMeals,
+  visiblePhotoPaths,
+  type FriendCook,
+  type FriendshipRow,
+} from "@/lib/friends/friends";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
+
+export const metadata = { title: "Friends | FridgeQuest" };
+
+const chefSelect =
+  "id, display_name, presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality";
+
+type ProfileRow = {
+  id: string;
+  display_name: string | null;
+  presentation: string | null;
+  hairstyle: string | null;
+  skin_color: string | null;
+  hair_color: string | null;
+  eye_color: string | null;
+  expression: string | null;
+  name_color: string | null;
+  personality: string | null;
+};
+
+function toCook(row: ProfileRow | undefined, id: string): FriendCook {
+  return {
+    id,
+    name: cookName(row?.display_name),
+    chef: {
+      presentation: row?.presentation,
+      hairstyle: row?.hairstyle,
+      skin_color: row?.skin_color,
+      hair_color: row?.hair_color,
+      eye_color: row?.eye_color,
+      expression: row?.expression,
+      name_color: row?.name_color,
+      personality: row?.personality,
+    },
+  };
+}
+
+async function signedPhotoUrls(
+  supabase: NonNullable<
+    Awaited<ReturnType<typeof getAuthenticatedUser>>
+  >["supabase"],
+  paths: string[],
+) {
+  const urls = new Map<string, string>();
+  if (!paths.length) return urls;
+
+  const { data, error } = await supabase.storage
+    .from("meal-photos")
+    .createSignedUrls(paths, 60 * 10);
+  if (error || !data) return urls;
+
+  for (const item of data) {
+    if (item.path && item.signedUrl && !item.error) {
+      urls.set(item.path, item.signedUrl);
+    }
+  }
+  return urls;
+}
+
+async function FriendsContent() {
+  await io();
+
+  if (!isSupabaseConfigured()) {
+    return (
+      <section className={`${card} mx-auto max-w-md px-6 py-10 text-center`}>
+        <h1 className={`${pixel.className} text-4xl`}>Friends unavailable</h1>
+      </section>
+    );
+  }
+
+  const account = await getAuthenticatedUser();
+  if (!account) return <FriendsSignInNotice />;
+
+  const codeResult = await account.supabase.rpc("ensure_friend_code");
+  if (codeResult.error || typeof codeResult.data !== "string") {
+    return (
+      <section className={`${card} mx-auto max-w-md px-6 py-10 text-center`}>
+        <h1 className={`${pixel.className} text-4xl`}>Couldn’t open friends</h1>
+      </section>
+    );
+  }
+
+  const [friendshipsResult, mealsResult] = await Promise.all([
+    account.supabase
+      .from("friendships")
+      .select("id, requester_id, addressee_id, status")
+      .order("created_at", { ascending: false }),
+    account.supabase
+      .from("meals")
+      .select("id, user_id, title, photo_path, cooked_at, posted_at")
+      .not("posted_at", "is", null)
+      .neq("user_id", account.user.id)
+      .order("posted_at", { ascending: false }),
+  ]);
+
+  if (friendshipsResult.error || mealsResult.error) {
+    return (
+      <section className={`${card} mx-auto max-w-md px-6 py-10 text-center`}>
+        <h1 className={`${pixel.className} text-4xl`}>Couldn’t open friends</h1>
+      </section>
+    );
+  }
+
+  const friendships = (friendshipsResult.data ?? []) as FriendshipRow[];
+  const cookIds = [
+    ...new Set(
+      friendships.flatMap((row) => {
+        const other = otherCookId(row, account.user.id);
+        return other ? [other] : [];
+      }),
+    ),
+  ];
+  const meals = toFeedMeals(mealsResult.data ?? []);
+  const feedCookIds = [...new Set(meals.map((meal) => meal.cookId))];
+  const profileIds = [...new Set([...cookIds, ...feedCookIds])];
+
+  const profilesResult = profileIds.length
+    ? await account.supabase.from("profiles").select(chefSelect).in("id", profileIds)
+    : { data: [] as ProfileRow[], error: null };
+
+  if (profilesResult.error) {
+    return (
+      <section className={`${card} mx-auto max-w-md px-6 py-10 text-center`}>
+        <h1 className={`${pixel.className} text-4xl`}>Couldn’t open friends</h1>
+      </section>
+    );
+  }
+
+  const profiles = new Map(
+    ((profilesResult.data ?? []) as ProfileRow[]).map((row) => [row.id, row]),
+  );
+
+  const incoming = friendships.flatMap((row) => {
+    if (row.status !== "pending" || row.addressee_id !== account.user.id) {
+      return [];
+    }
+    if (typeof row.id !== "string" || typeof row.requester_id !== "string") {
+      return [];
+    }
+    return [{ id: row.id, cook: toCook(profiles.get(row.requester_id), row.requester_id) }];
+  });
+  const outgoing = friendships.flatMap((row) => {
+    if (row.status !== "pending" || row.requester_id !== account.user.id) {
+      return [];
+    }
+    if (typeof row.id !== "string" || typeof row.addressee_id !== "string") {
+      return [];
+    }
+    return [{ id: row.id, cook: toCook(profiles.get(row.addressee_id), row.addressee_id) }];
+  });
+  const friends = friendships.flatMap((row) => {
+    if (row.status !== "accepted") return [];
+    const other = otherCookId(row, account.user.id);
+    return other ? [toCook(profiles.get(other), other)] : [];
+  });
+
+  const photos = await signedPhotoUrls(
+    account.supabase,
+    visiblePhotoPaths(meals),
+  );
+  const feed: FeedEntry[] = meals.map((meal) => ({
+    ...meal,
+    photoUrl: meal.photoPath ? (photos.get(meal.photoPath) ?? null) : null,
+    cook: toCook(profiles.get(meal.cookId), meal.cookId),
+  }));
+
+  return (
+    <div className="mx-auto grid w-full max-w-3xl gap-4 pb-2">
+      <header className={`${card} bg-[#ffe9a0] p-4 sm:p-5`}>
+        <p className="font-mono text-sm font-bold tracking-widest text-muted uppercase">
+          Friends
+        </p>
+        <h1 className={`${pixel.className} text-4xl sm:text-5xl`}>Kitchen feed</h1>
+      </header>
+      <FriendsFeed meals={feed} />
+      <FriendCode code={codeResult.data} />
+      <FriendsPanel incoming={incoming} outgoing={outgoing} friends={friends} />
+    </div>
+  );
+}
+
+export default function FriendsPage() {
+  return (
+    <Suspense fallback={<KitchenLoader label="Opening friends…" />}>
+      <FriendsContent />
+    </Suspense>
+  );
+}

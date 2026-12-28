@@ -9,6 +9,7 @@ import {
   mealPhotoObjectPath,
 } from "@/lib/cooking/photo";
 import { createClient } from "@/lib/supabase/client";
+import { PostMealButton } from "@/components/friends/post-meal-button";
 import { PixelDish } from "./pixel-dish";
 import { button } from "./styles";
 
@@ -101,6 +102,7 @@ export function MealPhoto({
       {message && (
         <p role="alert">{message}</p>
       )}
+      <PostMealButton mealId={mealId} posted={false} />
     </section>
   );
 }
