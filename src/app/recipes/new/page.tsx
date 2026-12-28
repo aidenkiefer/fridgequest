@@ -1,0 +1,136 @@
+import Link from "next/link";
+import { io } from "next/cache";
+import { Suspense } from "react";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
+import { RecipeForm } from "./recipe-form";
+import styles from "./recipe.module.css";
+
+export const metadata = { title: "My recipes | FridgeQuest" };
+
+const library = "/recipes/new?library=1";
+
+async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
+  await io();
+  const account = await getAuthenticatedUser();
+  if (!account) {
+    return (
+      <section className={styles.card}>
+        <h1>My recipes</h1>
+        <p>Sign in to save recipes to your private collection.</p>
+        <Link className={styles.primary} href="/login">
+          Sign in
+        </Link>
+      </section>
+    );
+  }
+  const { supabase, user } = account;
+  const { edit, saved, library: showLibrary } = await searchParams;
+
+  if (showLibrary) {
+    const { data: recipes, error } = await supabase
+      .from("recipes")
+      .select("id, title")
+      .eq("user_id", user.id)
+      .eq("source", "personal")
+      .order("title");
+    return (
+      <section className={styles.card}>
+        <h1>My recipes</h1>
+        {error ? (
+          <p role="alert">Couldn’t load your recipes. Please refresh to try again.</p>
+        ) : recipes.length === 0 ? (
+          <p>Your recipe book is empty. Add your first dish below.</p>
+        ) : (
+          <ul className={styles.list}>
+            {recipes.map(({ id, title }) => (
+              <li key={id}>
+                <Link href={`/recipes/new?edit=${id}`}>
+                  <span>{title}</span>
+                  <span className="underline">Edit</span>
+                </Link>
+                {saved === id && (
+                  <p role="status" className={styles.saved}>
+                    Recipe saved
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <Link className={styles.primary} href="/recipes/new">
+          + New recipe
+        </Link>
+      </section>
+    );
+  }
+
+  const [catalog, recipe] = await Promise.all([
+    supabase.from("ingredients").select("id, name, default_unit").order("name"),
+    typeof edit === "string" && edit
+      ? supabase
+          .from("recipes")
+          .select(
+            "id, title, recipe_ingredients(ingredient_id, quantity, unit), recipe_steps(instruction, timer_seconds)",
+          )
+          .eq("id", edit)
+          .eq("user_id", user.id)
+          .eq("source", "personal")
+          .order("position", { referencedTable: "recipe_ingredients" })
+          .order("position", { referencedTable: "recipe_steps" })
+          .maybeSingle()
+      : null,
+  ]);
+  return (
+    <>
+      <header className={styles.header}>
+        <h1>{edit ? "Edit recipe" : "New recipe"}</h1>
+        <Link href={library}>My recipes</Link>
+      </header>
+      {edit !== undefined && !recipe?.data ? (
+        <p role="alert" className={styles.card}>
+          This recipe is unavailable. Try opening it from My recipes.
+        </p>
+      ) : !catalog.data?.length ? (
+        <p role="alert" className={styles.card}>
+          The ingredient catalog isn’t available yet. Please try again later.
+        </p>
+      ) : (
+        <RecipeForm
+          key={`${user.id}:${edit ?? "new"}`}
+          owner={user.id}
+          catalog={catalog.data}
+          recipe={recipe?.data ?? null}
+        />
+      )}
+    </>
+  );
+}
+
+export default function RecipePage(props: PageProps<"/recipes/new">) {
+  return (
+    <div className={styles.book}>
+      <div className={styles.ribbon}>
+        <svg
+          aria-hidden="true"
+          width="36"
+          height="40"
+          viewBox="0 0 18 20"
+          shapeRendering="crispEdges"
+        >
+          <path fill="currentColor" d="M2 0h15v1h1v18H2v-1H1v-1H0V2h1V1h1z" />
+          <path fill="#f87561" d="M2 1h15v13H2v1H1V2h1z" />
+          <path fill="#b03e52" d="M3 1h1v13H3z" />
+          <path
+            fill="#fff8e8"
+            d="M2 15h14v3H2v-1H1v-1h1zM6 5h1V4h2v1h1V4h2v1h1v3h-1v1h-1v1h-1v1H9v-1H8V9H7V8H6z"
+          />
+          <path fill="#ffbf42" d="M11 16h3v4h-1v-1h-1v1h-1z" />
+        </svg>
+        Private recipe book
+      </div>
+      <Suspense fallback={<p role="status">Opening your recipe book…</p>}>
+        <RecipeBook {...props} />
+      </Suspense>
+    </div>
+  );
+}

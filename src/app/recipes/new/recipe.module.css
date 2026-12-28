@@ -1,0 +1,197 @@
+.book {
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 3px 1rem 0;
+}
+
+.book :is(input, select, textarea, button, a) {
+  min-height: 44px;
+  scroll-margin-block: 1rem 6rem;
+}
+
+.book :focus-visible {
+  outline: 3px solid #18598c;
+  outline-offset: 3px;
+}
+
+.header,
+.ribbon,
+.list a,
+.timer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ribbon,
+.book h1,
+.book h2,
+.add,
+.primary {
+  font-family: var(--font-geist-mono), monospace;
+  font-weight: 800;
+}
+
+.ribbon {
+  color: var(--border);
+  text-transform: uppercase;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.5rem;
+}
+
+.header,
+.list a,
+.timer {
+  justify-content: space-between;
+}
+
+.header {
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.book h1 {
+  font-size: clamp(1.375rem, 6vw, 2rem);
+}
+
+.book h2 {
+  font-size: 1.25rem;
+  padding: 0.25rem 0.625rem;
+  width: fit-content;
+  border-radius: 0.5rem;
+  background: #ffdb81;
+}
+
+.book section + section h2 {
+  background: #aeddf5;
+}
+
+.header a,
+.row button,
+.list a {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.book button {
+  cursor: pointer;
+}
+
+.book :disabled {
+  cursor: default;
+}
+
+.editor,
+.card,
+.measure,
+.list {
+  display: grid;
+  min-width: 0;
+  gap: 0.875rem;
+}
+
+.editor {
+  gap: 1.375rem;
+}
+
+.card {
+  background: var(--card);
+  padding: clamp(0.875rem, 4vw, 1.25rem);
+  border: 3px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: 3px 4px var(--border);
+}
+
+.book label {
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.book :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+  font-size: 1rem;
+  font-weight: 400;
+  background: #fffdf6;
+  border: 2px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.row + .row,
+.list li + li {
+  border-top: 2px dashed #cfb5a0;
+  padding-top: 0.875rem;
+}
+
+.row button {
+  margin-right: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.measure {
+  grid-template-columns: 2fr 3fr;
+  gap: 0.5rem;
+}
+
+.measure label:first-child {
+  grid-column: 1 / -1;
+}
+
+.timer {
+  margin-top: 0.5rem;
+}
+
+.timer input {
+  width: 6rem;
+  flex-shrink: 0;
+}
+
+.add,
+.primary {
+  display: block;
+  padding: 0.625rem 0.25rem;
+  text-align: center;
+  background: #ffeaba;
+  border: 2px solid var(--border);
+  border-radius: 0.75rem;
+  box-shadow: 0 3px var(--border);
+}
+
+.primary {
+  background: #89dfaf;
+  border-width: 3px;
+  font-size: 1.125rem;
+}
+
+.book :is(.primary, .add):active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.list a {
+  width: 100%;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.saved {
+  color: #20593d;
+  font-weight: 700;
+}
+
+@media (min-width: 36rem) {
+  .measure {
+    grid-template-columns: 2fr 1fr 1.4fr;
+  }
+  .measure label:first-child {
+    grid-column: auto;
+  }
+}
