@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
+import { CookAlongPicker } from "@/components/cooking/cook-along-picker";
 import { PostMealButton } from "@/components/friends/post-meal-button";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
 import { DishPlaceholder } from "@/components/profile/dish-art";
 import { KitchenStats } from "@/components/profile/kitchen-stats";
+import { cookAlongLabel, type CookAlongFriend } from "@/lib/cooking/cook-along";
 import type { Chef } from "@/lib/profile/chef";
 import { formatCookedAt, type LoggedMeal } from "@/lib/profile/meals";
 
@@ -12,7 +14,12 @@ const card =
   "rounded-2xl border-[3px] border-border bg-card shadow-[0_4px_var(--border)]";
 const button = `${pixel.className} inline-flex min-h-12 items-center justify-center rounded-xl border-[3px] border-border px-4 text-lg shadow-[0_3px_var(--border)] active:translate-y-[3px] active:shadow-none`;
 
-export type MealLogEntry = LoggedMeal & { photoUrl: string | null };
+export type MealLogEntry = LoggedMeal & {
+  photoUrl: string | null;
+  owned: boolean;
+  cookAlongNames: string[];
+  taggedIds: string[];
+};
 
 export function MealLogNotice({
   title,
@@ -45,12 +52,14 @@ export function MealLog({
   meals,
   streak,
   takeoutUsd,
+  friends,
 }: {
   chef: Chef;
   chefName: string;
   meals: MealLogEntry[];
   streak: number;
   takeoutUsd: number;
+  friends: CookAlongFriend[];
 }) {
   return (
     <section className="mx-auto grid w-full max-w-3xl gap-4 pb-2">
@@ -89,36 +98,52 @@ export function MealLog({
         </div>
       ) : (
         <ol className="grid gap-3 sm:grid-cols-2">
-          {meals.map((meal) => (
-            <li key={meal.id}>
-              <article className={`${card} flex h-full gap-3 overflow-hidden p-3`}>
-                <div className="grid size-24 shrink-0 place-items-center rounded-xl border-[3px] border-border bg-[#fff1bf]">
-                  {meal.photoUrl ? (
-                    // Signed meal photos are private and short-lived.
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={meal.photoUrl}
-                      alt=""
-                      className="size-full rounded-[0.55rem] object-cover"
-                    />
-                  ) : (
-                    <DishPlaceholder size={72} />
-                  )}
-                </div>
-                <div className="min-w-0 flex-1 self-center">
-                  <h2 className={`${pixel.className} text-2xl leading-none`}>
-                    {meal.title}
-                  </h2>
-                  <p className="mt-2 text-sm font-semibold text-muted">
-                    Cooked {formatCookedAt(meal.cookedAt)}
-                  </p>
-                  <div className="mt-3">
-                    <PostMealButton mealId={meal.id} posted={Boolean(meal.postedAt)} />
+          {meals.map((meal) => {
+            const withCooks = cookAlongLabel(meal.cookAlongNames);
+            return (
+              <li key={meal.id}>
+                <article className={`${card} flex h-full gap-3 overflow-hidden p-3`}>
+                  <div className="grid size-24 shrink-0 place-items-center rounded-xl border-[3px] border-border bg-[#fff1bf]">
+                    {meal.photoUrl ? (
+                      // Signed meal photos are private and short-lived.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={meal.photoUrl}
+                        alt=""
+                        className="size-full rounded-[0.55rem] object-cover"
+                      />
+                    ) : (
+                      <DishPlaceholder size={72} />
+                    )}
                   </div>
-                </div>
-              </article>
-            </li>
-          ))}
+                  <div className="min-w-0 flex-1 self-center">
+                    <h2 className={`${pixel.className} text-2xl leading-none`}>
+                      {meal.title}
+                    </h2>
+                    <p className="mt-2 text-sm font-semibold text-muted">
+                      Cooked {formatCookedAt(meal.cookedAt)}
+                    </p>
+                    {withCooks && (
+                      <p className="mt-1 text-sm font-semibold">{withCooks}</p>
+                    )}
+                    {meal.owned ? (
+                      <div className="mt-3 grid gap-2">
+                        <CookAlongPicker
+                          mealId={meal.id}
+                          friends={friends}
+                          taggedIds={meal.taggedIds}
+                        />
+                        <PostMealButton
+                          mealId={meal.id}
+                          posted={Boolean(meal.postedAt)}
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                </article>
+              </li>
+            );
+          })}
         </ol>
       )}
 

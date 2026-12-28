@@ -6,6 +6,7 @@ import { CookingGuide } from "@/components/cooking/cooking-guide";
 import { card, pixel, primaryLink } from "@/components/cooking/styles";
 import { RecipePot } from "@/components/recipes/recipe-art";
 import { getCookingRecipe, readRecipe } from "@/lib/cooking/recipe";
+import { loadAcceptedFriends } from "@/lib/friends/load-friends";
 import { readChef } from "@/lib/profile/chef";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { completeMeal } from "./actions";
@@ -27,21 +28,25 @@ async function CookingSession({
   const recipe = await getCookingRecipe(id, readRecipe);
   if (recipe) {
     const account = await getAuthenticatedUser();
-    const profile = account
-      ? await account.supabase
-          .from("profiles")
-          .select(
-            "presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality",
-          )
-          .eq("id", account.user.id)
-          .maybeSingle()
-      : null;
+    const [profile, friends] = account
+      ? await Promise.all([
+          account.supabase
+            .from("profiles")
+            .select(
+              "presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality",
+            )
+            .eq("id", account.user.id)
+            .maybeSingle(),
+          loadAcceptedFriends(account.supabase, account.user.id),
+        ])
+      : [null, []];
     return (
       <CookingGuide
         key={recipe.id}
         recipe={recipe}
         completeMealAction={account ? completeMeal : undefined}
         chef={account ? readChef(profile?.data ?? null) : undefined}
+        friends={friends.map((friend) => ({ id: friend.id, name: friend.name }))}
       />
     );
   }

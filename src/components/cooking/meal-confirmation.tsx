@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type { BrowserRecipe } from "@/components/recipes/recipe-browser";
+import type { CookAlongFriend } from "@/lib/cooking/cook-along";
 import type { Chef } from "@/lib/profile/chef";
 import { MealCelebration } from "./meal-celebration";
 import { MealPhoto } from "./meal-photo";
@@ -17,11 +18,13 @@ export function MealConfirmation({
   complete,
   ready,
   chef,
+  friends,
 }: {
   recipe: BrowserRecipe;
   complete: CompleteMeal;
   ready: boolean;
   chef: Chef;
+  friends: CookAlongFriend[];
 }) {
   const request = useRef<Parameters<CompleteMeal>[0] | null>(null);
   const [mealId, setMealId] = useState<string | null>(null);
@@ -62,7 +65,7 @@ export function MealConfirmation({
         />
       );
     }
-    return <MealPhoto mealId={mealId} title={recipe.title} />;
+    return <MealPhoto mealId={mealId} title={recipe.title} friends={friends} />;
   }
   return (
     <section className="space-y-3 border-t-2 border-dashed border-border pt-4">

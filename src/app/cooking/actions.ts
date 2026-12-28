@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { parseTagCookAlongRequest } from "@/lib/cooking/cook-along";
 import {
   completeMealId,
   completeMealResult,
@@ -79,4 +80,26 @@ export async function attachMealPhoto(request: {
 
   revalidatePath("/cooking");
   return { photoUrl: stored.data.signedUrl };
+}
+
+export async function tagCookAlong(request: {
+  mealId: string;
+  friendId: string;
+}): Promise<void> {
+  const parsed = parseTagCookAlongRequest(request);
+  if (!parsed) throw new Error("invalid_cook_along");
+
+  const account = await getAuthenticatedUser();
+  if (!account) throw new Error("authentication_required");
+
+  const { error } = await account.supabase.rpc("tag_cook_along", {
+    p_meal_id: parsed.mealId,
+    p_friend_id: parsed.friendId,
+  });
+  if (error) throw new Error("tag_cook_along_failed");
+
+  revalidatePath("/cooking");
+  revalidatePath("/profile");
+  revalidatePath("/profile/log");
+  revalidatePath("/profile/graveyard");
 }
