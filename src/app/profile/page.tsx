@@ -2,6 +2,7 @@ import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { KitchenLoader } from "@/components/kitchen-loader";
+import { PushPermission } from "@/components/notifications/push-permission";
 import { ChefEditor } from "@/components/profile/chef-editor";
 import { KitchenStats } from "@/components/profile/kitchen-stats";
 import { ProfileSignInNotice } from "@/components/profile/sign-in-notice";
@@ -73,6 +74,7 @@ async function ProfileContent() {
           initialName={data?.display_name ?? ""}
           initialChef={readChef(data)}
         />
+        <PushPermission />
       </section>
     </div>
   );

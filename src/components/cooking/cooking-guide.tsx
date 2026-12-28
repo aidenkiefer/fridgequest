@@ -77,7 +77,12 @@ export function CookingGuide({
           <p className="min-h-24 text-xl leading-relaxed whitespace-pre-line sm:text-2xl">
             {step.instruction}
           </p>
-          <StepTimers step={index} seconds={step.timer_seconds} goTo={goTo} />
+          <StepTimers
+            step={index}
+            seconds={step.timer_seconds}
+            goTo={goTo}
+            recipeTitle={recipe.title}
+          />
           <button
             type="button"
             aria-pressed={checked[index]}
