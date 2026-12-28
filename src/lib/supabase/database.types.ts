@@ -259,6 +259,99 @@ export type Database = {
         };
         Relationships: [];
       };
+      meal_comments: {
+        Row: {
+          author_name: string;
+          body: string;
+          created_at: string;
+          id: string;
+          meal_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_name?: string;
+          body: string;
+          created_at?: string;
+          id?: string;
+          meal_id: string;
+          user_id?: string;
+        };
+        Update: {
+          author_name?: string;
+          body?: string;
+          created_at?: string;
+          id?: string;
+          meal_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "meal_comments_meal_id_fkey";
+            columns: ["meal_id"];
+            isOneToOne: false;
+            referencedRelation: "meals";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      meal_likes: {
+        Row: {
+          created_at: string;
+          meal_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          meal_id: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          meal_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "meal_likes_meal_id_fkey";
+            columns: ["meal_id"];
+            isOneToOne: false;
+            referencedRelation: "meals";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      meal_stickers: {
+        Row: {
+          created_at: string;
+          meal_id: string;
+          sticker: Database["public"]["Enums"]["meal_sticker"];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          meal_id: string;
+          sticker: Database["public"]["Enums"]["meal_sticker"];
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          meal_id?: string;
+          sticker?: Database["public"]["Enums"]["meal_sticker"];
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "meal_stickers_meal_id_fkey";
+            columns: ["meal_id"];
+            isOneToOne: false;
+            referencedRelation: "meals";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       meals: {
         Row: {
           cooked_at: string;
@@ -692,6 +785,7 @@ export type Database = {
     Enums: {
       friendship_status: "pending" | "accepted";
       ingredient_category: "produce" | "dairy" | "protein" | "pantry" | "other";
+      meal_sticker: "tomato" | "egg" | "chili" | "cake" | "dumpling" | "lemon";
       quantity_unit: "count" | "g" | "ml";
       recipe_source: "personal" | "themealdb" | "original";
     };
@@ -811,6 +905,7 @@ export const Constants = {
     Enums: {
       friendship_status: ["pending", "accepted"],
       ingredient_category: ["produce", "dairy", "protein", "pantry", "other"],
+      meal_sticker: ["tomato", "egg", "chili", "cake", "dumpling", "lemon"],
       quantity_unit: ["count", "g", "ml"],
       recipe_source: ["personal", "themealdb", "original"],
     },
