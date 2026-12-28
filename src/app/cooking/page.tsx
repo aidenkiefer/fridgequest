@@ -5,6 +5,8 @@ import { CookingGuide } from "@/components/cooking/cooking-guide";
 import { card, pixel, primaryLink } from "@/components/cooking/styles";
 import { RecipePot } from "@/components/recipes/recipe-art";
 import { getCookingRecipe, readRecipe } from "@/lib/cooking/recipe";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
+import { completeMeal } from "./actions";
 
 export default function CookingPage({ searchParams }: PageProps<"/cooking">) {
   return (
@@ -21,7 +23,16 @@ async function CookingSession({
   // Auth cookies and the Supabase session clock are request-time work.
   await io();
   const recipe = await getCookingRecipe(id, readRecipe);
-  if (recipe) return <CookingGuide key={recipe.id} recipe={recipe} />;
+  if (recipe) {
+    const account = await getAuthenticatedUser();
+    return (
+      <CookingGuide
+        key={recipe.id}
+        recipe={recipe}
+        completeMealAction={account ? completeMeal : undefined}
+      />
+    );
+  }
 
   return (
     <section
