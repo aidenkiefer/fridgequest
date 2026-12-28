@@ -324,71 +324,23 @@ export function recipeUuid(idMeal: string) {
   return `b0000000-0000-4000-8000-${idMeal.padStart(12, "0")}`;
 }
 
-const COMMERCIAL_PUBLISHERS = [
-  "bbcgoodfood.com",
-  "bbc.co.uk",
-  "allrecipes.com",
-  "allrecipes.co.uk",
-  "simplyrecipes.com",
-  "olivemagazine.com",
-  "thespruceeats.com",
-  "thespruce.com",
-  "delish.com",
-  "geniuskitchen.com",
-  "food.com",
-  "theguardian.com",
-  "ottolenghi.co.uk",
-  "greatbritishchefs.com",
-  "goodtoknow.co.uk",
-  "nytimes.com",
-  "deliciousmagazine.co.uk",
-  "delicious.com.au",
-  "seriouseats.com",
-  "telegraph.co.uk",
-  "thehappyfoodie.co.uk",
-  "tesco.com",
-  "rivercottage.net",
-  "bonappetit.com",
-  "epicurious.com",
-  "skinnytaste.com",
-  "tablespoon.com",
-  "tasty.co",
-  "dailymail.co.uk",
-  "tasteatlas.com",
-  "homestylemag.co.uk",
-  "recipetineats.com",
-  "saveur.com",
-  "joyofbaking.com",
-  "thekitchn.com",
-  "sainsburysmagazine.co.uk",
-  "tasteofhome.com",
-  "ricardocuisine.com",
-  "natashaskitchen.com",
-  "sanjeevkapoor.com",
-  "instagram.com",
-  "youtube.com",
-  "cookpad.com",
-  "munchery.com",
-  "facebook.com",
-  "tiktok.com",
-];
-
-function sourceHost(source: string) {
-  try {
-    return new URL(source).hostname.toLowerCase().replace(/^www\./, "");
-  } catch {
-    return "";
-  }
-}
-
-/** Skip commercial publishers, aggregators, and social reposts. Empty or independent sources stay eligible. */
+/**
+ * Eligible only when the record cites no publisher, or cites TheMealDB itself.
+ * TheMealDB's terms do not clear third-party content, so any other source is unclear.
+ */
 export function rightsAreClear(meal: Pick<MealDbMeal, "strSource">) {
   const source = meal.strSource?.trim() ?? "";
   if (!source) return true;
-  const host = sourceHost(source);
-  if (!host) return false;
-  if (host.includes("themealdb.com")) return true;
-  return !COMMERCIAL_PUBLISHERS.some((publisher) => host === publisher || host.endsWith(`.${publisher}`));
+  try {
+    const { protocol, hostname } = new URL(source);
+    const host = hostname.toLowerCase().replace(/\.$/, "");
+    return (
+      (protocol === "https:" || protocol === "http:") &&
+      (host === "themealdb.com" || host.endsWith(".themealdb.com"))
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function isEverydayMeal(meal: Pick<MealDbMeal, "strCategory" | "strMeal" | "strInstructions">) {
@@ -802,7 +754,7 @@ export function curatedRecipesToSql(recipes: CuratedRecipe[]) {
   }
   const lines = [
     "-- TheMealDB starter recipes imported from the official API.",
-    "-- Commercial publisher, aggregator, and social URLs were skipped. Credit: TheMealDB.",
+    "-- Records citing a source other than TheMealDB were skipped. Credit: TheMealDB.",
   ];
   if (catalog.size) {
     lines.push(
