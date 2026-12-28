@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { SavedPantry } from "@/components/pantry/saved-pantry";
+import { PantrySignInNotice } from "@/components/pantry/sign-in-notice";
 import type { Ingredient, PantryItem } from "@/components/pantry/inventory";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
@@ -22,15 +22,7 @@ async function PantryScreen() {
 
   const account = await getAuthenticatedUser();
   if (!account) {
-    return (
-      <section className="space-y-3">
-        <h1 className="text-2xl font-bold">Sign in to save your pantry</h1>
-        <p>Pantry items stay with your account. Sign in before adding what you have.</p>
-        <Link href="/login" className="inline-block py-3 font-bold underline">
-          Sign in
-        </Link>
-      </section>
-    );
+    return <PantrySignInNotice />;
   }
 
   const [catalogResult, itemsResult] = await Promise.all([
