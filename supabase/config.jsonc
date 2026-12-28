@@ -1,0 +1,44 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "fridgequest",
+  "api": {
+    "port": 54321,
+    "schemas": [
+      "public"
+    ],
+    "auto_expose_new_tables": false
+  },
+  "db": {
+    "port": 54322,
+    "major_version": 17,
+    "seed": {
+      "enabled": true,
+      "sql_paths": [
+        "./seed.sql"
+      ]
+    }
+  },
+  "auth": {
+    "site_url": "http://localhost:3000",
+    "additional_redirect_urls": [
+      "http://127.0.0.1:3000"
+    ],
+    "enable_anonymous_sign_ins": false,
+    "email": {
+      "enabled": true,
+      "enable_confirmations": false
+    }
+  },
+  "storage": {
+    "enabled": true
+  },
+  "analytics": {
+    "enabled": false
+  },
+  "edge_runtime": {
+    "enabled": false
+  },
+  "realtime": {
+    "enabled": false
+  }
+}
