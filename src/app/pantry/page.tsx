@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
+import { FixturePantry } from "@/components/pantry/fixture-pantry";
 import { SavedPantry } from "@/components/pantry/saved-pantry";
 import { PantrySignInNotice } from "@/components/pantry/sign-in-notice";
 import type { Ingredient, PantryItem } from "@/components/pantry/inventory";
+import type { LinkRow } from "@/lib/tags/resolve";
 import { KitchenLoader } from "@/components/kitchen-loader";
 import { readChef } from "@/lib/profile/chef";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -17,6 +19,16 @@ const itemColumns =
 async function PantryScreen() {
   // Auth cookies and the Supabase session clock are request-time work.
   await io();
+  if (process.env.NODE_ENV === "development" && process.env.RECIPE_TEST_FIXTURES === "1") {
+    const fixture = await import("./_test/fixture");
+    return (
+      <FixturePantry
+        catalog={fixture.catalog}
+        items={fixture.items}
+        links={fixture.links}
+      />
+    );
+  }
   if (!isSupabaseConfigured()) {
     return (
       <section className="kitchen-card space-y-3 p-5">
@@ -37,12 +49,15 @@ async function PantryScreen() {
     return <PantrySignInNotice />;
   }
 
-  const [catalogResult, itemsResult, profileResult] = await Promise.all([
+  const [catalogResult, itemsResult, linksResult, profileResult] = await Promise.all([
     account.supabase
       .from("ingredients")
-      .select("id, name, icon_key, category, default_unit")
+      .select(
+        "id, name, icon_key, category, default_unit, cost_tier, kitchen_tags, flavor_sweet, flavor_savory, flavor_salty, flavor_sour, flavor_spicy, flavor_umami",
+      )
       .order("name"),
     account.supabase.from("pantry_items").select(itemColumns).order("expires_on"),
+    account.supabase.from("ingredient_links").select("ingredient_id, related_id, kind"),
     account.supabase
       .from("profiles")
       .select(
@@ -52,7 +67,7 @@ async function PantryScreen() {
       .maybeSingle(),
   ]);
 
-  if (catalogResult.error || itemsResult.error) {
+  if (catalogResult.error || itemsResult.error || linksResult.error) {
     return (
       <section className="kitchen-card space-y-3 p-5">
         <h1 className="text-2xl font-bold">Couldn’t open your pantry</h1>
@@ -75,6 +90,7 @@ async function PantryScreen() {
         key={account.user.id}
         catalog={(catalogResult.data ?? []) as Ingredient[]}
         items={(itemsResult.data ?? []) as PantryItem[]}
+        links={(linksResult.data ?? []) as LinkRow[]}
         chef={readChef(profileResult.data)}
       />
     </div>

@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { IngredientTagChips } from "@/components/tags/tag-chips";
+import { resolveIngredientTags } from "@/lib/tags/resolve";
 import { saveRecipe } from "./actions";
 import { maxRows, type CatalogItem, type PersonalRecipe } from "./recipe";
 import styles from "./recipe.module.css";
@@ -52,6 +54,9 @@ function IngredientFields({
   inputRef: (element: HTMLSelectElement | null) => void;
 }) {
   const unit = useRef<HTMLSelectElement>(null);
+  const [selected, setSelected] = useState(initial?.ingredient_id ?? "");
+  const chosen = catalog.find(({ id }) => id === selected);
+  const tags = chosen ? resolveIngredientTags(chosen) : null;
   return (
     <div className={styles.measure}>
       <label>
@@ -63,6 +68,7 @@ function IngredientFields({
           defaultValue={initial?.ingredient_id ?? ""}
           onChange={(event) => {
             const item = catalog.find(({ id }) => id === event.target.value);
+            setSelected(event.target.value);
             if (unit.current && item) unit.current.value = item.default_unit;
           }}
         >
@@ -76,6 +82,7 @@ function IngredientFields({
           ))}
         </select>
       </label>
+      {tags ? <IngredientTagChips tags={tags} compact /> : null}
       <label>
         Amount
         <input

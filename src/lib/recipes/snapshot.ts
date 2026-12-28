@@ -1,6 +1,7 @@
 import type { BrowserRecipe } from "@/components/recipes/recipe-browser";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
+import type { LinkRow } from "@/lib/tags/resolve";
 import {
   isRecipeId,
   toBrowserRecipe,
@@ -19,6 +20,7 @@ export {
 export type RecipeKitchen = {
   recipes: BrowserRecipe[];
   lots: ReturnType<typeof toPantryLots>;
+  names: Record<string, string>;
 };
 
 export type RecipeLoadFailure =
@@ -36,13 +38,21 @@ export type AuthorizedRecipeResult =
   | { status: "ok"; recipe: BrowserRecipe };
 
 const recipeSelect = `
-  id, title, source, source_url, attribution, image_url,
+  id, title, source, source_id, source_url, attribution, image_url,
+  cost_tier, effort, minutes, kitchen_tags,
+  flavor_sweet, flavor_savory, flavor_salty, flavor_sour, flavor_spicy, flavor_umami,
   recipe_ingredients (
     position, ingredient_id, quantity, unit,
-    ingredients ( name )
+    ingredients (
+      name, category, cost_tier, kitchen_tags,
+      flavor_sweet, flavor_savory, flavor_salty, flavor_sour, flavor_spicy, flavor_umami
+    )
   ),
   recipe_steps ( position, instruction, timer_seconds )
 `;
+
+const ingredientTagSelect =
+  "id, name, category, cost_tier, kitchen_tags, flavor_sweet, flavor_savory, flavor_salty, flavor_sour, flavor_spicy, flavor_umami";
 
 const loadError = "We couldn’t load your recipes. Try again.";
 
@@ -59,12 +69,22 @@ async function requireAccount(): Promise<
   };
 }
 
-async function catalogNames(
+async function catalogLookup(
   supabase: NonNullable<Awaited<ReturnType<typeof getAuthenticatedUser>>>["supabase"],
 ) {
-  const { data, error } = await supabase.from("ingredients").select("id, name");
+  const [{ data, error }, links] = await Promise.all([
+    supabase.from("ingredients").select(ingredientTagSelect),
+    supabase.from("ingredient_links").select("ingredient_id, related_id, kind"),
+  ]);
   if (error) throw error;
-  return new Map((data as CatalogName[] | null)?.map((row) => [row.id, row.name]));
+  if (links.error) throw links.error;
+  const rows = (data ?? []) as CatalogName[];
+  return {
+    names: new Map(rows.map((row) => [row.id, row.name])),
+    catalog: new Map(rows.map((row) => [row.id, row])),
+    links: (links.data ?? []) as LinkRow[],
+    nameRecord: Object.fromEntries(rows.map((row) => [row.id, row.name])),
+  };
 }
 
 /** Signed-in kitchen: visible recipes, catalog pantry lots. Custom lots omitted. */
@@ -74,13 +94,13 @@ export async function loadRecipeSnapshot(): Promise<RecipeSnapshotResult> {
 
   try {
     const { supabase } = auth.account;
-    const [recipes, pantry, names] = await Promise.all([
+    const [recipes, pantry, catalog] = await Promise.all([
       supabase.from("recipes").select(recipeSelect).order("title"),
       supabase
         .from("pantry_items")
         .select("ingredient_id, quantity, unit, expires_on")
         .not("ingredient_id", "is", null),
-      catalogNames(supabase),
+      catalogLookup(supabase),
     ]);
     if (recipes.error) throw recipes.error;
     if (pantry.error) throw pantry.error;
@@ -88,8 +108,14 @@ export async function loadRecipeSnapshot(): Promise<RecipeSnapshotResult> {
     return {
       status: "ok",
       kitchen: {
-        recipes: toBrowserRecipes((recipes.data ?? []) as RecipeRow[], names),
+        recipes: toBrowserRecipes(
+          (recipes.data ?? []) as RecipeRow[],
+          catalog.names,
+          catalog.catalog,
+          catalog.links,
+        ),
         lots: toPantryLots((pantry.data ?? []) as PantryRow[]),
+        names: catalog.nameRecord,
       },
     };
   } catch {
@@ -107,12 +133,19 @@ export async function loadAuthorizedRecipe(
 
   try {
     const { supabase } = auth.account;
-    const [{ data, error }, names] = await Promise.all([
+    const [{ data, error }, catalog] = await Promise.all([
       supabase.from("recipes").select(recipeSelect).eq("id", recipeId).maybeSingle(),
-      catalogNames(supabase),
+      catalogLookup(supabase),
     ]);
     if (error) throw error;
-    const recipe = data ? toBrowserRecipe(data as RecipeRow, names) : null;
+    const recipe = data
+      ? toBrowserRecipe(
+          data as RecipeRow,
+          catalog.names,
+          catalog.catalog,
+          catalog.links,
+        )
+      : null;
     return recipe ? { status: "ok", recipe } : { status: "not-found" };
   } catch {
     return { status: "error", message: loadError };

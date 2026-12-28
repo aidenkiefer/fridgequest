@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { IngredientTagChips, PairingChips } from "@/components/tags/tag-chips";
+import { resolveIngredientTags } from "@/lib/tags/resolve";
 import { categories, units, type PantryItem, type PantryProps } from "./inventory";
 import { IngredientIcon } from "./pixel-art";
 import styles from "./pantry.module.css";
@@ -8,12 +10,23 @@ type EditorProps = Omit<PantryProps, "items" | "temporary"> & {
   onDismiss: (message?: string) => void;
 };
 
-export function ItemEditor({ catalog, item, onAdd, onEdit, onRemove, onDismiss }: EditorProps) {
+export function ItemEditor({
+  catalog,
+  item,
+  links = [],
+  onAdd,
+  onEdit,
+  onRemove,
+  onDismiss,
+}: EditorProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const backButton = useRef<HTMLButtonElement>(null);
   const [custom, setCustom] = useState(item ? !item.ingredient_id : !catalog.length);
   const [ingredientId, setIngredientId] = useState(item?.ingredient_id ?? "");
   const ingredient = catalog.find((entry) => entry.id === ingredientId);
+  const ingredientTags =
+    !custom && ingredient ? resolveIngredientTags(ingredient, links) : null;
+  const catalogNames = new Map(catalog.map((entry) => [entry.id, entry.name]));
   const [unit, setUnit] = useState(item?.unit ?? "count");
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -159,6 +172,16 @@ export function ItemEditor({ catalog, item, onAdd, onEdit, onRemove, onDismiss }
               </select>
             </label>
           </div>
+          {ingredientTags ? (
+            <div className="grid gap-2">
+              <IngredientTagChips tags={ingredientTags} />
+              <PairingChips
+                pairs={ingredientTags.pairs}
+                swaps={ingredientTags.swaps}
+                names={catalogNames}
+              />
+            </div>
+          ) : null}
           <label hidden={!custom}>
             Category
             <select name="category" defaultValue={item?.custom_category ?? "other"}>

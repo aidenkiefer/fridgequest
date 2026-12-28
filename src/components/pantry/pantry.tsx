@@ -9,6 +9,8 @@ import {
   type PantryItem,
   type PantryProps,
 } from "./inventory";
+import { IngredientTagChips } from "@/components/tags/tag-chips";
+import { resolveIngredientTags } from "@/lib/tags/resolve";
 import { ChefNudge } from "./chef-nudge";
 import { ItemEditor } from "./item-editor";
 import { EmptyShelf, IngredientIcon } from "./pixel-art";
@@ -65,7 +67,12 @@ export function Pantry({
   const [editing, setEditing] = useState<PantryItem | "new" | null>(null);
   const [message, setMessage] = useState("");
   const addButton = useRef<HTMLButtonElement>(null);
-  const visible = visibleItems({ items, catalog: actions.catalog }, today, filter, sort);
+  const visible = visibleItems(
+    { items, catalog: actions.catalog, links: actions.links },
+    today,
+    filter,
+    sort,
+  );
 
   function open(item: PantryItem | "new") {
     setMessage("");
@@ -148,7 +155,11 @@ export function Pantry({
           </p>
           {visible.length ? (
             <ul className={styles.grid}>
-              {visible.map(({ item, name, icon, status }) => (
+              {visible.map(({ item, name, icon, status, ingredient, links }) => {
+                const tags = ingredient
+                  ? resolveIngredientTags(ingredient, links)
+                  : null;
+                return (
                 <li key={item.id}>
                   <button className={styles.slot} onClick={() => open(item)}>
                     <IngredientIcon id={icon} />
@@ -159,6 +170,7 @@ export function Pantry({
                     <span>
                       {item.quantity} {item.unit}
                     </span>
+                    {tags ? <IngredientTagChips tags={tags} compact /> : null}
                     {status && <Freshness status={status} />}
                     {item.expires_on && (
                       <time dateTime={item.expires_on}>
@@ -167,7 +179,8 @@ export function Pantry({
                     )}
                   </button>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           ) : (
             <div className={styles.empty}>
