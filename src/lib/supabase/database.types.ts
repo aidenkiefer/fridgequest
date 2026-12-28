@@ -3,6 +3,31 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      cosmetics: {
+        Row: {
+          id: string;
+          name: string;
+          price: number;
+          slot: string;
+          starter: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          id: string;
+          name: string;
+          price: number;
+          slot: string;
+          starter?: boolean;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          price?: number;
+          slot?: string;
+          starter?: boolean;
+        };
+        Relationships: [];
+      };
       ingredients: {
         Row: {
           category: Database["public"]["Enums"]["ingredient_category"];
@@ -64,6 +89,33 @@ export type Database = {
           },
         ];
       };
+      owned_cosmetics: {
+        Row: {
+          acquired_at: string;
+          cosmetic_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          acquired_at?: string;
+          cosmetic_id: string;
+          user_id?: string;
+        };
+        Update: {
+          acquired_at?: string;
+          cosmetic_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "owned_cosmetics_cosmetic_id_fkey";
+            columns: ["cosmetic_id"];
+            isOneToOne: false;
+            referencedRelation: "cosmetics";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       pantry_items: {
         Row: {
           custom_category: Database["public"]["Enums"]["ingredient_category"] | null;
@@ -119,6 +171,7 @@ export type Database = {
           hairstyle: string;
           hat: string;
           id: string;
+          kitchen_background: string;
           name_color: string;
           onboarded_at: string | null;
           personality: string;
@@ -135,6 +188,7 @@ export type Database = {
           hairstyle?: string;
           hat?: string;
           id?: string;
+          kitchen_background?: string;
           name_color?: string;
           onboarded_at?: string | null;
           personality?: string;
@@ -150,6 +204,7 @@ export type Database = {
           hairstyle?: string;
           hat?: string;
           id?: string;
+          kitchen_background?: string;
           name_color?: string;
           onboarded_at?: string | null;
           personality?: string;
@@ -176,6 +231,40 @@ export type Database = {
           auth?: string;
           endpoint?: string;
           p256dh?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      quest_progress: {
+        Row: {
+          completed_at: string | null;
+          period_key: string;
+          progress: number;
+          quest_id: string;
+          reward: number;
+          rewarded_at: string | null;
+          target: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_at?: string | null;
+          period_key: string;
+          progress?: number;
+          quest_id: string;
+          reward: number;
+          rewarded_at?: string | null;
+          target: number;
+          user_id?: string;
+        };
+        Update: {
+          completed_at?: string | null;
+          period_key?: string;
+          progress?: number;
+          quest_id?: string;
+          reward?: number;
+          rewarded_at?: string | null;
+          target?: number;
           user_id?: string;
         };
         Relationships: [];
@@ -287,11 +376,28 @@ export type Database = {
         };
         Relationships: [];
       };
+      wallets: {
+        Row: {
+          crumbs: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          crumbs?: number;
+          user_id?: string;
+        };
+        Update: {
+          crumbs?: number;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      buy_cosmetic: { Args: { p_cosmetic_id: string }; Returns: Json };
       complete_meal: {
         Args: {
           p_photo_path?: string;
@@ -301,6 +407,11 @@ export type Database = {
         };
         Returns: string;
       };
+      equip_cosmetics: {
+        Args: { p_apron: string; p_background: string; p_hat: string };
+        Returns: Json;
+      };
+      quest_board: { Args: { p_time_zone?: string }; Returns: Json };
       save_personal_recipe: {
         Args: { p_ingredients: Json; p_recipe_id?: string; p_steps: Json; p_title: string };
         Returns: string;

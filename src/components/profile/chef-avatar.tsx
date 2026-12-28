@@ -5,10 +5,9 @@ import {
   skins,
   type Chef,
 } from "@/lib/profile/chef";
+import { cosmetics } from "@/lib/quests/catalog";
 
 const ink = "#442336";
-const apronCloth = "#fffdf5";
-const apronHem = "#e4d3b0";
 const sclera = "#fff9e6";
 
 function Eyes({
@@ -204,7 +203,13 @@ export function ChefAvatar({
   const { face, shade, hand, blush } = skins[skin];
   const { hair, shine } = hairColors[hairColor];
   const worried = mood === "sweat";
-  const label = `Chef: ${options.skin[skin]} skin, ${options.hairColor[hairColor]} ${options.hairstyle[hairstyle]} hair, ${options.eyeColor[eyeColor]} eyes, white apron, white chef hat, ${worried ? "sweating" : options.expression[expression]}`;
+  const apron = cosmetics[chef.apron];
+  const hat = cosmetics[chef.hat];
+  const apronCloth = apron.slot === "apron" ? apron.cloth : "#fffdf5";
+  const apronHem = apron.slot === "apron" ? apron.hem : "#e4d3b0";
+  const hatCloth = hat.slot === "hat" ? hat.cloth : "#fefcf1";
+  const hatBand = hat.slot === "hat" ? hat.band : "#efe4c8";
+  const label = `Chef: ${options.skin[skin]} skin, ${options.hairColor[hairColor]} ${options.hairstyle[hairstyle]} hair, ${options.eyeColor[eyeColor]} eyes, ${apron.name}, ${hat.name}, ${worried ? "sweating" : options.expression[expression]}`;
 
   return (
     <svg
@@ -236,12 +241,28 @@ export function ChefAvatar({
       ) : null}
       <Hair hairstyle={hairstyle} hair={hair} shine={shine} />
 
-      <path d="M7 5h2V3h6V2h2V1h6v1h2v1h6v2h2v5h-2v2h-3v2H12v-2H9v-2H7z" />
-      <path
-        fill="#fefcf1"
-        d="M9 6h2V5h5V4h2V3h4v1h2v1h5v1h2v3h-2v1h-3v2H14v-2h-3V9H9z"
-      />
-      <path fill="#efe4c8" d="M14 10h12v2H14z" />
+      {chef.hat === "bandana" ? (
+        <>
+          <path d="M8 12h24v3H8zm22 2h4v6h-2v2h-3v-3h1z" />
+          <path fill={hatCloth} d="M9 13h22v2H9zm21 2h3v4h-2v1h-1z" />
+          <path fill={hatBand} d="M10 14h20v1H10z" />
+        </>
+      ) : chef.hat === "baker" ? (
+        <>
+          <path d="M10 8h20v2h2v5h-2v2H10v-2H8v-5h2z" />
+          <path fill={hatCloth} d="M11 9h18v2h1v3h-1v1H11v-1h-1v-3h1z" />
+          <path fill={hatBand} d="M12 13h16v2H12z" />
+        </>
+      ) : (
+        <>
+          <path d="M7 5h2V3h6V2h2V1h6v1h2v1h6v2h2v5h-2v2h-3v2H12v-2H9v-2H7z" />
+          <path
+            fill={hatCloth}
+            d="M9 6h2V5h5V4h2V3h4v1h2v1h5v1h2v3h-2v1h-3v2H14v-2h-3V9H9z"
+          />
+          <path fill={hatBand} d="M14 10h12v2H14z" />
+        </>
+      )}
     </svg>
   );
 }

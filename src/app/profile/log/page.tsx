@@ -65,7 +65,9 @@ async function MealHistory() {
   const [profileResult, mealsResult, insights] = await Promise.all([
     account.supabase
       .from("profiles")
-      .select("display_name, hairstyle, apron, hat, expression")
+      .select(
+        "display_name, presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality, apron, hat, kitchen_background",
+      )
       .eq("id", account.user.id)
       .maybeSingle(),
     account.supabase

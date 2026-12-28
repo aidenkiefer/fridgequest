@@ -1,3 +1,9 @@
+import {
+  mapCosmetic,
+  starterLook,
+  type CosmeticId,
+} from "../quests/catalog.ts";
+
 export const nameLimit = 12;
 
 export const presentations = ["woman", "androgynous", "man"] as const;
@@ -112,8 +118,7 @@ export const eyeColors = {
   tea: "#8a5a28",
 } as const;
 
-// MVP clothing stays locked. Later cosmetics can reopen these slots.
-export const lockedLook = { apron: "white", hat: "toque" } as const;
+export const lockedLook = starterLook;
 
 export type Chef = {
   presentation: Presentation;
@@ -124,6 +129,9 @@ export type Chef = {
   expression: keyof typeof options.expression;
   nameColor: NameColor;
   personality: Personality;
+  apron: CosmeticId;
+  hat: CosmeticId;
+  background: CosmeticId;
 };
 
 type ChefRow = {
@@ -135,6 +143,9 @@ type ChefRow = {
   eye_color?: string | null;
   name_color?: string | null;
   personality?: string | null;
+  apron?: string | null;
+  hat?: string | null;
+  kitchen_background?: string | null;
 };
 
 // Older saved keys, kept so an existing profile still loads a matching look.
@@ -272,7 +283,7 @@ export function tagName(name: string) {
 }
 
 // A new profile has no row. Older saved looks keep a matching hairstyle.
-// Missing or unknown appearance keys fall back independently. Clothing is ignored.
+// Missing or unknown appearance keys fall back independently. Unknown clothes fall back to the starter look.
 export function readChef(row: ChefRow | null): Chef {
   const hairstyle = mapHairstyle(row?.hairstyle) ?? "swoop";
   const presentation = isPresentation(row?.presentation)
@@ -291,6 +302,9 @@ export function readChef(row: ChefRow | null): Chef {
     expression: mapExpression(row?.expression, presentation),
     nameColor: mapNameColor(row?.name_color),
     personality: mapPersonality(row?.personality),
+    apron: mapCosmetic("apron", row?.apron),
+    hat: mapCosmetic("hat", row?.hat),
+    background: mapCosmetic("background", row?.kitchen_background),
   };
 }
 
@@ -330,6 +344,5 @@ export function parseProfile(form: FormData) {
     expression,
     name_color: nameColor,
     personality,
-    ...lockedLook,
   };
 }

@@ -31,7 +31,7 @@ async function CookingSession({
       ? await account.supabase
           .from("profiles")
           .select(
-            "presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality",
+            "presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality, apron, hat, kitchen_background",
           )
           .eq("id", account.user.id)
           .maybeSingle()

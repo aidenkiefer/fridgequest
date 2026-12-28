@@ -21,7 +21,7 @@ async function ProfileContent() {
     auth.supabase
       .from("profiles")
       .select(
-        "display_name, presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality",
+        "display_name, presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality, apron, hat, kitchen_background",
       )
       .eq("id", auth.user.id)
       .maybeSingle(),
@@ -54,6 +54,18 @@ async function ProfileContent() {
         <header className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h1 className="font-mono text-2xl font-bold">My chef</h1>
           <div className="flex items-center gap-4">
+            <Link
+              className="flex min-h-11 items-center font-semibold underline underline-offset-4"
+              href="/quests"
+            >
+              Quests
+            </Link>
+            <Link
+              className="flex min-h-11 items-center font-semibold underline underline-offset-4"
+              href="/shop"
+            >
+              Shop
+            </Link>
             <Link
               className="flex min-h-11 items-center font-semibold underline underline-offset-4"
               href="/profile/log"
