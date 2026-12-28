@@ -1,8 +1,8 @@
 # Cosmetic currency and weekly shop
 
-Planning note for a later FridgeQuest loop. This file documents the intended economy. It does not add quests, streaks, a wallet, or a shop to the app.
+FridgeQuest quests pay a cosmetic currency named **crumbs**. Daily and weekly cooking quests award crumbs. A weekly shop spends crumbs on extra aprons, chef hats, and kitchen backgrounds. Streaks can credit the same wallet later.
 
-Confirmed stage timing stays in `docs/feature-stages.md`. MVP gamification is still the chef avatar plus a meal-complete celebration. Quests, streaks, and cosmetics wait until later.
+Confirmed stage timing stays in `docs/feature-stages.md`. MVP gamification is still the chef avatar plus a meal-complete celebration. Quests and the shop land in v1.
 
 ## MVP look
 
@@ -10,7 +10,7 @@ Avatar creation focuses on physical appearance: a three-stop presentation slider
 
 Each presentation stop offers three hairstyles and three expressions. The chef name is capped at 12 characters and shown on a name tag under the preview. Below the preview, five color squares set the name color, and a Personality toggle chooses Bold or Fancy lettering.
 
-Saved profiles keep a matching hairstyle and expression. Older color keys map onto the food-named set. Older profiles without a name color or personality load as red and Bold. A name longer than 12 characters still loads; the name tag shows the first 12 characters, and saving asks the cook to shorten it. Clothing always renders as the locked white apron and white chef’s hat.
+Saved profiles keep a matching hairstyle and expression. Older color keys map onto the food-named set. Older profiles without a name color or personality load as red and Bold. A name longer than 12 characters still loads; the name tag shows the first 12 characters, and saving asks the cook to shorten it. New chefs start in the white apron, white chef’s hat, and cream kitchen. Owned shop cosmetics can replace those pieces.
 
 A handheld spatula is an idea for a future avatar creation pass. It is not part of the current chef look.
 
@@ -18,10 +18,12 @@ A handheld spatula is an idea for a future avatar creation pass. It is not part 
 
 When quests and streaks land, they award a cosmetic currency.
 
-- Daily and weekly quests pay currency when completed.
-- Daily and weekly cooking streaks also pay currency.
+- Daily and weekly quests pay crumbs when completed.
+- Daily and weekly cooking streaks also pay crumbs.
 - The currency is for cosmetics. It does not buy pantry items, recipes, or cooking advantages.
-- Earn rates, the currency name, and streak grace rules stay open until that stage is built.
+- Current earn rates: cook a meal today, 8 crumbs; cook a meal under 20 minutes, 10 crumbs; rescue 2 expiring items this week, 20 crumbs; cook 3 meals this week, 16 crumbs. Shop prices are 12 crumbs for an apron or hat and 16 crumbs for a kitchen background.
+- A meal counts as under 20 minutes when its step timers add up to 20 minutes or less. Rescuing an expiring item means cooking with a lot that expires today or within three days.
+- Streak grace rules stay with the streak counter.
 
 Quests stay low-pressure, matching the brief. Streaks stay a personal cooking counter, not a punishment loop.
 
@@ -35,4 +37,4 @@ The same later stage adds a shop that spends the currency on avatar cosmetics.
 - A purchased cosmetic stays owned after the weekly rotation changes.
 - Kitchen backgrounds named in the brief can join the shop later if they still fit the avatar loop.
 
-Until that stage ships, the profile editor does not show a wallet, quest list, streak counter, or shop.
+The profile editor still saves physical appearance. Quests live at `/quests`, and the weekly shop lives at `/shop`. Starter clothes remain the free white apron, white chef hat, and cream kitchen. Purchased cosmetics stay owned after the weekly rotation changes.

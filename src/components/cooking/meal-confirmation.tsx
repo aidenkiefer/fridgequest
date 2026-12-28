@@ -1,6 +1,10 @@
 import { useRef, useState } from "react";
+import Link from "next/link";
+import { loadBoard } from "@/app/quests/actions";
 import type { BrowserRecipe } from "@/components/recipes/recipe-browser";
 import type { Chef } from "@/lib/profile/chef";
+import { kitchenTimeZone, type QuestBoard } from "@/lib/quests/board";
+import { currencyName } from "@/lib/quests/catalog";
 import { MealCelebration } from "./meal-celebration";
 import { MealPhoto } from "./meal-photo";
 import { button } from "./styles";
@@ -26,6 +30,7 @@ export function MealConfirmation({
   const request = useRef<Parameters<CompleteMeal>[0] | null>(null);
   const [mealId, setMealId] = useState<string | null>(null);
   const [celebrating, setCelebrating] = useState(false);
+  const [quests, setQuests] = useState<QuestBoard | null>(null);
   const [status, setStatus] = useState<
     "idle" | "saving" | "saved" | "insufficient_pantry" | "error"
   >("idle");
@@ -46,6 +51,7 @@ export function MealConfirmation({
       setMealId(result.mealId);
       setCelebrating(true);
       setStatus("saved");
+      setQuests(await loadBoard(kitchenTimeZone()));
     } catch {
       setStatus("error");
     }
@@ -62,7 +68,33 @@ export function MealConfirmation({
         />
       );
     }
-    return <MealPhoto mealId={mealId} title={recipe.title} />;
+    const finished = quests?.quests.filter((quest) => quest.complete) ?? [];
+    return (
+      <div className="space-y-4">
+        {finished.length > 0 && (
+          <section className="space-y-2 rounded-2xl border-[3px] border-border bg-[#ffe9a0] p-4">
+            <p className="font-bold">Quest complete</p>
+            <ul className="list-inside list-disc">
+              {finished.map((quest) => (
+                <li key={quest.id}>
+                  {quest.title} · +{quest.reward} {currencyName}
+                </li>
+              ))}
+            </ul>
+            <p>
+              {quests?.crumbs} {currencyName} ready for the shop.
+            </p>
+            <Link
+              href="/shop"
+              className={`${button} w-full bg-[#ffbf69]`}
+            >
+              Unlock a cosmetic
+            </Link>
+          </section>
+        )}
+        <MealPhoto mealId={mealId} title={recipe.title} />
+      </div>
+    );
   }
   return (
     <section className="space-y-3 border-t-2 border-dashed border-border pt-4">
