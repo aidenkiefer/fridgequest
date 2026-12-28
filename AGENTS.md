@@ -1,0 +1,91 @@
+# FridgeQuest
+
+Guidance for agents working in this repo. Read the docs below before changing product behavior.
+
+## Product in brief
+
+FridgeQuest is a mobile-first web app that makes cooking at home feel like a cozy late-2000s handheld game. One person tracks what is in the kitchen, finds a meal they can actually make, cooks it, and logs it. The longer product vision includes friends hyping homemade meals. That social loop is later.
+
+GitHub description: turn your kitchen into a cozy quest. Track expiring ingredients, discover recipes, and cook at home.
+
+## Confirmed stack and services
+
+- **App:** React and Next.js, with TypeScript. App Router. Mobile-first, same screens wider on desktop.
+- **Accounts, database, photos:** Supabase (auth, Postgres, meal photo storage).
+- **Hosting:** Vercel.
+- **Push:** standard web push from the Next.js app. Later than tonight’s scaffold.
+- **Starter recipes:** TheMealDB, imported through the official API, curated, stored in our database, and credited. Later than tonight’s scaffold.
+- **Env template:** `.env.example`. Copy to `.env.local`. Do not commit secrets.
+
+Angular and Spring Boot are not this project.
+
+## MVP scope
+
+MVP is the **solo cooking loop** only:
+
+- Real sign-in before pantry data is saved
+- Chef avatar and staple kitchen setup
+- Visual pantry with quantities, expiration, and sorting
+- Starter recipes plus personal recipes
+- Cook-now suggestions only when the pantry has enough, favoring expiring food
+- Cooking mode with timers and checkmarks
+- Personal cooking log with a photo or pixel dish placeholder
+- Avatar cheer and meal-complete celebration
+- Push permission request
+- Online-only, phone and wider desktop
+
+Done when a new user can sign in, set up a chef and staples, manage the pantry, cook a recipe they have ingredients for, and save the meal to their own log.
+
+## Out of scope tonight
+
+The current checkout is an MVP **scaffold**: placeholder routes and a shell. Do not implement the full MVP unless a later assignment says so.
+
+Held for later, and out of tonight’s work:
+
+- Friends feed, likes, comments, recipe cloning from other people
+- Quests, grocery lists, streaks, Takeout Saved
+- LLM chef
+- Native app stores
+- Offline pantry or recipe use
+- Original launch art (licensed placeholders are fine while building)
+
+Do not invent ministry-style product facts, recipe records, or account data. Do not scrape recipe sites.
+
+## Docs
+
+| File | What it is |
+| --- | --- |
+| `docs/decisions.md` | Confirmed product calls |
+| `docs/feature-stages.md` | MVP / v1 / v2 / v3 feature placement |
+| `docs/design-guide.md` | Aesthetic and UI guidance |
+| `docs/project-context.md` | Durable product context from the brief |
+| `docs/recipe-api-options.md` | Why TheMealDB is the starter recipe source |
+
+If a later planning file is missing here, do not guess its contents.
+
+## File-lane rules
+
+Edit only the lane you were assigned. If you need a file outside your lane, stop and ask.
+
+| Lane | Files |
+| --- | --- |
+| Shared shell | `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/globals.css`, `src/app/favicon.ico`, `src/components/app-shell.tsx`, `src/components/bottom-nav.tsx`, `src/components/placeholder-page.tsx` |
+| Pantry | `src/app/pantry/**`, plus new pantry-only files under `src/components/pantry/**` or `src/lib/pantry/**` |
+| Recipes | `src/app/recipes/**`, plus new recipe-only files under `src/components/recipes/**` or `src/lib/recipes/**` |
+| Cooking | `src/app/cooking/**`, plus new cooking-only files under `src/components/cooking/**` or `src/lib/cooking/**` |
+| Profile | `src/app/profile/**`, plus new profile-only files under `src/components/profile/**` or `src/lib/profile/**` |
+| Data and auth | `src/lib/supabase/**`, `src/app/api/**`, `.env.example` |
+| Docs | `docs/**`, `AGENTS.md`, `README.md` |
+| Tooling | `package.json`, `package-lock.json`, `next.config.ts`, `tsconfig.json`, `eslint.config.mjs`, `.gitignore` |
+
+Rules:
+
+- One agent owns a lane at a time. Do not edit another lane’s files to “just wire it up.”
+- Shared shell, data/auth, and tooling are exclusive. Do not change them from a feature lane.
+- Put new feature UI in that feature’s folder. Do not add pantry widgets to `src/components/app-shell.tsx`.
+- Do not commit or push unless the assignment says to.
+- Do not change app code during a docs-only assignment.
+
+## Next.js
+
+This app uses a current Next.js version. Read the relevant guide in `node_modules/next/dist/docs/` before writing app code. Heed deprecation notices.
