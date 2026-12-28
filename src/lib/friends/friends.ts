@@ -35,6 +35,7 @@ export type FeedMealRow = {
   photo_path: unknown;
   cooked_at: unknown;
   posted_at: unknown;
+  recipe_id?: unknown;
 };
 
 export type FeedMeal = {
@@ -44,6 +45,7 @@ export type FeedMeal = {
   photoPath: string | null;
   cookedAt: string;
   postedAt: string;
+  recipeId: string | null;
 };
 
 export function normalizeFriendCode(value: unknown): string | null {
@@ -95,6 +97,12 @@ export function toFeedMeal(row: FeedMealRow): FeedMeal | null {
     photo = row.photo_path;
   }
 
+  let recipeId: string | null = null;
+  if (row.recipe_id != null) {
+    if (!isUuid(row.recipe_id)) return null;
+    recipeId = row.recipe_id;
+  }
+
   return {
     id: row.id,
     cookId: row.user_id,
@@ -102,6 +110,7 @@ export function toFeedMeal(row: FeedMealRow): FeedMeal | null {
     photoPath: photo,
     cookedAt: row.cooked_at,
     postedAt: row.posted_at,
+    recipeId,
   };
 }
 

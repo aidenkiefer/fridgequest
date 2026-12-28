@@ -1,0 +1,145 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import Link from "next/link";
+import { Pixelify_Sans } from "next/font/google";
+import { KitchenLoader } from "@/components/kitchen-loader";
+import { splitOwnedAndNeeded } from "@/lib/recipes/matching";
+import { kitchenLocalDate } from "@/lib/recipes/snapshot-map";
+import type { PantryLot } from "@/lib/recipes/matching";
+import type { BrowserRecipe } from "./recipe-browser";
+import { CloneRecipeButton } from "./clone-recipe-button";
+import { ShareRecipeButton } from "./share-recipe-button";
+import { RecipePot } from "./recipe-art";
+
+const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
+const panel =
+  "rounded-2xl border-[3px] border-border bg-card shadow-[0_4px_var(--border)]";
+const button = `${pixel.className} flex min-h-12 items-center justify-center gap-2 rounded-xl border-[3px] border-border px-3 text-lg shadow-[0_3px_var(--border)] active:translate-y-[3px] active:shadow-none`;
+
+function subscribeToLocalDate() {
+  return () => {};
+}
+
+function emptyLocalDate() {
+  return "";
+}
+
+export function RecipePantryView({
+  recipe,
+  lots,
+  ownerName,
+  mine,
+  shared,
+  canClone,
+}: {
+  recipe: BrowserRecipe;
+  lots: readonly PantryLot[];
+  ownerName: string | null;
+  mine: boolean;
+  shared: boolean;
+  canClone: boolean;
+}) {
+  const today = useSyncExternalStore(
+    subscribeToLocalDate,
+    kitchenLocalDate,
+    emptyLocalDate,
+  );
+  if (!today) return <KitchenLoader label="Checking today’s kitchen date…" />;
+
+  const { owned, needed } = splitOwnedAndNeeded(recipe.ingredients, lots, today);
+  const canCook = needed.length === 0 && recipe.ingredients.length > 0;
+
+  return (
+    <article className="mx-auto grid w-full max-w-3xl gap-4 pb-2">
+      <header className={`${panel} bg-[#ffe9a0] p-4 sm:p-5`}>
+        <div className="flex items-center gap-3">
+          <RecipePot />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-muted">
+              {mine ? "Your recipe" : ownerName ? `${ownerName}’s recipe` : "Recipe"}
+            </p>
+            <h1 className={`${pixel.className} text-4xl leading-none sm:text-5xl`}>
+              {recipe.title}
+            </h1>
+          </div>
+        </div>
+      </header>
+
+      <section className={`${panel} grid gap-3 p-4`}>
+        <h2 className={`${pixel.className} text-2xl`}>Owned</h2>
+        {owned.length === 0 ? (
+          <p className="font-semibold text-muted">None yet</p>
+        ) : (
+          <ul className="grid gap-2">
+            {owned.map((line) => (
+              <li
+                key={`${line.unit}:${line.ingredientId}`}
+                className="flex justify-between gap-4 rounded-lg bg-[#d9f6e6] px-3 py-2"
+              >
+                <span>{line.name}</span>
+                <strong>
+                  {line.quantity} {line.unit}
+                </strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className={`${panel} grid gap-3 p-4`}>
+        <h2 className={`${pixel.className} text-2xl`}>Needed</h2>
+        {needed.length === 0 ? (
+          <p className="font-semibold text-muted">Nothing missing</p>
+        ) : (
+          <ul className="grid gap-2">
+            {needed.map((line) => (
+              <li
+                key={`${line.unit}:${line.ingredientId}`}
+                className="flex justify-between gap-4 rounded-lg bg-[#ffe2bb] px-3 py-2"
+              >
+                <span>{line.name}</span>
+                <strong>
+                  {line.missing} {line.unit}
+                </strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className={`${panel} grid gap-3 p-4`}>
+        <h2 className={`${pixel.className} text-2xl`}>Steps</h2>
+        <ol className="grid list-decimal gap-2 pl-6 marker:font-bold">
+          {recipe.steps.map((step, index) => (
+            <li key={index}>{step.instruction}</li>
+          ))}
+        </ol>
+      </section>
+
+      {canClone && <CloneRecipeButton recipeId={recipe.id} />}
+      {mine && recipe.source === "personal" && (
+        <ShareRecipeButton recipeId={recipe.id} shared={shared} />
+      )}
+      {mine && (
+        <Link className={`${button} bg-[#ffd476]`} href={`/recipes/new?edit=${recipe.id}`}>
+          Edit recipe
+        </Link>
+      )}
+      {mine && canCook && (
+        <Link
+          className={`${button} bg-[#abebc8]`}
+          href={{ pathname: "/cooking", query: { recipe: recipe.id } }}
+        >
+          Start cooking
+        </Link>
+      )}
+      <Link
+        href={mine || recipe.source !== "personal" ? "/recipes" : "/friends"}
+        className={`${button} bg-card`}
+      >
+        {mine || recipe.source !== "personal" ? "Back to recipes" : "Back to friends"}
+      </Link>
+    </article>
+  );
+}

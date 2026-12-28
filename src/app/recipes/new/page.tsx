@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { isRecipeId } from "@/lib/recipes/snapshot-map";
 import { KitchenLoader } from "@/components/kitchen-loader";
+import { ShareRecipeButton } from "@/components/recipes/share-recipe-button";
 import { RecipeForm } from "./recipe-form";
 import styles from "./recipe.module.css";
 
@@ -30,7 +31,7 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
   if (showLibrary) {
     const { data: recipes, error } = await supabase
       .from("recipes")
-      .select("id, title")
+      .select("id, title, shared_at")
       .eq("user_id", user.id)
       .eq("source", "personal")
       .order("title");
@@ -43,12 +44,16 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
           <p>Your recipe book is empty.</p>
         ) : (
           <ul className={styles.list}>
-            {recipes.map(({ id, title }) => (
+            {recipes.map(({ id, title, shared_at }) => (
               <li key={id}>
-                <Link href={`/recipes/new?edit=${id}`}>
+                <Link href={`/recipes/${id}`}>
                   <span>{title}</span>
+                  <span className="underline">Open</span>
+                </Link>
+                <Link href={`/recipes/new?edit=${id}`}>
                   <span className="underline">Edit</span>
                 </Link>
+                <ShareRecipeButton recipeId={id} shared={Boolean(shared_at)} />
                 {saved === id && (
                   <p role="status" className={styles.saved}>
                     Recipe saved

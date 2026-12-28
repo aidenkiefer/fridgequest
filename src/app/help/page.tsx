@@ -51,7 +51,7 @@ const guides: Record<string, { tone: string; guide: string }> = {
   },
   Recipes: {
     tone: "recipes",
-    guide: "Browse starter and personal recipes. Cook now lists meals your pantry can already make.",
+    guide: "Browse starter and personal recipes. Cook now lists meals your pantry can already make. Share a personal recipe so friends can clone it.",
   },
   Cooking: {
     tone: "cooking",
@@ -59,7 +59,7 @@ const guides: Record<string, { tone: string; guide: string }> = {
   },
   Friends: {
     tone: "friends",
-    guide: "Add friends with a code, then see meals they post.",
+    guide: "Add friends with a code, see meals they post, and clone a shared recipe.",
   },
   Profile: {
     tone: "profile",

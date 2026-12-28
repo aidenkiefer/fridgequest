@@ -287,8 +287,10 @@ export type Database = {
       recipes: {
         Row: {
           attribution: string | null;
+          cloned_from: string | null;
           id: string;
           image_url: string | null;
+          shared_at: string | null;
           source: Database["public"]["Enums"]["recipe_source"];
           source_id: string | null;
           source_url: string | null;
@@ -298,8 +300,10 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           attribution?: string | null;
+          cloned_from?: string | null;
           id?: string;
           image_url?: string | null;
+          shared_at?: string | null;
           source?: Database["public"]["Enums"]["recipe_source"];
           source_id?: string | null;
           source_url?: string | null;
@@ -308,15 +312,25 @@ export type Database = {
         };
         Update: {
           attribution?: string | null;
+          cloned_from?: string | null;
           id?: string;
           image_url?: string | null;
+          shared_at?: string | null;
           source?: Database["public"]["Enums"]["recipe_source"];
           source_id?: string | null;
           source_url?: string | null;
           title?: string;
           user_id?: string | null;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "recipes_cloned_from_fkey";
+            columns: ["cloned_from"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+        ];
       };
     };
     Views: {
@@ -324,6 +338,7 @@ export type Database = {
     };
     Functions: {
       accept_friend: { Args: { p_friendship_id: string }; Returns: undefined };
+      clone_recipe: { Args: { p_recipe_id: string }; Returns: string };
       complete_meal: {
         Args: {
           p_photo_path?: string;

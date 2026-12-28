@@ -33,7 +33,15 @@ test("keep a posted meal and drop private or incomplete rows", () => {
     photoPath: null,
     cookedAt: meal.cooked_at,
     postedAt: meal.posted_at,
+    recipeId: null,
   });
+  assert.equal(
+    toFeedMeal({
+      ...meal,
+      recipe_id: "c0000000-0000-4000-8000-000000000003",
+    })?.recipeId,
+    "c0000000-0000-4000-8000-000000000003",
+  );
   assert.equal(toFeedMeal({ ...meal, posted_at: null }), null);
   assert.equal(toFeedMeal({ ...meal, title: "   " }), null);
   assert.equal(
