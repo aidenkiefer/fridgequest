@@ -2,6 +2,7 @@ import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { SavedPantry } from "@/components/pantry/saved-pantry";
+import { PantrySignInNotice } from "@/components/pantry/sign-in-notice";
 import type { Ingredient, PantryItem } from "@/components/pantry/inventory";
 import { KitchenLoader } from "@/components/kitchen-loader";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -33,21 +34,15 @@ async function PantryScreen() {
   const account = await getAuthenticatedUser();
   if (!account) {
     return (
-      <section className="kitchen-card space-y-3 p-5">
-        <h1 className="text-2xl font-bold">Sign in to save your pantry</h1>
-        <p>Pantry items stay with your account. Sign in before adding what you have.</p>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/login" className="kitchen-button">
-            Sign in
-          </Link>
-          <Link
-            href="/pantry/setup"
-            className="inline-flex min-h-12 items-center font-bold underline underline-offset-4"
-          >
-            Kitchen setup
-          </Link>
-        </div>
-      </section>
+      <div className="grid gap-3">
+        <PantrySignInNotice />
+        <Link
+          href="/pantry/setup"
+          className="inline-flex min-h-12 items-center justify-center font-bold underline underline-offset-4"
+        >
+          Kitchen setup
+        </Link>
+      </div>
     );
   }
 

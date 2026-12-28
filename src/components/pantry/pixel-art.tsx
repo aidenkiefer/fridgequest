@@ -85,7 +85,7 @@ export function IngredientIcon({ id }: { id?: string }) {
   );
 }
 
-export function EmptyShelf() {
+export function EmptyShelf({ className }: { className?: string }) {
   return (
     <svg
       width="216"
@@ -94,6 +94,7 @@ export function EmptyShelf() {
       fill="var(--foreground)"
       shapeRendering="crispEdges"
       aria-hidden
+      className={className}
     >
       <path
         fill="#ffbc3b"
