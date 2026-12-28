@@ -3,6 +3,33 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      expiration_nudges: {
+        Row: {
+          nudged_on: string;
+          pantry_item_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          nudged_on: string;
+          pantry_item_id: string;
+          user_id?: string;
+        };
+        Update: {
+          nudged_on?: string;
+          pantry_item_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expiration_nudges_pantry_item_id_fkey";
+            columns: ["pantry_item_id"];
+            isOneToOne: false;
+            referencedRelation: "pantry_items";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       ingredients: {
         Row: {
           category: Database["public"]["Enums"]["ingredient_category"];
@@ -163,6 +190,7 @@ export type Database = {
           auth: string;
           endpoint: string;
           p256dh: string;
+          time_zone: string;
           user_id: string;
         };
         ComputedFields: never;
@@ -170,12 +198,14 @@ export type Database = {
           auth: string;
           endpoint: string;
           p256dh: string;
+          time_zone?: string;
           user_id?: string;
         };
         Update: {
           auth?: string;
           endpoint?: string;
           p256dh?: string;
+          time_zone?: string;
           user_id?: string;
         };
         Relationships: [];

@@ -1,23 +1,28 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   formatTime,
   remainingMs,
   toggleTimer,
   type StepTimer,
 } from "@/lib/cooking/timer";
+import { showKitchenNotification } from "@/lib/notifications/browser";
+import { timerDoneCopy } from "@/lib/notifications/copy";
 import { button } from "./styles";
 
 export function StepTimers({
   step,
   seconds,
   goTo,
+  recipeTitle,
 }: {
   step: number;
   seconds?: number | null;
   goTo: (index: number) => void;
+  recipeTitle?: string;
 }) {
   const [timers, setTimers] = useState(() => new Map<number, StepTimer>());
   const [now, setNow] = useState(0);
+  const notified = useRef(new Set<number>());
   const entries = Array.from(timers);
   const running = entries.some(
     ([, timer]) => "deadline" in timer && timer.deadline > now,
@@ -34,6 +39,15 @@ export function StepTimers({
       document.removeEventListener("visibilitychange", tick);
     };
   }, [running]);
+
+  useEffect(() => {
+    for (const [index, timer] of timers) {
+      if (remainingMs(timer, now) !== 0 || notified.current.has(index)) continue;
+      notified.current.add(index);
+      const copy = timerDoneCopy(index + 1, recipeTitle);
+      void showKitchenNotification({ ...copy, tag: `timer-${index}` });
+    }
+  }, [now, recipeTitle, timers]);
 
   const timer = timers.get(step);
   const left = timer ? remainingMs(timer, now) : 0;
@@ -65,6 +79,13 @@ export function StepTimers({
               onClick={() => {
                 const at = Date.now();
                 setNow(at);
+                if (
+                  typeof Notification !== "undefined" &&
+                  Notification.permission === "default"
+                ) {
+                  void Notification.requestPermission();
+                }
+                notified.current.delete(step);
                 const next = toggleTimer(left ? timer : undefined, seconds, at);
                 setTimers(new Map(timers).set(step, next));
               }}
