@@ -1,0 +1,145 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState } from "react";
+import type { CookingRecipe } from "@/lib/cooking/recipe";
+import { MealConfirmation, type CompleteMeal } from "./meal-confirmation";
+import { Pot } from "./pot";
+import { StepTimers } from "./step-timers";
+import { button, card, primaryLink } from "./styles";
+
+export function CookingGuide({
+  recipe,
+  completeMealAction,
+}: {
+  recipe: CookingRecipe;
+  completeMealAction?: CompleteMeal;
+}) {
+  const { steps } = recipe;
+  const [index, setIndex] = useState(0);
+  const [checked, setChecked] = useState(() => steps.map(() => false));
+  const heading = useRef<HTMLHeadingElement>(null);
+  const step = steps[index];
+  const done = checked.filter(Boolean).length;
+  const allChecked = done === steps.length;
+  const last = index === steps.length - 1;
+
+  function goTo(next: number) {
+    setIndex(next);
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: "nearest" });
+  }
+
+  return (
+    <section className="mx-auto w-full max-w-xl space-y-5 [overflow-wrap:anywhere]">
+      <header className="flex items-center gap-4">
+        <Pot />
+        <div className="min-w-0">
+          <p className="font-mono text-sm font-bold tracking-widest text-muted uppercase">
+            Cooking mode
+          </p>
+          <h1 className="text-2xl font-black sm:text-3xl">{recipe.title}</h1>
+        </div>
+      </header>
+
+      <article className={`${card} overflow-hidden`}>
+        <header className="space-y-2 border-b-[3px] border-border bg-[#ffe098] px-4 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <h2
+              className="scroll-mt-5 font-mono text-xl font-black outline-none"
+              ref={heading}
+              tabIndex={-1}
+              aria-live="polite"
+            >
+              Step {index + 1} of {steps.length}
+            </h2>
+            <span className="text-sm font-semibold" role="status">
+              {allChecked ? "All steps checked!" : `${done} checked`}
+            </span>
+          </div>
+          <div
+            className="h-3 overflow-hidden rounded-full border-2 border-border bg-card"
+            aria-hidden="true"
+          >
+            <div
+              className="h-full bg-[#4fb781]"
+              style={{ width: `${(done / steps.length) * 100}%` }}
+            />
+          </div>
+        </header>
+
+        <div className="flex flex-col gap-5 px-4 py-5 sm:p-6">
+          <p className="min-h-24 text-xl leading-relaxed whitespace-pre-line sm:text-2xl">
+            {step.instruction}
+          </p>
+          <StepTimers step={index} seconds={step.timerSeconds} goTo={goTo} />
+          <button
+            type="button"
+            aria-pressed={checked[index]}
+            aria-label={`Mark step ${index + 1} done`}
+            className={`${button} bg-card aria-pressed:bg-[#9be4be]`}
+            onClick={() =>
+              setChecked(
+                checked.map((value, i) => (i === index ? !value : value)),
+              )
+            }
+          >
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 12 12">
+              <path fill="var(--border)" d="M0 0h12v12H0z" />
+              <path fill="var(--card)" d="M1 1h10v10H1z" />
+              {checked[index] && (
+                <path
+                  fill="var(--border)"
+                  d="M2 5h2v2h2V5h2V3h2v3H8v2H6v2H4V8H2z"
+                />
+              )}
+            </svg>
+            {checked[index] ? "Step done" : "Mark step done"}
+          </button>
+          <div className="grid grid-cols-[2fr_3fr] gap-3 pb-1">
+            <button
+              type="button"
+              className={`${button} bg-card`}
+              disabled={index === 0}
+              onClick={() => goTo(index - 1)}
+            >
+              Back
+            </button>
+            {!last ? (
+              <button
+                type="button"
+                className={`${button} bg-[#ffbf69]`}
+                onClick={() => goTo(index + 1)}
+              >
+                Next step
+              </button>
+            ) : !allChecked && checked[index] ? (
+              <button
+                type="button"
+                className={`${button} bg-[#ffbf69]`}
+                onClick={() => goTo(checked.indexOf(false))}
+              >
+                Unchecked step
+              </button>
+            ) : (
+              <Link className={primaryLink} href="/recipes">
+                Recipes
+              </Link>
+            )}
+          </div>
+          {completeMealAction && (
+            <MealConfirmation
+              recipe={recipe}
+              complete={completeMealAction}
+              ready={allChecked}
+            />
+          )}
+        </div>
+      </article>
+      <footer className="space-y-2 text-center text-sm text-muted">
+        <p>Keep cooking mode open for timers and checkmarks.</p>
+        {recipe.attribution && <p>{recipe.attribution}</p>}
+      </footer>
+    </section>
+  );
+}
