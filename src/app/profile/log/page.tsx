@@ -1,12 +1,15 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { MealLog, MealLogNotice } from "@/components/profile/meal-log";
+import { tagsByMeal } from "@/lib/cooking/cook-along";
+import { loadAcceptedFriends, loadCookNames } from "@/lib/friends/load-friends";
 import { readChef } from "@/lib/profile/chef";
 import { cheerFor, loadMealCheers } from "@/lib/friends/load-cheers";
 import { loadKitchenInsights } from "@/lib/profile/kitchen";
 import {
-  ownedPhotoPaths,
+  mergeLoggedMeals,
   toLoggedMeals,
+  visibleLogPhotoPaths,
   type MealRow,
 } from "@/lib/profile/meals";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -63,23 +66,26 @@ async function MealHistory() {
     );
   }
 
-  const [profileResult, mealsResult, insights] = await Promise.all([
-    account.supabase
-      .from("profiles")
-      .select(
-        "display_name, presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality, apron, hat, kitchen_background",
-      )
-      .eq("id", account.user.id)
-      .maybeSingle(),
-    account.supabase
-      .from("meals")
-      .select("id, title, photo_path, cooked_at, posted_at")
-      .eq("user_id", account.user.id)
-      .order("cooked_at", { ascending: false }),
-    loadKitchenInsights(account.supabase, account.user.id),
-  ]);
+  const [profileResult, mealsResult, tagsResult, insights, friends] =
+    await Promise.all([
+      account.supabase
+        .from("profiles")
+        .select(
+          "display_name, presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality, apron, hat, kitchen_background",
+        )
+        .eq("id", account.user.id)
+        .maybeSingle(),
+      account.supabase
+        .from("meals")
+        .select("id, user_id, title, photo_path, cooked_at, posted_at")
+        .eq("user_id", account.user.id)
+        .order("cooked_at", { ascending: false }),
+      account.supabase.from("cook_alongs").select("meal_id, cook_id"),
+      loadKitchenInsights(account.supabase, account.user.id),
+      loadAcceptedFriends(account.supabase, account.user.id),
+    ]);
 
-  if (profileResult.error || mealsResult.error || !insights) {
+  if (profileResult.error || mealsResult.error || tagsResult.error || !insights) {
     return (
       <MealLogNotice
         title="Couldn’t open meal history"
@@ -90,10 +96,51 @@ async function MealHistory() {
     );
   }
 
-  const meals = toLoggedMeals((mealsResult.data ?? []) as MealRow[]);
+  const ownMeals = toLoggedMeals((mealsResult.data ?? []) as MealRow[]);
+  const tags = tagsByMeal(tagsResult.data ?? []);
+  const taggedMealIds = [
+    ...new Set(
+      (tagsResult.data ?? []).flatMap((row) =>
+        typeof row.meal_id === "string" && row.cook_id === account.user.id
+          ? [row.meal_id]
+          : [],
+      ),
+    ),
+  ];
+  const taggedResult = taggedMealIds.length
+    ? await account.supabase
+        .from("meals")
+        .select("id, user_id, title, photo_path, cooked_at, posted_at")
+        .in("id", taggedMealIds)
+    : { data: [] as MealRow[], error: null };
+
+  if (taggedResult.error) {
+    return (
+      <MealLogNotice
+        title="Couldn’t open meal history"
+        body="Please refresh and try again."
+        href="/profile/log"
+        action="Try again"
+      />
+    );
+  }
+
+  const meals = mergeLoggedMeals([
+    ownMeals,
+    toLoggedMeals((taggedResult.data ?? []) as MealRow[]),
+  ]);
+  const cookIds = [
+    ...new Set([
+      ...meals.flatMap((meal) =>
+        meal.ownerId && meal.ownerId !== account.user.id ? [meal.ownerId] : [],
+      ),
+      ...[...tags.values()].flat(),
+    ]),
+  ];
+  const names = await loadCookNames(account.supabase, cookIds);
   const photos = await signedPhotoUrls(
     account.supabase,
-    ownedPhotoPaths(meals, account.user.id),
+    visibleLogPhotoPaths(meals),
   );
   const postedIds = meals.flatMap((meal) => (meal.postedAt ? [meal.id] : []));
   let cheers;
@@ -120,11 +167,27 @@ async function MealHistory() {
       chefName={profileResult.data?.display_name?.trim() ?? ""}
       streak={insights.streak}
       takeoutUsd={insights.takeoutUsd}
-      meals={meals.map((meal) => ({
-        ...meal,
-        photoUrl: meal.photoPath ? (photos.get(meal.photoPath) ?? null) : null,
-        cheer: meal.postedAt ? cheerFor(cheers, meal.id) : null,
-      }))}
+      friends={friends.map((friend) => ({ id: friend.id, name: friend.name }))}
+      meals={meals.map((meal) => {
+        const taggedIds = tags.get(meal.id) ?? [];
+        const owned = meal.ownerId === account.user.id || meal.ownerId == null;
+        const cookAlongNames = owned
+          ? taggedIds.flatMap((id) => {
+              const name = names.get(id);
+              return name ? [name] : [];
+            })
+          : meal.ownerId
+            ? [names.get(meal.ownerId) ?? "Chef"]
+            : [];
+        return {
+          ...meal,
+          owned,
+          taggedIds,
+          cookAlongNames,
+          photoUrl: meal.photoPath ? (photos.get(meal.photoPath) ?? null) : null,
+          cheer: meal.postedAt ? cheerFor(cheers, meal.id) : null,
+        };
+      })}
     />
   );
 }

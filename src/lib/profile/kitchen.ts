@@ -21,17 +21,29 @@ export type KitchenInsights = {
   graveyard: ReturnType<typeof graveyardRecap>;
 };
 
+function toInsightMeal(row: {
+  cooked_at: unknown;
+  recipe_id: unknown;
+}): InsightMeal | null {
+  if (typeof row.cooked_at !== "string") return null;
+  return {
+    cookedAt: row.cooked_at,
+    recipeId: typeof row.recipe_id === "string" ? row.recipe_id : null,
+  };
+}
+
 export async function loadKitchenInsights(
   supabase: KitchenClient,
   userId: string,
 ): Promise<KitchenInsights | null> {
   const today = utcToday();
-  const [mealsResult, pantryResult, catalogResult] = await Promise.all([
+  const [mealsResult, tagsResult, pantryResult, catalogResult] = await Promise.all([
     supabase
       .from("meals")
-      .select("cooked_at, recipe_id")
+      .select("id, cooked_at, recipe_id")
       .eq("user_id", userId)
       .order("cooked_at", { ascending: false }),
+    supabase.from("cook_alongs").select("meal_id").eq("cook_id", userId),
     supabase
       .from("pantry_items")
       .select("ingredient_id, custom_name, use_count, expires_on")
@@ -39,19 +51,44 @@ export async function loadKitchenInsights(
     supabase.from("ingredients").select("id, name"),
   ]);
 
-  if (mealsResult.error || pantryResult.error || catalogResult.error) {
+  if (
+    mealsResult.error ||
+    tagsResult.error ||
+    pantryResult.error ||
+    catalogResult.error
+  ) {
     return null;
   }
 
   const meals: InsightMeal[] = (mealsResult.data ?? []).flatMap((row) => {
-    if (typeof row.cooked_at !== "string") return [];
-    return [
-      {
-        cookedAt: row.cooked_at,
-        recipeId: typeof row.recipe_id === "string" ? row.recipe_id : null,
-      },
-    ];
+    const meal = toInsightMeal(row);
+    return meal ? [meal] : [];
   });
+  const ownedIds = new Set(
+    (mealsResult.data ?? []).flatMap((row) =>
+      typeof row.id === "string" ? [row.id] : [],
+    ),
+  );
+  const taggedIds = [
+    ...new Set(
+      (tagsResult.data ?? []).flatMap((row) =>
+        typeof row.meal_id === "string" && !ownedIds.has(row.meal_id)
+          ? [row.meal_id]
+          : [],
+      ),
+    ),
+  ];
+  if (taggedIds.length) {
+    const taggedResult = await supabase
+      .from("meals")
+      .select("cooked_at, recipe_id")
+      .in("id", taggedIds);
+    if (taggedResult.error) return null;
+    for (const row of taggedResult.data ?? []) {
+      const meal = toInsightMeal(row);
+      if (meal) meals.push(meal);
+    }
+  }
 
   const recipeIds = [
     ...new Set(meals.flatMap((meal) => (meal.recipeId ? [meal.recipeId] : []))),

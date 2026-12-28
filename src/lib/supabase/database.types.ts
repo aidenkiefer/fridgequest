@@ -3,6 +3,33 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      cook_alongs: {
+        Row: {
+          cook_id: string;
+          created_at: string;
+          meal_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cook_id: string;
+          created_at?: string;
+          meal_id: string;
+        };
+        Update: {
+          cook_id?: string;
+          created_at?: string;
+          meal_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "cook_alongs_meal_id_fkey";
+            columns: ["meal_id"];
+            isOneToOne: false;
+            referencedRelation: "meals";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       cosmetics: {
         Row: {
           id: string;
@@ -796,6 +823,7 @@ export type Database = {
       };
       shared_grocery_list_exists: { Args: { p_token: string }; Returns: boolean };
       stock_grocery_item: { Args: { p_item_id: string }; Returns: string };
+      tag_cook_along: { Args: { p_friend_id: string; p_meal_id: string }; Returns: undefined };
     };
     Enums: {
       friendship_status: "pending" | "accepted";
