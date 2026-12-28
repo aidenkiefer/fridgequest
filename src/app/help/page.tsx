@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { destinations } from "@/components/app-shell";
+import { KitchenScene } from "@/components/kitchen-scene";
 
 export const metadata = { title: "Help | FridgeQuest" };
 
@@ -69,29 +70,7 @@ export default function HelpPage() {
           <h1>Kitchen guide</h1>
           <p>Track the kitchen, cook what you can make, and save the meal.</p>
         </div>
-        <svg
-          aria-hidden="true"
-          className="kitchen-scene"
-          viewBox="0 0 164 94"
-          fill="#482835"
-          shapeRendering="crispEdges"
-        >
-          <path fill="#f2bc6e" d="M35 28h129v40H35Z" />
-          <path d="M63 12h67v45H63Z" />
-          <path fill="#82d9f8" d="M68 16h57v37H68Z" />
-          <path fill="#90cd68" d="M68 40h57v13H68Z" />
-          <path fill="#53b378" d="M68 46h57v7H68Z" />
-          <path d="M51 63h113v31H51Z" />
-          <path fill="#d5784a" d="M53 65h111v4H53Zm4 6h107v23H57Z" />
-          <path fill="#ffcf7a" d="M64 74h28v20H64Zm31 0h12v20H95Zm54 0h15v20h-15Z" />
-          <path d="M20 94V28h2v-4h3v-2h39v2h3v3h2v67Z" />
-          <path fill="#48a69b" d="M22 94V28h2v-3h40v2h3v67Z" />
-          <path fill="#8edfc3" d="M22 94V28h2v-3h35v2h3v67Z" />
-          <path fill="#baf5d2" d="M23 48V28h2v-3h33v2h2v21Zm0 6h37v40H23Z" />
-          <path d="M21 50h47v3H21Zm30-10h5v8h-5Zm0 16h5v14h-5Z" />
-          <path d="M33 37h3v5h-3Zm12 0h3v5h-3Zm-7 5h2v1h2v-1h2v2h-1v1h-4v-1h-1Z" />
-          <path fill="#fb9287" d="M30 42h5v2h-5Zm17 0h4v2h-4Z" />
-        </svg>
+        <KitchenScene />
       </section>
       <ol className="kitchen-help-grid">
         {extras.map(({ href, label, tone, guide, icon }) => (
