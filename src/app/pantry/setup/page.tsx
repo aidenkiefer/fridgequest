@@ -32,9 +32,6 @@ async function Setup({ searchParams }: PageProps<"/pantry/setup">) {
     return (
       <SetupCard>
         <h1 className="text-2xl font-bold">Sign in to stock staples</h1>
-        <p className="mt-2">
-          Kitchen setup saves salt, oil, and the rest to your own pantry.
-        </p>
         <Link
           href="/login"
           className="mt-4 inline-flex min-h-12 items-center justify-center rounded-xl border-[3px] border-border bg-[#ffad6b] px-4 py-2 font-bold shadow-[0_4px_0_var(--border)]"
@@ -80,14 +77,7 @@ async function Setup({ searchParams }: PageProps<"/pantry/setup">) {
 
   return (
     <SetupCard>
-      <p className="text-sm font-semibold uppercase tracking-wide text-muted">
-        First kitchen quest
-      </p>
-      <h1 className="mt-1 text-2xl font-bold">Stock your usual staples</h1>
-      <p className="mt-2 text-muted">
-        Pick what you usually keep, change the amounts, and save only those
-        items. You can skip and fill the pantry later.
-      </p>
+      <h1 className="text-2xl font-bold">Stock your usual staples</h1>
       {savedCount !== null && (
         <p role="status" className="mt-3 font-semibold">
           {savedCount === 0

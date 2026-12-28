@@ -53,11 +53,6 @@ function CredentialsForm({
         <h1 className="text-2xl font-bold">
           {signup ? "Create an account" : "Sign in"}
         </h1>
-        <p className="mt-1 text-muted">
-          {signup
-            ? "Give your pantry a home."
-            : "Sign in to save what’s in your pantry."}
-        </p>
       </div>
       <input type="hidden" name="intent" value={signup ? "signup" : "login"} />
       <label className="block font-semibold">

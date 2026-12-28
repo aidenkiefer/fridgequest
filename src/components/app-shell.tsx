@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { BottomNav } from "@/components/bottom-nav";
 import { KitchenNavTransition } from "@/components/kitchen-nav-transition";
+import { HelpLink } from "@/components/help-link";
 
 // Original placeholder sprites. Keep the artwork on the server, including in the tab bar.
 function Sprite({ children }: { children: ReactNode }) {
@@ -127,7 +128,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Sprite>
             <span>Fridge<span className="text-accent">Quest</span></span>
           </Link>
-          <Staples />
+          <div className="kitchen-header-tools">
+            <Staples />
+            <HelpLink>
+              <Sprite>
+                <path d="M8 2h8v2h2v2h2v6h-2v2h-2v2h-2v2h-4v-4h2v-2h2V8h-2V6H10v2H6V6h2V4h2V2Z" />
+                <path fill="#fff8e4" d="M9 4h6v1h1v1h1v4h-1v1h-2v2h-2v2h-2v-3h2v-2h2V7h-1V6H9V4Z" />
+                <path d="M10 19h4v3h-4Z" />
+                <path fill="#fff8e4" d="M11 20h2v1h-2Z" />
+              </Sprite>
+            </HelpLink>
+          </div>
         </div>
       </header>
       <main id="main" tabIndex={-1} className="kitchen-width flex flex-1 flex-col">

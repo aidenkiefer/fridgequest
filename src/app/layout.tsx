@@ -3,6 +3,7 @@ import { Jersey_10, Nunito } from "next/font/google";
 import { AppShell } from "@/components/app-shell";
 import "./globals.css";
 import "./pixel-frame.css";
+import "./help.css";
 
 const sans = Nunito({
   variable: "--font-body",

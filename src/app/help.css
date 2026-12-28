@@ -1,0 +1,195 @@
+/* Help chrome and the extra room left after dropping explanatory subtitles. */
+
+.kitchen-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.kitchen-help {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border: 3px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--butter);
+  box-shadow: 0 3px 0 var(--border);
+  color: var(--foreground);
+}
+
+.kitchen-help svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.kitchen-help[aria-current="page"] {
+  background: var(--strawberry);
+  color: var(--card);
+}
+
+.kitchen-help:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px var(--border);
+}
+
+@media (hover: hover) {
+  .kitchen-help:hover {
+    background: #ffe08a;
+  }
+
+  .kitchen-help[aria-current="page"]:hover {
+    background: #e85a4e;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kitchen-help:active {
+    transform: none;
+  }
+}
+
+@media (max-width: 24.99rem) {
+  .kitchen-staples {
+    display: none;
+  }
+}
+
+.kitchen-welcome {
+  padding-bottom: 1.25rem;
+}
+
+.kitchen-welcome h1 {
+  margin-bottom: 1.15rem;
+}
+
+.kitchen-scene {
+  width: min(100%, 32rem);
+}
+
+.kitchen-art {
+  padding-block: 1.15rem;
+}
+
+.kitchen-art svg {
+  width: clamp(3.75rem, 10vw, 5.75rem);
+}
+
+.kitchen-label {
+  margin-block: 0.85rem 0.85rem;
+}
+
+.kitchen-help-page {
+  display: grid;
+  gap: 1.25rem;
+  padding-bottom: 1.5rem;
+}
+
+.kitchen-help-hero {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1rem 1.5rem;
+  background: #ffe9a0;
+  text-align: center;
+}
+
+.kitchen-help-hero h1 {
+  font: clamp(2.5rem, 10vw, 4rem) / 0.95 var(--font-display), monospace;
+  text-shadow: 0 3px var(--card);
+}
+
+.kitchen-help-hero p,
+.kitchen-help-card p {
+  margin-top: 0.35rem;
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.kitchen-help-hero .kitchen-scene {
+  width: min(100%, 28rem);
+  margin: 0;
+}
+
+.kitchen-help-grid {
+  display: grid;
+  gap: 0.85rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.kitchen-help-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1rem;
+  min-height: 5.5rem;
+}
+
+.kitchen-help-card .kitchen-art {
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 3px solid var(--border);
+  border-radius: 0.9rem;
+  border-bottom-width: 3px;
+  box-shadow: inset 0 3px #ffffff75;
+  padding: 0.4rem;
+}
+
+.kitchen-help-card .kitchen-art svg {
+  width: 2.75rem;
+}
+
+.kitchen-help-card h2 {
+  font: clamp(1.6rem, 5vw, 2rem) / 1 var(--font-display), monospace;
+}
+
+.kitchen-help-card[data-tone="pantry"] .kitchen-art {
+  background: var(--mint);
+}
+
+.kitchen-help-card[data-tone="recipes"] .kitchen-art {
+  background: var(--sky);
+}
+
+.kitchen-help-card[data-tone="cooking"] .kitchen-art {
+  background: #ffcea3;
+}
+
+.kitchen-help-card[data-tone="profile"] .kitchen-art {
+  background: #e5ccff;
+}
+
+.kitchen-help-card[data-tone="account"] .kitchen-art {
+  background: var(--butter);
+}
+
+.kitchen-help-card[data-tone="staples"] .kitchen-art {
+  background: #ffd0b0;
+}
+
+@media (min-width: 40rem) {
+  .kitchen-welcome {
+    padding-bottom: clamp(1.5rem, 4vw, 2.75rem);
+  }
+
+  .kitchen-help-hero {
+    grid-template-columns: 42% 58%;
+    text-align: left;
+    justify-items: start;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .kitchen-help-hero .kitchen-scene {
+    width: 100%;
+    justify-self: end;
+  }
+
+  .kitchen-help-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

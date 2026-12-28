@@ -53,7 +53,7 @@ function RecipeNotice({ failure }: { failure: RecipeLoadFailure }) {
     failure.status === "signed-out"
       ? {
           title: "Sign in to see recipes",
-          body: "Recipes match against your saved pantry after you sign in.",
+          body: "",
           href: "/login",
           action: "Sign in",
         }
@@ -77,7 +77,7 @@ function RecipeNotice({ failure }: { failure: RecipeLoadFailure }) {
     >
       <RecipePot size={112} />
       <h1 className={`${pixel.className} text-4xl`}>{copy.title}</h1>
-      <p className="max-w-sm">{copy.body}</p>
+      {copy.body ? <p className="max-w-sm">{copy.body}</p> : null}
       <Link href={copy.href} className={`${button} mt-3 bg-[#ffd476]`}>
         {copy.action}
       </Link>

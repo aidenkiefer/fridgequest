@@ -87,7 +87,6 @@ export function Pantry({ items, temporary, ...actions }: PantryProps) {
         <div className={`${styles.empty} pixel-frame`}>
           <EmptyShelf />
           <h2 className="text-xl font-extrabold">Your shelves are empty</h2>
-          <p>What’s in your kitchen?</p>
           {add}
         </div>
       ) : (
@@ -124,7 +123,7 @@ export function Pantry({ items, temporary, ...actions }: PantryProps) {
           </div>
           <p className={styles.note} aria-live="polite">
             {filter && `${visible.length} of `}
-            {items.length} {items.length === 1 ? "item" : "items"} · Select an item to edit
+            {items.length} {items.length === 1 ? "item" : "items"}
           </p>
           {visible.length ? (
             <ul className={styles.grid}>
