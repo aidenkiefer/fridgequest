@@ -1,0 +1,159 @@
+# Art provenance and asset notes
+
+Covers the first replacement slice for issue #49 and the source notes asked for in #10. Inventory taken at base commit `673e3f4`. This is a factual record, not legal advice. **The new sprites are not accepted art until Aiden accepts them** (see [For Aiden](#for-aiden)).
+
+## How an asset is classified
+
+| Class | Meaning |
+| --- | --- |
+| Documented original | The repo records who or what made it, how, and from which inputs |
+| Licensed with evidence | A named source and a license that can be checked |
+| Unknown | Anything else. A missing record means unknown, even if a source comment says "original" |
+
+"Documented original" describes the record. It does not settle copyright or ownership.
+
+## Inventory
+
+### Replaced in this slice (documented, awaiting acceptance)
+
+| Asset keys | Source file | Where it shows | Native grid | Shown at |
+| --- | --- | --- | --- | --- |
+| 24 ingredient keys and `unknown`, listed below | `src/components/art/ingredient-sprites.ts`, drawn by `pantry/pixel-art.tsx` `IngredientIcon` | Pantry slots, item editor, grocery list | 16×16 | 48px (3×) |
+| `recipe-pot` | `art/dish-sprites.ts`, drawn by `recipes/recipe-art.tsx` `RecipePot` (also through `cooking/pixel-dish.tsx`) | Recipes, cooking, meal photo and celebration, friend profile | 24×24 | 48, 64, 88, 112, 128px boxes |
+| `meal-bowl` | `art/dish-sprites.ts`, drawn by `profile/dish-art.tsx` `DishPlaceholder` | Cooking log, friends feed, friend profile | 24×24 | 72, 88, 96, 112px boxes |
+
+The crate inside the empty-shelf art (`EmptyShelf`, `pantry/pixel-art.tsx`) is now the new `unknown` crate without its produce. The leaves, sparkles and shelf around it are the old drawing, so `EmptyShelf` as a whole is still **unknown**.
+
+Ingredient keys, with the number of seeded recipes (of 124 in `supabase/seed.sql` and `themealdb-seed.sql`) that use each:
+
+salt 76, oil 57, garlic 45, onion 39, black-pepper 28, eggs 26, butter 26, sugar 22, flour 21, milk 19, broth 16, cumin 15, crushed-tomatoes 15, soy-sauce 15, potato 15, bell-pepper 14, rice 13, pasta 13, carrot 13, bread 12, yogurt 12, tomato 10, lemon 10, chicken 10.
+
+That is every catalog ingredient used by 10 or more recipes, and it includes all six setup staples.
+
+Six other catalog ids reuse a drawing: `whole-milk` (milk), `melted-butter` (butter), `new-potatoes` (potato), `baby-plum-tomatoes` (tomato), `granulated-sugar` (sugar), `extra-virgin-olive-oil` (oil). The other 181 of 211 seeded catalog ids, custom items and unrecognized keys draw `unknown`.
+
+`chicken` is drawn as a drumstick because it reads at 48px. The catalog names it "Boneless chicken breast".
+
+### Still unknown provenance
+
+| Asset | File | Screens | Keys or variants |
+| --- | --- | --- | --- |
+| Season marks | `pantry/season-mark.tsx` | Pantry heading | winter, spring, summer, autumn |
+| Empty-shelf surroundings | `pantry/pixel-art.tsx` | Empty and signed-out pantry | one |
+| Status glyph | `recipes/recipe-art.tsx` `StatusIcon` | Recipe rows | ready, not ready |
+| Chef avatar | `profile/chef-avatar.tsx` | Profile, log, friends, shop, pantry nudge, celebration, sign-in notices | hairstyles, expressions, hats, aprons |
+| Header tomato, nav icons, header staples, help glyph | `app-shell.tsx` | Every screen | logo, home, pantry, recipes, cooking, friends, profile, four staples |
+| Settings gear | `settings-gear.tsx` | Header when signed in | one |
+| Kitchen scene | `kitchen-scene.tsx` | Home, help | one |
+| Kitchen loader | `kitchen-loader.tsx` | Loading states | one |
+| Food stickers, pixel heart | `friends/food-stickers.tsx`, `friends/pixel-heart.tsx` | Friends feed | 6 stickers, heart filled or empty |
+| Presentation slider thumb | `profile/pixel-tomato.svg` | Chef editor | one |
+| Chef editor marks, stat icons | `profile/chef-editor.tsx`, `profile/kitchen-stats.tsx` | Profile | sparkles, presentation marks, flame, coin |
+| Small inline glyphs | `app/page.tsx`, `app/help/page.tsx`, `app/login/page.tsx`, `app/recipes/new/page.tsx`, `recipes/recipe-browser.tsx`, `pantry/pantry.tsx`, `cooking/cooking-guide.tsx` | Various | arrows, chevron, freshness, checkbox, page art |
+| Pixel frame | `public/pixel-frame.svg` | Framed buttons and boxes | one |
+| App icons | `public/icon-*.png`, `public/apple-touch-icon.png`, `src/app/{icon.png,apple-icon.png,favicon.ico}` | Browser tab, home screen, push notifications | tomato |
+| Scaffold files | `public/{file,globe,window,next,vercel}.svg` | No reference found in `src/` or `public/sw.js` | unused |
+
+What the history shows, and what it does not:
+
+- `git log` credits the inline art, `pixel-frame.svg`, the slider thumb and the app icons to commits authored by `Cursor Agent`, co-authored by Aiden. The shell files began in the scaffold commit `16c69f3`, and the shell artwork arrived in `5c4faa4`.
+- `app-shell.tsx` says "Original placeholder sprites". The base version of `pixel-art.tsx` said "Original pantry sprites" (added in `ee4570a`). Commit messages record no tool settings, prompts, references or license, so these comments are claims only.
+- Commit `7237cdc` says the app icons reuse the header tomato. They inherit its status.
+- The five scaffold SVGs arrived in `16c69f3` with the Next.js scaffold. They look like create-next-app files (two are the Next.js and Vercel marks), but no license record is in the repo.
+
+## Third-party sources
+
+| Source | License evidence | Commercial use | Modification | Attribution and notices |
+| --- | --- | --- | --- | --- |
+| Pixelify Sans, Nunito, Jersey 10, Pacifico (via `next/font/google`) | `license: "OFL"` in each `METADATA.pb` under `ofl/` in [google/fonts](https://github.com/google/fonts) at `d50d12f` | Allowed; the font may not be sold on its own | Allowed, under the same license, subject to reserved font names | Copyright notice and license travel with redistributed copies |
+| Permanent Marker (same loader) | `license: "APACHE2"` under `apache/permanentmarker`, same commit | Allowed | Allowed; changes must be stated | Include the license and existing notices |
+| TheMealDB recipe photos | Not reviewed here; see the recipe source docs | Unresolved here | Unresolved here | Credit is required by project decision |
+| Placeholder art packs | None is in the repo or recorded as used | — | — | — |
+
+`next/font` serves the font files from the app, so the app redistributes them. No notices page exists. Whether the metadata inside the font files is enough is a question to settle before launch.
+
+## How the new sprites were made
+
+- **Author:** an AI coding assistant (Claude Code), working for Aiden on 2026-12-28. Each sprite was typed by hand as a text grid, one character per pixel.
+- **Tools:** no image generator, image editor, asset pack or downloaded image was used. Headless Chromium rendered the grids so the assistant could look at them and redraw weak ones.
+- **Inputs:** the project's design guide, the catalog and seed data, the existing colors in the app's CSS and SVG, and general knowledge of what each food and late-2000s handheld pixel art look like. No ripped or unclear-rights art was supplied or opened as a reference, and nothing was traced.
+- **Prior art seen:** the assistant read the old inline SVG source to preserve keys and sizes. The new grids were typed fresh, but several subjects follow the same ordinary conventions as before: salt shaker, oil bottle, milk carton, egg pair, rice bowl, bread slice, pot, filled bowl.
+- **Limits of this record:** an AI model cannot list what was in its training data, and no similarity search was run. Human review has not happened.
+- **Editable source:** the `.ts` grid files are the source. There are no separate binaries.
+- **Third-party attribution:** none is known to be owed for these sprites.
+
+## Style reference (provisional)
+
+No Figma board was available. These choices come from `docs/design-guide.md` and current UI sizes, and should change when the board lands.
+
+| Topic | Choice |
+| --- | --- |
+| Outline | 1 art pixel, `#482835` (the current `--border` plum) |
+| Light | From the upper left: highlights upper left, shade lower right |
+| Shading | Flat fills with at most one highlight and one shade per material; no gradients or anti-aliasing |
+| Ingredient grid | 16×16, shown at 3× (48px), transparent background |
+| Large placeholder grid | 24×24, shown at the largest whole multiple that fits the box |
+
+Palette (`src/components/art/pixel-grid.ts`):
+
+| Family | Highlight | Base | Shade |
+| --- | --- | --- | --- |
+| Ink | | `#482835` | |
+| White and cream | `#fffdf2` | `#fff1bf` | `#e4c590` |
+| Yellow | | `#ffd44f` | `#e99a2c` |
+| Orange | | `#ff9638` | `#d4622a` |
+| Strawberry | `#ffc0a8` | `#ff695b` | `#bd3648` |
+| Green | `#c5e88a` | `#7dbe62` | `#43804a` |
+| Sky | | `#8fd0f0` | `#4a8fbd` |
+| Steel | | `#d5e3e8` | `#8fa9b6` |
+| Toast and brown | `#e6a457` | `#b56f3d` | `#7d4a37` |
+| Plum | | `#a866a8` | `#70407a` |
+
+### Display scale
+
+The new sprites always land on a whole number of CSS pixels per art pixel. Inside a placeholder box the leftover space is even padding, so layout does not move:
+
+| Box | 48 | 64 | 72 | 88 | 96 | 112 | 128 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Scale | 2× | 2× | 3× | 3× | 4× | 4× | 5× |
+| Drawing | 48 | 48 | 72 | 72 | 96 | 96 | 120 |
+
+The visible drawing is smaller than before at some sizes, most noticeably the pot in a 64px box.
+
+Fractional scales remain in art this slice did not redraw, measured in Chromium at 320, 390, 768 and 1280px wide:
+
+| Art | Scale |
+| --- | --- |
+| Season mark (28px, 16 grid) | 1.75× |
+| Status glyph (16px, 12 grid) | 1.33× |
+| Chef in the pantry nudge; on the profile | 1.76×; 2.55× |
+| Header logo | 1.47× at 320, 1.92× at 768 |
+| Nav icons; help glyph at 320 | 1.25×; 0.9× |
+| Header staples at 768 | 1.33× |
+| Home and help kitchen art, scene and button glyphs | fluid widths, mostly fractional |
+
+From the code, not measured: stickers at 28px and the heart at 28px are 1.75×, and the signed-out pantry shelf (`w-40`, 160px over a 54 grid) is 2.96×.
+
+## Adding or editing a sprite
+
+1. Edit a grid in `src/components/art/`. Rows must all be the grid width; `.` is transparent.
+2. Use the catalog `icon_key` as the key. For the same food under another id, add an alias.
+3. Run `npm test`. It checks grid bounds, palette keys, fallback behavior, seeded keys and placeholder scaling.
+4. Look at it at actual size before calling it done.
+
+## Remaining batches for #49
+
+1. **Ingredients used by 5 to 9 recipes:** vinegar, spinach, cheddar, baking-powder, tortillas, black-beans, beef, cinnamon, mushrooms, salsa, bay-leaf, parsley, broccoli, red-lentils, paprika. Then the rest of the first-party catalog (apple, banana, tofu and others).
+2. **Small UI icons on whole-number grids:** season marks, status and freshness glyphs, checkbox, chevrons, stickers, heart, gear, help.
+3. **Shell and brand:** nav icons, header tomato and staples, then the app icons made from the final tomato.
+4. **Chef avatar:** needs the construction decision (design guide note 41) before redrawing hair, faces and cosmetics.
+5. **Scenes and chrome:** kitchen scene, loader, pixel frame, slider thumb, empty-shelf surroundings, page art.
+6. **Utensils and badges:** no utensil art exists yet; draw it when a screen needs it.
+7. **Cleanup:** delete the unused scaffold SVGs.
+
+## For Aiden
+
+- Accept or reject AI-authored grids as FridgeQuest's original art. This includes whether you are comfortable with what can and cannot be claimed about ownership of AI-made work before a launch.
+- Approve the look: palette, outline, the drumstick for chicken, and the smaller pot at 64px.
+- Decide what to do about the older art with unknown provenance. Redrawing it (batches above) is one route; recording how it was made is another, if that information still exists.
+- Confirm font license notices before a public launch.
