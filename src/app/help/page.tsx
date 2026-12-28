@@ -65,7 +65,7 @@ const guides: Record<string, { tone: string; guide: string }> = {
 export default function HelpPage() {
   return (
     <div className="kitchen-help-page">
-      <section className="kitchen-help-hero kitchen-card">
+      <section className="kitchen-help-hero kitchen-card pixel-frame">
         <div>
           <h1>Kitchen guide</h1>
           <p>Track the kitchen, cook what you can make, and save the meal.</p>
@@ -75,7 +75,7 @@ export default function HelpPage() {
       <ol className="kitchen-help-grid">
         {extras.map(({ href, label, tone, guide, icon }) => (
           <li key={href}>
-            <Link href={href} className="kitchen-help-card kitchen-card" data-tone={tone}>
+            <Link href={href} className="kitchen-help-card kitchen-card pixel-frame" data-tone={tone}>
               <span className="kitchen-art">{icon}</span>
               <span>
                 <h2>{label}</h2>
@@ -88,7 +88,7 @@ export default function HelpPage() {
           <li key={href}>
             <Link
               href={href}
-              className="kitchen-help-card kitchen-card"
+              className="kitchen-help-card kitchen-card pixel-frame"
               data-tone={guides[label].tone}
             >
               <span className="kitchen-art">{icon}</span>

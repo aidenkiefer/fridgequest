@@ -1,5 +1,4 @@
-/* Help chrome and the extra room left after dropping explanatory subtitles.
-   Kept out of globals.css so the in-flight loading/nav work can land cleanly. */
+/* Help chrome and the extra room left after dropping explanatory subtitles. */
 
 .kitchen-header-tools {
   display: flex;
