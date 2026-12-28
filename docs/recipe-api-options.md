@@ -2,6 +2,8 @@
 
 Research date: 27 December 2026. Pages below were read that day. This is a product recommendation from published terms and pricing, not legal advice. Re-read each vendor’s current terms before signing up.
 
+TheMealDB was re-checked on 28 December 2026. [`themealdb-rights.md`](themealdb-rights.md) is the current record of its terms, release status and open decisions. The other vendors were not re-checked.
+
 ## Recommendation
 
 **Use TheMealDB** to seed FridgeQuest’s 50–100 everyday starter recipes, then store the curated records in our own database.
@@ -58,7 +60,7 @@ USDA FoodData Central and Open Food Facts are free and storable, and they cover 
 
 Ingredient names are catalog-friendly. Quantity matching is not automatic: measures need parsing, unit cleanup, and a human check before cook-now can require “enough.”
 
-**Free tier and launch cost.** Test key `1` is for development and education. FAQ: no usage limits. Public docs say a production or supporter key is needed to ship, and free list endpoints are limited compared with supporter access. Homepage advertises a $10 lifetime upgrade; the API guide says £10 lifetime; the FAQ says commercial apps should join a commercial Patreon tier. Budget a one-time supporter payment and confirm the commercial tier in writing before a public launch. After import, ongoing API cost for the starter library can be near zero.
+**Free tier and launch cost.** Test key `1` is for development and education. FAQ: no usage limits. Public docs say a production or supporter key is needed to ship, and free list endpoints are limited compared with supporter access. Homepage advertises a $10 lifetime upgrade; the API guide says £10 lifetime; the FAQ says commercial apps should join a commercial Patreon tier. The FAQ still names Patreon while other current pages link to PayPal. Budget a one-time supporter payment and confirm the commercial position in writing before a public launch. After import, ongoing API cost for the starter library can be near zero.
 
 **How to use it.** Fetch through the official JSON API only. Curate 50–100 everyday meals. Parse measures into quantity + unit. Map ingredient names onto the FridgeQuest catalog. Store the curated records. Show attribution. Prefer records with complete instructions and clear rights.
 
@@ -144,7 +146,7 @@ These published terms rule a candidate out for FridgeQuest’s stored starter li
 6. **Foodashi** — 30-day refresh and deletion after the plan ends; AI-generated recipes. Usable only as a live, refreshed feed, which this product already rejected.
 7. **API Ninjas** — storage starts at $99/mo, and Output use must stop when the plan ends.
 
-TheMealDB is the remaining realistic API that can legally seed a stored, curated library. The work that remains is curation: pick everyday recipes, normalize measures, map ingredients, and keep attribution.
+TheMealDB is the remaining realistic API whose terms allow storing and modifying API content for a curated library. That permission does not extend to third-party publisher recipes, and public release needs supporter access. See [`themealdb-rights.md`](themealdb-rights.md).
 
 ## Sources
 
