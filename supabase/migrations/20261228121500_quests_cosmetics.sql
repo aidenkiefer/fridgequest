@@ -558,6 +558,6 @@ grant insert (
   presentation, skin_color, hair_color, eye_color, name_color, personality
 ) on public.profiles to authenticated;
 grant update (
-  display_name, hairstyle, expression, onboarded_at,
+  id, display_name, hairstyle, expression, onboarded_at,
   presentation, skin_color, hair_color, eye_color, name_color, personality
 ) on public.profiles to authenticated;
