@@ -61,7 +61,7 @@ export function Pantry({ items, temporary, ...actions }: PantryProps) {
   const add = (
     <button
       ref={addButton}
-      className={styles.button}
+      className={`${styles.button} pixel-frame`}
       data-tone="primary"
       onClick={() => open("new")}
     >
@@ -84,7 +84,7 @@ export function Pantry({ items, temporary, ...actions }: PantryProps) {
         </p>
       )}
       {!items.length ? (
-        <div className={styles.empty}>
+        <div className={`${styles.empty} pixel-frame`}>
           <EmptyShelf />
           <h2 className="text-xl font-extrabold">Your shelves are empty</h2>
           <p>What’s in your kitchen?</p>
