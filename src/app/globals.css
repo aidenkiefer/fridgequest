@@ -357,6 +357,12 @@
     }
   }
 
+  @media (max-width: 22.49rem) {
+    .kitchen-shortcuts ul {
+      grid-auto-columns: min(12.5rem, 78%);
+    }
+  }
+
   @media (min-width: 40rem) {
     .kitchen-hero {
       display: grid;
