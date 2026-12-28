@@ -10,11 +10,11 @@ export function PlaceholderPage({ title, summary }: PlaceholderPageProps) {
   const destination = destinations.find((item) => item.label === title);
 
   return (
-    <section className="kitchen-placeholder kitchen-card">
+    <section className="kitchen-placeholder kitchen-card pixel-frame">
       {destination && <div className="kitchen-art">{destination.icon}</div>}
       <h1>{title}</h1>
       <p>{summary}</p>
-      <Link href="/" className="kitchen-button">Back to kitchen</Link>
+      <Link href="/" className="kitchen-button pixel-frame">Back to kitchen</Link>
     </section>
   );
 }

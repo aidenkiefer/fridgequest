@@ -6,7 +6,7 @@ import { saveStaples } from "@/app/pantry/setup/actions";
 import type { StapleOption } from "@/lib/pantry/staples";
 
 const button =
-  "min-h-12 w-full rounded-xl border-[3px] border-border bg-[#ffad6b] px-4 py-2 font-bold shadow-[0_4px_0_var(--border)] active:translate-y-1 active:shadow-none disabled:opacity-70";
+  "min-h-12 w-full bg-[#ffad6b] px-4 py-2 font-bold disabled:opacity-70";
 const secondary =
   "min-h-12 w-full rounded-xl border-[3px] border-border bg-card px-4 py-2 font-bold shadow-[0_4px_0_var(--border)] active:translate-y-1 active:shadow-none";
 
@@ -95,7 +95,7 @@ export function StapleSetup({
       ) : (
         <button
           type="submit"
-          className={button}
+          className={`${button} pixel-frame`}
           disabled={pending || chosen.length === 0}
         >
           {pending

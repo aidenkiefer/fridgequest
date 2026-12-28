@@ -109,11 +109,11 @@ function KitchenScene() {
 export default function Home() {
   return (
     <>
-      <section className="kitchen-hero kitchen-card">
+      <section className="kitchen-hero kitchen-card pixel-frame">
         <div className="kitchen-welcome">
           <h1>What’s cooking?</h1>
           <p>Find a meal to make with what’s already in your kitchen.</p>
-          <Link href="/recipes" className="kitchen-button">
+          <Link href="/recipes" className="kitchen-button pixel-frame">
             Browse recipes <Arrow />
           </Link>
         </div>

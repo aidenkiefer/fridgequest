@@ -1,0 +1,191 @@
+"use client";
+
+import { usePathname, useRouter } from "next/navigation";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { KitchenLoader } from "@/components/kitchen-loader";
+
+const TRANSITION_MS = 500;
+const NAV_TIMEOUT_MS = 8000;
+
+type Phase = "idle" | "enter" | "hold" | "exit";
+
+function currentRouteKey() {
+  return `${window.location.pathname}${window.location.search}`;
+}
+
+function loaderLabel(pathname: string) {
+  if (pathname.startsWith("/recipes/new")) return "Opening your recipe book…";
+  if (pathname.startsWith("/recipes")) return "Opening your recipes…";
+  if (pathname.startsWith("/pantry/setup")) return "Loading kitchen setup…";
+  if (pathname.startsWith("/pantry")) return "Opening your pantry…";
+  if (pathname.startsWith("/cooking")) return "Loading recipe…";
+  if (pathname.startsWith("/profile")) return "Loading your chef…";
+  if (pathname.startsWith("/login")) return "Checking your account…";
+  return "Opening the kitchen…";
+}
+
+function destinationReady(startKey: string) {
+  if (currentRouteKey() === startKey) return false;
+  const page = document.querySelector(".kitchen-page");
+  if (!page) return false;
+  return !page.querySelector(".kitchen-loader");
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+export function KitchenNavTransition({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [label, setLabel] = useState("Opening the kitchen…");
+  const phaseRef = useRef<Phase>("idle");
+  const startKeyRef = useRef("");
+  const lastIdleKeyRef = useRef("");
+  const pendingHrefRef = useRef<string | null>(null);
+  const reducedRef = useRef(false);
+
+  const updatePhase = useCallback((next: Phase) => {
+    phaseRef.current = next;
+    setPhase(next);
+  }, []);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      reducedRef.current = media.matches;
+    };
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (phase === "idle") lastIdleKeyRef.current = currentRouteKey();
+  }, [phase, pathname]);
+
+  useEffect(() => {
+    function begin(nextPathname: string, alreadyChanged: boolean) {
+      if (reducedRef.current || prefersReducedMotion()) return;
+      if (phaseRef.current !== "idle") return;
+      startKeyRef.current = alreadyChanged
+        ? lastIdleKeyRef.current || currentRouteKey()
+        : currentRouteKey();
+      setLabel(loaderLabel(nextPathname));
+      updatePhase("enter");
+    }
+
+    function onClick(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest("a");
+      if (!anchor) return;
+      if (anchor.target && anchor.target !== "_self") return;
+      if (anchor.hasAttribute("download")) return;
+      const href = anchor.getAttribute("href");
+      if (!href || href.startsWith("#")) return;
+      let url: URL;
+      try {
+        url = new URL(anchor.href, window.location.href);
+      } catch {
+        return;
+      }
+      if (url.origin !== window.location.origin) return;
+      const nextKey = `${url.pathname}${url.search}`;
+      if (nextKey === currentRouteKey()) return;
+      if (reducedRef.current || prefersReducedMotion()) return;
+      if (phaseRef.current !== "idle") return;
+      event.preventDefault();
+      pendingHrefRef.current = `${url.pathname}${url.search}${url.hash}`;
+      begin(url.pathname, false);
+    }
+
+    function onPopState() {
+      begin(window.location.pathname, true);
+    }
+
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("popstate", onPopState);
+    };
+  }, [updatePhase]);
+
+  useEffect(() => {
+    if (phase !== "enter") return;
+    const timer = window.setTimeout(() => updatePhase("hold"), TRANSITION_MS);
+    return () => window.clearTimeout(timer);
+  }, [phase, updatePhase]);
+
+  useEffect(() => {
+    if (phase !== "hold") return;
+    const pendingHref = pendingHrefRef.current;
+    if (pendingHref) {
+      pendingHrefRef.current = null;
+      router.push(pendingHref);
+    }
+
+    let cancelled = false;
+    const started = performance.now();
+
+    function check() {
+      if (cancelled) return;
+      if (
+        destinationReady(startKeyRef.current) ||
+        performance.now() - started > NAV_TIMEOUT_MS
+      ) {
+        updatePhase("exit");
+        return;
+      }
+      requestAnimationFrame(check);
+    }
+
+    check();
+    return () => {
+      cancelled = true;
+    };
+  }, [phase, pathname, router, updatePhase]);
+
+  useEffect(() => {
+    if (phase !== "exit") return;
+    const timer = window.setTimeout(() => updatePhase("idle"), TRANSITION_MS);
+    return () => window.clearTimeout(timer);
+  }, [phase, updatePhase]);
+
+  const busy = phase === "enter" || phase === "hold";
+
+  return (
+    <div
+      className={`kitchen-stage${phase === "idle" ? "" : ` is-${phase}`}`}
+      aria-busy={phase !== "idle" || undefined}
+    >
+      <div
+        className="kitchen-page"
+        aria-hidden={busy || undefined}
+        inert={busy || undefined}
+      >
+        {children}
+      </div>
+      {phase !== "idle" && (
+        <div
+          className="kitchen-loader-layer"
+          aria-hidden={phase === "exit" || undefined}
+        >
+          <KitchenLoader label={label} />
+        </div>
+      )}
+    </div>
+  );
+}
