@@ -1,13 +1,33 @@
-import { RecipeBrowser, type RecipeSnapshot } from "@/components/recipes/recipe-browser";
+import { Suspense } from "react";
+import { io } from "next/cache";
+import { RecipeKitchenView } from "@/components/recipes/recipe-kitchen";
+import { loadRecipeSnapshot } from "@/lib/recipes/snapshot";
 
-// Replace null with the signed-in kitchen's snapshot when persistence is connected.
-async function loadRecipeSnapshot(): Promise<RecipeSnapshot | null> {
+async function RecipesKitchen() {
+  // Auth cookies and the Supabase session clock are request-time work.
+  await io();
+
   if (process.env.NODE_ENV === "development" && process.env.RECIPE_TEST_FIXTURES === "1") {
-    return (await import("./_test/fixture")).snapshot;
+    const { snapshot } = await import("./_test/fixture");
+    return (
+      <RecipeKitchenView
+        kitchen={{ recipes: [...snapshot.recipes], lots: [...snapshot.lots] }}
+        fixtureToday={snapshot.today}
+      />
+    );
   }
-  return null;
+
+  const result = await loadRecipeSnapshot();
+  if (result.status !== "ok") {
+    return <RecipeKitchenView failure={result} />;
+  }
+  return <RecipeKitchenView kitchen={result.kitchen} />;
 }
 
-export default async function RecipesPage() {
-  return <RecipeBrowser snapshot={await loadRecipeSnapshot()} />;
+export default function RecipesPage() {
+  return (
+    <Suspense fallback={<p role="status">Opening your recipes…</p>}>
+      <RecipesKitchen />
+    </Suspense>
+  );
 }
