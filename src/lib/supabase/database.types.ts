@@ -30,6 +30,102 @@ export type Database = {
           },
         ];
       };
+      grocery_items: {
+        Row: {
+          id: string;
+          ingredient_id: string;
+          list_id: string;
+          quantity: number;
+          unit: Database["public"]["Enums"]["quantity_unit"];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          ingredient_id: string;
+          list_id: string;
+          quantity: number;
+          unit: Database["public"]["Enums"]["quantity_unit"];
+          user_id?: string;
+        };
+        Update: {
+          id?: string;
+          ingredient_id?: string;
+          list_id?: string;
+          quantity?: number;
+          unit?: Database["public"]["Enums"]["quantity_unit"];
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "grocery_items_ingredient_id_fkey";
+            columns: ["ingredient_id"];
+            isOneToOne: false;
+            referencedRelation: "ingredients";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "grocery_items_list_id_fkey";
+            columns: ["list_id"];
+            isOneToOne: false;
+            referencedRelation: "grocery_lists";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      grocery_lists: {
+        Row: {
+          id: string;
+          share_token: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          share_token?: string | null;
+          user_id?: string;
+        };
+        Update: {
+          id?: string;
+          share_token?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      grocery_recipe_adds: {
+        Row: {
+          list_id: string;
+          recipe_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          list_id: string;
+          recipe_id: string;
+          user_id?: string;
+        };
+        Update: {
+          list_id?: string;
+          recipe_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "grocery_recipe_adds_list_id_fkey";
+            columns: ["list_id"];
+            isOneToOne: false;
+            referencedRelation: "grocery_lists";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "grocery_recipe_adds_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       ingredients: {
         Row: {
           category: Database["public"]["Enums"]["ingredient_category"];
@@ -322,6 +418,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_recipe_missing_to_grocery: {
+        Args: { p_recipe_id: string; p_today: string };
+        Returns: number;
+      };
       complete_meal: {
         Args: {
           p_photo_path?: string;
@@ -331,10 +431,21 @@ export type Database = {
         };
         Returns: string;
       };
+      create_grocery_share: { Args: Record<PropertyKey, never>; Returns: string };
+      read_shared_grocery_list: {
+        Args: { p_token: string };
+        Returns: {
+          name: string;
+          quantity: number;
+          unit: Database["public"]["Enums"]["quantity_unit"];
+        }[];
+      };
       save_personal_recipe: {
         Args: { p_ingredients: Json; p_recipe_id?: string; p_steps: Json; p_title: string };
         Returns: string;
       };
+      shared_grocery_list_exists: { Args: { p_token: string }; Returns: boolean };
+      stock_grocery_item: { Args: { p_item_id: string }; Returns: string };
     };
     Enums: {
       ingredient_category: "produce" | "dairy" | "protein" | "pantry" | "other";

@@ -9,6 +9,7 @@ import {
   type PantryLot,
   type RecipeRequirement,
 } from "@/lib/recipes/matching";
+import { AddMissingButton } from "@/components/grocery/add-missing";
 import { RecipePot, StatusIcon } from "./recipe-art";
 
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
@@ -34,7 +35,13 @@ export type RecipeSnapshot = {
   today: string;
 };
 
-export function RecipeBrowser({ snapshot }: { snapshot: RecipeSnapshot | null }) {
+export function RecipeBrowser({
+  snapshot,
+  groceryEnabled = true,
+}: {
+  snapshot: RecipeSnapshot | null;
+  groceryEnabled?: boolean;
+}) {
   const recipes = snapshot?.recipes.filter(
     (recipe) => recipe.ingredients.length && recipe.steps.length,
   );
@@ -56,10 +63,15 @@ export function RecipeBrowser({ snapshot }: { snapshot: RecipeSnapshot | null })
     );
   }
 
-  return <RecipeList {...snapshot} recipes={recipes} />;
+  return <RecipeList {...snapshot} recipes={recipes} groceryEnabled={groceryEnabled} />;
 }
 
-function RecipeList({ recipes, lots, today }: RecipeSnapshot) {
+function RecipeList({
+  recipes,
+  lots,
+  today,
+  groceryEnabled,
+}: RecipeSnapshot & { groceryEnabled: boolean }) {
   const [cookNow, setCookNow] = useState(false);
   const [query, setQuery] = useState("");
   const suggestions = useMemo(() => suggestRecipes(recipes, lots, today), [recipes, lots, today]);
@@ -78,6 +90,11 @@ function RecipeList({ recipes, lots, today }: RecipeSnapshot) {
           <h1 className={`${pixel.className} text-4xl`}>Recipes</h1>
         </div>
         <div className="flex flex-wrap gap-2">
+          {groceryEnabled && (
+            <Link href="/grocery" className={`${button} bg-[#b6e6f7]`}>
+              Grocery list
+            </Link>
+          )}
           <Link href="/recipes/new?library=1" className={`${button} bg-card`}>
             My recipes
           </Link>
@@ -144,7 +161,13 @@ function RecipeList({ recipes, lots, today }: RecipeSnapshot) {
         </div>
       )}
       {results.map((recipe) => (
-        <RecipeCard key={recipe.id} recipe={recipe} lots={lots} today={today} />
+        <RecipeCard
+          key={recipe.id}
+          recipe={recipe}
+          lots={lots}
+          today={today}
+          groceryEnabled={groceryEnabled}
+        />
       ))}
     </section>
   );
@@ -160,7 +183,8 @@ const RecipeCard = memo(function RecipeCard({
   recipe,
   lots,
   today,
-}: { recipe: BrowserRecipe } & Pick<RecipeSnapshot, "lots" | "today">) {
+  groceryEnabled,
+}: { recipe: BrowserRecipe; groceryEnabled: boolean } & Pick<RecipeSnapshot, "lots" | "today">) {
   const { canCook, earliestExpiry, missing } = matchRecipe(recipe.ingredients, lots, today);
   const sourceUrl =
     recipe.source_url && /^https?:\/\//i.test(recipe.source_url) ? recipe.source_url : null;
@@ -240,6 +264,7 @@ const RecipeCard = memo(function RecipeCard({
             </ul>
           </div>
         )}
+        {groceryEnabled && missing.length > 0 && <AddMissingButton recipeId={recipe.id} />}
         <h2 className={`${pixel.className} text-xl`}>Steps</h2>
         <ol className="grid list-decimal gap-2 pl-6 marker:font-bold">
           {recipe.steps.map(({ instruction }, index) => (
