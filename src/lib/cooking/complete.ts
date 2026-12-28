@@ -36,3 +36,7 @@ export function completeMealResult(
   if (error || typeof data !== "string" || !uuid.test(data)) return "error";
   return "saved";
 }
+
+export function completeMealId(data: unknown): string | null {
+  return typeof data === "string" && uuid.test(data) ? data : null;
+}
