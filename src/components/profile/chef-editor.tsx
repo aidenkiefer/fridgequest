@@ -186,7 +186,7 @@ export function ChefEditor({
       onChange={() => setMessage("")}
     >
       <div className="sm:flex sm:items-center sm:self-stretch">
-        <div className="flex h-[32rem] w-full flex-col items-center justify-between gap-2 overflow-hidden rounded-xl border-3 border-border bg-[#bcf1df] bg-[repeating-conic-gradient(#ffffff40_0%_25%,transparent_0%_50%)] bg-size-[32px_32px] px-2 py-3 sm:h-[70%] sm:py-4">
+        <div className="flex h-[32rem] w-full flex-col items-center justify-between gap-2 overflow-hidden rounded-xl border-3 border-border bg-[#bcf1df] bg-[repeating-conic-gradient(#ffffff40_0%_25%,transparent_0%_50%)] bg-size-[32px_32px] px-2 py-3 sm:h-[60%] sm:py-4">
           <div className="flex min-h-0 flex-1 items-center justify-center gap-2">
             <Sparkles className="mb-12 w-6 shrink-0 sm:mb-10 sm:w-7" />
             <ChefAvatar

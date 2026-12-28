@@ -234,14 +234,14 @@ export function ChefAvatar({
       />
       <path fill="#efe4c8" d="M14 10h12v2H14z" />
 
-      {/* Right arm reaches out so the spatula sits in the hand */}
-      <path d="M28 34h8v4h-8z" />
-      <path fill="#fff9e6" d="M29 35h5v2h-5z" />
-      <path d="M33 20h5v8h-1v9h-3v-9h-1z" />
-      <path fill="#c9a36a" d="M34 28h2v8h-2z" />
-      <path fill="#e8e0d0" d="M34 21h3v6h-3z" />
-      <path d="M35 22h1v4h-1z" />
-      <path fill={hand} d="M33 35h4v3h-4z" />
+      {/* Smaller right arm and spatula, still held in the hand */}
+      <path d="M29 35h5v3h-5z" />
+      <path fill="#fff9e6" d="M30 36h2v1h-2z" />
+      <path d="M32 25h4v5h-1v6h-2v-6h-1z" />
+      <path fill="#c9a36a" d="M33 30h1v5h-1z" />
+      <path fill="#e8e0d0" d="M33 26h2v3h-2z" />
+      <path d="M33 27h1v1h-1z" />
+      <path fill={hand} d="M32 35h3v2h-3z" />
     </svg>
   );
 }
