@@ -3,6 +3,21 @@ export const nameLimit = 12;
 export const presentations = ["woman", "androgynous", "man"] as const;
 export type Presentation = (typeof presentations)[number];
 
+export const nameColors = {
+  red: { label: "Red", fill: "#ba3141" },
+  green: { label: "Green", fill: "#2a7a3c" },
+  blue: { label: "Blue", fill: "#2458a0" },
+  purple: { label: "Purple", fill: "#6d3d8f" },
+  orange: { label: "Orange", fill: "#c85a12" },
+} as const;
+export type NameColor = keyof typeof nameColors;
+
+export const personalities = {
+  bold: { label: "Bold" },
+  fancy: { label: "Fancy" },
+} as const;
+export type Personality = keyof typeof personalities;
+
 export const options = {
   skin: {
     milk: "Milk",
@@ -107,6 +122,8 @@ export type Chef = {
   eyeColor: keyof typeof options.eyeColor;
   hairstyle: keyof typeof options.hairstyle;
   expression: keyof typeof options.expression;
+  nameColor: NameColor;
+  personality: Personality;
 };
 
 type ChefRow = {
@@ -116,6 +133,8 @@ type ChefRow = {
   skin_color?: string | null;
   hair_color?: string | null;
   eye_color?: string | null;
+  name_color?: string | null;
+  personality?: string | null;
 };
 
 // Older saved keys, kept so an existing profile still loads a matching look.
@@ -173,6 +192,14 @@ function mapHairColor(value: unknown): Chef["hairColor"] {
 
 function mapEyeColor(value: unknown): Chef["eyeColor"] {
   return isKey(options.eyeColor, value) ? value : "cocoa";
+}
+
+function mapNameColor(value: unknown): NameColor {
+  return isKey(nameColors, value) ? value : "red";
+}
+
+function mapPersonality(value: unknown): Personality {
+  return isKey(personalities, value) ? value : "bold";
 }
 
 function mapHairstyle(value: unknown): Chef["hairstyle"] | null {
@@ -262,6 +289,8 @@ export function readChef(row: ChefRow | null): Chef {
     eyeColor: mapEyeColor(row?.eye_color),
     hairstyle: fittedHairstyle,
     expression: mapExpression(row?.expression, presentation),
+    nameColor: mapNameColor(row?.name_color),
+    personality: mapPersonality(row?.personality),
   };
 }
 
@@ -273,6 +302,8 @@ export function parseProfile(form: FormData) {
   const eyeColor = form.get("eyeColor");
   const hairstyle = form.get("hairstyle");
   const expression = form.get("expression");
+  const nameColor = form.get("name_color");
+  const personality = form.get("personality");
 
   if (
     typeof name !== "string" ||
@@ -282,7 +313,9 @@ export function parseProfile(form: FormData) {
     !isKey(options.hairColor, hairColor) ||
     !isKey(options.eyeColor, eyeColor) ||
     !isKey(looks[presentation].hairstyle, hairstyle) ||
-    !isKey(looks[presentation].expression, expression)
+    !isKey(looks[presentation].expression, expression) ||
+    !isKey(nameColors, nameColor) ||
+    !isKey(personalities, personality)
   ) {
     return null;
   }
@@ -295,6 +328,8 @@ export function parseProfile(form: FormData) {
     eye_color: eyeColor,
     hairstyle,
     expression,
+    name_color: nameColor,
+    personality,
     ...lockedLook,
   };
 }

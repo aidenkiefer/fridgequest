@@ -8,9 +8,9 @@ Confirmed stage timing stays in `docs/feature-stages.md`. MVP gamification is st
 
 Avatar creation focuses on physical appearance: a three-stop presentation slider, skin color, hair color, eye color, hairstyle, and expression. Color choices use food names only, such as Milk, Almond, Egg, Latte, Caramel, Chocolate, and Dark Chocolate for skin. Every chef wears the same starter clothes: a white apron and a white chef’s hat. Those clothes are not a shop item yet, and they are not chosen during MVP setup.
 
-Each presentation stop offers three hairstyles and three expressions. The chef name is capped at 12 characters and shown on a name tag under the preview.
+Each presentation stop offers three hairstyles and three expressions. The chef name is capped at 12 characters and shown on a name tag under the preview. Below the preview, five color squares set the name color, and a Personality toggle chooses Bold or Fancy lettering.
 
-Saved profiles keep a matching hairstyle and expression. Older color keys map onto the food-named set. A name longer than 12 characters still loads; the name tag shows the first 12 characters, and saving asks the cook to shorten it. Clothing always renders as the locked white apron and white chef’s hat.
+Saved profiles keep a matching hairstyle and expression. Older color keys map onto the food-named set. Older profiles without a name color or personality load as red and Bold. A name longer than 12 characters still loads; the name tag shows the first 12 characters, and saving asks the cook to shorten it. Clothing always renders as the locked white apron and white chef’s hat.
 
 A handheld spatula is an idea for a future avatar creation pass. It is not part of the current chef look.
 

@@ -119,7 +119,9 @@ export type Database = {
           hairstyle: string;
           hat: string;
           id: string;
+          name_color: string;
           onboarded_at: string | null;
+          personality: string;
           presentation: string;
           skin_color: string;
         };
@@ -133,7 +135,9 @@ export type Database = {
           hairstyle?: string;
           hat?: string;
           id?: string;
+          name_color?: string;
           onboarded_at?: string | null;
+          personality?: string;
           presentation?: string;
           skin_color?: string;
         };
@@ -146,7 +150,9 @@ export type Database = {
           hairstyle?: string;
           hat?: string;
           id?: string;
+          name_color?: string;
           onboarded_at?: string | null;
+          personality?: string;
           presentation?: string;
           skin_color?: string;
         };

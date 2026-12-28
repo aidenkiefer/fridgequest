@@ -19,6 +19,8 @@ function profileForm(name = "  Mo  ") {
   form.set("eyeColor", "matcha");
   form.set("hairstyle", "curls");
   form.set("expression", "blink");
+  form.set("name_color", "blue");
+  form.set("personality", "fancy");
   form.set("apron", "mint");
   form.set("hat", "beret");
   return form;
@@ -32,6 +34,8 @@ test("new chefs use defaults and unknown choices fall back independently", () =>
     eyeColor: "cocoa",
     hairstyle: "swoop",
     expression: "calm",
+    nameColor: "red",
+    personality: "bold",
   };
   assert.deepEqual(readChef(null), defaults);
   assert.deepEqual(
@@ -41,6 +45,8 @@ test("new chefs use defaults and unknown choices fall back independently", () =>
       skin_color: "darkChocolate",
       hair_color: "sesame",
       eye_color: "blueberry",
+      name_color: "purple",
+      personality: "fancy",
     }),
     {
       presentation: "woman",
@@ -49,6 +55,8 @@ test("new chefs use defaults and unknown choices fall back independently", () =>
       eyeColor: "blueberry",
       hairstyle: "braids",
       expression: "smile",
+      nameColor: "purple",
+      personality: "fancy",
     },
   );
 });
@@ -66,6 +74,8 @@ test("older saved profiles keep a matching look and ignore clothing", () => {
       eyeColor: "cocoa",
       hairstyle: "curls",
       expression: "wonder",
+      nameColor: "red",
+      personality: "bold",
     },
   );
   assert.deepEqual(
@@ -82,10 +92,14 @@ test("older saved profiles keep a matching look and ignore clothing", () => {
       eyeColor: "cocoa",
       hairstyle: "swoop",
       expression: "calm",
+      nameColor: "red",
+      personality: "bold",
     },
   );
   assert.equal(readChef({ skin_color: "deep" }).skin, "darkChocolate");
   assert.equal(readChef({ skin_color: "fair" }).skin, "milk");
+  assert.equal(readChef({ name_color: "gold" }).nameColor, "red");
+  assert.equal(readChef({ personality: "loud" }).personality, "bold");
 });
 
 test("each presentation keeps three hairstyles and three expressions", () => {
@@ -112,6 +126,8 @@ test("only appearance fields are submitted, with locked clothing and an optional
     eye_color: "matcha",
     hairstyle: "curls",
     expression: "blink",
+    name_color: "blue",
+    personality: "fancy",
     apron: lockedLook.apron,
     hat: lockedLook.hat,
   });
@@ -122,6 +138,8 @@ test("only appearance fields are submitted, with locked clothing and an optional
     eyeColor: "matcha",
     hairstyle: "curls",
     expression: "blink",
+    nameColor: "blue",
+    personality: "fancy",
   });
   assert.equal(parseProfile(profileForm("   ")).display_name, null);
   assert.equal(
@@ -142,6 +160,8 @@ test("missing and unsupported choices cannot be saved", () => {
     "eyeColor",
     "hairstyle",
     "expression",
+    "name_color",
+    "personality",
   ]) {
     const form = profileForm();
     form.delete(field);

@@ -6,16 +6,21 @@ import {
   eyeColors,
   hairColors,
   lookFor,
+  nameColors,
   nameLimit,
   options,
+  personalities,
   presentations,
   skins,
   tagName,
   withPresentation,
   type Chef,
+  type Personality,
   type Presentation,
 } from "@/lib/profile/chef";
 import { ChefAvatar } from "./chef-avatar";
+import { pacifico, permanentMarker } from "./name-tag-fonts";
+import { PixelName } from "./pixel-name";
 
 const colorGroups = [
   ["skin", "Skin color"],
@@ -157,6 +162,10 @@ export function ChefEditor({
   const nameChars = Array.from(name.trim());
   const nameTooLong = nameChars.length > nameLimit;
   const plate = tagName(name);
+  const nameFont =
+    chef.personality === "fancy"
+      ? pacifico.style.fontFamily
+      : permanentMarker.style.fontFamily;
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -185,7 +194,7 @@ export function ChefEditor({
       className="grid gap-3 sm:grid-cols-[2fr_3fr] sm:gap-6"
       onChange={() => setMessage("")}
     >
-      <div className="sm:flex sm:items-center sm:self-stretch">
+      <div className="grid gap-2 sm:flex sm:flex-col sm:items-center sm:justify-center sm:self-stretch">
         <div className="flex h-[32rem] w-full flex-col items-center justify-between gap-2 overflow-hidden rounded-xl border-3 border-border bg-[#bcf1df] bg-[repeating-conic-gradient(#ffffff40_0%_25%,transparent_0%_50%)] bg-size-[32px_32px] px-2 py-3 sm:h-[60%] sm:py-4">
           <div className="flex min-h-0 flex-1 items-center justify-center gap-2">
             <Sparkles className="mb-12 w-6 shrink-0 sm:mb-10 sm:w-7" />
@@ -195,21 +204,63 @@ export function ChefEditor({
             />
             <Sparkles className="mt-12 w-6 shrink-0 rotate-180 sm:mt-10 sm:w-7" />
           </div>
-          <div className="w-[min(100%,18rem)] shrink-0 -rotate-1 rounded-sm border-3 border-border bg-[#fff4c4] px-3 py-2 text-center shadow-[3px_3px_0_var(--border)]">
+          <div className="flex h-[6.5rem] w-[min(100%,18.9rem)] shrink-0 -rotate-1 flex-col items-center justify-center overflow-hidden rounded-sm border-3 border-border bg-[#fff4c4] px-3 py-1.5 text-center shadow-[3px_3px_0_var(--border)]">
             <p
               className="text-sm tracking-[0.22em] text-muted"
               style={{ fontFamily: "var(--font-display), monospace" }}
             >
               HELLO, CHEF
             </p>
-            <p
-              className="min-h-12 text-[2.6rem] leading-none tracking-wide text-[#412334] sm:text-5xl"
-              style={{ fontFamily: "var(--font-display), monospace" }}
-            >
-              {plate || "______"}
-            </p>
+            <PixelName
+              text={plate || "______"}
+              fontFamily={nameFont}
+              color={nameColors[chef.nameColor].fill}
+            />
           </div>
         </div>
+        <fieldset className="flex justify-center gap-2">
+          <legend className="sr-only">Name color</legend>
+          {(Object.keys(nameColors) as Array<keyof typeof nameColors>).map(
+            (value) => (
+              <label key={value} className="cursor-pointer">
+                <input
+                  type="radio"
+                  name="name_color"
+                  value={value}
+                  checked={chef.nameColor === value}
+                  aria-label={nameColors[value].label}
+                  onChange={() => setChef({ ...chef, nameColor: value })}
+                  className="peer sr-only"
+                />
+                <span
+                  aria-hidden="true"
+                  className="block h-7 w-7 rounded-sm border-2 border-border shadow-[0_2px_0_var(--border)] peer-checked:translate-y-0.5 peer-checked:shadow-none peer-checked:outline-3 peer-checked:outline-offset-2 peer-checked:outline-[#244e92] peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#244e92]"
+                  style={{ backgroundColor: nameColors[value].fill }}
+                />
+              </label>
+            ),
+          )}
+        </fieldset>
+        <fieldset className="grid gap-1">
+          <legend className="text-center font-bold">Personality</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(Object.keys(personalities) as Personality[]).map((value) => (
+              <label key={value} className="cursor-pointer">
+                <input
+                  type="radio"
+                  name="personality"
+                  value={value}
+                  checked={chef.personality === value}
+                  onChange={() => setChef({ ...chef, personality: value })}
+                  className="peer sr-only"
+                />
+                <span className="flex min-h-11 items-center justify-center rounded-lg border-2 border-border bg-[#fffdf5] px-3 text-sm font-semibold shadow-[0_2px_0_var(--border)] peer-checked:translate-y-0.5 peer-checked:bg-[#ffdf80] peer-checked:shadow-none peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#244e92]">
+                  {personalities[value].label}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
       </div>
       <fieldset disabled={pending} className="grid min-w-0 gap-3">
         <label className="grid gap-1 font-bold">
