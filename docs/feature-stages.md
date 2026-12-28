@@ -48,7 +48,7 @@ One signed-in person can set up a kitchen, see what they have, cook something th
 
 **Onboarding and avatar**
 
-- Customizable chibi / Kibi chef avatar with a presentation slider, food-named skin, hair, and eye colors, and a small finite set of hairstyles and expressions for each presentation. Clothing stays locked to a white apron and a white chef’s hat. The chef name is capped at 12 characters and shown on a name tag.
+- Customizable chibi / Kibi chef avatar with a presentation slider, food-named skin, hair, and eye colors, and a small finite set of hairstyles and expressions for each presentation. Clothing stays locked to a white apron and a white chef’s hat. The chef name is capped at 12 characters and shown on a name tag. A handheld spatula is an idea for a future avatar creation pass.
 - Avatar appears on the user’s own profile and cooking log.
 - Avatar cheers when a meal is finished.
 - Playful kitchen setup that seeds the pantry with usual staples (salt, oil, rice, eggs, and similar).

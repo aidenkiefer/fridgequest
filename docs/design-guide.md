@@ -248,6 +248,7 @@ Audio is optional and separate from motion.
 - Cute, customizable pixel-art chef.
 - MVP customization is physical appearance: presentation, skin color, hair color, eye color, hairstyle, and expression. Color labels use food names only.
 - MVP clothing is locked to a white apron and a white chef’s hat.
+- A handheld spatula is an idea for a future avatar creation pass.
 - The profile preview includes a pixel name tag for the chef name, capped at 12 characters.
 - Represents the user on profile, cooking logs, and (from v1) friends’ feeds.
 - v1: quest and streak currency can buy shop cosmetics such as aprons, hats, and kitchen backgrounds. See `docs/cosmetic-shop.md`.

@@ -12,6 +12,8 @@ Each presentation stop offers three hairstyles and three expressions. The chef n
 
 Saved profiles keep a matching hairstyle and expression. Older color keys map onto the food-named set. A name longer than 12 characters still loads; the name tag shows the first 12 characters, and saving asks the cook to shorten it. Clothing always renders as the locked white apron and white chef’s hat.
 
+A handheld spatula is an idea for a future avatar creation pass. It is not part of the current chef look.
+
 ## Later currency
 
 When quests and streaks land, they award a cosmetic currency.
