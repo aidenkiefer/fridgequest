@@ -1,0 +1,120 @@
+// Run from the repo root:
+// out=$(mktemp -d) && npx tsc src/lib/recipes/matching.test.ts --outDir "$out" --target es2017 --module commonjs --skipLibCheck && node --test "$out/matching.test.js"
+import { strict as assert } from "node:assert";
+import { test } from "node:test";
+import { matchRecipe, suggestRecipes, type RecipeRequirement } from "./matching";
+
+const today = "2026-12-31";
+const tomorrow = "2027-01-01";
+const egg = { ingredientId: "egg", unit: "count", quantity: 1 } as const;
+const rice = { ingredientId: "brown-rice", unit: "g", quantity: 100 } as const;
+const milk = { ingredientId: "milk", unit: "ml", quantity: 200 } as const;
+
+test("combines lots and uses the earliest eligible date across required ingredients", () => {
+  const result = matchRecipe(
+    [egg, rice, milk],
+    [
+      { ...egg, quantity: 2, expiresOn: null },
+      { ...rice, quantity: 40, expiresOn: tomorrow },
+      { ...rice, quantity: 60 },
+      { ...milk, expiresOn: today },
+    ],
+    today,
+  );
+  assert.deepEqual(result, { canCook: true, missing: [], earliestExpiry: today });
+});
+
+test("sums repeated requirements and reports every shortage in first-seen order", () => {
+  const result = matchRecipe(
+    [rice, milk, rice, egg],
+    [egg, rice, { ...rice, quantity: 40 }],
+    today,
+  );
+  assert.deepEqual(result, {
+    canCook: false,
+    missing: [
+      { ingredientId: "brown-rice", unit: "g", required: 200, available: 140, missing: 60 },
+      { ingredientId: "milk", unit: "ml", required: 200, available: 0, missing: 200 },
+    ],
+    earliestExpiry: null,
+  });
+});
+
+test("matches exact IDs and keeps counts, mass and volume separate", () => {
+  const result = matchRecipe(
+    [milk, { ...milk, unit: "g" }],
+    [
+      { ...milk, ingredientId: "oat-milk" },
+      { ...milk, unit: "count", expiresOn: today },
+      { ...milk, unit: "g" },
+    ],
+    today,
+  );
+  assert.equal(result.canCook, false);
+  assert.deepEqual(result.missing, [
+    { ingredientId: "milk", unit: "ml", required: 200, available: 0, missing: 200 },
+  ]);
+});
+
+test("handles fractional quantities without hiding genuine shortages", () => {
+  const requirements = [{ ...rice, quantity: 0.1 }, { ...rice, quantity: 0.2 }];
+  const lots = Array.from({ length: 50 }, () => ({ ...rice, quantity: 0.1 }));
+  assert.equal(matchRecipe([{ ...rice, quantity: 5 }], lots, today).canCook, true);
+  assert.equal(matchRecipe(requirements, [{ ...rice, quantity: 0.3 }], today).canCook, true);
+  const result = matchRecipe(requirements, [{ ...rice, quantity: 0.2 }], today);
+  assert.deepEqual(result.missing, [
+    { ingredientId: "brown-rice", unit: "g", required: 0.3, available: 0.2, missing: 0.1 },
+  ]);
+  assert.equal(matchRecipe([{ ...rice, quantity: 0.000001 }], [], today).canCook, false);
+});
+
+test("ignores past dates, malformed dates, and unusable quantities", () => {
+  const result = matchRecipe(
+    [egg, egg],
+    [
+      { ...egg, expiresOn: "2026-12-30" },
+      { ...egg, expiresOn: "2027-02-29" },
+      { ...egg, expiresOn: "unknown" },
+      { ...egg, quantity: 0 },
+      { ...egg, quantity: -1 },
+      { ...egg, quantity: Infinity },
+      { ...egg, quantity: NaN },
+      { ...egg, expiresOn: today },
+    ],
+    today,
+  );
+  assert.equal(result.canCook, false);
+  assert.equal(result.missing[0].available, 1);
+  assert.throws(() => matchRecipe([egg], [egg], "2026-02-29"), RangeError);
+});
+
+test("empty or invalid recipes are never suggested", () => {
+  const invalid: RecipeRequirement[][] = [
+    [],
+    [{ ...egg, ingredientId: " " }],
+    ...[0, -1, Infinity, NaN].map((quantity) => [egg, { ...egg, quantity }]),
+  ];
+  for (const requirements of invalid) {
+    assert.equal(matchRecipe(requirements, [egg], today).canCook, false);
+  }
+});
+
+test("ranks independent cookable alternatives by expiry, with stable ties and undated last", () => {
+  const recipes = [
+    { id: "a", ingredients: [rice] },
+    { id: "b", ingredients: [egg] },
+    { id: "c", ingredients: [milk] },
+    { id: "d", ingredients: [milk, egg] },
+    { id: "e", ingredients: [milk, milk] },
+  ];
+  const lots = [
+    { ...egg, expiresOn: tomorrow },
+    { ...milk, expiresOn: today },
+    { ...rice, unit: "ml" as const, expiresOn: today },
+    rice,
+  ];
+  const before = structuredClone({ recipes, lots });
+  const suggestions = suggestRecipes(recipes, lots, today);
+  assert.deepEqual(suggestions.map(({ id }) => id), ["c", "d", "b", "a"]);
+  assert.deepEqual({ recipes, lots }, before);
+});
