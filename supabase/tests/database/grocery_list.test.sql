@@ -62,7 +62,9 @@ select is_empty('select * from public.grocery_items', 'other cooks cannot see th
 select is_empty('select * from public.grocery_lists', 'other cooks cannot see the token row');
 
 reset role;
-create temp table share as select share_token from public.grocery_lists;
+create temp table share as
+  select share_token from public.grocery_lists
+  where user_id = '30000000-0000-4000-8000-000000000001';
 grant select on share to anon;
 set local role anon;
 select ok(public.shared_grocery_list_exists((select share_token from share)), 'anon can confirm a share token');
