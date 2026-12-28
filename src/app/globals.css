@@ -79,6 +79,7 @@
     flex: 1;
     flex-direction: column;
     min-width: 0;
+    min-height: 0;
   }
 
   .kitchen-page {
@@ -86,20 +87,37 @@
     flex: 1;
     flex-direction: column;
     min-width: 0;
+    min-height: 0;
   }
 
   .kitchen-loader-layer {
-    position: absolute;
+    position: fixed;
     inset: 0;
     z-index: 2;
     display: flex;
     justify-content: center;
-    align-items: flex-start;
+    align-items: center;
     pointer-events: none;
   }
 
+  /* Fast-start: ease-out quadratic in, mirrored ease-in quadratic out. */
+  :root {
+    --ease-quad-in: linear(
+      0, 0.0025 5%, 0.01 10%, 0.0225 15%, 0.04 20%, 0.0625 25%, 0.09 30%,
+      0.1225 35%, 0.16 40%, 0.2025 45%, 0.25 50%, 0.3025 55%, 0.36 60%,
+      0.4225 65%, 0.49 70%, 0.5625 75%, 0.64 80%, 0.7225 85%, 0.81 90%,
+      0.9025 95%, 1
+    );
+    --ease-quad-out: linear(
+      0, 0.0975 5%, 0.19 10%, 0.2775 15%, 0.36 20%, 0.4375 25%, 0.51 30%,
+      0.5775 35%, 0.64 40%, 0.6975 45%, 0.75 50%, 0.7975 55%, 0.84 60%,
+      0.8775 65%, 0.91 70%, 0.9375 75%, 0.96 80%, 0.9775 85%, 0.99 90%,
+      0.9975 95%, 1
+    );
+  }
+
   .kitchen-stage.is-enter .kitchen-page {
-    animation: kitchen-page-leave 500ms ease-in both;
+    animation: kitchen-page-leave 500ms var(--ease-quad-out) both;
     pointer-events: none;
   }
 
@@ -109,11 +127,11 @@
   }
 
   .kitchen-stage.is-exit .kitchen-page {
-    animation: kitchen-page-arrive 500ms ease-out both;
+    animation: kitchen-page-arrive 500ms var(--ease-quad-in) both;
   }
 
   .kitchen-stage.is-enter .kitchen-loader-layer {
-    animation: kitchen-loader-arrive 500ms ease-out both;
+    animation: kitchen-loader-arrive 500ms var(--ease-quad-out) both;
   }
 
   .kitchen-stage.is-hold .kitchen-loader-layer {
@@ -121,7 +139,7 @@
   }
 
   .kitchen-stage.is-exit .kitchen-loader-layer {
-    animation: kitchen-loader-leave 500ms ease-in both;
+    animation: kitchen-loader-leave 500ms var(--ease-quad-in) both;
   }
 
   @keyframes kitchen-page-leave {
@@ -173,7 +191,7 @@
     justify-items: center;
     gap: 0.75rem;
     width: min(100%, 22rem);
-    margin: clamp(1.5rem, 8vh, 4rem) auto;
+    margin: auto;
     padding: 1.5rem 1.25rem 1.25rem;
     text-align: center;
     background: var(--card);
