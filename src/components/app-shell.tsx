@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BottomNav } from "@/components/bottom-nav";
 import { KitchenNavTransition } from "@/components/kitchen-nav-transition";
 import { HelpLink } from "@/components/help-link";
+import { SettingsGear } from "@/components/settings-gear";
 
 // Original placeholder sprites. Keep the artwork on the server, including in the tab bar.
 function Sprite({ children }: { children: ReactNode }) {
@@ -130,6 +131,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
           <div className="kitchen-header-tools">
             <Staples />
+            <SettingsGear />
             <HelpLink>
               <Sprite>
                 <path d="M8 2h8v2h2v2h2v6h-2v2h-2v2h-2v2h-4v-4h2v-2h2V8h-2V6H10v2H6V6h2V4h2V2Z" />

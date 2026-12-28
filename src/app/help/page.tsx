@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { destinations } from "@/components/app-shell";
 import { KitchenScene } from "@/components/kitchen-scene";
-import { KitchenSettings } from "@/components/sound/kitchen-settings";
 
 export const metadata = { title: "Help | FridgeQuest" };
 
@@ -73,7 +72,6 @@ export default function HelpPage() {
         </div>
         <KitchenScene />
       </section>
-      <KitchenSettings />
       <ol className="kitchen-help-grid">
         {extras.map(({ href, label, tone, guide, icon }) => (
           <li key={href}>
