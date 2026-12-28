@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { PushPermission } from "@/components/notifications/push-permission";
+import { SoundToggle } from "@/components/sound/sound-toggle";
 import { createClient } from "@/lib/supabase/client";
 
 function GearIcon() {
@@ -76,6 +77,7 @@ export function SettingsGear() {
         <div className="kitchen-settings-panel">
           <h2 id={titleId}>Settings</h2>
           <PushPermission />
+          <SoundToggle />
           <button
             ref={closeButton}
             type="button"

@@ -3,7 +3,6 @@
 import { useSound } from "./sound-provider";
 import styles from "./sound.module.css";
 
-// Drop this into the gear settings modal when that lands.
 export function SoundToggle() {
   const { on, setOn } = useSound();
 
