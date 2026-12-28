@@ -14,6 +14,7 @@ Confirmed by Aiden on 2026-12-27. Open items stay in `docs/floorplan-open-decisi
 - **Ingredients:** curated catalog with icons, plus a limited custom-item fallback.
 - **Notifications:** the first version asks for push permission, not only in-app freshness and timers.
 - **Gamification:** avatar plus meal-complete celebration only. No quests in the first version.
+- **Avatar appearance:** MVP chef creation focuses on physical appearance. Clothing stays a white apron and a white chef’s hat. A later currency from quests and daily / weekly streaks is spent in a weekly-rotating cosmetic shop. That economy is documented in `docs/cosmetic-shop.md` and is not part of the first version.
 - **Matching:** track quantities, and suggest a recipe only when the pantry has enough.
 - **Offline:** online-only for the first version.
 - **Desktop:** the same screens as mobile, in a wider layout.

@@ -60,6 +60,7 @@ Do not invent ministry-style product facts, recipe records, or account data. Do 
 | `docs/design-guide.md` | Aesthetic and UI guidance |
 | `docs/project-context.md` | Durable product context from the brief |
 | `docs/recipe-api-options.md` | Why TheMealDB is the starter recipe source |
+| `docs/cosmetic-shop.md` | Later quest and streak currency, spent in a weekly cosmetic shop |
 
 If a later planning file is missing here, do not guess its contents.
 

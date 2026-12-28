@@ -48,7 +48,7 @@ One signed-in person can set up a kitchen, see what they have, cook something th
 
 **Onboarding and avatar**
 
-- Customizable chibi / Kibi chef avatar with a small finite set of hairstyles, aprons, hats, and expressions.
+- Customizable chibi / Kibi chef avatar with a small finite set of skin colors, hair colors, hairstyles, and expressions. Clothing stays locked to a white apron and a white chef’s hat.
 - Avatar appears on the user’s own profile and cooking log.
 - Avatar cheers when a meal is finished.
 - Playful kitchen setup that seeds the pantry with usual staples (salt, oil, rice, eggs, and similar).
@@ -88,7 +88,7 @@ One signed-in person can set up a kitchen, see what they have, cook something th
 
 ### Done when
 
-A new user can sign in, design a starter chef, seed staples, manage a visual pantry with quantities and expiration, find a recipe they have enough ingredients for, cook it with timers and checkmarks, and save a photo or pixel dish to their own log. Push permission is requested. The loop works on a phone and on a wider desktop layout, online. Placeholder art is fine. Friends, quests, grocery lists, streaks, the LLM chef, and native stores are absent.
+A new user can sign in, design a starter chef, seed staples, manage a visual pantry with quantities and expiration, find a recipe they have enough ingredients for, cook it with timers and checkmarks, and save a photo or pixel dish to their own log. Push permission is requested. The loop works on a phone and on a wider desktop layout, online. Placeholder art is fine. Friends, quests, grocery lists, streaks, the cosmetic shop, the LLM chef, and native stores are absent.
 
 ---
 
@@ -118,7 +118,8 @@ The solo loop stays the core. v1 adds the brief’s social “hype” loop, groc
 **Gamification extras**
 
 - Daily / weekly quests, such as rescuing expiring items or cooking a meal under 20 minutes.
-- Cosmetic rewards for those quests: extra aprons, chef hats, and kitchen backgrounds beyond the starter avatar set.
+- Cosmetic currency earned from quests and from daily / weekly cooking streaks.
+- Weekly-rotating shop that spends that currency on avatar cosmetics: extra aprons, chef hats, and kitchen backgrounds beyond the locked white starter clothes. Details live in `docs/cosmetic-shop.md`.
 - Streak counter for home-cooked meals in a row.
 - Lighthearted “Takeout Saved” estimate versus ordering delivery.
 
@@ -135,7 +136,7 @@ The solo loop stays the core. v1 adds the brief’s social “hype” loop, groc
 
 ### Done when
 
-A user can keep the MVP cooking loop, add friends, see friends’ completed meals, like / comment / react, clone a recipe, compare it to their pantry, and build a grocery list that fills the pantry when checked off. They can also take quests, earn cosmetics, see streaks and takeout-saved, tag a cook-along, notice a seasonal theme, read a Graveyard recap, and mute optional sounds. Visiting a friend shows avatar, log, and recipes. Social stays friends-only.
+A user can keep the MVP cooking loop, add friends, see friends’ completed meals, like / comment / react, clone a recipe, compare it to their pantry, and build a grocery list that fills the pantry when checked off. They can also take quests, earn cosmetic currency from quests and streaks, spend it in the weekly shop, see streaks and takeout-saved, tag a cook-along, notice a seasonal theme, read a Graveyard recap, and mute optional sounds. Visiting a friend shows avatar, log, and recipes. Social stays friends-only.
 
 ---
 
@@ -216,7 +217,7 @@ Every brief feature, and the stage that owns it.
 | Online-only use | MVP (offline held past v3) |
 | Mobile-first layout, same screens wider on desktop | MVP |
 | Bottom tabs, swipeable cards, thumb-friendly buttons | MVP |
-| Chef avatar with starter customization | MVP |
+| Chef avatar with starter appearance customization | MVP |
 | Avatar on own profile and cooking log | MVP |
 | Avatar cheer on meal complete | MVP |
 | Staple kitchen setup | MVP |
@@ -252,7 +253,8 @@ Every brief feature, and the stage that owns it.
 | Ingredient Graveyard recap | v1 |
 | Optional UI sounds | v1 |
 | Daily / weekly quests | v1 |
-| Quest cosmetic rewards | v1 |
+| Quest and streak cosmetic currency | v1 |
+| Weekly-rotating cosmetic shop | v1 |
 | Streaks | v1 |
 | Takeout Saved tracker | v1 |
 | Cost, time, flavor, pairings, diet / texture tags | v2 |

@@ -1,47 +1,76 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { options, parseProfile, readChef } from "./chef.ts";
+import { lockedLook, options, parseProfile, readChef } from "./chef.ts";
 
 function profileForm(name = "  Mo  ") {
   const form = new FormData();
   form.set("display_name", name);
+  form.set("skin", "tan");
+  form.set("hairColor", "auburn");
   form.set("hairstyle", "curls");
+  form.set("expression", "wink");
   form.set("apron", "mint");
   form.set("hat", "beret");
-  form.set("expression", "wink");
   return form;
 }
 
 test("new chefs use defaults and unknown choices fall back independently", () => {
   const defaults = {
+    skin: "default",
+    hairColor: "default",
     hairstyle: "default",
-    apron: "default",
-    hat: "default",
     expression: "default",
   };
   assert.deepEqual(readChef(null), defaults);
   assert.deepEqual(
-    readChef({ ...defaults, apron: "mint", hat: "unrecognized" }),
-    { ...defaults, apron: "mint" },
+    readChef({
+      hairstyle: "braids",
+      expression: "unrecognized",
+      skin_color: "deep",
+      hair_color: "silver",
+    }),
+    {
+      skin: "deep",
+      hairColor: "silver",
+      hairstyle: "braids",
+      expression: "default",
+    },
   );
 });
 
-test("only profile fields are submitted, with an optional trimmed name", () => {
+test("older saved profiles keep hair and expression and ignore clothing", () => {
+  assert.deepEqual(
+    readChef({
+      hairstyle: "curls",
+      expression: "grin",
+    }),
+    {
+      skin: "default",
+      hairColor: "default",
+      hairstyle: "curls",
+      expression: "grin",
+    },
+  );
+});
+
+test("only appearance fields are submitted, with locked clothing and an optional trimmed name", () => {
   const form = profileForm();
   form.set("id", "ignored");
   form.set("onboarded_at", "ignored");
   const saved = parseProfile(form);
   assert.deepEqual(saved, {
     display_name: "Mo",
+    skin_color: "tan",
+    hair_color: "auburn",
     hairstyle: "curls",
-    apron: "mint",
-    hat: "beret",
     expression: "wink",
+    apron: lockedLook.apron,
+    hat: lockedLook.hat,
   });
   assert.deepEqual(readChef(saved), {
+    skin: "tan",
+    hairColor: "auburn",
     hairstyle: "curls",
-    apron: "mint",
-    hat: "beret",
     expression: "wink",
   });
   assert.equal(parseProfile(profileForm("   ")).display_name, null);

@@ -19,7 +19,7 @@ async function ProfileContent() {
 
   const { data, error } = await auth.supabase
     .from("profiles")
-    .select("display_name, hairstyle, apron, hat, expression")
+    .select("display_name, hairstyle, skin_color, hair_color, expression")
     .eq("id", auth.user.id)
     .maybeSingle();
 

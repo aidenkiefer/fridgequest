@@ -1,19 +1,19 @@
-import { options, type Chef } from "@/lib/profile/chef";
-
-const aprons = {
-  default: { cloth: "#f56154", hem: "#b03950" },
-  mint: { cloth: "#5ed8a2", hem: "#21847d" },
-  sky: { cloth: "#6acaff", hem: "#456cb6" },
-};
+import {
+  hairColors,
+  options,
+  skins,
+  type Chef,
+} from "@/lib/profile/chef";
 
 const ink = "#442336";
-const hair = "#7e4241";
-const shine = "#c4704c";
+const apronCloth = "#fffdf5";
+const apronHem = "#e4d3b0";
 
 export function ChefAvatar({ chef }: { chef: Chef }) {
-  const { hairstyle, apron, hat, expression } = chef;
-  const { cloth, hem } = aprons[apron];
-  const label = `Chef: ${options.hairstyle[hairstyle]} hair, ${options.apron[apron]} apron, hat: ${options.hat[hat]}, ${options.expression[expression]}`;
+  const { skin, hairColor, hairstyle, expression } = chef;
+  const { face, shade, hand, blush } = skins[skin];
+  const { hair, shine } = hairColors[hairColor];
+  const label = `Chef: ${options.skin[skin]} skin, ${options.hairColor[hairColor]} ${options.hairstyle[hairstyle]} hair, white apron, white chef hat, ${options.expression[expression]}`;
 
   return (
     <svg
@@ -24,21 +24,21 @@ export function ChefAvatar({ chef }: { chef: Chef }) {
       fill={ink}
       className="h-full w-auto"
     >
-      {/* Boots, sleeves and apron */}
+      {/* Boots, sleeves and locked white apron */}
       <path d="M13 29h14v2h2v2h2v5h-2v1h-2v4h-6v-3h-2v3h-6v-4h-2v-1H9v-5h2v-2h2z" />
       <path fill="#fff9e6" d="M13 31h14v2h2v2H11v-2h2z" />
-      <path fill="#ffbf8d" d="M11 35h3v2h-3zm15 0h3v2h-3z" />
-      <path fill={hem} d="M15 30h10v5h2v4H13v-4h2z" />
-      <path fill={cloth} d="M16 30h8v5h1v2H15v-2h1z" />
-      <path fill="#fff9e6" d="M17 33h2v1h2v-1h2v2h-1v1h-1v1h-2v-1h-1v-1h-1z" />
+      <path fill={hand} d="M11 35h3v2h-3zm15 0h3v2h-3z" />
+      <path fill={apronHem} d="M15 30h10v5h2v4H13v-4h2z" />
+      <path fill={apronCloth} d="M16 30h8v5h1v2H15v-2h1z" />
+      <path fill="#f3e2b8" d="M17 33h2v1h2v-1h2v2h-1v1h-1v1h-2v-1h-1v-1h-1z" />
 
       {/* Head and ears */}
       <path d="M12 10h16v2h3v2h2v6h2v5h-2v1h-2v2h-2v2h-5v1h-8v-1h-5v-2H9v-2H7v-1H5v-5h2v-6h2v-2h3z" />
-      <path fill="#eb906e" d="M7 21h26v3h-4v3h-2v1h-4v1h-6v-1h-4v-1h-2v-3H7z" />
-      <path fill="#ffcb97" d="M10 16h20v9h-2v2h-4v1h-8v-1h-4v-2h-2z" />
-      <path fill="#fa857c" d="M11 23h4v2h-4zm14 0h4v2h-4z" />
+      <path fill={shade} d="M7 21h26v3h-4v3h-2v1h-4v1h-6v-1h-4v-1h-2v-3H7z" />
+      <path fill={face} d="M10 16h20v9h-2v2h-4v1h-8v-1h-4v-2h-2z" />
+      <path fill={blush} d="M11 23h4v2h-4zm14 0h4v2h-4z" />
 
-      {/* Eyes and mouth */}
+      {/* Eyes and mouth. Irises stay ink: each eye is only a few pixels. */}
       {expression === "grin" ? (
         <>
           <path d="M13 20h1v-1h3v1h1v2h-1v-1h-3v1h-1zm9 0h1v-1h3v1h1v2h-1v-1h-3v1h-1zM17 23h6v3h-1v1h-4v-1h-1z" />
@@ -104,32 +104,19 @@ export function ChefAvatar({ chef }: { chef: Chef }) {
                 d="M6 20h2v5H6v-1H5v-2h1zm-1 6h3v2H5zm0 4h2v2H5z"
               />
               <path fill={shine} d="M6 21h2v1H6zm6-6h3v1h-3z" />
-              <path fill={cloth} d="M4 28h4v2H4z" />
+              <path fill="#f3e2b8" d="M4 28h4v2H4z" />
             </g>
           ))}
         </>
       )}
 
-      {hat === "default" && (
-        <>
-          <path d="M7 5h2V3h6V2h2V1h6v1h2v1h6v2h2v5h-2v2h-3v2H12v-2H9v-2H7z" />
-          <path
-            fill="#fefcf1"
-            d="M9 6h2V5h5V4h2V3h4v1h2v1h5v1h2v3h-2v1h-3v2H14v-2h-3V9H9z"
-          />
-          <path
-            fill="#b7d7e4"
-            d="M14 10h12v2H14zm2-3h1v3h-1zm7 0h1v3h-1zm6-1h2v3h-2z"
-          />
-        </>
-      )}
-      {hat === "beret" && (
-        <>
-          <path d="M6 9h2V7h4V5h5V3h3v2h5v1h3v2h2v5H11v-1H6z" />
-          <path fill="#ff9e32" d="M8 9h5V7h11v1h3v2h1v1H8z" />
-          <path fill="#ffe181" d="M13 8h5v1h-5z" />
-        </>
-      )}
+      {/* Locked white chef hat */}
+      <path d="M7 5h2V3h6V2h2V1h6v1h2v1h6v2h2v5h-2v2h-3v2H12v-2H9v-2H7z" />
+      <path
+        fill="#fefcf1"
+        d="M9 6h2V5h5V4h2V3h4v1h2v1h5v1h2v3h-2v1h-3v2H14v-2h-3V9H9z"
+      />
+      <path fill="#efe4c8" d="M14 10h12v2H14z" />
     </svg>
   );
 }

@@ -114,29 +114,35 @@ export type Database = {
           apron: string;
           display_name: string | null;
           expression: string;
+          hair_color: string;
           hairstyle: string;
           hat: string;
           id: string;
           onboarded_at: string | null;
+          skin_color: string;
         };
         ComputedFields: never;
         Insert: {
           apron?: string;
           display_name?: string | null;
           expression?: string;
+          hair_color?: string;
           hairstyle?: string;
           hat?: string;
           id?: string;
           onboarded_at?: string | null;
+          skin_color?: string;
         };
         Update: {
           apron?: string;
           display_name?: string | null;
           expression?: string;
+          hair_color?: string;
           hairstyle?: string;
           hat?: string;
           id?: string;
           onboarded_at?: string | null;
+          skin_color?: string;
         };
         Relationships: [];
       };

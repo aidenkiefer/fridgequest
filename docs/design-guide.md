@@ -246,10 +246,11 @@ Audio is optional and separate from motion.
 **Avatar**
 
 - Cute, customizable pixel-art chef.
-- Customization named in the brief: hairstyles, aprons, hats, expressions.
+- MVP customization is physical appearance: skin color, hair color, hairstyle, and expression.
+- MVP clothing is locked to a white apron and a white chef’s hat.
+- Eye color stays out of the MVP sprite: at the current pixel size each eye is a small ink block, and an iris color would not read as a natural eye.
 - Represents the user on profile, cooking logs, and (from v1) friends’ feeds.
-- MVP: small finite starter set of those options.
-- v1: quest cosmetics may add aprons, hats, and kitchen backgrounds.
+- v1: quest and streak currency can buy shop cosmetics such as aprons, hats, and kitchen backgrounds. See `docs/cosmetic-shop.md`.
 - v2: broader customization than the MVP starter set.
 - Cheer on meal complete in MVP.
 - Expire reaction in v1 (suggested default).
@@ -272,7 +273,7 @@ Audio is optional and separate from motion.
 ### Open design notes
 
 41. **Avatar construction.** Layered paper-doll parts vs a small set of precomposed sprites is unset. Either can satisfy the brief. The board should pick one so first-draft avatar UI matches the asset pipeline.
-42. **Starter option counts.** How many hairstyles, aprons, hats, and expressions ship in MVP is unset. Keep the set small and finite.
+42. **Starter option counts.** How many skin colors, hair colors, hairstyles, and expressions ship in MVP is unset. Keep the set small and finite. Clothing stays the locked white apron and white chef’s hat.
 43. **Avatar pixel size.** Portrait size on profile, log, speech bubble, and feed is unset.
 44. **Expression set.** Cheer and sweat are named. Default, focused, and other expressions are unset.
 45. **Icon canvas.** Ingredient, utensil, badge, and UI-icon sizes, padding, and whether UI icons share the ingredient grid are unset.
