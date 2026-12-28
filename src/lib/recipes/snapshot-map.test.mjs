@@ -1,0 +1,195 @@
+// node --experimental-strip-types --test src/lib/recipes/snapshot-map.test.mjs
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  isRecipeId,
+  kitchenLocalDate,
+  toBrowserRecipe,
+  toBrowserRecipes,
+  toPantryLots,
+} from "./snapshot-map.ts";
+
+test("kitchenLocalDate uses the local calendar, not UTC", () => {
+  const local = new Date(2026, 11, 28, 23, 30);
+  assert.equal(kitchenLocalDate(local), "2026-12-28");
+});
+
+test("maps numeric strings and drops custom or invalid pantry lots", () => {
+  assert.deepEqual(
+    toPantryLots([
+      { ingredient_id: "milk", quantity: "180.5", unit: "ml", expires_on: "2026-12-31" },
+      { ingredient_id: null, quantity: 1, unit: "count", expires_on: null },
+      { ingredient_id: "oats", quantity: 0, unit: "g", expires_on: null },
+      { ingredient_id: "egg", quantity: 2, unit: "cup", expires_on: null },
+    ]),
+    [{ ingredientId: "milk", quantity: 180.5, unit: "ml", expiresOn: "2026-12-31" }],
+  );
+});
+
+test("orders recipe lines by position and keeps catalog names", () => {
+  const recipe = toBrowserRecipe({
+    id: "00000000-0000-4000-8000-000000000003",
+    title: "Banana oat shake",
+    source: "original",
+    source_url: null,
+    attribution: "FridgeQuest test kitchen",
+    image_url: null,
+    recipe_ingredients: [
+      {
+        position: 2,
+        ingredient_id: "oats",
+        quantity: "40",
+        unit: "g",
+        ingredients: { name: "Oats" },
+      },
+      {
+        position: 1,
+        ingredient_id: "banana",
+        quantity: 1,
+        unit: "count",
+        ingredients: [{ name: "Banana" }],
+      },
+    ],
+    recipe_steps: [
+      { position: 2, instruction: "Blend.", timer_seconds: 30 },
+      { position: 1, instruction: "Slice the banana.", timer_seconds: null },
+    ],
+  });
+
+  assert.deepEqual(recipe?.ingredients, [
+    { ingredientId: "banana", name: "Banana", quantity: 1, unit: "count" },
+    { ingredientId: "oats", name: "Oats", quantity: 40, unit: "g" },
+  ]);
+  assert.deepEqual(
+    recipe?.steps.map((step) => step.instruction),
+    ["Slice the banana.", "Blend."],
+  );
+});
+
+test("rejects malformed recipe ids", () => {
+  assert.equal(isRecipeId("00000000-0000-4000-8000-000000000003"), true);
+  assert.equal(isRecipeId("shake"), false);
+});
+
+test("falls back to catalog names, drops blank steps, and rejects unusable recipes", () => {
+  const names = new Map([["oats", "Rolled oats"]]);
+  const recipe = toBrowserRecipe(
+    {
+      id: "00000000-0000-4000-8000-000000000002",
+      title: "Overnight oats",
+      source: "personal",
+      source_url: null,
+      attribution: null,
+      image_url: null,
+      recipe_ingredients: [
+        {
+          position: 1,
+          ingredient_id: "oats",
+          quantity: 40,
+          unit: "g",
+          ingredients: null,
+        },
+      ],
+      recipe_steps: [
+        { position: 1, instruction: "  ", timer_seconds: null },
+        { position: 2, instruction: "Stir.", timer_seconds: null },
+      ],
+    },
+    names,
+  );
+  assert.equal(recipe?.ingredients[0].name, "Rolled oats");
+  assert.deepEqual(
+    recipe?.steps.map((step) => step.instruction),
+    ["Stir."],
+  );
+
+  assert.equal(
+    toBrowserRecipe({
+      id: "00000000-0000-4000-8000-000000000002",
+      title: "  ",
+      source: "personal",
+      source_url: null,
+      attribution: null,
+      image_url: null,
+      recipe_ingredients: [],
+      recipe_steps: [],
+    }),
+    null,
+  );
+  assert.equal(
+    toBrowserRecipe({
+      id: "00000000-0000-4000-8000-000000000002",
+      title: "Bad unit",
+      source: "personal",
+      source_url: null,
+      attribution: null,
+      image_url: null,
+      recipe_ingredients: [
+        {
+          position: 1,
+          ingredient_id: "oats",
+          quantity: 40,
+          unit: "cup",
+          ingredients: { name: "Oats" },
+        },
+      ],
+      recipe_steps: [{ position: 1, instruction: "Stir.", timer_seconds: null }],
+    }),
+    null,
+  );
+});
+
+test("keeps readable recipes, drops broken rows, and sorts by title", () => {
+  const recipes = toBrowserRecipes([
+    {
+      id: "00000000-0000-4000-8000-000000000003",
+      title: "Banana oat shake",
+      source: "original",
+      source_url: null,
+      attribution: "FridgeQuest test kitchen",
+      image_url: null,
+      recipe_ingredients: [
+        {
+          position: 1,
+          ingredient_id: "banana",
+          quantity: 1,
+          unit: "count",
+          ingredients: { name: "Banana" },
+        },
+      ],
+      recipe_steps: [{ position: 1, instruction: "Blend.", timer_seconds: 30 }],
+    },
+    {
+      id: "00000000-0000-4000-8000-000000000099",
+      title: "Broken",
+      source: "unknown",
+      source_url: null,
+      attribution: null,
+      image_url: null,
+      recipe_ingredients: [],
+      recipe_steps: [],
+    },
+    {
+      id: "00000000-0000-4000-8000-000000000001",
+      title: "Apple oats",
+      source: "personal",
+      source_url: null,
+      attribution: null,
+      image_url: null,
+      recipe_ingredients: [
+        {
+          position: 1,
+          ingredient_id: "oats",
+          quantity: 40,
+          unit: "g",
+          ingredients: { name: "Oats" },
+        },
+      ],
+      recipe_steps: [{ position: 1, instruction: "Stir.", timer_seconds: null }],
+    },
+  ]);
+  assert.deepEqual(
+    recipes.map((recipe) => recipe.title),
+    ["Apple oats", "Banana oat shake"],
+  );
+});

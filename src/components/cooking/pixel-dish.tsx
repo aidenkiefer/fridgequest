@@ -1,0 +1,20 @@
+import { RecipePot } from "@/components/recipes/recipe-art";
+
+export function PixelDish({
+  title,
+  size = 128,
+}: {
+  title: string;
+  size?: number;
+}) {
+  return (
+    <figure className="flex flex-col items-center gap-2">
+      <div className="rounded-2xl border-[3px] border-border bg-[#ffe098] p-3 shadow-[0_3px_0_var(--border)]">
+        <RecipePot size={size} />
+      </div>
+      <figcaption className="text-sm font-semibold text-muted">
+        Pixel dish for {title}
+      </figcaption>
+    </figure>
+  );
+}
