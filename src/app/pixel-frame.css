@@ -1,25 +1,34 @@
-/* Cute 9-slice pixel frames. Apply only to important buttons and boxes. */
+/* Cute 9-slice pixel frames. Apply only to important buttons and boxes.
+   The frame sits outside the original box so layout and clipping stay calm. */
 .pixel-frame {
-  border: 12px solid transparent !important;
+  position: relative;
+  margin: 9px;
+  border-color: transparent !important;
   border-radius: 0 !important;
-  border-image-source: url("/pixel-frame.svg") !important;
-  border-image-slice: 9 !important;
-  border-image-width: 12px !important;
-  border-image-repeat: stretch !important;
-  box-shadow: 4px 4px 0 var(--border);
-  overflow: visible;
+  box-shadow: none;
+  overflow: visible !important;
 }
 
-.kitchen-button.pixel-frame {
-  box-shadow: inset 0 3px #fb7466, 4px 4px 0 var(--border);
+.pixel-frame::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: -9px;
+  z-index: 2;
+  border: 9px solid transparent;
+  border-image-source: url("/pixel-frame.svg");
+  border-image-slice: 9;
+  border-image-width: 9px;
+  border-image-repeat: stretch;
+  box-shadow: 3px 3px 0 var(--border);
 }
 
-.kitchen-button.pixel-frame:active,
-.pixel-frame:active {
+.kitchen-button.pixel-frame:active::after,
+.pixel-frame:active::after {
   box-shadow: 1px 1px 0 var(--border);
 }
 
 .pixel-frame:focus-visible {
   outline: 3px solid #2056b5;
-  outline-offset: 4px;
+  outline-offset: 12px;
 }
