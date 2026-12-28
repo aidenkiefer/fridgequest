@@ -6,6 +6,7 @@ import { FriendRecipes, type FriendRecipeCard } from "@/components/friends/frien
 import { FriendsFeed, type FeedEntry } from "@/components/friends/friends-feed";
 import { FriendsPanel } from "@/components/friends/friends-panel";
 import { FriendsSignInNotice } from "@/components/friends/sign-in-notice";
+import { UnblockCookControl } from "@/components/friends/moderation-controls";
 import { card, pixel } from "@/components/friends/styles";
 import { cheerFor, loadMealCheers } from "@/lib/friends/load-cheers";
 import {
@@ -99,7 +100,7 @@ async function FriendsContent() {
     );
   }
 
-  const [friendshipsResult, mealsResult] = await Promise.all([
+  const [friendshipsResult, mealsResult, blocksResult] = await Promise.all([
     account.supabase
       .from("friendships")
       .select("id, requester_id, addressee_id, status")
@@ -110,6 +111,7 @@ async function FriendsContent() {
       .not("posted_at", "is", null)
       .neq("user_id", account.user.id)
       .order("posted_at", { ascending: false }),
+    account.supabase.rpc("list_blocked_cooks"),
   ]);
 
   if (friendshipsResult.error || mealsResult.error) {
@@ -223,6 +225,8 @@ async function FriendsContent() {
     cookName: toCook(profiles.get(recipe.cookId), recipe.cookId).name,
   }));
 
+  const blockedCooks = blocksResult.data ?? [];
+
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-4 pb-2">
       <header className={`${card} bg-[#ffe9a0] p-4 sm:p-5`}>
@@ -231,10 +235,25 @@ async function FriendsContent() {
         </p>
         <h1 className={`${pixel.className} text-4xl sm:text-5xl`}>Kitchen feed</h1>
       </header>
-      <FriendsFeed meals={feed} />
+      <FriendsFeed key={blockedCooks.map((cook) => cook.id).join(",")} meals={feed} />
       <FriendRecipes recipes={friendRecipes} />
       <FriendCode code={codeResult.data} />
       <FriendsPanel incoming={incoming} outgoing={outgoing} friends={friends} />
+      <details className={`${card} p-4`}>
+        <summary className={`${pixel.className} cursor-pointer text-2xl`}>Blocked cooks</summary>
+        {blocksResult.error && <p role="alert" className="mt-2">Couldn’t load blocked cooks.</p>}
+        {!blocksResult.error && blockedCooks.length === 0 && <p className="mt-2">No blocked cooks.</p>}
+        {blockedCooks.length > 0 && (
+          <ul className="mt-3 grid gap-2">
+            {blockedCooks.map((cook) => (
+              <li key={cook.id} className="flex flex-wrap items-center justify-between gap-2">
+                <span>{cookName(cook.display_name)}</span>
+                <UnblockCookControl cookId={cook.id} name={cookName(cook.display_name)} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </details>
     </div>
   );
 }

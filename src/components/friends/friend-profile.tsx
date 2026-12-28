@@ -5,6 +5,7 @@ import type { FriendCook, FriendRecipe } from "@/lib/friends/friends";
 import { formatCookedAt } from "@/lib/profile/meals";
 import { readChef } from "@/lib/profile/chef";
 import { FriendChefCard } from "./friend-chef-card";
+import { BlockCookControl, ReportControl } from "./moderation-controls";
 import { button, card, pixel } from "./styles";
 
 export type FriendMealCard = {
@@ -54,6 +55,10 @@ export function FriendProfile({
             Friend
           </p>
           <h1 className={`${pixel.className} text-4xl sm:text-5xl`}>{cook.name}</h1>
+          <div className="mt-2 flex flex-wrap items-start gap-x-4">
+            <ReportControl kind="profile" targetId={cook.id} />
+            <BlockCookControl cookId={cook.id} name={cook.name} />
+          </div>
         </div>
       </header>
 
@@ -89,6 +94,7 @@ export function FriendProfile({
                     <p className="mt-2 text-sm font-semibold text-muted">
                       Cooked {formatCookedAt(meal.cookedAt)}
                     </p>
+                    {meal.photoUrl && <ReportControl kind="photo" targetId={meal.id} />}
                   </div>
                 </article>
               </li>

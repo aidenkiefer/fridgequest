@@ -11,6 +11,7 @@ import {
 } from "@/app/friends/actions";
 import { readChef } from "@/lib/profile/chef";
 import { friendProfilePath, type FriendCook } from "@/lib/friends/friends";
+import { BlockCookControl } from "./moderation-controls";
 import { button, card, pixel } from "./styles";
 
 type RequestRow = {
@@ -67,7 +68,7 @@ export function FriendsPanel({
                 className="flex flex-wrap items-center justify-between gap-3"
               >
                 <CookChip cook={row.cook} />
-                <div className="flex gap-2">
+                <div className="flex flex-wrap items-start gap-2">
                   <form action={acceptFriend}>
                     <input type="hidden" name="id" value={row.id} />
                     <button type="submit" className={`${button} bg-[#9be4be]`}>
@@ -80,6 +81,7 @@ export function FriendsPanel({
                       Decline
                     </button>
                   </form>
+                  <BlockCookControl cookId={row.cook.id} name={row.cook.name} />
                 </div>
               </li>
             ))}
