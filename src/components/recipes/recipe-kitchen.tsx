@@ -31,13 +31,13 @@ export function RecipeKitchenView({
   const today = fixtureToday ?? localToday;
 
   if (failure) return <RecipeNotice failure={failure} />;
-  if (!kitchen) return <RecipeBrowser snapshot={null} />;
+  if (!kitchen) return <RecipeBrowser snapshot={null} groceryEnabled={!fixtureToday} />;
   if (!today) {
     return <KitchenLoader label="Checking today’s kitchen date…" />;
   }
 
   const snapshot: RecipeSnapshot = { ...kitchen, today };
-  return <RecipeBrowser snapshot={snapshot} />;
+  return <RecipeBrowser snapshot={snapshot} groceryEnabled={!fixtureToday} />;
 }
 
 function subscribeToLocalDate() {

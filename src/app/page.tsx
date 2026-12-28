@@ -33,6 +33,19 @@ export default function Home() {
               </Link>
             </li>
           ))}
+          <li>
+            <Link href="/grocery" className="kitchen-card">
+              <span className="kitchen-art">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="#482835" shapeRendering="crispEdges">
+                  <path d="M4 4h3l2 10h10l2-7H8" />
+                  <path fill="#ffd476" d="M8 8h11l-1.4 5H9.2Z" />
+                  <path d="M9 18h2v2H9Zm8 0h2v2h-2Z" />
+                  <path fill="#b6e6f7" d="M10 10h2v2h-2Zm4 0h2v2h-2Z" />
+                </svg>
+              </span>
+              <span className="kitchen-label">Grocery <Arrow /></span>
+            </Link>
+          </li>
         </ul>
       </section>
     </>
