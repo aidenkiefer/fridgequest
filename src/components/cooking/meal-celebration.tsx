@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { playSound } from "@/lib/sound";
 import type { Chef } from "@/lib/profile/chef";
 import { CheeringChef } from "./cheering-chef";
 import { PixelDish } from "./pixel-dish";
@@ -35,6 +36,7 @@ export function MealCelebration({
 
   useEffect(() => {
     heading.current?.focus();
+    playSound("chime");
   }, []);
 
   return (
