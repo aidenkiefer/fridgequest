@@ -73,9 +73,13 @@ export async function loadRecipeSnapshot(): Promise<RecipeSnapshotResult> {
   if ("failure" in auth) return auth.failure;
 
   try {
-    const { supabase } = auth.account;
+    const { supabase, user } = auth.account;
     const [recipes, pantry, names] = await Promise.all([
-      supabase.from("recipes").select(recipeSelect).order("title"),
+      supabase
+        .from("recipes")
+        .select(recipeSelect)
+        .or(`user_id.is.null,user_id.eq.${user.id}`)
+        .order("title"),
       supabase
         .from("pantry_items")
         .select("ingredient_id, quantity, unit, expires_on")
@@ -106,9 +110,14 @@ export async function loadAuthorizedRecipe(
   if (!isRecipeId(recipeId)) return { status: "not-found" };
 
   try {
-    const { supabase } = auth.account;
+    const { supabase, user } = auth.account;
     const [{ data, error }, names] = await Promise.all([
-      supabase.from("recipes").select(recipeSelect).eq("id", recipeId).maybeSingle(),
+      supabase
+        .from("recipes")
+        .select(recipeSelect)
+        .eq("id", recipeId)
+        .or(`user_id.is.null,user_id.eq.${user.id}`)
+        .maybeSingle(),
       catalogNames(supabase),
     ]);
     if (error) throw error;

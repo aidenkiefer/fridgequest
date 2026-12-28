@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   cookName,
+  friendProfilePath,
+  isKitchenRecipe,
   normalizeFriendCode,
   otherCookId,
   requestFriendResult,
   toFeedMeal,
+  toFriendRecipe,
   visiblePhotoPaths,
 } from "./friends.ts";
 
@@ -64,6 +67,20 @@ test("name a cook, find the other friend, and collect photo paths", () => {
     ]),
     [`${meal.user_id}/dish.jpg`],
   );
+});
+
+test("keep kitchen recipes to starters and the viewer, and map a friend recipe", () => {
+  const viewer = "c0000000-0000-4000-8000-000000000003";
+  assert.equal(isKitchenRecipe(null, viewer), true);
+  assert.equal(isKitchenRecipe(viewer, viewer), true);
+  assert.equal(isKitchenRecipe(meal.user_id, viewer), false);
+  assert.equal(friendProfilePath(meal.user_id), `/friends/${meal.user_id}`);
+  assert.deepEqual(
+    toFriendRecipe({ id: meal.id, title: "  Miso toast  " }),
+    { id: meal.id, title: "Miso toast" },
+  );
+  assert.equal(toFriendRecipe({ id: "nope", title: "Miso toast" }), null);
+  assert.equal(toFriendRecipe({ id: meal.id, title: "   " }), null);
 });
 
 test("map friend-request errors without leaking internals", () => {
