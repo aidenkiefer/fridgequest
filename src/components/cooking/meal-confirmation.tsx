@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 import type { BrowserRecipe } from "@/components/recipes/recipe-browser";
+import type { Chef } from "@/lib/profile/chef";
+import { MealCelebration } from "./meal-celebration";
 import { MealPhoto } from "./meal-photo";
 import { button } from "./styles";
 
@@ -14,13 +16,16 @@ export function MealConfirmation({
   recipe,
   complete,
   ready,
+  chef,
 }: {
   recipe: BrowserRecipe;
   complete: CompleteMeal;
   ready: boolean;
+  chef: Chef;
 }) {
   const request = useRef<Parameters<CompleteMeal>[0] | null>(null);
   const [mealId, setMealId] = useState<string | null>(null);
+  const [celebrating, setCelebrating] = useState(false);
   const [status, setStatus] = useState<
     "idle" | "saving" | "saved" | "insufficient_pantry" | "error"
   >("idle");
@@ -39,6 +44,7 @@ export function MealConfirmation({
         return;
       }
       setMealId(result.mealId);
+      setCelebrating(true);
       setStatus("saved");
     } catch {
       setStatus("error");
@@ -47,6 +53,15 @@ export function MealConfirmation({
 
   if (!ready || !recipe.ingredients.length) return null;
   if (status === "saved" && mealId) {
+    if (celebrating) {
+      return (
+        <MealCelebration
+          chef={chef}
+          title={recipe.title}
+          onContinue={() => setCelebrating(false)}
+        />
+      );
+    }
     return <MealPhoto mealId={mealId} title={recipe.title} />;
   }
   return (
