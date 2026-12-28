@@ -44,8 +44,7 @@ export function RecipeBrowser({ snapshot }: { snapshot: RecipeSnapshot | null })
         <RecipePot size={112} />
         <h1 className={`${pixel.className} text-4xl`}>Recipes</h1>
         <p className="max-w-sm">
-          {snapshot ? "Your recipe book is empty." : "The recipe library isn’t connected yet."} Once
-          recipes are available, Cook now will show what you can make with your pantry.
+          {snapshot ? "Your recipe book is empty." : "The recipe library isn’t connected yet."}
         </p>
         <Link href="/recipes/new" className={`${button} mt-3 bg-[#ffd476]`}>
           New recipe

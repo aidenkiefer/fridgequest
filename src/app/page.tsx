@@ -1,13 +1,6 @@
 import Link from "next/link";
 import { destinations } from "@/components/app-shell";
 
-const shortcuts = {
-  "/pantry": "Check ingredients",
-  "/recipes": "Find a meal",
-  "/cooking": "Follow the steps",
-  "/profile": "Chef & cooking log",
-};
-
 function Arrow() {
   return (
     <svg aria-hidden="true" viewBox="0 0 12 12" fill="currentColor" shapeRendering="crispEdges">
@@ -112,7 +105,6 @@ export default function Home() {
       <section className="kitchen-hero kitchen-card pixel-frame">
         <div className="kitchen-welcome">
           <h1>What’s cooking?</h1>
-          <p>Find a meal to make with what’s already in your kitchen.</p>
           <Link href="/recipes" className="kitchen-button pixel-frame">
             Browse recipes <Arrow />
           </Link>
@@ -127,7 +119,6 @@ export default function Home() {
               <Link href={href} className="kitchen-card">
                 <span className="kitchen-art">{icon}</span>
                 <span className="kitchen-label">{label} <Arrow /></span>
-                <span className="kitchen-detail">{shortcuts[href]}</span>
               </Link>
             </li>
           ))}

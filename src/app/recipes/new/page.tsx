@@ -17,7 +17,6 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
     return (
       <section className={styles.card}>
         <h1>My recipes</h1>
-        <p>Sign in to save recipes to your private collection.</p>
         <Link className={styles.primary} href="/login">
           Sign in
         </Link>
@@ -40,7 +39,7 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
         {error ? (
           <p role="alert">Couldn’t load your recipes. Please refresh to try again.</p>
         ) : recipes.length === 0 ? (
-          <p>Your recipe book is empty. Add your first dish below.</p>
+          <p>Your recipe book is empty.</p>
         ) : (
           <ul className={styles.list}>
             {recipes.map(({ id, title }) => (

@@ -139,7 +139,6 @@ export function CookingGuide({
         </div>
       </article>
       <footer className="space-y-2 text-center text-sm text-muted">
-        <p>Keep cooking mode open for timers and checkmarks.</p>
         {recipe.attribution && <p>{recipe.attribution}</p>}
         {recipe.source === "themealdb" &&
           !recipe.attribution?.toLowerCase().includes("themealdb") && (

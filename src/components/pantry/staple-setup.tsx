@@ -58,11 +58,9 @@ export function StapleSetup({
                 />
                 <span className="flex-1">
                   <span className="block font-bold">{staple.name}</span>
-                  <span className="text-sm text-muted">
-                    {already
-                      ? "Already in your pantry"
-                      : `Usually kept in ${staple.unit}`}
-                  </span>
+                  {already && (
+                    <span className="text-sm text-muted">Already in your pantry</span>
+                  )}
                 </span>
               </label>
               <label className="mt-3 block text-sm font-semibold">

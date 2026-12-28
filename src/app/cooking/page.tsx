@@ -39,15 +39,15 @@ async function CookingSession({
     <section
       className={`${card} mx-auto mt-6 flex max-w-md flex-col items-center gap-4 p-6 text-center`}
     >
-      <RecipePot size={96} />
+      <RecipePot size={128} />
       <h1 className={`${pixel.className} text-3xl`}>
         {id === undefined ? "Ready to cook?" : "Recipe unavailable"}
       </h1>
-      <p className="text-lg">
-        {id === undefined
-          ? "Choose a recipe to follow along with step-by-step instructions and timers."
-          : "We couldn’t open the steps for this recipe. Try another from your library."}
-      </p>
+      {id !== undefined && (
+        <p className="text-lg">
+          We couldn’t open the steps for this recipe. Try another from your library.
+        </p>
+      )}
       <Link className={`${primaryLink} mt-2 w-full`} href="/recipes">
         Browse recipes
       </Link>
