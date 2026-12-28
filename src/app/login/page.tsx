@@ -28,6 +28,12 @@ async function Account({ searchParams }: PageProps<"/login">) {
         <Link href="/profile" className="inline-block py-3 font-bold underline">
           Go to profile
         </Link>
+        <Link
+          href="/pantry/setup"
+          className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border-[3px] border-border bg-[#ffad6b] px-4 py-2 font-bold shadow-[0_4px_0_var(--border)]"
+        >
+          Set up kitchen staples
+        </Link>
         <SignOutForm />
       </div>
     );
