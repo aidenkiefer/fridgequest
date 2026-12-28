@@ -6,6 +6,7 @@ import { FriendsFeed, type FeedEntry } from "@/components/friends/friends-feed";
 import { FriendsPanel } from "@/components/friends/friends-panel";
 import { FriendsSignInNotice } from "@/components/friends/sign-in-notice";
 import { card, pixel } from "@/components/friends/styles";
+import { cheerFor, loadMealCheers } from "@/lib/friends/load-cheers";
 import {
   cookName,
   otherCookId,
@@ -175,10 +176,25 @@ async function FriendsContent() {
     account.supabase,
     visiblePhotoPaths(meals),
   );
+  let cheers;
+  try {
+    cheers = await loadMealCheers(
+      account.supabase,
+      meals.map((meal) => meal.id),
+      account.user.id,
+    );
+  } catch {
+    return (
+      <section className={`${card} mx-auto max-w-md px-6 py-10 text-center`}>
+        <h1 className={`${pixel.className} text-4xl`}>Couldn’t open friends</h1>
+      </section>
+    );
+  }
   const feed: FeedEntry[] = meals.map((meal) => ({
     ...meal,
     photoUrl: meal.photoPath ? (photos.get(meal.photoPath) ?? null) : null,
     cook: toCook(profiles.get(meal.cookId), meal.cookId),
+    cheer: cheerFor(cheers, meal.id),
   }));
 
   return (
