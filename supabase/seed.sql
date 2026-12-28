@@ -140,7 +140,7 @@ with starters (id, title, items, steps) as (
         ["Mix flour, baking powder and sugar. Whisk the egg with the milk, then stir into the dry mix just until combined."],
         ["Wipe a skillet with some of the oil over medium heat. Spoon in small rounds and dot with berries."],
         ["Cook until bubbles open on top, about 2 minutes.",120],
-        ["Flip and cook for about 2 more minutes, until golden with no wet batter in the centers.",120],
+        ["Flip and cook for about 2 more minutes, until golden, no wet batter remains and the centers reach 160°F (71°C).",120],
         ["Repeat with the remaining oil, batter and berries. Split the stack between two plates."]
       ]'),
     ('f0000000-0000-4000-8000-000000000011', 'Tomato Cheddar Melt',
