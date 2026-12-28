@@ -215,6 +215,7 @@ export function ChefEditor({
               text={plate || "______"}
               fontFamily={nameFont}
               color={nameColors[chef.nameColor].fill}
+              offsetY={chef.personality === "fancy" ? 5 : 0}
             />
           </div>
         </div>

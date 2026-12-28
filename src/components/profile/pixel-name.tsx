@@ -73,10 +73,12 @@ export function PixelName({
   text,
   fontFamily,
   color,
+  offsetY = 0,
 }: {
   text: string;
   fontFamily: string;
   color: string;
+  offsetY?: number;
 }) {
   const wrapRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -136,7 +138,10 @@ export function PixelName({
         ref={canvasRef}
         aria-hidden="true"
         className="max-w-full"
-        style={{ imageRendering: "pixelated" }}
+        style={{
+          imageRendering: "pixelated",
+          transform: offsetY ? `translateY(${offsetY}px)` : undefined,
+        }}
       />
       <span className="sr-only">{text}</span>
     </span>
