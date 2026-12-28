@@ -63,3 +63,16 @@ test("item ids must be UUIDs", () => {
   assert.equal(isPantryItemId("1"), false);
   assert.equal(isPantryItemId("00000000-0000-4000-8000-000000000001"), true);
 });
+
+test("rejects missing drafts, oversized amounts, and unknown catalog slugs", () => {
+  assert.equal(parsePantryDraft(null).error, "Enter a pantry item to save.");
+  assert.equal(
+    parsePantryDraft({ ...catalogDraft, quantity: 10_000_000_000 }).error,
+    "Enter a quantity greater than zero.",
+  );
+  assert.equal(
+    parsePantryDraft({ ...catalogDraft, ingredient_id: "Milk" }).error,
+    "Choose an ingredient from the catalog.",
+  );
+  assert.equal(parsePantryDraft({ ...catalogDraft, quantity: 1.23456 }).quantity, 1.2346);
+});

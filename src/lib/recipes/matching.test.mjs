@@ -1,14 +1,13 @@
-// Run from the repo root:
-// out=$(mktemp -d) && npx tsc src/lib/recipes/matching.test.ts --outDir "$out" --target es2017 --module commonjs --skipLibCheck && node --test "$out/matching.test.js"
-import { strict as assert } from "node:assert";
-import { test } from "node:test";
-import { matchRecipe, suggestRecipes, type RecipeRequirement } from "./matching";
+// node --experimental-strip-types --test src/lib/recipes/matching.test.mjs
+import assert from "node:assert/strict";
+import test from "node:test";
+import { matchRecipe, suggestRecipes } from "./matching.ts";
 
 const today = "2026-12-31";
 const tomorrow = "2027-01-01";
-const egg = { ingredientId: "egg", unit: "count", quantity: 1 } as const;
-const rice = { ingredientId: "brown-rice", unit: "g", quantity: 100 } as const;
-const milk = { ingredientId: "milk", unit: "ml", quantity: 200 } as const;
+const egg = { ingredientId: "egg", unit: "count", quantity: 1 };
+const rice = { ingredientId: "brown-rice", unit: "g", quantity: 100 };
+const milk = { ingredientId: "milk", unit: "ml", quantity: 200 };
 
 test("combines lots and uses the earliest eligible date across required ingredients", () => {
   const result = matchRecipe(
@@ -89,7 +88,7 @@ test("ignores past dates, malformed dates, and unusable quantities", () => {
 });
 
 test("empty or invalid recipes are never suggested", () => {
-  const invalid: RecipeRequirement[][] = [
+  const invalid = [
     [],
     [{ ...egg, ingredientId: " " }],
     ...[0, -1, Infinity, NaN].map((quantity) => [egg, { ...egg, quantity }]),
@@ -110,7 +109,7 @@ test("ranks independent cookable alternatives by expiry, with stable ties and un
   const lots = [
     { ...egg, expiresOn: tomorrow },
     { ...milk, expiresOn: today },
-    { ...rice, unit: "ml" as const, expiresOn: today },
+    { ...rice, unit: "ml", expiresOn: today },
     rice,
   ];
   const before = structuredClone({ recipes, lots });
