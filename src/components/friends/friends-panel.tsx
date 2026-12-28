@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
 import {
   acceptFriend,
@@ -9,7 +10,7 @@ import {
   requestFriend,
 } from "@/app/friends/actions";
 import { readChef } from "@/lib/profile/chef";
-import type { FriendCook } from "@/lib/friends/friends";
+import { friendProfilePath, type FriendCook } from "@/lib/friends/friends";
 import { button, card, pixel } from "./styles";
 
 type RequestRow = {
@@ -119,7 +120,7 @@ export function FriendsPanel({
                 key={cook.id}
                 className="flex flex-wrap items-center justify-between gap-3"
               >
-                <CookChip cook={cook} />
+                <CookChip cook={cook} href={friendProfilePath(cook.id)} />
                 <form action={removeFriend}>
                   <input type="hidden" name="id" value={cook.id} />
                   <button type="submit" className={`${button} bg-card`}>
@@ -135,13 +136,23 @@ export function FriendsPanel({
   );
 }
 
-function CookChip({ cook }: { cook: FriendCook }) {
-  return (
-    <div className="flex items-center gap-3">
+function CookChip({ cook, href }: { cook: FriendCook; href?: string }) {
+  const body = (
+    <>
       <div className="h-14 w-12 shrink-0">
         <ChefAvatar chef={readChef(cook.chef)} />
       </div>
       <p className={`${pixel.className} text-2xl`}>{cook.name}</p>
-    </div>
+    </>
+  );
+
+  if (!href) {
+    return <div className="flex items-center gap-3">{body}</div>;
+  }
+
+  return (
+    <Link href={href} className="flex min-h-11 items-center gap-3">
+      {body}
+    </Link>
   );
 }
