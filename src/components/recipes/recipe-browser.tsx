@@ -10,6 +10,20 @@ import {
   type RecipeRequirement,
 } from "@/lib/recipes/matching";
 import { AddMissingButton } from "@/components/grocery/add-missing";
+import {
+  DishTagChips,
+  IngredientTagChips,
+  PairingChips,
+} from "@/components/tags/tag-chips";
+import {
+  costLabel,
+  effortLabel,
+  flavorLabel,
+  kitchenTagLabel,
+  topFlavors,
+  type DishTags,
+  type IngredientTags,
+} from "@/lib/tags/types";
 import { RecipePot, StatusIcon } from "./recipe-art";
 
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
@@ -23,8 +37,12 @@ export type BrowserRecipe = {
   source_url?: string | null;
   attribution?: string | null;
   image_url?: string | null;
-  ingredients: readonly (RecipeRequirement & { name: string })[];
+  ingredients: readonly (RecipeRequirement & {
+    name: string;
+    tags?: IngredientTags | null;
+  })[];
   steps: readonly { instruction: string; timer_seconds: number | null }[];
+  tags?: DishTags | null;
 };
 
 // The caller supplies only visible recipes, rows in position order, catalog lots
@@ -33,6 +51,7 @@ export type RecipeSnapshot = {
   recipes: readonly BrowserRecipe[];
   lots: readonly PantryLot[];
   today: string;
+  names?: Readonly<Record<string, string>>;
 };
 
 export function RecipeBrowser({
@@ -70,17 +89,21 @@ function RecipeList({
   recipes,
   lots,
   today,
+  names,
   groceryEnabled,
 }: RecipeSnapshot & { groceryEnabled: boolean }) {
   const [cookNow, setCookNow] = useState(false);
   const [query, setQuery] = useState("");
   const suggestions = useMemo(() => suggestRecipes(recipes, lots, today), [recipes, lots, today]);
   const search = query.trim().toLowerCase();
-  const results = (cookNow ? suggestions : recipes).filter(
-    (recipe) =>
-      recipe.title.toLowerCase().includes(search) ||
-      recipe.ingredients.some(({ name }) => name.toLowerCase().includes(search)),
-  );
+  const results = (cookNow ? suggestions : recipes).filter((recipe) => {
+    if (!search) return true;
+    if (recipe.title.toLowerCase().includes(search)) return true;
+    if (recipe.ingredients.some(({ name }) => name.toLowerCase().includes(search))) {
+      return true;
+    }
+    return dishSearchText(recipe).includes(search);
+  });
 
   return (
     <section className="grid min-w-0 gap-4 pb-2">
@@ -167,6 +190,7 @@ function RecipeList({
           lots={lots}
           today={today}
           groceryEnabled={groceryEnabled}
+          names={names}
         />
       ))}
     </section>
@@ -179,12 +203,30 @@ const shortDate = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
+function dishSearchText(recipe: BrowserRecipe) {
+  const tags = recipe.tags;
+  if (!tags) return "";
+  return [
+    costLabel[tags.cost],
+    effortLabel[tags.effort],
+    ...topFlavors(tags.flavor, 3).map((flavor) => flavorLabel[flavor]),
+    ...tags.tags.map((tag) => kitchenTagLabel[tag]),
+  ]
+    .join(" ")
+    .toLowerCase();
+}
+
 const RecipeCard = memo(function RecipeCard({
   recipe,
   lots,
   today,
+  names,
   groceryEnabled,
-}: { recipe: BrowserRecipe; groceryEnabled: boolean } & Pick<RecipeSnapshot, "lots" | "today">) {
+}: { recipe: BrowserRecipe; groceryEnabled: boolean } & Pick<RecipeSnapshot, "lots" | "today" | "names">) {
+  const pairNames = new Map([
+    ...Object.entries(names ?? {}),
+    ...recipe.ingredients.map((item) => [item.ingredientId, item.name] as const),
+  ]);
   const { canCook, earliestExpiry, missing } = matchRecipe(recipe.ingredients, lots, today);
   const sourceUrl =
     recipe.source_url && /^https?:\/\//i.test(recipe.source_url) ? recipe.source_url : null;
@@ -212,6 +254,7 @@ const RecipeCard = memo(function RecipeCard({
             {recipe.steps.length === 1 ? "step" : "steps"}
           </span>
           <span className={`${pixel.className} text-2xl leading-tight`}>{recipe.title}</span>
+          {recipe.tags ? <DishTagChips tags={recipe.tags} compact /> : null}
           <span className="flex items-center gap-2 text-sm font-semibold">
             <StatusIcon ready={canCook} />
             {canCook
@@ -240,14 +283,25 @@ const RecipeCard = memo(function RecipeCard({
         </svg>
       </summary>
       <div className="grid gap-3 border-t-2 border-dashed border-[#c69b82] p-4">
+        {recipe.tags ? <DishTagChips tags={recipe.tags} /> : null}
         <h2 className={`${pixel.className} text-xl`}>Ingredients</h2>
         <ul className="grid gap-2">
-          {recipe.ingredients.map(({ name, quantity, unit }, index) => (
-            <li className="flex justify-between gap-4" key={index}>
-              <span>{name}</span>
-              <strong>
-                {quantity} {unit}
-              </strong>
+          {recipe.ingredients.map(({ name, quantity, unit, tags }, index) => (
+            <li className="grid gap-1" key={index}>
+              <span className="flex justify-between gap-4">
+                <span>{name}</span>
+                <strong>
+                  {quantity} {unit}
+                </strong>
+              </span>
+              {tags ? <IngredientTagChips tags={tags} compact /> : null}
+              {tags && (tags.pairs.length > 0 || tags.swaps.length > 0) ? (
+                <PairingChips
+                  pairs={tags.pairs}
+                  swaps={tags.swaps}
+                  names={pairNames}
+                />
+              ) : null}
             </li>
           ))}
         </ul>

@@ -17,6 +17,7 @@ export type StapleOption = {
   name: string;
   unit: QuantityUnit;
   defaultQuantity: number;
+  tags?: import("@/lib/tags/types").IngredientTags;
 };
 
 /** Suggested starting amounts. The catalog unit is the saved unit. */

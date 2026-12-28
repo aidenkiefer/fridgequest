@@ -9,6 +9,7 @@ import {
   STAPLE_IDS,
   type StapleOption,
 } from "@/lib/pantry/staples";
+import { resolveIngredientTags } from "@/lib/tags/resolve";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { loadStapleSetup } from "./actions";
 
@@ -63,6 +64,7 @@ async function Setup({ searchParams }: PageProps<"/pantry/setup">) {
         name: row.name,
         unit: row.default_unit,
         defaultQuantity: STAPLE_DEFAULTS[row.id].quantity,
+        tags: resolveIngredientTags(row) ?? undefined,
       },
     ];
   });

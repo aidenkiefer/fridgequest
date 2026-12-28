@@ -66,7 +66,12 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
   }
 
   const [catalog, recipe] = await Promise.all([
-    supabase.from("ingredients").select("id, name, default_unit").order("name"),
+    supabase
+      .from("ingredients")
+      .select(
+        "id, name, default_unit, category, cost_tier, kitchen_tags, flavor_sweet, flavor_savory, flavor_salty, flavor_sour, flavor_spicy, flavor_umami",
+      )
+      .order("name"),
     typeof edit === "string" && isRecipeId(edit)
       ? supabase
           .from("recipes")

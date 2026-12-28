@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 import { saveStaples } from "@/app/pantry/setup/actions";
+import { IngredientTagChips } from "@/components/tags/tag-chips";
 import type { StapleOption } from "@/lib/pantry/staples";
 
 const button =
@@ -58,6 +59,7 @@ export function StapleSetup({
                 />
                 <span className="flex-1">
                   <span className="block font-bold">{staple.name}</span>
+                  {staple.tags ? <IngredientTagChips tags={staple.tags} compact /> : null}
                   {already && (
                     <span className="text-sm text-muted">Already in your pantry</span>
                   )}

@@ -1,10 +1,16 @@
 import type { BrowserRecipe } from "../../components/recipes/recipe-browser";
+import {
+  resolveDishTags,
+  resolveIngredientTags,
+  type IngredientTagRow,
+  type LinkRow,
+} from "../tags/resolve.ts";
 import type { PantryLot, RecipeRequirement } from "./matching";
 
 const units = new Set(["count", "g", "ml"]);
 const sources = new Set(["personal", "original", "themealdb"]);
 
-export type CatalogName = { id: string; name: string };
+export type CatalogName = IngredientTagRow & { id: string; name: string };
 
 export type PantryRow = {
   ingredient_id: string | null;
@@ -18,7 +24,12 @@ export type RecipeIngredientRow = {
   ingredient_id: string;
   quantity: unknown;
   unit: unknown;
-  ingredients: { name: string } | { name: string }[] | null;
+  ingredients:
+    | (IngredientTagRow & { name: string })
+    | (IngredientTagRow & { name: string })[]
+    | { name: string }
+    | { name: string }[]
+    | null;
 };
 
 export type RecipeStepRow = {
@@ -31,9 +42,20 @@ export type RecipeRow = {
   id: string;
   title: string;
   source: string;
+  source_id?: string | null;
   source_url: string | null;
   attribution: string | null;
   image_url: string | null;
+  cost_tier?: unknown;
+  effort?: unknown;
+  minutes?: unknown;
+  kitchen_tags?: unknown;
+  flavor_sweet?: unknown;
+  flavor_savory?: unknown;
+  flavor_salty?: unknown;
+  flavor_sour?: unknown;
+  flavor_spicy?: unknown;
+  flavor_umami?: unknown;
   recipe_ingredients: RecipeIngredientRow[] | null;
   recipe_steps: RecipeStepRow[] | null;
 };
@@ -62,12 +84,16 @@ function asUnit(value: unknown): RecipeRequirement["unit"] | null {
     : null;
 }
 
+function nestedIngredient(nested: RecipeIngredientRow["ingredients"]) {
+  return Array.isArray(nested) ? nested[0] : nested;
+}
+
 function catalogName(
   ingredientId: string,
   nested: RecipeIngredientRow["ingredients"],
   names: ReadonlyMap<string, string>,
 ) {
-  const fromJoin = Array.isArray(nested) ? nested[0]?.name : nested?.name;
+  const fromJoin = nestedIngredient(nested)?.name;
   const name = fromJoin?.trim() || names.get(ingredientId)?.trim();
   return name || ingredientId;
 }
@@ -96,6 +122,8 @@ export function toPantryLots(rows: readonly PantryRow[]): PantryLot[] {
 export function toBrowserRecipe(
   row: RecipeRow,
   names: ReadonlyMap<string, string> = new Map(),
+  catalog: ReadonlyMap<string, IngredientTagRow> = new Map(),
+  links: readonly LinkRow[] = [],
 ): BrowserRecipe | null {
   if (!row.id || !row.title.trim() || !sources.has(row.source)) return null;
 
@@ -104,11 +132,19 @@ export function toBrowserRecipe(
     const quantity = asQuantity(line.quantity);
     const unit = asUnit(line.unit);
     if (!line.ingredient_id || quantity === null || unit === null) return null;
+    const nested = nestedIngredient(line.ingredients);
+    const tagRow = {
+      ...(catalog.get(line.ingredient_id) ?? {}),
+      ...(nested && "id" in nested ? nested : {}),
+      id: line.ingredient_id,
+      name: catalogName(line.ingredient_id, line.ingredients, names),
+    };
     ingredients.push({
       ingredientId: line.ingredient_id,
-      name: catalogName(line.ingredient_id, line.ingredients, names),
+      name: tagRow.name ?? line.ingredient_id,
       quantity,
       unit,
+      tags: resolveIngredientTags(tagRow, links),
     });
   }
 
@@ -128,15 +164,22 @@ export function toBrowserRecipe(
     image_url: row.image_url,
     ingredients,
     steps,
+    tags: resolveDishTags(
+      row,
+      ingredients.flatMap((item) => (item.tags ? [item.tags] : [])),
+      steps,
+    ),
   };
 }
 
 export function toBrowserRecipes(
   rows: readonly RecipeRow[],
   names: ReadonlyMap<string, string> = new Map(),
+  catalog: ReadonlyMap<string, IngredientTagRow> = new Map(),
+  links: readonly LinkRow[] = [],
 ) {
   return rows
-    .map((row) => toBrowserRecipe(row, names))
+    .map((row) => toBrowserRecipe(row, names, catalog, links))
     .filter((recipe): recipe is BrowserRecipe => recipe !== null)
     .sort((a, b) => a.title.localeCompare(b.title));
 }

@@ -103,7 +103,9 @@ export async function loadStapleSetup() {
     await Promise.all([
       account.supabase
         .from("ingredients")
-        .select("id, name, default_unit")
+        .select(
+          "id, name, default_unit, category, cost_tier, kitchen_tags, flavor_sweet, flavor_savory, flavor_salty, flavor_sour, flavor_spicy, flavor_umami",
+        )
         .in("id", [...STAPLE_IDS]),
       account.supabase
         .from("pantry_items")

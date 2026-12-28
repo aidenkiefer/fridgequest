@@ -56,10 +56,20 @@ test("orders recipe lines by position and keeps catalog names", () => {
     ],
   });
 
-  assert.deepEqual(recipe?.ingredients, [
-    { ingredientId: "banana", name: "Banana", quantity: 1, unit: "count" },
-    { ingredientId: "oats", name: "Oats", quantity: 40, unit: "g" },
-  ]);
+  assert.deepEqual(
+    recipe?.ingredients.map(({ ingredientId, name, quantity, unit }) => ({
+      ingredientId,
+      name,
+      quantity,
+      unit,
+    })),
+    [
+      { ingredientId: "banana", name: "Banana", quantity: 1, unit: "count" },
+      { ingredientId: "oats", name: "Oats", quantity: 40, unit: "g" },
+    ],
+  );
+  assert.equal(recipe?.ingredients[0].tags?.flavor.sweet, 5);
+  assert.equal(recipe?.tags?.effort, "quick");
   assert.deepEqual(
     recipe?.steps.map((step) => step.instruction),
     ["Slice the banana.", "Blend."],
