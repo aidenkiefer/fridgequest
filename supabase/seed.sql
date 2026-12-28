@@ -82,7 +82,7 @@ with starters (id, title, items, steps) as (
       '[
         ["Cook the rice in water according to the package. Fluff and leave uncovered for 5 minutes.",300],
         ["Heat the oil in a nonstick skillet over medium heat. Press the rice into a thin layer and crisp for 4 minutes.",240],
-        ["Beat the eggs with the salt. Break up the rice and fold in the eggs until fully set, about 3 minutes.",180]
+        ["Beat the eggs with the salt. Break up the rice and fold in the eggs until fully set and 160°F (71°C), about 3 minutes.",180]
       ]'),
     ('f0000000-0000-4000-8000-000000000003', 'Spinach Cheddar Fold',
       '[["eggs",2],["spinach",50],["cheddar",25],["butter",5]]',
@@ -90,7 +90,7 @@ with starters (id, title, items, steps) as (
         ["Beat the eggs and grate the cheddar."],
         ["Melt the butter in a small skillet over medium heat. Stir the spinach until wilted, about 2 minutes.",120],
         ["Spread out the leaves and pour in the eggs. Turn the heat to low and cover until the eggs set, about 4 minutes.",240],
-        ["Sprinkle on the cheese and fold in half. Serve when melted and the eggs are firm throughout."]
+        ["Sprinkle on the cheese and fold in half. Serve once melted and the eggs are firm throughout at 160°F (71°C)."]
       ]'),
     ('f0000000-0000-4000-8000-000000000004', 'Egg in a Toast Window',
       '[["bread",1],["eggs",1],["butter",8],["salt",1]]',
@@ -121,10 +121,10 @@ with starters (id, title, items, steps) as (
         ["Scatter the toasted oats and remaining berries over the top just before eating."]
       ]'),
     ('f0000000-0000-4000-8000-000000000008', 'Peanut Butter Banana Shake',
-      '[["banana",1],["milk",200],["peanut-butter",20],["oats",25]]',
+      '[["banana",1],["milk",180],["peanut-butter",20],["yogurt",60]]',
       '[
-        ["Cover the oats with the cold milk and let soften for 5 minutes.",300],
-        ["Peel the banana and break it into a blender. Add the peanut butter, oats and milk."],
+        ["Pour the cold milk into a blender and spoon in the yogurt and peanut butter."],
+        ["Peel the banana and break it into the blender. Secure the lid."],
         ["Blend until smooth, then pour into a tall glass."]
       ]'),
     ('f0000000-0000-4000-8000-000000000009', 'Buttery French Toast',
@@ -139,7 +139,8 @@ with starters (id, title, items, steps) as (
       '[
         ["Mix flour, baking powder and sugar. Whisk the egg with the milk, then stir into the dry mix just until combined."],
         ["Wipe a skillet with some of the oil over medium heat. Spoon in small rounds and dot with berries."],
-        ["Cook until bubbles open on top, about 2 minutes. Flip and cook until browned and cooked through, about 2 minutes more."],
+        ["Cook until bubbles open on top, about 2 minutes.",120],
+        ["Flip and cook for about 2 more minutes, until golden with no wet batter in the centers.",120],
         ["Repeat with the remaining oil, batter and berries. Split the stack between two plates."]
       ]'),
     ('f0000000-0000-4000-8000-000000000011', 'Tomato Cheddar Melt',
@@ -174,7 +175,7 @@ with starters (id, title, items, steps) as (
     ('f0000000-0000-4000-8000-000000000015', 'Tuna and Cucumber Wraps',
       '[["tuna",120],["cucumber",1],["yogurt",40],["black-pepper",0.5],["tortillas",2]]',
       '[
-        ["Cut the cucumber lengthwise and scoop out the seeds. Cut the flesh into thin sticks."],
+        ["Halve a small cucumber lengthwise and scoop out the seeds. Cut the flesh into thin sticks."],
         ["Flake the tuna into a bowl and stir in the yogurt and pepper."],
         ["Divide the tuna and cucumber sticks between the tortillas. Tuck in the ends and roll tightly."]
       ]'),
@@ -212,7 +213,7 @@ with starters (id, title, items, steps) as (
       '[
         ["Slice the onion and pepper. On a separate board, cut chicken into thin strips. Wash hands and clean the board and knife."],
         ["Heat the oil over medium-high heat. Cook the onion and pepper until browned at the edges, about 5 minutes.",300],
-        ["Add chicken, cumin and salt. Stir-fry for about 7 minutes until the thickest strip reaches 165°F (74°C).",420],
+        ["Add chicken, cumin and salt. Stir-fry for about 7 minutes, until a thermometer reads 165°F (74°C) in the thickest strips.",420],
         ["Using clean utensils, divide the filling among warm tortillas and fold to serve."]
       ]'),
     ('f0000000-0000-4000-8000-000000000021', 'Lemon Butter Pasta',
@@ -265,7 +266,7 @@ with starters (id, title, items, steps) as (
       '[
         ["Heat the oven to 400°F (200°C). Boil pasta in water for 2 minutes less than the package recommends. Drain."],
         ["Mix crushed tomatoes, minced garlic and salt in a small baking dish. Stir in pasta and top with torn mozzarella."],
-        ["Bake until bubbling and the pasta is tender, about 20 minutes. Let cool slightly before serving.",1200]
+        ["Bake until the pasta is tender and the center reaches 165°F (74°C), about 20 minutes. Let cool slightly before serving.",1200]
       ]'),
     ('f0000000-0000-4000-8000-000000000028', 'Black Bean Salsa Rice',
       '[["rice",140],["black-beans",200],["salsa",100],["corn",120],["cheddar",40]]',
@@ -296,7 +297,7 @@ with starters (id, title, items, steps) as (
         ["Cook rice in water as directed. Cut broccoli into florets and mince garlic. Cube chicken separately and clean hands, knife and board."],
         ["Heat the oil over medium-high heat. Brown the chicken for 5 minutes, turning often.",300],
         ["Add broccoli, garlic, soy sauce and 3 tablespoons of water. Cover and steam for about 5 minutes.",300],
-        ["Once the thickest chicken pieces reach 165°F (74°C) and broccoli is tender, serve over rice with clean utensils."]
+        ["Check the thickest chicken pieces with a thermometer. Once they reach 165°F (74°C) and broccoli is tender, serve over rice with clean utensils."]
       ]'),
     ('f0000000-0000-4000-8000-000000000032', 'Coconut Chickpea Curry',
       '[["chickpeas",240],["coconut-milk",200],["curry-powder",6],["spinach",100],["onion",1],["oil",10],["salt",2]]',
@@ -354,9 +355,9 @@ with starters (id, title, items, steps) as (
       '[["chicken",300],["potato",2],["lemon",1],["oil",20],["garlic",2],["salt",3]]',
       '[
         ["Heat the oven to 425°F (220°C). Cube two medium potatoes, toss with half the oil and salt and roast on a sheet pan for 15 minutes.",900],
-        ["Combine lemon juice, crushed garlic and remaining oil and salt. Coat two thin chicken breasts in the mixture and wash hands."],
-        ["Set chicken beside potatoes. Roast for about 20 minutes until chicken reaches 165°F (74°C) at its thickest and potatoes are tender.",1200],
-        ["Transfer to plates with clean utensils and spoon the hot pan juices over the top."]
+        ["Mix lemon juice, crushed garlic and remaining oil and salt. Coat two thin chicken breasts and place beside potatoes. Discard unused marinade and wash hands."],
+        ["Roast for about 20 minutes, until a thermometer reads 165°F (74°C) in the thickest part of each breast and potatoes are tender.",1200],
+        ["Transfer the chicken and potatoes to plates with clean utensils."]
       ]'),
     ('f0000000-0000-4000-8000-000000000040', 'Roasted Broccoli and Chickpeas',
       '[["broccoli",300],["chickpeas",240],["oil",20],["salt",2],["yogurt",80],["lemon",1]]',
