@@ -129,7 +129,7 @@ simple {prompt} icon, very bold readable silhouette, one pixel dark plum outline
 1. **Pilot:** tomato, eggs and the pantry nav icon at 16×16 with `rd_lite__default`, `input_palette` and `remove_bg`. Compare with `rd_plus__low_res` and `rd_craft__item`. Pick whichever matches the approved sprites.
 2. **Batch:** run one group at a time, 4 variants each, record the seed of the pick.
 
-Cost for the list below at those counts, if billed per image: about $7 before re-rolls.
+Cost for the list below at those counts, if billed per image: about $8 before re-rolls.
 
 ## Tier 1 checklist
 
@@ -151,7 +151,10 @@ App icons come from the chosen mark, not from new generations: ×3 for `public/i
 
 ### Core UI chrome and nav (RD Lite, anchor B, 16×16)
 
-- [ ] Nav (6) - [ ] Help and settings (2) - [ ] Freshness (3) - [ ] Recipe status (2)
+- [ ] Nav (6)
+- [ ] Help and settings (2)
+- [ ] Freshness (3)
+- [ ] Recipe status (2)
 
 | Asset | Target path | Subject |
 | --- | --- | --- |
@@ -173,7 +176,10 @@ The header's four little staples can reuse approved ingredient sprites. Keep `pu
 
 ### Starter pantry (RD Lite, anchor A, 16×16)
 
-- [ ] Staple and regular examples: already drawn - [ ] Leftover - [ ] Ready meal - [ ] Demo extras
+- [x] Staple and regular examples: already drawn
+- [ ] Leftover
+- [ ] Ready meal
+- [ ] Demo extras (3)
 
 | Type example | Asset | Target path | Subject |
 | --- | --- | --- | --- |
@@ -202,7 +208,8 @@ The app has no dish-type field, so choosing among these needs a small mapping in
 
 ### Home and empty states (RD Core)
 
-- [ ] Home scene - [ ] Empty shelf
+- [ ] Home scene
+- [ ] Empty shelf
 
 | Asset | Target path | Size | Anchor | Subject |
 | --- | --- | --- | --- | --- |
