@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { MealLog, MealLogNotice } from "@/components/profile/meal-log";
 import { readChef } from "@/lib/profile/chef";
+import { cheerFor, loadMealCheers } from "@/lib/friends/load-cheers";
 import { loadKitchenInsights } from "@/lib/profile/kitchen";
 import {
   ownedPhotoPaths,
@@ -92,6 +93,24 @@ async function MealHistory() {
     account.supabase,
     ownedPhotoPaths(meals, account.user.id),
   );
+  const postedIds = meals.flatMap((meal) => (meal.postedAt ? [meal.id] : []));
+  let cheers;
+  try {
+    cheers = await loadMealCheers(
+      account.supabase,
+      postedIds,
+      account.user.id,
+    );
+  } catch {
+    return (
+      <MealLogNotice
+        title="Couldn’t open meal history"
+        body="Please refresh and try again."
+        href="/profile/log"
+        action="Try again"
+      />
+    );
+  }
 
   return (
     <MealLog
@@ -102,6 +121,7 @@ async function MealHistory() {
       meals={meals.map((meal) => ({
         ...meal,
         photoUrl: meal.photoPath ? (photos.get(meal.photoPath) ?? null) : null,
+        cheer: meal.postedAt ? cheerFor(cheers, meal.id) : null,
       }))}
     />
   );
