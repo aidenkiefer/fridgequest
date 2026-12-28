@@ -1,0 +1,32 @@
+# Local FridgeQuest database
+
+Use Docker and Node.js 22+ from the repository root. The pinned CLI uses the local stack by default. No Supabase account, linked project or hosted database is needed.
+
+```sh
+npx --yes supabase@3.8.0 start
+npx --yes supabase@3.8.0 migration list
+npx --yes supabase@3.8.0 test db
+```
+
+The API runs at `http://127.0.0.1:54321` and Postgres on port `54322`. For a client, copy the local API URL and publishable key from `npx --yes supabase@3.8.0 status` into `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`. Never copy the secret or service-role key into the client. Use disposable email/password accounts locally: email confirmation is disabled here, anonymous sign-in is off.
+
+Apply new migrations with `npx --yes supabase@3.8.0 migration up`. To rebuild **and erase local data**, use `npx --yes supabase@3.8.0 db reset`. This foundation has no seed data; a missing `seed.sql` warning is expected. Tests create fixtures in a rolled-back transaction.
+
+After a schema change, regenerate the checked-in types and run the checks:
+
+```sh
+npx --yes supabase@3.8.0 gen types typescript --schema public > src/lib/supabase/database.types.ts
+npx --yes oxfmt@0.84.0 src/lib/supabase/database.types.ts
+npx --yes supabase@3.8.0 db lint --schema public --fail-on warning
+npx --yes supabase@3.8.0 db advisors --fail-on warn
+npx --yes supabase@3.8.0 test db
+npx next typegen
+npx tsc --noEmit
+```
+
+## Data contract
+
+- The caller owns their `profiles` row (upsert by `id`, no signup trigger), `pantry_items`, `meals` and `push_subscriptions`. The owner defaults to the signed-in user. Store subscriptions by `(user_id, endpoint)`; treat keys as private and validate endpoints in the sending service before making network requests.
+- `ingredients.id` is a stable lowercase slug. Store separate lots, with either an `ingredient_id` or `custom_name` and optional `custom_category`. A missing custom category means `other`. Expiry is a calendar date or null, not a timestamp. Match only catalog IDs and compatible units (`count`, `g`, `ml`); normalize measures before saving. `default_unit` is a suggestion, not a conversion rule.
+- Clients can read the catalog and shared recipes, and edit only their own `personal` recipes. Shared `original` and `themealdb` rows have a null owner, stable source ID and attribution; TheMealDB also needs a source URL. Recipe steps and requirements use one-based positions. A recipe must be visible to be logged.
+- Upload JPEG, PNG or WebP to the private `meal-photos` bucket at `<user UUID>/<filename>`. Store the relative path in `meals.photo_path`, never a signed URL. Null means a pixel placeholder. Remove unused photos through the Storage API; deleting a meal row does not delete a file.
