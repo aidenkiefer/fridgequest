@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type { BrowserRecipe } from "@/components/recipes/recipe-browser";
+import { MealPhoto } from "./meal-photo";
 import { button } from "./styles";
 
 export type CompleteMeal = (request: {
@@ -7,7 +8,7 @@ export type CompleteMeal = (request: {
   requestId: string;
   timeZone: string;
   photoPath?: string;
-}) => Promise<"saved" | "insufficient_pantry">;
+}) => Promise<{ status: "saved"; mealId: string } | "insufficient_pantry">;
 
 export function MealConfirmation({
   recipe,
@@ -19,6 +20,7 @@ export function MealConfirmation({
   ready: boolean;
 }) {
   const request = useRef<Parameters<CompleteMeal>[0] | null>(null);
+  const [mealId, setMealId] = useState<string | null>(null);
   const [status, setStatus] = useState<
     "idle" | "saving" | "saved" | "insufficient_pantry" | "error"
   >("idle");
@@ -31,14 +33,22 @@ export function MealConfirmation({
         requestId: crypto.randomUUID(),
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       };
-      setStatus(await complete(request.current));
+      const result = await complete(request.current);
+      if (result === "insufficient_pantry") {
+        setStatus(result);
+        return;
+      }
+      setMealId(result.mealId);
+      setStatus("saved");
     } catch {
       setStatus("error");
     }
   }
 
   if (!ready || !recipe.ingredients.length) return null;
-  if (status === "saved") return <p role="status">Meal saved.</p>;
+  if (status === "saved" && mealId) {
+    return <MealPhoto mealId={mealId} title={recipe.title} />;
+  }
   return (
     <section className="space-y-3 border-t-2 border-dashed border-border pt-4">
       <p>
