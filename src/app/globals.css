@@ -73,6 +73,232 @@
     outline: none;
   }
 
+  .kitchen-stage {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .kitchen-page {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .kitchen-loader-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  /* Fast-start: ease-out quadratic in, mirrored ease-in quadratic out. */
+  :root {
+    --ease-quad-in: linear(
+      0, 0.0025 5%, 0.01 10%, 0.0225 15%, 0.04 20%, 0.0625 25%, 0.09 30%,
+      0.1225 35%, 0.16 40%, 0.2025 45%, 0.25 50%, 0.3025 55%, 0.36 60%,
+      0.4225 65%, 0.49 70%, 0.5625 75%, 0.64 80%, 0.7225 85%, 0.81 90%,
+      0.9025 95%, 1
+    );
+    --ease-quad-out: linear(
+      0, 0.0975 5%, 0.19 10%, 0.2775 15%, 0.36 20%, 0.4375 25%, 0.51 30%,
+      0.5775 35%, 0.64 40%, 0.6975 45%, 0.75 50%, 0.7975 55%, 0.84 60%,
+      0.8775 65%, 0.91 70%, 0.9375 75%, 0.96 80%, 0.9775 85%, 0.99 90%,
+      0.9975 95%, 1
+    );
+  }
+
+  .kitchen-stage.is-enter .kitchen-page {
+    animation: kitchen-page-leave 500ms var(--ease-quad-out) both;
+    pointer-events: none;
+  }
+
+  .kitchen-stage.is-hold .kitchen-page {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .kitchen-stage.is-exit .kitchen-page {
+    animation: kitchen-page-arrive 500ms var(--ease-quad-in) both;
+  }
+
+  .kitchen-stage.is-enter .kitchen-loader-layer {
+    animation: kitchen-loader-arrive 500ms var(--ease-quad-out) both;
+  }
+
+  .kitchen-stage.is-hold .kitchen-loader-layer {
+    opacity: 1;
+  }
+
+  .kitchen-stage.is-exit .kitchen-loader-layer {
+    animation: kitchen-loader-leave 500ms var(--ease-quad-in) both;
+  }
+
+  @keyframes kitchen-page-leave {
+    from {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes kitchen-page-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes kitchen-loader-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes kitchen-loader-leave {
+    from {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  .kitchen-loader {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    width: min(100%, 22rem);
+    margin: auto;
+    padding: 1.5rem 1.25rem 1.25rem;
+    text-align: center;
+    background: var(--card);
+    border: 3px solid var(--border);
+    border-radius: 1.125rem;
+    box-shadow: var(--kitchen-shadow);
+  }
+
+  .kitchen-loader-art {
+    width: clamp(6.5rem, 28vw, 8.5rem);
+    height: auto;
+  }
+
+  .kitchen-loader-label {
+    margin: 0;
+    font: clamp(1.5rem, 5vw, 1.875rem) / 1 var(--font-display), monospace;
+  }
+
+  .kitchen-loader-dots {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .kitchen-loader-dots i {
+    width: 0.55rem;
+    height: 0.55rem;
+    background: var(--accent);
+    box-shadow: 2px 2px 0 var(--border);
+    animation: kitchen-loader-dot 900ms steps(2, end) infinite;
+  }
+
+  .kitchen-loader-dots i:nth-child(2) {
+    animation-delay: 150ms;
+    background: var(--tangerine);
+  }
+
+  .kitchen-loader-dots i:nth-child(3) {
+    animation-delay: 300ms;
+    background: #3d8269;
+  }
+
+  .kitchen-loader-door {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: kitchen-loader-door 1.4s steps(2, end) infinite;
+  }
+
+  .kitchen-loader-milk {
+    animation: kitchen-loader-bob 1.4s steps(2, end) infinite;
+  }
+
+  .kitchen-loader-berry {
+    animation: kitchen-loader-bob 1.4s steps(2, end) infinite reverse;
+  }
+
+  .kitchen-loader-spark {
+    animation: kitchen-loader-spark 1.2s steps(2, end) infinite;
+  }
+
+  .kitchen-loader-spark-b {
+    animation-delay: 200ms;
+  }
+
+  .kitchen-loader-spark-c {
+    animation-delay: 400ms;
+  }
+
+  @keyframes kitchen-loader-door {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    50% {
+      transform: translateX(7px);
+    }
+  }
+
+  @keyframes kitchen-loader-bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-2px);
+    }
+  }
+
+  @keyframes kitchen-loader-spark {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  @keyframes kitchen-loader-dot {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+
   .kitchen-skip {
     position: fixed;
     z-index: 30;
@@ -331,6 +557,34 @@
     box-shadow: inset 0 3px #fff1ad, 0 2px var(--border);
   }
 
+  .kitchen-nav a:has(.kitchen-nav-pending) {
+    background: #fff0bd;
+  }
+
+  .kitchen-nav-pending {
+    position: absolute;
+    top: 0.35rem;
+    width: 0.45rem;
+    height: 0.45rem;
+    background: var(--accent);
+    box-shadow: 1px 1px 0 var(--border);
+    animation: kitchen-loader-dot 700ms steps(2, end) infinite;
+  }
+
+  .kitchen-nav a {
+    position: relative;
+  }
+
+  .recipe-chevron {
+    transition: transform 160ms ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .recipe-chevron {
+      transition: none;
+    }
+  }
+
   @media (hover: hover) {
     .kitchen-button:hover {
       background: #a02a3b;
@@ -350,6 +604,19 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .kitchen-loader-door,
+    .kitchen-loader-milk,
+    .kitchen-loader-berry,
+    .kitchen-loader-spark,
+    .kitchen-loader-dots i,
+    .kitchen-nav-pending,
+    .kitchen-stage.is-enter .kitchen-page,
+    .kitchen-stage.is-exit .kitchen-page,
+    .kitchen-stage.is-enter .kitchen-loader-layer,
+    .kitchen-stage.is-exit .kitchen-loader-layer {
+      animation: none;
+    }
+
     .kitchen-button:active,
     .kitchen-shortcuts a:active,
     .kitchen-nav a:active {
@@ -358,6 +625,10 @@
   }
 
   @media (max-width: 22.49rem) {
+    .kitchen-staples {
+      display: none;
+    }
+
     .kitchen-shortcuts ul {
       grid-auto-columns: min(12.5rem, 78%);
     }

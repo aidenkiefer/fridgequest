@@ -216,7 +216,7 @@ export function RecipeForm({ owner, catalog, recipe }: Props) {
             {error}
           </p>
         )}
-        <button className={styles.primary} type="submit">
+        <button className={`${styles.primary} pixel-frame`} type="submit">
           {pending ? "Saving…" : recipe ? "Save changes" : "Save recipe"}
         </button>
       </fieldset>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense, type ReactNode } from "react";
+import { KitchenLoader } from "@/components/kitchen-loader";
 import { StapleSetup } from "@/components/pantry/staple-setup";
 import {
   isStapleId,
@@ -109,7 +110,7 @@ async function Setup({ searchParams }: PageProps<"/pantry/setup">) {
 
 export default function PantrySetupPage(props: PageProps<"/pantry/setup">) {
   return (
-    <Suspense fallback={<p role="status">Loading kitchen setup…</p>}>
+    <Suspense fallback={<KitchenLoader label="Loading kitchen setup…" />}>
       <Setup {...props} />
     </Suspense>
   );
@@ -118,6 +119,11 @@ export default function PantrySetupPage(props: PageProps<"/pantry/setup">) {
 function SetupCard({ children }: { children: ReactNode }) {
   return (
     <section className="mx-auto w-full max-w-2xl rounded-2xl border-4 border-border bg-card p-5 shadow-[4px_4px_0_var(--border)] sm:p-7">
+      <p className="mb-3">
+        <Link href="/pantry" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">
+          Back to pantry
+        </Link>
+      </p>
       {children}
     </section>
   );
