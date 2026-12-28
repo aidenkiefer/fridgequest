@@ -11,6 +11,46 @@ const apronCloth = "#fffdf5";
 const apronHem = "#e4d3b0";
 const sclera = "#fff9e6";
 
+function OpenEye({
+  x,
+  iris,
+  tall = false,
+  lookDown = false,
+}: {
+  x: number;
+  iris: string;
+  tall?: boolean;
+  lookDown?: boolean;
+}) {
+  const top = tall ? 17 : 18;
+  const height = tall ? 6 : 5;
+  return (
+    <>
+      <path d={`M${x} ${top}h4v${height}h-4z`} />
+      <path fill={sclera} d={`M${x + 1} ${top + 1}h2v${tall ? 4 : 3}h-2z`} />
+      <path
+        fill={iris}
+        d={`M${x + 1} ${lookDown ? top + 3 : top + 2}h2v2h-2z`}
+      />
+      <path fill={sclera} d={`M${x + 1} ${top + 1}h1v1h-1z`} />
+    </>
+  );
+}
+
+function LidEye({ x, iris }: { x: number; iris: string }) {
+  return (
+    <>
+      <path d={`M${x} 19h4v3h-4z`} />
+      <path fill={sclera} d={`M${x + 1} 20h2v2h-2z`} />
+      <path fill={iris} d={`M${x + 1} 21h2v1h-2z`} />
+    </>
+  );
+}
+
+function ClosedEye({ x }: { x: number }) {
+  return <path d={`M${x} 20h1v-1h3v1h1v2h-1v-1h-3v1h-1z`} />;
+}
+
 function Eyes({
   expression,
   iris,
@@ -21,47 +61,60 @@ function Eyes({
   const closed =
     expression === "grin" || expression === "blink" || expression === "laugh";
   const wink = expression === "wink";
+  const sleepy = expression === "sleepy" || expression === "cool";
+  const shy = expression === "shy";
+  const focused = expression === "focused" || expression === "determined";
+  const surprised = expression === "surprised";
 
   return (
     <>
       {closed ? (
         <>
-          <path d="M13 20h1v-1h3v1h1v2h-1v-1h-3v1h-1zm10 0h1v-1h3v1h1v2h-1v-1h-3v1h-1z" />
+          <ClosedEye x={13} />
+          <ClosedEye x={23} />
+        </>
+      ) : sleepy || focused ? (
+        <>
+          <LidEye x={13} iris={iris} />
+          <LidEye x={23} iris={iris} />
         </>
       ) : (
         <>
-          <path d="M13 18h4v5h-4z" />
-          <path fill={sclera} d="M14 19h2v3h-2z" />
-          <path fill={iris} d="M14 20h2v2h-2z" />
-          <path fill={sclera} d="M14 19h1v1h-1z" />
+          <OpenEye x={13} iris={iris} tall={surprised} lookDown={shy} />
           {wink ? (
             <path d="M23 20h2v-1h2v1h-1v1h1v1h-4z" />
           ) : (
-            <>
-              <path d="M23 18h4v5h-4z" />
-              <path fill={sclera} d="M24 19h2v3h-2z" />
-              <path fill={iris} d="M24 20h2v2h-2z" />
-              <path fill={sclera} d="M24 19h1v1h-1z" />
-            </>
+            <OpenEye x={23} iris={iris} tall={surprised} lookDown={shy} />
           )}
         </>
       )}
-      {expression === "grin" || expression === "laugh" ? (
+      {expression === "grin" ||
+      expression === "laugh" ||
+      expression === "happy" ||
+      expression === "proud" ? (
         <>
           <path d="M17 23h6v3h-1v1h-4v-1h-1z" />
           <path fill="#ff8b89" d="M19 25h2v1h-2z" />
         </>
-      ) : expression === "wonder" ? (
+      ) : expression === "wonder" || expression === "surprised" ? (
         <>
           <path d="M18 23h4v4h-4z" />
           <path fill={sclera} d="M19 24h2v2h-2z" />
         </>
-      ) : expression === "steady" ? (
+      ) : expression === "steady" || expression === "determined" ? (
         <path d="M18 25h4v1h-4z" />
-      ) : expression === "smirk" ? (
+      ) : expression === "smirk" || expression === "cool" ? (
         <path d="M16 26h3v1h3v-2h4v2h1v2h-5v-1h-6z" />
-      ) : expression === "calm" || expression === "blink" ? (
+      ) : expression === "shy" ? (
+        <path d="M19 25h2v1h-2z" />
+      ) : expression === "gentle" ? (
+        <path d="M17 25h1v1h4v-1h1v1h-1v1h-4v-1h-1z" />
+      ) : expression === "calm" ||
+        expression === "blink" ||
+        expression === "sleepy" ? (
         <path d="M18 25h4v1h-1v1h-2v-1h-1z" />
+      ) : expression === "focused" ? (
+        <path d="M17 25h6v1h-6z" />
       ) : (
         <path d="M17 24h1v1h4v-1h1v2h-1v1h-4v-1h-1z" />
       )}
@@ -179,6 +232,113 @@ function Hair({
         <path d="M7 13h4v8H7zm22 1h3v4h-3zM10 12h14v5H10zm12 0h8v3h-8z" />
         <path fill={hair} d="M8 14h3v6H8zm21 1h2v2h-2zM11 13h12v4H11zm11 0h7v2h-7z" />
         <path fill={shine} d="M20 13h6v1h-6z" />
+      </>
+    );
+  }
+
+  if (hairstyle === "ponytail") {
+    return (
+      <>
+        <path d="M8 13h3v7H8zm21 0h3v5h-3zM10 12h20v4H10z" />
+        <path fill={hair} d="M9 14h2v5H9zm20 0h2v3h-2zM11 13h18v3H11z" />
+        <path d="M29 16h5v3h2v8h-2v4h-4v-4h-1v-8h1z" />
+        <path fill={hair} d="M30 17h3v3h1v6h-1v3h-2v-3h-1v-6h1z" />
+        <path fill={shine} d="M14 13h7v1h-7zm18 6h2v4h-2z" />
+        <path fill="#f3e2b8" d="M30 20h4v2h-4z" />
+      </>
+    );
+  }
+
+  if (hairstyle === "bun") {
+    return (
+      <>
+        <path d="M8 14h3v6H8zm21 0h3v6h-3zM10 13h20v4H10z" />
+        <path fill={hair} d="M9 15h2v4H9zm20 0h2v4h-2zM11 14h18v3H11z" />
+        <path d="M30 12h8v8h-2v2h-6v-2h-1v-6h1z" />
+        <path fill={hair} d="M31 13h6v6h-2v1h-4v-1h-1v-4h1z" />
+        <path fill={shine} d="M32 14h3v2h-3zM14 14h6v1h-6z" />
+      </>
+    );
+  }
+
+  if (hairstyle === "pixie") {
+    return (
+      <>
+        <path d="M7 14h4v6H7zm22 0h4v5h-4zM9 12h10v6H9zm9 0h13v3H18z" />
+        <path fill={hair} d="M8 15h3v4H8zm21 0h3v3h-3zM10 13h8v5h-8zm8 0h12v2H18z" />
+        <path fill={shine} d="M12 13h6v1h-6z" />
+      </>
+    );
+  }
+
+  if (hairstyle === "undercut") {
+    return (
+      <>
+        <path d="M7 15h2v4H7zm24 0h2v4h-2zM9 11h22v6H9z" />
+        <path fill={hair} d="M8 16h1v2H8zm23 0h1v2h-1zM10 12h20v4H10z" />
+        <path fill={shine} d="M14 12h8v1h-8z" />
+      </>
+    );
+  }
+
+  if (hairstyle === "locs") {
+    return (
+      <>
+        <path d="M8 13h3v4H8zm21 0h3v4h-3zM10 12h20v4H10z" />
+        <path fill={hair} d="M9 14h2v2H9zm20 0h2v2h-2zM11 13h18v3H11z" />
+        {[0, 1].map((side) => (
+          <g
+            key={side}
+            transform={side ? "translate(40 0) scale(-1 1)" : undefined}
+          >
+            <path d="M4 17h5v14H4z" />
+            <path fill={hair} d="M5 18h3v12H5z" />
+            <path fill={shine} d="M6 20h1v6H6z" />
+          </g>
+        ))}
+      </>
+    );
+  }
+
+  if (hairstyle === "shag") {
+    return (
+      <>
+        <path d="M5 14h4v3H7v4h2v5H6v3H4v-6h1v-4H4v-5h1zm26 0h5v5h-1v4h1v6h-3v-3h-2v-5h2v-4h-2zM9 12h22v5H9z" />
+        <path
+          fill={hair}
+          d="M6 15h2v3H7v3h1v4H6v-3H5v-4h1zm26 0h3v8h-2v-3h-1v-3h1v-2zM10 13h20v3H10z"
+        />
+        <path fill={shine} d="M7 18h1v3H7zm24 1h1v3h-1zm-16-5h7v1h-7z" />
+      </>
+    );
+  }
+
+  if (hairstyle === "fade") {
+    return (
+      <>
+        <path d="M9 14h2v3H9zm20 0h2v3h-2zM10 12h20v4H10z" />
+        <path fill={hair} d="M10 15h1v1h-1zm19 0h1v1h-1zM11 13h18v2H11z" />
+        <path fill={shine} d="M16 13h7v1h-7z" />
+      </>
+    );
+  }
+
+  if (hairstyle === "pompadour") {
+    return (
+      <>
+        <path d="M6 12h5v7H6zm23 1h5v5h-5zM8 11h24v6H8z" />
+        <path fill={hair} d="M7 13h3v5H7zm24 1h3v3h-3zM9 12h22v4H9z" />
+        <path fill={shine} d="M12 12h8v1h-8z" />
+      </>
+    );
+  }
+
+  if (hairstyle === "fauxhawk") {
+    return (
+      <>
+        <path d="M8 14h3v4H8zm21 0h3v4h-3zM16 11h8v7h-8z" />
+        <path fill={hair} d="M9 15h2v2H9zm20 0h2v2h-2zM17 12h6v5h-6z" />
+        <path fill={shine} d="M18 13h3v2h-3z" />
       </>
     );
   }
