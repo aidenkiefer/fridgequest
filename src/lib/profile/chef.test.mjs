@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  lockedLook,
   looks,
   options,
   parseProfile,
@@ -36,6 +35,9 @@ test("new chefs use defaults and unknown choices fall back independently", () =>
     expression: "calm",
     nameColor: "red",
     personality: "bold",
+    apron: "white",
+    hat: "toque",
+    background: "cream",
   };
   assert.deepEqual(readChef(null), defaults);
   assert.deepEqual(
@@ -57,6 +59,9 @@ test("new chefs use defaults and unknown choices fall back independently", () =>
       expression: "smile",
       nameColor: "purple",
       personality: "fancy",
+      apron: "white",
+      hat: "toque",
+      background: "cream",
     },
   );
 });
@@ -76,6 +81,9 @@ test("older saved profiles keep a matching look and ignore clothing", () => {
       expression: "wonder",
       nameColor: "red",
       personality: "bold",
+      apron: "white",
+      hat: "toque",
+      background: "cream",
     },
   );
   assert.deepEqual(
@@ -94,9 +102,14 @@ test("older saved profiles keep a matching look and ignore clothing", () => {
       expression: "calm",
       nameColor: "red",
       personality: "bold",
+      apron: "white",
+      hat: "toque",
+      background: "cream",
     },
   );
   assert.equal(readChef({ skin_color: "deep" }).skin, "darkChocolate");
+  assert.equal(readChef({ apron: "strawberry", hat: "baker" }).apron, "strawberry");
+  assert.equal(readChef({ apron: "strawberry", hat: "baker" }).hat, "baker");
   assert.equal(readChef({ skin_color: "fair" }).skin, "milk");
   assert.equal(readChef({ name_color: "gold" }).nameColor, "red");
   assert.equal(readChef({ personality: "loud" }).personality, "bold");
@@ -129,7 +142,7 @@ test("each presentation keeps the starter looks and adds more hairstyles and exp
   assert.equal(kept.expression, "proud");
 });
 
-test("only appearance fields are submitted, with locked clothing and an optional trimmed name", () => {
+test("only appearance fields are submitted, with an optional trimmed name", () => {
   const form = profileForm();
   form.set("id", "ignored");
   form.set("onboarded_at", "ignored");
@@ -144,8 +157,6 @@ test("only appearance fields are submitted, with locked clothing and an optional
     expression: "blink",
     name_color: "blue",
     personality: "fancy",
-    apron: lockedLook.apron,
-    hat: lockedLook.hat,
   });
   assert.deepEqual(readChef(saved), {
     presentation: "androgynous",
@@ -156,6 +167,9 @@ test("only appearance fields are submitted, with locked clothing and an optional
     expression: "blink",
     nameColor: "blue",
     personality: "fancy",
+    apron: "white",
+    hat: "toque",
+    background: "cream",
   });
   assert.equal(parseProfile(profileForm("   ")).display_name, null);
   assert.equal(

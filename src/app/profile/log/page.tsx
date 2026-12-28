@@ -66,7 +66,7 @@ async function MealHistory() {
     account.supabase
       .from("profiles")
       .select(
-        "display_name, presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality",
+        "display_name, presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality, apron, hat, kitchen_background",
       )
       .eq("id", account.user.id)
       .maybeSingle(),
