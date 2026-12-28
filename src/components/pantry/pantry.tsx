@@ -1,0 +1,183 @@
+import { useRef, useState, useSyncExternalStore } from "react";
+import {
+  categories,
+  freshnessLabels,
+  localDate,
+  visibleItems,
+  type PantryItem,
+  type PantryProps,
+} from "./inventory";
+import { ItemEditor } from "./item-editor";
+import { EmptyShelf, IngredientIcon } from "./pixel-art";
+import styles from "./pantry.module.css";
+
+function watchDate(refresh: () => void) {
+  const clock = window.setInterval(refresh, 60_000);
+  document.addEventListener("visibilitychange", refresh);
+  return () => {
+    window.clearInterval(clock);
+    document.removeEventListener("visibilitychange", refresh);
+  };
+}
+
+const displayDate = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function Freshness({ status }: { status: keyof typeof freshnessLabels }) {
+  return (
+    <span className={styles.badge} data-state={status}>
+      <svg width="14" height="14" viewBox="0 0 7 7" fill="currentColor" aria-hidden>
+        {status === "fresh" ? (
+          <path d="M1 1h2v1h1V1h2v1h1v2H6v1H5v1H4v1H3V6H2V5H1V4H0V2h1z" />
+        ) : status === "undated" ? (
+          <path d="M1 3h5v1H1z" />
+        ) : (
+          <path d="M2 0h3v3H4v1H3V3H2zm1 5h1v2H3z" />
+        )}
+      </svg>
+      {freshnessLabels[status]}
+    </span>
+  );
+}
+
+export function Pantry({ items, temporary, ...actions }: PantryProps) {
+  const today = useSyncExternalStore(watchDate, localDate, () => null);
+  const [sort, setSort] = useState("expiry");
+  const [filter, setFilter] = useState("");
+  const [editing, setEditing] = useState<PantryItem | "new" | null>(null);
+  const [message, setMessage] = useState("");
+  const addButton = useRef<HTMLButtonElement>(null);
+  const visible = visibleItems({ items, catalog: actions.catalog }, today, filter, sort);
+
+  function open(item: PantryItem | "new") {
+    setMessage("");
+    setEditing(item);
+  }
+
+  const add = (
+    <button
+      ref={addButton}
+      className={styles.button}
+      data-tone="primary"
+      onClick={() => open("new")}
+    >
+      <span aria-hidden>＋</span> Add item
+    </button>
+  );
+
+  return (
+    <section className={styles.pantry} aria-labelledby="pantry-heading">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className={styles.title} id="pantry-heading">
+          My pantry
+        </h1>
+        {items.length > 0 && add}
+      </div>
+      {temporary && (
+        <p className={styles.note}>
+          <strong>Temporary pantry.</strong> Items aren’t saved and may disappear when you leave
+          or refresh.
+        </p>
+      )}
+      {!items.length ? (
+        <div className={styles.empty}>
+          <EmptyShelf />
+          <h2 className="text-xl font-extrabold">Your shelves are empty</h2>
+          <p>What’s in your kitchen?</p>
+          {add}
+        </div>
+      ) : (
+        <>
+          <div className={styles.row}>
+            <label>
+              Sort by
+              <select value={sort} onChange={(event) => setSort(event.target.value)}>
+                <option value="expiry">Expiration</option>
+                <option value="category">Category</option>
+                <option value="used">Most used</option>
+              </select>
+            </label>
+            <label>
+              Filter
+              <select value={filter} onChange={(event) => setFilter(event.target.value)}>
+                <option value="">All items</option>
+                <optgroup label="Category">
+                  {Object.entries(categories).map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Freshness">
+                  {Object.entries(freshnessLabels).map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </label>
+          </div>
+          <p className={styles.note} aria-live="polite">
+            {filter && `${visible.length} of `}
+            {items.length} {items.length === 1 ? "item" : "items"} · Select an item to edit
+          </p>
+          {visible.length ? (
+            <ul className={styles.grid}>
+              {visible.map(({ item, name, icon, status }) => (
+                <li key={item.id}>
+                  <button className={styles.slot} onClick={() => open(item)}>
+                    <IngredientIcon id={icon} />
+                    <strong>
+                      <span className="sr-only">Edit </span>
+                      {name}
+                    </strong>
+                    <span>
+                      {item.quantity} {item.unit}
+                    </span>
+                    {status && <Freshness status={status} />}
+                    {item.expires_on && (
+                      <time dateTime={item.expires_on}>
+                        {displayDate.format(new Date(item.expires_on))}
+                      </time>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className={styles.empty}>
+              <p>No items match this filter.</p>
+              <button className={styles.button} onClick={() => setFilter("")}>
+                Show all items
+              </button>
+            </div>
+          )}
+        </>
+      )}
+      <p role="status" className="sr-only">
+        {message}
+      </p>
+      {editing && (
+        <ItemEditor
+          {...actions}
+          item={editing === "new" ? null : editing}
+          onDismiss={(result) => {
+            setEditing(null);
+            if (result) {
+              setMessage(result);
+              setFilter("");
+            }
+            requestAnimationFrame(() => {
+              if (document.activeElement === document.body) addButton.current?.focus();
+            });
+          }}
+        />
+      )}
+    </section>
+  );
+}

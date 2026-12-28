@@ -1,0 +1,252 @@
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { categories, units, type PantryItem, type PantryProps } from "./inventory";
+import { IngredientIcon } from "./pixel-art";
+import styles from "./pantry.module.css";
+
+type EditorProps = Omit<PantryProps, "items" | "temporary"> & {
+  item: PantryItem | null;
+  onDismiss: (message?: string) => void;
+};
+
+export function ItemEditor({ catalog, item, onAdd, onEdit, onRemove, onDismiss }: EditorProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const backButton = useRef<HTMLButtonElement>(null);
+  const [custom, setCustom] = useState(item ? !item.ingredient_id : !catalog.length);
+  const [ingredientId, setIngredientId] = useState(item?.ingredient_id ?? "");
+  const ingredient = catalog.find((entry) => entry.id === ingredientId);
+  const [unit, setUnit] = useState(item?.unit ?? "count");
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const originalName =
+    item?.custom_name ??
+    catalog.find((entry) => entry.id === item?.ingredient_id)?.name ??
+    item?.ingredient_id;
+
+  useEffect(() => {
+    const modal = dialog.current!;
+    modal.showModal();
+    return () => modal.close();
+  }, []);
+
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get("name") ?? "").trim();
+    const quantity = Number(form.get("quantity"));
+    const category = form.get("category") as keyof typeof categories;
+    if (!confirming) {
+      if (custom && !name) return setError("Enter an item name.");
+      if (!custom && !ingredient) return setError("Choose an ingredient.");
+      if (!Number.isFinite(quantity) || quantity <= 0) {
+        return setError("Enter a quantity greater than zero.");
+      }
+    }
+    setBusy(true);
+    setError("");
+    try {
+      if (confirming && item) {
+        await onRemove(item.id);
+        onDismiss(`Removed ${originalName}.`);
+        return;
+      }
+      const draft = {
+        ...(custom
+          ? { custom_name: name, ingredient_id: null, custom_category: category }
+          : { custom_name: null, ingredient_id: ingredientId, custom_category: null }),
+        quantity,
+        unit,
+        expires_on: String(form.get("expires")) || null,
+      };
+      if (item) await onEdit(item.id, draft);
+      else await onAdd(draft);
+      onDismiss(`${item ? "Updated" : "Added"} ${custom ? name : ingredient?.name}.`);
+    } catch {
+      setError("Couldn’t update the pantry. Please try again.");
+      setBusy(false);
+    }
+  }
+
+  function toggleConfirmation(next: boolean) {
+    setError("");
+    setConfirming(next);
+    backButton.current?.focus();
+  }
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-labelledby="editor-title"
+      className={styles.dialog}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (busy) return;
+        if (confirming) toggleConfirmation(false);
+        else onDismiss();
+      }}
+    >
+      <form onSubmit={submit}>
+        <h2 id="editor-title" className={styles.title}>
+          {confirming ? "Remove item?" : item ? "Edit item" : "Add item"}
+        </h2>
+        <fieldset disabled={busy || confirming} hidden={confirming}>
+          {catalog.length ? (
+            <div className={styles.segment}>
+              <button
+                type="button"
+                aria-pressed={!custom}
+                onClick={() => {
+                  setCustom(false);
+                  setError("");
+                }}
+              >
+                Catalog
+              </button>
+              <button
+                type="button"
+                aria-pressed={custom}
+                onClick={() => {
+                  setCustom(true);
+                  setError("");
+                }}
+              >
+                Custom
+              </button>
+            </div>
+          ) : (
+            <p className={styles.note}>Catalog unavailable. Enter a custom item.</p>
+          )}
+          <div className={styles.picker}>
+            <IngredientIcon id={custom ? undefined : ingredient?.icon_key} />
+            <label hidden={!custom}>
+              Item name
+              <input
+                name="name"
+                required
+                disabled={!custom}
+                maxLength={100}
+                defaultValue={item?.custom_name ?? ""}
+                autoComplete="off"
+              />
+            </label>
+            <label hidden={custom}>
+              Ingredient
+              <select
+                required
+                disabled={custom}
+                value={ingredientId}
+                onChange={(event) => {
+                  const id = event.target.value;
+                  setIngredientId(id);
+                  setUnit(catalog.find((entry) => entry.id === id)?.default_unit ?? "count");
+                }}
+              >
+                <option value="" disabled>
+                  Choose ingredient
+                </option>
+                {Object.entries(categories).map(([key, label]) => (
+                  <optgroup label={label} key={key}>
+                    {catalog
+                      .filter((entry) => entry.category === key)
+                      .map((entry) => (
+                        <option value={entry.id} key={entry.id}>
+                          {entry.name}
+                        </option>
+                      ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label hidden={!custom}>
+            Category
+            <select name="category" defaultValue={item?.custom_category ?? "other"}>
+              {Object.entries(categories).map(([value, label]) => (
+                <option value={value} key={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className={styles.row}>
+            <label>
+              Quantity
+              <input
+                name="quantity"
+                type="number"
+                inputMode="decimal"
+                min="0.0001"
+                step="0.0001"
+                max="9999999999.9999"
+                defaultValue={item?.quantity ?? 1}
+                required
+              />
+            </label>
+            <label>
+              Unit
+              <select
+                value={unit}
+                onChange={(event) => setUnit(event.target.value as keyof typeof units)}
+              >
+                {Object.entries(units).map(([value, label]) => (
+                  <option value={value} key={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label>
+            Expiration date (optional)
+            <input
+              type="date"
+              name="expires"
+              max="9999-12-31"
+              defaultValue={item?.expires_on ?? ""}
+            />
+          </label>
+        </fieldset>
+        {confirming && (
+          <p role="alert">
+            Remove <strong>{originalName}</strong> from your pantry?
+          </p>
+        )}
+        {error && (
+          <p role="alert" className={styles.error}>
+            {error}
+          </p>
+        )}
+        <div className={styles.row}>
+          <button
+            ref={backButton}
+            type="button"
+            className={styles.button}
+            disabled={busy}
+            onClick={() => (confirming ? toggleConfirmation(false) : onDismiss())}
+          >
+            {confirming ? "Go back" : "Cancel"}
+          </button>
+          <button
+            type="submit"
+            className={styles.button}
+            disabled={busy}
+            data-tone={confirming ? "danger" : "primary"}
+          >
+            {busy ? "Working…" : confirming ? "Remove" : item ? "Save changes" : "Add item"}
+          </button>
+        </div>
+        {item && !confirming && (
+          <button
+            type="button"
+            disabled={busy}
+            className={styles.remove}
+            onClick={() => toggleConfirmation(true)}
+          >
+            Remove item
+          </button>
+        )}
+      </form>
+    </dialog>
+  );
+}
