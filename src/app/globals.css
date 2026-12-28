@@ -73,6 +73,138 @@
     outline: none;
   }
 
+  .kitchen-page {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    animation: kitchen-page-in 180ms ease-out;
+  }
+
+  @keyframes kitchen-page-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .kitchen-loader {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    width: min(100%, 22rem);
+    margin: clamp(1.5rem, 8vh, 4rem) auto;
+    padding: 1.5rem 1.25rem 1.25rem;
+    text-align: center;
+    background: var(--card);
+    border: 3px solid var(--border);
+    border-radius: 1.125rem;
+    box-shadow: var(--kitchen-shadow);
+  }
+
+  .kitchen-loader-art {
+    width: clamp(6.5rem, 28vw, 8.5rem);
+    height: auto;
+  }
+
+  .kitchen-loader-label {
+    margin: 0;
+    font: clamp(1.5rem, 5vw, 1.875rem) / 1 var(--font-display), monospace;
+  }
+
+  .kitchen-loader-dots {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .kitchen-loader-dots i {
+    width: 0.55rem;
+    height: 0.55rem;
+    background: var(--accent);
+    box-shadow: 2px 2px 0 var(--border);
+    animation: kitchen-loader-dot 900ms steps(2, end) infinite;
+  }
+
+  .kitchen-loader-dots i:nth-child(2) {
+    animation-delay: 150ms;
+    background: var(--tangerine);
+  }
+
+  .kitchen-loader-dots i:nth-child(3) {
+    animation-delay: 300ms;
+    background: #3d8269;
+  }
+
+  .kitchen-loader-door {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: kitchen-loader-door 1.4s steps(2, end) infinite;
+  }
+
+  .kitchen-loader-milk {
+    animation: kitchen-loader-bob 1.4s steps(2, end) infinite;
+  }
+
+  .kitchen-loader-berry {
+    animation: kitchen-loader-bob 1.4s steps(2, end) infinite reverse;
+  }
+
+  .kitchen-loader-spark {
+    animation: kitchen-loader-spark 1.2s steps(2, end) infinite;
+  }
+
+  .kitchen-loader-spark-b {
+    animation-delay: 200ms;
+  }
+
+  .kitchen-loader-spark-c {
+    animation-delay: 400ms;
+  }
+
+  @keyframes kitchen-loader-door {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    50% {
+      transform: translateX(7px);
+    }
+  }
+
+  @keyframes kitchen-loader-bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-2px);
+    }
+  }
+
+  @keyframes kitchen-loader-spark {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  @keyframes kitchen-loader-dot {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+
   .kitchen-skip {
     position: fixed;
     z-index: 30;
@@ -331,6 +463,34 @@
     box-shadow: inset 0 3px #fff1ad, 0 2px var(--border);
   }
 
+  .kitchen-nav a:has(.kitchen-nav-pending) {
+    background: #fff0bd;
+  }
+
+  .kitchen-nav-pending {
+    position: absolute;
+    top: 0.35rem;
+    width: 0.45rem;
+    height: 0.45rem;
+    background: var(--accent);
+    box-shadow: 1px 1px 0 var(--border);
+    animation: kitchen-loader-dot 700ms steps(2, end) infinite;
+  }
+
+  .kitchen-nav a {
+    position: relative;
+  }
+
+  .recipe-chevron {
+    transition: transform 160ms ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .recipe-chevron {
+      transition: none;
+    }
+  }
+
   @media (hover: hover) {
     .kitchen-button:hover {
       background: #a02a3b;
@@ -350,6 +510,16 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .kitchen-page,
+    .kitchen-loader-door,
+    .kitchen-loader-milk,
+    .kitchen-loader-berry,
+    .kitchen-loader-spark,
+    .kitchen-loader-dots i,
+    .kitchen-nav-pending {
+      animation: none;
+    }
+
     .kitchen-button:active,
     .kitchen-shortcuts a:active,
     .kitchen-nav a:active {
@@ -358,6 +528,10 @@
   }
 
   @media (max-width: 22.49rem) {
+    .kitchen-staples {
+      display: none;
+    }
+
     .kitchen-shortcuts ul {
       grid-auto-columns: min(12.5rem, 78%);
     }

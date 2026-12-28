@@ -11,7 +11,7 @@
 
 .title {
   font:
-    900 clamp(1.5rem, 7vw, 2rem)/1.2 var(--font-geist-mono),
+    clamp(2rem, 7vw, 2.5rem)/1 var(--font-display),
     monospace;
   letter-spacing: -0.055em;
   text-shadow: 1px 1px #eeb662;
@@ -85,6 +85,13 @@
 .pantry button:active {
   transform: translateY(3px);
   box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pantry button:active {
+    transform: none;
+    box-shadow: var(--shadow);
+  }
 }
 
 .row,

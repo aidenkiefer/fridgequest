@@ -1,10 +1,14 @@
 import Link from "next/link";
+import { io } from "next/cache";
 import { Suspense } from "react";
+import { KitchenLoader } from "@/components/kitchen-loader";
 import { ChefEditor } from "@/components/profile/chef-editor";
 import { readChef } from "@/lib/profile/chef";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 async function ProfileContent() {
+  // Auth cookies and the Supabase session clock are request-time work.
+  await io();
   const auth = await getAuthenticatedUser();
   if (!auth) {
     return (
@@ -50,7 +54,7 @@ export default function ProfilePage() {
           Account
         </Link>
       </header>
-      <Suspense fallback={<p role="status">Loading your chef…</p>}>
+      <Suspense fallback={<KitchenLoader label="Loading your chef…" />}>
         <ProfileContent />
       </Suspense>
     </section>

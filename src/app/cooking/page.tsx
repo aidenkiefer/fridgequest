@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { io } from "next/cache";
+import { KitchenLoader } from "@/components/kitchen-loader";
 import { CookingGuide } from "@/components/cooking/cooking-guide";
 import { card, pixel, primaryLink } from "@/components/cooking/styles";
 import { RecipePot } from "@/components/recipes/recipe-art";
@@ -8,7 +9,7 @@ import { getCookingRecipe, readRecipe } from "@/lib/cooking/recipe";
 
 export default function CookingPage({ searchParams }: PageProps<"/cooking">) {
   return (
-    <Suspense fallback={<p role="status">Loading recipe…</p>}>
+    <Suspense fallback={<KitchenLoader label="Loading recipe…" />}>
       <CookingSession searchParams={searchParams} />
     </Suspense>
   );

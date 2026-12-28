@@ -130,7 +130,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main id="main" tabIndex={-1} className="kitchen-width flex flex-1 flex-col">
-        {children}
+        <div className="kitchen-page">{children}</div>
       </main>
       <BottomNav tabs={[home, ...destinations]} />
     </>
