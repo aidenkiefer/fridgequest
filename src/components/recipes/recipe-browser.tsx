@@ -179,7 +179,12 @@ const RecipeCard = memo(function RecipeCard({
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl p-4 active:bg-[#ffe6ad] [&::-webkit-details-marker]:hidden">
         <span className="grid gap-1">
           <span className="text-sm font-semibold text-muted">
-            {recipe.source === "personal" ? "Personal" : "Starter"} · {recipe.steps.length}{" "}
+            {recipe.source === "personal"
+              ? "Personal"
+              : recipe.source === "themealdb"
+                ? "TheMealDB"
+                : "Starter"}{" "}
+            · {recipe.steps.length}{" "}
             {recipe.steps.length === 1 ? "step" : "steps"}
           </span>
           <span className={`${pixel.className} text-2xl leading-tight`}>{recipe.title}</span>
