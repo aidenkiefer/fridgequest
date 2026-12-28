@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { authenticate, signOut } from "./actions";
 
 const button =
-  "min-h-12 w-full rounded-xl border-[3px] border-border bg-[#ffad6b] px-4 py-2 font-bold shadow-[0_4px_0_var(--border)] active:translate-y-1 active:shadow-none disabled:opacity-70";
+  "pixel-frame min-h-12 w-full bg-[#ffad6b] px-4 py-2 font-bold disabled:opacity-70";
 const input =
   "mt-1 min-h-12 w-full rounded-xl border-2 border-border bg-background px-3 font-normal focus:outline-3 focus:outline-offset-2 focus:outline-border";
 
