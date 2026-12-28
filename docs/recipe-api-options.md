@@ -146,7 +146,7 @@ These published terms rule a candidate out for FridgeQuest’s stored starter li
 6. **Foodashi** — 30-day refresh and deletion after the plan ends; AI-generated recipes. Usable only as a live, refreshed feed, which this product already rejected.
 7. **API Ninjas** — storage starts at $99/mo, and Output use must stop when the plan ends.
 
-TheMealDB is the remaining realistic API whose terms allow storing and modifying API content for a curated library. That permission does not extend to third-party publisher recipes, and public release needs supporter access. See [`themealdb-rights.md`](themealdb-rights.md).
+TheMealDB is the remaining realistic API whose terms allow storing and modifying API content for a curated library. Public release needs supporter access. See [`themealdb-rights.md`](themealdb-rights.md).
 
 ## Sources
 

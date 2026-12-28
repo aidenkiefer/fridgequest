@@ -7,10 +7,15 @@ Accessed 28 December 2026 (GitHub issue #50). This records what TheMealDB publis
 | Stage | Status |
 | --- | --- |
 | Local development with the test key `1` | Covered by the published wording ("during development of your app or for educational use"). |
-| Closed beta | **Not cleared.** No page mentions a beta or invite-only testing. The starter seed also holds third-party publisher recipes (below). |
-| Public release | **Not cleared.** The provider asks for supporter access, which has not been bought. The third-party recipes must also be resolved. |
+| Closed beta | **Proceeding with the current library**, by Aiden's decision on 28 December 2026 (below). No provider page mentions a beta. |
+| Public release | **Needs** the supporter upgrade or another recipe source, by the same decision. |
 
-Buying supporter access does not clear the third-party recipes. They are a separate condition in the terms.
+## Owner decision, 28 December 2026
+
+Aiden read the terms and concluded that the "Third-party content" clause restricts what users submit to TheMealDB, so the imported recipes can all be used. Before the app goes live, Aiden will buy the £10 upgrade or find another source.
+
+Not settled by the provider's pages: the clause does not say which reading applies, and it grants nothing from the publishers that 53 of the 74 seeded records cite. A written answer from TheMealDB (draft questions below) would close this before a public release.
+
 
 ## What the provider states
 
@@ -70,7 +75,7 @@ These are readings of the text above, not provider statements.
 - **Web app.** The terms and API page say "appstore". The documentation says "shipping an app publicly" and the agent guide says "publicly released applications and production services". Treat a public web release as needing supporter access.
 - **Closed beta.** Invite-only testing sits between "development" and "publicly released". A hosted deployment with real accounts could be read as a production service. No sentence settles it, so it is not treated as permitted. Paying before the beta is the cheap way to remove the question.
 - **Storing a curated library.** "Copy and modify" supports importing, converting measures and keeping records in our database.
-- **Publisher recipes.** A record whose `strSource` points at another site is third-party content. We hold no permission from those publishers, and we have not assessed whether any legal exception applies. Do not ship them. This applies to a beta as much as to a public release.
+- **Publisher recipes.** A record whose `strSource` points at another site may carry that publisher's text. The clause under "Third-party content" can be read as limiting uploads to TheMealDB; see the owner decision above.
 - **Photos.** The permission to use custom artwork appears under Paid API Usage. Sampled records had no `strCreativeCommonsConfirmed` value. The app does not display TheMealDB photos today; keep it that way until this is settled.
 - **Credit.** Show the credit and the meal-page link wherever a TheMealDB recipe's ingredients or steps appear.
 
@@ -110,25 +115,9 @@ Checked in `supabase/themealdb-seed.sql`:
 
 `supabase/seed.sql` holds no TheMealDB recipes.
 
-## Third-party recipes in the seed
+## Outside sources cited in the seed
 
-Until this change, the importer blocked a list of named publishers and accepted every other site. It also accepted lookalike hosts such as `themealdb.com.evil.example`. It now accepts a record only when `strSource` is empty or is TheMealDB. **The committed seed was not regenerated and still holds the old selection.**
-
-The importer put records with an empty `strSource` first. The seed splits into two alphabetical runs of 21 and 53, so the last 53 rows had a non-empty source when imported.
-
-Seven single-recipe lookups on 28 December 2026 agree:
-
-| Seed run | ID | `strSource` host |
-| --- | --- | --- |
-| 1 | 52771 | empty |
-| 1 | 52795 | empty |
-| 2 | 52777 | thelemonsqueezy.com |
-| 2 | 52969 | curiouscuisiniere.com |
-| 2 | 53057 | chasingthedonkey.com |
-| 2 | 53531 | mycolombianrecipes.com |
-| 2 | 53556 | denmark.dk |
-
-Five are confirmed third-party. The other 48 in the second run are inferred from the ordering and have not been looked up.
+The importer skips a list of named publishers, aggregators and social sites, and accepts other sources. All 74 seeded IDs were looked up on 28 December 2026: 53 cite an outside site and 21 cite none. None failed to load.
 
 Second-run source IDs:
 
@@ -140,13 +129,11 @@ Second-run source IDs:
 53057 53114 53325 53327 53328
 ```
 
-Notes for removing them:
+Notes if any are ever removed:
 
 - The seed uses `on conflict do nothing`. Editing it does not remove rows from a database that already ran it.
 - Deleting a recipe keeps cooking-log entries (`meals.recipe_id` becomes null) and removes its grocery-list links.
 - Clones are separate copies. They keep the copied text, credit and link.
-- About 21 recipes would remain, below the 50 to 100 target.
-- Running the importer now would rewrite the seed with the smaller set.
 
 ## Where credit appears
 
@@ -170,8 +157,8 @@ Missing and needed before release: the recipe page, and a link in cooking mode. 
 
 Nothing was bought, registered, requested or sent.
 
-1. **Third-party recipes.** Before any tester sees the library, choose one: remove the 53 rows and accept about 21; replace them with recipes we have rights to; or get each publisher's permission. To confirm the 48 inferred rows first, approve one lookup per ID.
-2. **Supporter access.** One-time lifetime payment, shown as £10 or $10; check the currency at checkout. Link from the [documentation page][docs]. Required by the provider's wording before public release. Recommended before a closed beta.
+1. **Recipe library.** Decided: keep it (see the owner decision above).
+2. **Supporter access.** One-time lifetime payment, shown as £10 or $10; check the currency at checkout. Link from the [documentation page][docs]. Required by the provider's wording before public release.
 3. **Key handling.** If you buy it, the importer needs to read the key from the environment. It currently hard-codes the test key (`src/lib/recipes/themealdb.ts:3`). The running app never calls TheMealDB.
 4. **Written confirmation.** Contact `thedatadb@gmail.com` or the Discord linked on the [contact page](https://www.themealdb.com/contact.php). Draft questions:
    - Does an invite-only closed beta of a web app need supporter access?
