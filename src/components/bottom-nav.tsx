@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useSelectedLayoutSegment } from "next/navigation";
+import Link, { useLinkStatus } from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 type Tab = {
@@ -10,21 +10,36 @@ type Tab = {
   icon: ReactNode;
 };
 
+function tabIsActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function TabPending() {
+  const { pending } = useLinkStatus();
+  if (!pending) return null;
+  return <span className="kitchen-nav-pending" aria-hidden="true" />;
+}
+
+function TabLink({ href, label, icon, active }: Tab & { active: boolean }) {
+  return (
+    <Link href={href} aria-current={active ? "page" : undefined}>
+      <TabPending />
+      {icon}
+      {label}
+    </Link>
+  );
+}
+
 export function BottomNav({ tabs }: { tabs: readonly Tab[] }) {
-  const segment = useSelectedLayoutSegment();
+  const pathname = usePathname();
 
   return (
     <nav aria-label="Main" className="kitchen-nav">
       <ul className="kitchen-width">
-        {tabs.map(({ href, label, icon }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              aria-current={href === `/${segment ?? ""}` ? "page" : undefined}
-            >
-              {icon}
-              {label}
-            </Link>
+        {tabs.map((tab) => (
+          <li key={tab.href}>
+            <TabLink {...tab} active={tabIsActive(pathname, tab.href)} />
           </li>
         ))}
       </ul>

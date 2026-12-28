@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import {
+  completeMealResult,
+  parseCompleteMealRequest,
+} from "./complete.ts";
 import { getCookingRecipe } from "./recipe.ts";
 import { formatTime, remainingMs, toggleTimer } from "./timer.ts";
 
@@ -50,4 +54,40 @@ test("countdowns round up until expiry and support hour-long steps", () => {
   assert.equal(formatTime(1), "00:01");
   assert.equal(formatTime(59999), "01:00");
   assert.equal(formatTime(3661000), "01:01:01");
+});
+
+test("accept only a recipe, request UUID, kitchen time zone, and optional photo path", () => {
+  const valid = {
+    recipeId: "f0000000-0000-4000-8000-000000000001",
+    requestId: "30000000-0000-4000-8000-000000000001",
+    timeZone: "America/Chicago",
+  };
+  assert.deepEqual(parseCompleteMealRequest(valid), valid);
+  assert.deepEqual(
+    parseCompleteMealRequest({
+      ...valid,
+      photoPath: "10000000-0000-4000-8000-000000000001/dish.jpg",
+    }),
+    { ...valid, photoPath: "10000000-0000-4000-8000-000000000001/dish.jpg" },
+  );
+  assert.equal(parseCompleteMealRequest({ ...valid, recipeId: "eggs" }), null);
+  assert.equal(parseCompleteMealRequest({ ...valid, requestId: "" }), null);
+  assert.equal(parseCompleteMealRequest({ ...valid, timeZone: "UTC+48 extra" }), null);
+  assert.equal(
+    parseCompleteMealRequest({ ...valid, photoPath: "../secret.jpg" }),
+    null,
+  );
+});
+
+test("map a shortage separately from a saved meal UUID", () => {
+  assert.equal(
+    completeMealResult(null, { message: "insufficient_pantry" }),
+    "insufficient_pantry",
+  );
+  assert.equal(
+    completeMealResult("ed4491f7-29ee-4164-861a-1137e31a61d8", null),
+    "saved",
+  );
+  assert.equal(completeMealResult(null, { message: "authentication_required" }), "error");
+  assert.equal(completeMealResult("not-a-meal", null), "error");
 });

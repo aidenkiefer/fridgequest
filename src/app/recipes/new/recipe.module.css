@@ -29,8 +29,20 @@
 .book h2,
 .add,
 .primary {
-  font-family: var(--font-geist-mono), monospace;
-  font-weight: 800;
+  font-family: var(--font-display), monospace;
+  font-weight: 400;
+}
+
+.back {
+  margin-bottom: 0.5rem;
+}
+
+.back a {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .ribbon {
@@ -174,6 +186,12 @@
 .book :is(.primary, .add):active {
   transform: translateY(3px);
   box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book :is(.primary, .add):active {
+    transform: none;
+  }
 }
 
 .list a {

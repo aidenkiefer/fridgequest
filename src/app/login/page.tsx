@@ -1,12 +1,16 @@
 import Link from "next/link";
+import { io } from "next/cache";
 import { Suspense } from "react";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
+import { KitchenLoader } from "@/components/kitchen-loader";
 import { AccountForm, SignOutForm } from "./account-form";
 
 export const metadata = { title: "Account | FridgeQuest" };
 
 async function Account({ searchParams }: PageProps<"/login">) {
+  // Auth cookies and the Supabase session clock are request-time work.
+  await io();
   if (!isSupabaseConfigured()) {
     return (
       <>
@@ -72,7 +76,7 @@ export default function LoginPage(props: PageProps<"/login">) {
         <path fill="currentColor" d="M3 3h3v4H3z" />
         <path fill="var(--card)" d="M4 4h1v2H4zM10 4h8v1h-8z" />
       </svg>
-      <Suspense fallback={<p role="status">Checking your account…</p>}>
+      <Suspense fallback={<KitchenLoader label="Checking your account…" />}>
         <Account {...props} />
       </Suspense>
     </section>

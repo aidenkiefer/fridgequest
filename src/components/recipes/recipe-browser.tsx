@@ -47,7 +47,10 @@ export function RecipeBrowser({ snapshot }: { snapshot: RecipeSnapshot | null })
           {snapshot ? "Your recipe book is empty." : "The recipe library isn’t connected yet."} Once
           recipes are available, Cook now will show what you can make with your pantry.
         </p>
-        <Link href="/pantry" className={`${button} mt-3 bg-[#abebc8]`}>
+        <Link href="/recipes/new" className={`${button} mt-3 bg-[#ffd476]`}>
+          New recipe
+        </Link>
+        <Link href="/pantry" className={`${button} bg-[#abebc8]`}>
           View pantry
         </Link>
       </section>
@@ -70,9 +73,19 @@ function RecipeList({ recipes, lots, today }: RecipeSnapshot) {
 
   return (
     <section className="grid min-w-0 gap-4 pb-2">
-      <header className="flex items-center gap-3">
-        <RecipePot />
-        <h1 className={`${pixel.className} text-4xl`}>Recipes</h1>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <RecipePot />
+          <h1 className={`${pixel.className} text-4xl`}>Recipes</h1>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/recipes/new?library=1" className={`${button} bg-card`}>
+            My recipes
+          </Link>
+          <Link href="/recipes/new" className={`${button} bg-[#ffd476]`}>
+            New recipe
+          </Link>
+        </div>
       </header>
       <input
         type="search"
@@ -191,7 +204,7 @@ const RecipeCard = memo(function RecipeCard({
         <svg
           aria-hidden="true"
           viewBox="0 0 10 6"
-          className="w-5 shrink-0 group-open:rotate-180"
+          className="recipe-chevron w-5 shrink-0 group-open:rotate-180"
           fill="currentColor"
           shapeRendering="crispEdges"
         >

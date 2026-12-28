@@ -2,6 +2,7 @@ import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
+import { KitchenLoader } from "@/components/kitchen-loader";
 import { RecipeForm } from "./recipe-form";
 import styles from "./recipe.module.css";
 
@@ -109,6 +110,9 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
 export default function RecipePage(props: PageProps<"/recipes/new">) {
   return (
     <div className={styles.book}>
+      <p className={styles.back}>
+        <Link href="/recipes">Back to recipes</Link>
+      </p>
       <div className={styles.ribbon}>
         <svg
           aria-hidden="true"
@@ -128,7 +132,7 @@ export default function RecipePage(props: PageProps<"/recipes/new">) {
         </svg>
         Private recipe book
       </div>
-      <Suspense fallback={<p role="status">Opening your recipe book…</p>}>
+      <Suspense fallback={<KitchenLoader label="Opening your recipe book…" />}>
         <RecipeBook {...props} />
       </Suspense>
     </div>

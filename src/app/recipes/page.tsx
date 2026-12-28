@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
+import { KitchenLoader } from "@/components/kitchen-loader";
 import { RecipeKitchenView } from "@/components/recipes/recipe-kitchen";
 import { loadRecipeSnapshot } from "@/lib/recipes/snapshot";
 
@@ -26,7 +27,7 @@ async function RecipesKitchen() {
 
 export default function RecipesPage() {
   return (
-    <Suspense fallback={<p role="status">Opening your recipes…</p>}>
+    <Suspense fallback={<KitchenLoader label="Opening your recipes…" />}>
       <RecipesKitchen />
     </Suspense>
   );

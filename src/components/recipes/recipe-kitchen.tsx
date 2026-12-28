@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
+import { KitchenLoader } from "@/components/kitchen-loader";
 import { RecipeBrowser, type RecipeSnapshot } from "./recipe-browser";
 import { RecipePot } from "./recipe-art";
 import { kitchenLocalDate } from "@/lib/recipes/snapshot-map";
@@ -32,11 +33,7 @@ export function RecipeKitchenView({
   if (failure) return <RecipeNotice failure={failure} />;
   if (!kitchen) return <RecipeBrowser snapshot={null} />;
   if (!today) {
-    return (
-      <p role="status" className="px-1 py-6">
-        Checking today’s kitchen date…
-      </p>
-    );
+    return <KitchenLoader label="Checking today’s kitchen date…" />;
   }
 
   const snapshot: RecipeSnapshot = { ...kitchen, today };
@@ -83,6 +80,9 @@ function RecipeNotice({ failure }: { failure: RecipeLoadFailure }) {
       <p className="max-w-sm">{copy.body}</p>
       <Link href={copy.href} className={`${button} mt-3 bg-[#ffd476]`}>
         {copy.action}
+      </Link>
+      <Link href="/recipes/new" className={`${button} bg-card`}>
+        New recipe
       </Link>
     </section>
   );
