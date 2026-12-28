@@ -14,7 +14,7 @@ export async function saveProfile(form: FormData) {
   if (!profile) {
     return {
       error:
-        "Choose a look for each option and use up to 60 characters for your name.",
+        "Choose a look for each option and use up to 12 characters for your name.",
     };
   }
 
