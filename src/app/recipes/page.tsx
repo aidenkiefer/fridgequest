@@ -1,10 +1,13 @@
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { RecipeBrowser, type RecipeSnapshot } from "@/components/recipes/recipe-browser";
 
-export default function RecipesPage() {
-  return (
-    <PlaceholderPage
-      title="Recipes"
-      summary="Starter recipes, personal recipes, and cook-now suggestions will live here."
-    />
-  );
+// Replace null with the signed-in kitchen's snapshot when persistence is connected.
+async function loadRecipeSnapshot(): Promise<RecipeSnapshot | null> {
+  if (process.env.NODE_ENV === "development" && process.env.RECIPE_TEST_FIXTURES === "1") {
+    return (await import("./_test/fixture")).snapshot;
+  }
+  return null;
+}
+
+export default async function RecipesPage() {
+  return <RecipeBrowser snapshot={await loadRecipeSnapshot()} />;
 }
