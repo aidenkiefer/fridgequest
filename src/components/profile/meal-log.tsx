@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
 import { CookAlongPicker } from "@/components/cooking/cook-along-picker";
 import { MealCheers } from "@/components/friends/meal-cheers";
+import { ReportControl } from "@/components/friends/moderation-controls";
 import { PostMealButton } from "@/components/friends/post-meal-button";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
 import { DishPlaceholder } from "@/components/profile/dish-art";
@@ -145,6 +146,7 @@ export function MealLog({
                       ) : null}
                     </div>
                   </div>
+                  {meal.photoUrl && !meal.owned && <ReportControl kind="photo" targetId={meal.id} />}
                   {meal.cheer && <MealCheers mealId={meal.id} cheer={meal.cheer} />}
                 </article>
               </li>

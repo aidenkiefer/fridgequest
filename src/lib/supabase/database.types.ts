@@ -3,6 +3,40 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      content_reports: {
+        Row: {
+          created_at: string;
+          id: string;
+          reason: string;
+          reported_cook_id: string | null;
+          reporter_id: string | null;
+          reviewed_at: string | null;
+          target_id: string;
+          target_kind: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          reason: string;
+          reported_cook_id?: string | null;
+          reporter_id?: string | null;
+          reviewed_at?: string | null;
+          target_id: string;
+          target_kind: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          reason?: string;
+          reported_cook_id?: string | null;
+          reporter_id?: string | null;
+          reviewed_at?: string | null;
+          target_id?: string;
+          target_kind?: string;
+        };
+        Relationships: [];
+      };
       cook_alongs: {
         Row: {
           cook_id: string;
@@ -29,6 +63,28 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      cook_blocks: {
+        Row: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at: string;
+          display_name: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at?: string;
+          display_name?: string | null;
+        };
+        Update: {
+          blocked_id?: string;
+          blocker_id?: string;
+          created_at?: string;
+          display_name?: string | null;
+        };
+        Relationships: [];
       };
       cosmetics: {
         Row: {
@@ -781,6 +837,7 @@ export type Database = {
         Args: { p_recipe_id: string; p_today: string };
         Returns: number;
       };
+      block_cook: { Args: { p_cook_id: string }; Returns: undefined };
       buy_cosmetic: { Args: { p_cosmetic_id: string }; Returns: Json };
       clone_recipe: { Args: { p_recipe_id: string }; Returns: string };
       complete_meal: {
@@ -799,6 +856,13 @@ export type Database = {
         Args: { p_apron: string; p_background: string; p_hat: string };
         Returns: Json;
       };
+      list_blocked_cooks: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          display_name: string;
+          id: string;
+        }[];
+      };
       lookup_cook: {
         Args: { p_code: string };
         Returns: {
@@ -816,6 +880,10 @@ export type Database = {
         }[];
       };
       remove_friend: { Args: { p_other_id: string }; Returns: undefined };
+      report_content: {
+        Args: { p_kind: string; p_reason: string; p_target_id: string };
+        Returns: undefined;
+      };
       request_friend: { Args: { p_code: string }; Returns: string };
       save_personal_recipe: {
         Args: { p_ingredients: Json; p_recipe_id?: string; p_steps: Json; p_title: string };
@@ -824,6 +892,7 @@ export type Database = {
       shared_grocery_list_exists: { Args: { p_token: string }; Returns: boolean };
       stock_grocery_item: { Args: { p_item_id: string }; Returns: string };
       tag_cook_along: { Args: { p_friend_id: string; p_meal_id: string }; Returns: undefined };
+      unblock_cook: { Args: { p_cook_id: string }; Returns: undefined };
     };
     Enums: {
       friendship_status: "pending" | "accepted";

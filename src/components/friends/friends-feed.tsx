@@ -11,6 +11,7 @@ import {
   type FeedMeal,
 } from "@/lib/friends/friends";
 import { MealCheers } from "./meal-cheers";
+import { ReportControl } from "./moderation-controls";
 import { card, pixel } from "./styles";
 
 export type FeedEntry = FeedMeal & {
@@ -82,6 +83,7 @@ export function FriendsFeed({ meals }: { meals: FeedEntry[] }) {
                   <CloneRecipeButton recipeId={meal.recipeId} />
                 </>
               )}
+              {meal.photoUrl && <ReportControl kind="photo" targetId={meal.id} />}
               <MealCheers mealId={meal.id} cheer={meal.cheer} />
             </div>
           </article>

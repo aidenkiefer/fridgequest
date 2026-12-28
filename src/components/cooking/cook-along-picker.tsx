@@ -37,6 +37,7 @@ export function CookAlongPicker({
   return (
     <section className="grid gap-2">
       <h2 className={`${pixel.className} text-2xl`}>Cook-along</h2>
+      <p className="text-sm">Tagging shares this meal and its photo with that cook, even before posting.</p>
       <ul className="grid gap-2">
         {friends.map((friend) => {
           const isTagged = tagged.has(friend.id);

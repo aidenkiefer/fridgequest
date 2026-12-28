@@ -14,6 +14,7 @@ import {
   type MealSticker,
 } from "@/lib/friends/cheers";
 import { FoodSticker } from "./food-stickers";
+import { BlockCookControl, ReportControl } from "./moderation-controls";
 import { PixelHeart } from "./pixel-heart";
 import { button, pixel } from "./styles";
 
@@ -153,7 +154,7 @@ export function MealCheers({
                 {row.authorName}
               </p>
               <p className="mt-1 text-base">{row.body}</p>
-              {row.mine && (
+              {row.mine ? (
                 <button
                   type="button"
                   className="mt-1 text-sm font-semibold underline underline-offset-4"
@@ -162,6 +163,11 @@ export function MealCheers({
                 >
                   Remove
                 </button>
+              ) : (
+                <div className="flex flex-wrap items-start gap-x-4">
+                  <ReportControl kind="comment" targetId={row.id} />
+                  <BlockCookControl cookId={row.cookId} name={row.authorName} />
+                </div>
               )}
             </li>
           ))}
