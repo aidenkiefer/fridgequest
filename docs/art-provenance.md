@@ -151,6 +151,12 @@ From the code, not measured: stickers at 28px and the heart at 28px are 1.75×, 
 6. **Utensils and badges:** no utensil art exists yet; draw it when a screen needs it.
 7. **Cleanup:** delete the unused scaffold SVGs.
 
+## Revision, 2026-12-28
+
+Aiden reviewed the first slice, approved the general look and asked for changes: two same-sized egg shapes, all-yellow butter, a single potato, the lemon leaf at the right end, a symmetrical drumstick top, and on the pot the heart, sparkles and uneven brown steam from the earlier drawing. The assistant edited the grids. The pot's heart, sparkles and steam shape are deliberately modeled on the previous `RecipePot`, whose provenance is unknown, so weigh that when judging the pot as original. A new palette key `m` (`#9a6a50`) colors the steam.
+
+This approval covers appearance. Whether to accept AI-authored grids as original art is still open. Further asset work moves to a separate workflow ([art bible](retro-diffusion-art-bible.md)).
+
 ## For Aiden
 
 - Accept or reject AI-authored grids as FridgeQuest's original art. This includes whether you are comfortable with what can and cannot be claimed about ownership of AI-made work before a launch.

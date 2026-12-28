@@ -23,6 +23,7 @@ export const palette: Readonly<Record<string, string>> = {
   s: "#d5e3e8", // steel
   S: "#8fa9b6", // steel shade
   t: "#e6a457", // toast
+  m: "#9a6a50", // steam brown
   n: "#b56f3d", // brown
   N: "#7d4a37", // brown shade
   v: "#a866a8", // plum
