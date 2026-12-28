@@ -274,7 +274,15 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      complete_meal: {
+        Args: {
+          p_photo_path?: string;
+          p_recipe_id: string;
+          p_request_id: string;
+          p_time_zone?: string;
+        };
+        Returns: string;
+      };
     };
     Enums: {
       ingredient_category: "produce" | "dairy" | "protein" | "pantry" | "other";
