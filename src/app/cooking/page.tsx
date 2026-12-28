@@ -1,10 +1,41 @@
-import { PlaceholderPage } from "@/components/placeholder-page";
+import Link from "next/link";
+import { Suspense } from "react";
+import { CookingGuide } from "@/components/cooking/cooking-guide";
+import { card, pixel, primaryLink } from "@/components/cooking/styles";
+import { RecipePot } from "@/components/recipes/recipe-art";
+import { getCookingRecipe, readRecipe } from "@/lib/cooking/recipe";
 
-export default function CookingPage() {
+export default function CookingPage({ searchParams }: PageProps<"/cooking">) {
   return (
-    <PlaceholderPage
-      title="Cooking"
-      summary="Cooking mode with timers and step checkmarks will live here."
-    />
+    <Suspense fallback={<p role="status">Loading recipe…</p>}>
+      <CookingSession searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function CookingSession({
+  searchParams,
+}: Pick<PageProps<"/cooking">, "searchParams">) {
+  const { recipe: id } = await searchParams;
+  const recipe = await getCookingRecipe(id, readRecipe);
+  if (recipe) return <CookingGuide key={recipe.id} recipe={recipe} />;
+
+  return (
+    <section
+      className={`${card} mx-auto mt-6 flex max-w-md flex-col items-center gap-4 p-6 text-center`}
+    >
+      <RecipePot size={96} />
+      <h1 className={`${pixel.className} text-3xl`}>
+        {id === undefined ? "Ready to cook?" : "Recipe unavailable"}
+      </h1>
+      <p className="text-lg">
+        {id === undefined
+          ? "Choose a recipe to follow along with step-by-step instructions and timers."
+          : "We couldn’t open the steps for this recipe. Try another from your library."}
+      </p>
+      <Link className={`${primaryLink} mt-2 w-full`} href="/recipes">
+        Browse recipes
+      </Link>
+    </section>
   );
 }
