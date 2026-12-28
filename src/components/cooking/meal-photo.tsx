@@ -10,15 +10,19 @@ import {
 } from "@/lib/cooking/photo";
 import { createClient } from "@/lib/supabase/client";
 import { PostMealButton } from "@/components/friends/post-meal-button";
+import type { CookAlongFriend } from "@/lib/cooking/cook-along";
+import { CookAlongPicker } from "./cook-along-picker";
 import { PixelDish } from "./pixel-dish";
 import { button } from "./styles";
 
 export function MealPhoto({
   mealId,
   title,
+  friends,
 }: {
   mealId: string;
   title: string;
+  friends: CookAlongFriend[];
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -102,6 +106,7 @@ export function MealPhoto({
       {message && (
         <p role="alert">{message}</p>
       )}
+      <CookAlongPicker mealId={mealId} friends={friends} taggedIds={[]} />
       <PostMealButton mealId={mealId} posted={false} />
     </section>
   );

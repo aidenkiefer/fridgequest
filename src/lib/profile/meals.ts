@@ -5,6 +5,7 @@ const photoPath =
 
 export type MealRow = {
   id: unknown;
+  user_id?: unknown;
   title: unknown;
   photo_path: unknown;
   cooked_at: unknown;
@@ -13,6 +14,7 @@ export type MealRow = {
 
 export type LoggedMeal = {
   id: string;
+  ownerId: string | null;
   title: string;
   photoPath: string | null;
   cookedAt: string;
@@ -48,8 +50,12 @@ export function toLoggedMeal(row: MealRow): LoggedMeal | null {
     postedAt = row.posted_at;
   }
 
+  const ownerId =
+    typeof row.user_id === "string" && uuid.test(row.user_id) ? row.user_id : null;
+
   return {
     id: row.id,
+    ownerId,
     title: row.title.trim(),
     photoPath: photo,
     cookedAt: row.cooked_at,
@@ -64,6 +70,16 @@ export function toLoggedMeals(rows: MealRow[] | null): LoggedMeal[] {
   });
 }
 
+export function mergeLoggedMeals(groups: LoggedMeal[][]) {
+  const meals = new Map<string, LoggedMeal>();
+  for (const group of groups) {
+    for (const meal of group) meals.set(meal.id, meal);
+  }
+  return [...meals.values()].sort(
+    (a, b) => Date.parse(b.cookedAt) - Date.parse(a.cookedAt),
+  );
+}
+
 export function formatCookedAt(iso: string) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
@@ -73,6 +89,12 @@ export function formatCookedAt(iso: string) {
     year: "numeric",
     timeZone: "UTC",
   }).format(date);
+}
+
+export function visibleLogPhotoPaths(meals: LoggedMeal[]) {
+  return [
+    ...new Set(meals.flatMap((meal) => (meal.photoPath ? [meal.photoPath] : []))),
+  ];
 }
 
 export function ownedPhotoPaths(meals: LoggedMeal[], userId: string) {

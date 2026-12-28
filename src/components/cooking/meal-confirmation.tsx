@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { loadBoard } from "@/app/quests/actions";
 import type { BrowserRecipe } from "@/components/recipes/recipe-browser";
+import type { CookAlongFriend } from "@/lib/cooking/cook-along";
 import type { Chef } from "@/lib/profile/chef";
 import { kitchenTimeZone, type QuestBoard } from "@/lib/quests/board";
 import { currencyName } from "@/lib/quests/catalog";
@@ -21,11 +22,13 @@ export function MealConfirmation({
   complete,
   ready,
   chef,
+  friends,
 }: {
   recipe: BrowserRecipe;
   complete: CompleteMeal;
   ready: boolean;
   chef: Chef;
+  friends: CookAlongFriend[];
 }) {
   const request = useRef<Parameters<CompleteMeal>[0] | null>(null);
   const [mealId, setMealId] = useState<string | null>(null);
@@ -92,7 +95,7 @@ export function MealConfirmation({
             </Link>
           </section>
         )}
-        <MealPhoto mealId={mealId} title={recipe.title} />
+        <MealPhoto mealId={mealId} title={recipe.title} friends={friends} />
       </div>
     );
   }

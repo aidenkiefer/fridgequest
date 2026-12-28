@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   formatCookedAt,
+  mergeLoggedMeals,
   ownedPhotoPaths,
   toLoggedMeal,
   toLoggedMeals,
@@ -17,6 +18,7 @@ const meal = {
 test("keep a completed meal and drop incomplete rows", () => {
   assert.deepEqual(toLoggedMeal(meal), {
     id: meal.id,
+    ownerId: null,
     title: "Golden Skillet Eggs",
     photoPath: null,
     cookedAt: meal.cooked_at,
@@ -41,6 +43,20 @@ test("list only valid meals and keep a cook's own photo paths", () => {
   assert.equal(meals.length, 2);
   assert.deepEqual(ownedPhotoPaths(meals, meal.id), [photo]);
   assert.deepEqual(ownedPhotoPaths(meals, "c0000000-0000-4000-8000-000000000003"), []);
+});
+
+test("merge owned and cook-along meals newest first", () => {
+  const older = toLoggedMeal({
+    ...meal,
+    id: "b0000000-0000-4000-8000-000000000002",
+    cooked_at: "2026-12-27T10:15:00.000Z",
+  });
+  const newer = toLoggedMeal(meal);
+  assert.ok(older && newer);
+  assert.deepEqual(
+    mergeLoggedMeals([[older], [newer, older]]).map((entry) => entry.id),
+    [newer.id, older.id],
+  );
 });
 
 test("format the cooked date for the log", () => {
