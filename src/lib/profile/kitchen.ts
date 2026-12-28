@@ -1,0 +1,104 @@
+import type { getAuthenticatedUser } from "@/lib/supabase/server";
+import {
+  graveyardRecap,
+  homeCookStreak,
+  takeoutSavedUsd,
+  utcToday,
+  type CatalogName,
+  type InsightMeal,
+  type PantryHold,
+  type RecipeUse,
+} from "./insights";
+
+type KitchenClient = NonNullable<
+  Awaited<ReturnType<typeof getAuthenticatedUser>>
+>["supabase"];
+
+export type KitchenInsights = {
+  streak: number;
+  mealCount: number;
+  takeoutUsd: number;
+  graveyard: ReturnType<typeof graveyardRecap>;
+};
+
+export async function loadKitchenInsights(
+  supabase: KitchenClient,
+  userId: string,
+): Promise<KitchenInsights | null> {
+  const today = utcToday();
+  const [mealsResult, pantryResult, catalogResult] = await Promise.all([
+    supabase
+      .from("meals")
+      .select("cooked_at, recipe_id")
+      .eq("user_id", userId)
+      .order("cooked_at", { ascending: false }),
+    supabase
+      .from("pantry_items")
+      .select("ingredient_id, custom_name, use_count, expires_on")
+      .eq("user_id", userId),
+    supabase.from("ingredients").select("id, name"),
+  ]);
+
+  if (mealsResult.error || pantryResult.error || catalogResult.error) {
+    return null;
+  }
+
+  const meals: InsightMeal[] = (mealsResult.data ?? []).flatMap((row) => {
+    if (typeof row.cooked_at !== "string") return [];
+    return [
+      {
+        cookedAt: row.cooked_at,
+        recipeId: typeof row.recipe_id === "string" ? row.recipe_id : null,
+      },
+    ];
+  });
+
+  const recipeIds = [
+    ...new Set(meals.flatMap((meal) => (meal.recipeId ? [meal.recipeId] : []))),
+  ];
+  let recipeUses: RecipeUse[] = [];
+  if (recipeIds.length) {
+    const usesResult = await supabase
+      .from("recipe_ingredients")
+      .select("recipe_id, ingredient_id")
+      .in("recipe_id", recipeIds);
+    if (usesResult.error) return null;
+    recipeUses = (usesResult.data ?? []).flatMap((row) => {
+      if (
+        typeof row.recipe_id !== "string" ||
+        typeof row.ingredient_id !== "string"
+      ) {
+        return [];
+      }
+      return [{ recipeId: row.recipe_id, ingredientId: row.ingredient_id }];
+    });
+  }
+
+  const pantry: PantryHold[] = (pantryResult.data ?? []).map((row) => ({
+    ingredientId: row.ingredient_id,
+    customName: row.custom_name,
+    useCount: row.use_count,
+    expiresOn: row.expires_on,
+  }));
+  const catalog: CatalogName[] = (catalogResult.data ?? []).flatMap((row) =>
+    typeof row.id === "string" && typeof row.name === "string"
+      ? [{ id: row.id, name: row.name }]
+      : [],
+  );
+
+  return {
+    streak: homeCookStreak(
+      meals.map((meal) => meal.cookedAt),
+      today,
+    ),
+    mealCount: meals.length,
+    takeoutUsd: takeoutSavedUsd(meals.length),
+    graveyard: graveyardRecap({
+      meals,
+      recipeUses,
+      pantry,
+      catalog,
+      today,
+    }),
+  };
+}

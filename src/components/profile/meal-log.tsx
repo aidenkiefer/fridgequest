@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
 import { DishPlaceholder } from "@/components/profile/dish-art";
+import { KitchenStats } from "@/components/profile/kitchen-stats";
 import type { Chef } from "@/lib/profile/chef";
 import { formatCookedAt, type LoggedMeal } from "@/lib/profile/meals";
 
@@ -41,13 +42,18 @@ export function MealLog({
   chef,
   chefName,
   meals,
+  streak,
+  takeoutUsd,
 }: {
   chef: Chef;
   chefName: string;
   meals: MealLogEntry[];
+  streak: number;
+  takeoutUsd: number;
 }) {
   return (
     <section className="mx-auto grid w-full max-w-3xl gap-4 pb-2">
+      <KitchenStats streak={streak} takeoutUsd={takeoutUsd} />
       <header className={`${card} flex items-center gap-4 bg-[#ffe9a0] p-4 sm:p-5`}>
         <div className="h-20 w-16 shrink-0 sm:h-24 sm:w-20">
           <ChefAvatar chef={chef} />
