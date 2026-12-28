@@ -73,15 +73,69 @@
     outline: none;
   }
 
+  .kitchen-stage {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
   .kitchen-page {
     display: flex;
     flex: 1;
     flex-direction: column;
     min-width: 0;
-    animation: kitchen-page-in 180ms ease-out;
   }
 
-  @keyframes kitchen-page-in {
+  .kitchen-loader-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    pointer-events: none;
+  }
+
+  .kitchen-stage.is-enter .kitchen-page {
+    animation: kitchen-page-leave 500ms ease-in both;
+    pointer-events: none;
+  }
+
+  .kitchen-stage.is-hold .kitchen-page {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .kitchen-stage.is-exit .kitchen-page {
+    animation: kitchen-page-arrive 500ms ease-out both;
+  }
+
+  .kitchen-stage.is-enter .kitchen-loader-layer {
+    animation: kitchen-loader-arrive 500ms ease-out both;
+  }
+
+  .kitchen-stage.is-hold .kitchen-loader-layer {
+    opacity: 1;
+  }
+
+  .kitchen-stage.is-exit .kitchen-loader-layer {
+    animation: kitchen-loader-leave 500ms ease-in both;
+  }
+
+  @keyframes kitchen-page-leave {
+    from {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes kitchen-page-arrive {
     from {
       opacity: 0;
       transform: translateY(8px);
@@ -89,6 +143,28 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+
+  @keyframes kitchen-loader-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes kitchen-loader-leave {
+    from {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-8px);
     }
   }
 
@@ -510,13 +586,16 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .kitchen-page,
     .kitchen-loader-door,
     .kitchen-loader-milk,
     .kitchen-loader-berry,
     .kitchen-loader-spark,
     .kitchen-loader-dots i,
-    .kitchen-nav-pending {
+    .kitchen-nav-pending,
+    .kitchen-stage.is-enter .kitchen-page,
+    .kitchen-stage.is-exit .kitchen-page,
+    .kitchen-stage.is-enter .kitchen-loader-layer,
+    .kitchen-stage.is-exit .kitchen-loader-layer {
       animation: none;
     }
 
