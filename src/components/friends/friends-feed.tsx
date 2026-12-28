@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
 import { DishPlaceholder } from "@/components/profile/dish-art";
+import { CloneRecipeButton } from "@/components/recipes/clone-recipe-button";
 import { formatCookedAt } from "@/lib/profile/meals";
 import { readChef } from "@/lib/profile/chef";
 import type { MealCheer } from "@/lib/friends/cheers";
@@ -70,6 +71,17 @@ export function FriendsFeed({ meals }: { meals: FeedEntry[] }) {
               <h2 className={`${pixel.className} text-3xl leading-none`}>
                 {meal.title}
               </h2>
+              {meal.recipeId && (
+                <>
+                  <Link
+                    href={`/recipes/${meal.recipeId}`}
+                    className="font-bold underline underline-offset-2"
+                  >
+                    See recipe
+                  </Link>
+                  <CloneRecipeButton recipeId={meal.recipeId} />
+                </>
+              )}
               <MealCheers mealId={meal.id} cheer={meal.cheer} />
             </div>
           </article>
