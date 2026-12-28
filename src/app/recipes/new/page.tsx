@@ -2,6 +2,7 @@ import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
+import { isRecipeId } from "@/lib/recipes/snapshot-map";
 import { KitchenLoader } from "@/components/kitchen-loader";
 import { RecipeForm } from "./recipe-form";
 import styles from "./recipe.module.css";
@@ -66,7 +67,7 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
 
   const [catalog, recipe] = await Promise.all([
     supabase.from("ingredients").select("id, name, default_unit").order("name"),
-    typeof edit === "string" && edit
+    typeof edit === "string" && isRecipeId(edit)
       ? supabase
           .from("recipes")
           .select(
@@ -88,7 +89,7 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
       </header>
       {edit !== undefined && !recipe?.data ? (
         <p role="alert" className={styles.card}>
-          This recipe is unavailable. Try opening it from My recipes.
+          This recipe is unavailable. Try opening it from the recipe book.
         </p>
       ) : !catalog.data?.length ? (
         <p role="alert" className={styles.card}>

@@ -17,6 +17,11 @@ test("browse, search, check shortages and start an eligible recipe", async (t) =
     await summaries.first().click();
     await page.getByText("Milk: 70 ml").waitFor();
     assert.equal(await page.getByRole("link", { name: "Start cooking" }).count(), 0);
+    assert.equal(await page.getByRole("link", { name: "Edit recipe" }).count(), 1);
+    assert.equal(
+      await page.getByRole("link", { name: "Edit recipe" }).getAttribute("href"),
+      "/recipes/new?edit=00000000-0000-4000-8000-000000000001",
+    );
 
     await search.fill(" MILK ");
     await page.getByRole("status").filter({ hasText: "3 recipes" }).waitFor();
@@ -34,6 +39,7 @@ test("browse, search, check shortages and start an eligible recipe", async (t) =
     await summaries.first().press("Enter");
     const detail = page.locator("details[open]");
     await detail.getByText("FridgeQuest test kitchen").waitFor();
+    assert.equal(await detail.getByRole("link", { name: "Edit recipe" }).count(), 0);
     assert.deepEqual(await detail.locator("strong").allTextContents(), [
       "1 count",
       "40 g",

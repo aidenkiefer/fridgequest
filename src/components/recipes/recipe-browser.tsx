@@ -258,6 +258,14 @@ const RecipeCard = memo(function RecipeCard({
             )}
           </p>
         )}
+        {recipe.source === "personal" && (
+          <Link
+            className={`${button} bg-[#ffd476]`}
+            href={`/recipes/new?edit=${recipe.id}`}
+          >
+            Edit recipe
+          </Link>
+        )}
         {canCook && (
           <Link
             className={`${button} bg-[#abebc8]`}
