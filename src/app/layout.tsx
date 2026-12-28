@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Jersey_10, Nunito } from "next/font/google";
 import { AppShell } from "@/components/app-shell";
+import { SoundProvider } from "@/components/sound/sound-provider";
 import "./globals.css";
 import "./pixel-frame.css";
 import "./help.css";
@@ -36,7 +37,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${sans.variable} ${pixel.variable} h-full`}
     >
       <body className="min-h-full flex flex-col">
-        <AppShell>{children}</AppShell>
+        <SoundProvider>
+          <AppShell>{children}</AppShell>
+        </SoundProvider>
       </body>
     </html>
   );

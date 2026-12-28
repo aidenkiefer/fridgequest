@@ -194,14 +194,17 @@ function Hair({
 export function ChefAvatar({
   chef,
   className = "h-full w-auto",
+  mood = "idle",
 }: {
   chef: Chef;
   className?: string;
+  mood?: "idle" | "sweat";
 }) {
   const { skin, hairColor, hairstyle, expression, eyeColor } = chef;
   const { face, shade, hand, blush } = skins[skin];
   const { hair, shine } = hairColors[hairColor];
-  const label = `Chef: ${options.skin[skin]} skin, ${options.hairColor[hairColor]} ${options.hairstyle[hairstyle]} hair, ${options.eyeColor[eyeColor]} eyes, white apron, white chef hat, ${options.expression[expression]}`;
+  const worried = mood === "sweat";
+  const label = `Chef: ${options.skin[skin]} skin, ${options.hairColor[hairColor]} ${options.hairstyle[hairstyle]} hair, ${options.eyeColor[eyeColor]} eyes, white apron, white chef hat, ${worried ? "sweating" : options.expression[expression]}`;
 
   return (
     <svg
@@ -224,7 +227,13 @@ export function ChefAvatar({
       <path fill={face} d="M10 16h20v9h-2v2h-4v1h-8v-1h-4v-2h-2z" />
       <path fill={blush} d="M11 23h4v2h-4zm14 0h4v2h-4z" />
 
-      <Eyes expression={expression} iris={eyeColors[eyeColor]} />
+      <Eyes expression={worried ? "wonder" : expression} iris={eyeColors[eyeColor]} />
+      {worried ? (
+        <>
+          <path fill="#7ec8ea" d="M28 16h2v3h-1v1h-2v-2h1z" />
+          <path fill="#d7f4ff" d="M29 17h1v1h-1z" />
+        </>
+      ) : null}
       <Hair hairstyle={hairstyle} hair={hair} shine={shine} />
 
       <path d="M7 5h2V3h6V2h2V1h6v1h2v1h6v2h2v5h-2v2h-3v2H12v-2H9v-2H7z" />

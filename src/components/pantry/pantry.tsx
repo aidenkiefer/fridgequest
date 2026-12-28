@@ -1,4 +1,6 @@
 import { useRef, useState, useSyncExternalStore } from "react";
+import type { Chef } from "@/lib/profile/chef";
+import { seasonFor } from "@/lib/pantry/season";
 import {
   categories,
   freshnessLabels,
@@ -7,8 +9,10 @@ import {
   type PantryItem,
   type PantryProps,
 } from "./inventory";
+import { ChefNudge } from "./chef-nudge";
 import { ItemEditor } from "./item-editor";
 import { EmptyShelf, IngredientIcon } from "./pixel-art";
+import { SeasonMark } from "./season-mark";
 import styles from "./pantry.module.css";
 
 function watchDate(refresh: () => void) {
@@ -44,8 +48,18 @@ function Freshness({ status }: { status: keyof typeof freshnessLabels }) {
   );
 }
 
-export function Pantry({ items, temporary, ...actions }: PantryProps) {
+export function Pantry({
+  items,
+  temporary,
+  chef,
+  ...actions
+}: PantryProps & { chef?: Chef }) {
   const today = useSyncExternalStore(watchDate, localDate, () => null);
+  const season = useSyncExternalStore(
+    watchDate,
+    () => seasonFor(),
+    () => "winter" as const,
+  );
   const [sort, setSort] = useState("expiry");
   const [filter, setFilter] = useState("");
   const [editing, setEditing] = useState<PantryItem | "new" | null>(null);
@@ -70,13 +84,20 @@ export function Pantry({ items, temporary, ...actions }: PantryProps) {
   );
 
   return (
-    <section className={styles.pantry} aria-labelledby="pantry-heading">
+    <section
+      className={styles.pantry}
+      data-season={season}
+      aria-labelledby="pantry-heading"
+      suppressHydrationWarning
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className={styles.title} id="pantry-heading">
+          <SeasonMark season={season} />
           My pantry
         </h1>
         {items.length > 0 && add}
       </div>
+      {chef ? <ChefNudge chef={chef} items={items} catalog={actions.catalog} /> : null}
       {temporary && (
         <p className={styles.note}>
           <strong>Temporary pantry.</strong> Items aren’t saved and may disappear when you leave

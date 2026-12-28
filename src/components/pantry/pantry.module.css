@@ -9,12 +9,85 @@
   gap: 1rem;
 }
 
+.pantry[data-season="winter"] {
+  --gingham:
+    linear-gradient(90deg, #8eb8d424 50%, transparent 50%) 0 0/24px 24px,
+    linear-gradient(#8eb8d424 50%, transparent 50%) 0 0/24px 24px #f4fbff;
+}
+
+.pantry[data-season="spring"] {
+  --gingham:
+    linear-gradient(90deg, #f3b7d024 50%, transparent 50%) 0 0/24px 24px,
+    linear-gradient(#b7e3c824 50%, transparent 50%) 0 0/24px 24px #fff8fb;
+}
+
+.pantry[data-season="summer"] {
+  --gingham:
+    linear-gradient(90deg, #f8bc5624 50%, transparent 50%) 0 0/24px 24px,
+    linear-gradient(#f8bc5624 50%, transparent 50%) 0 0/24px 24px #fff8e0;
+}
+
+.pantry[data-season="autumn"] {
+  --gingham:
+    repeating-linear-gradient(
+      90deg,
+      #c46a3a18 0 10px,
+      transparent 10px 20px
+    ),
+    repeating-linear-gradient(#8a4a2a14 0 10px, transparent 10px 20px),
+    #fff4e6;
+}
+
 .title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   font:
     clamp(2rem, 7vw, 2.5rem)/1 var(--font-display),
     monospace;
   letter-spacing: -0.055em;
   text-shadow: 1px 1px #eeb662;
+}
+
+.chefRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: 0.65rem;
+}
+
+.chefFace {
+  width: 4.4rem;
+}
+
+.chefArt {
+  width: 100%;
+  height: auto;
+}
+
+.bubble {
+  position: relative;
+  margin: 0 0 0.4rem;
+  padding: 0.7rem 0.85rem;
+  background: var(--card);
+  border: var(--edge);
+  border-radius: 1rem;
+  box-shadow: var(--shadow);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.bubble::before {
+  content: "";
+  position: absolute;
+  left: -0.55rem;
+  bottom: 0.85rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--card);
+  border-left: var(--edge);
+  border-bottom: var(--edge);
+  transform: rotate(45deg);
 }
 
 .note {

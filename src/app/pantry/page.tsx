@@ -5,6 +5,7 @@ import { SavedPantry } from "@/components/pantry/saved-pantry";
 import { PantrySignInNotice } from "@/components/pantry/sign-in-notice";
 import type { Ingredient, PantryItem } from "@/components/pantry/inventory";
 import { KitchenLoader } from "@/components/kitchen-loader";
+import { readChef } from "@/lib/profile/chef";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
@@ -36,12 +37,19 @@ async function PantryScreen() {
     return <PantrySignInNotice />;
   }
 
-  const [catalogResult, itemsResult] = await Promise.all([
+  const [catalogResult, itemsResult, profileResult] = await Promise.all([
     account.supabase
       .from("ingredients")
       .select("id, name, icon_key, category, default_unit")
       .order("name"),
     account.supabase.from("pantry_items").select(itemColumns).order("expires_on"),
+    account.supabase
+      .from("profiles")
+      .select(
+        "presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality",
+      )
+      .eq("id", account.user.id)
+      .maybeSingle(),
   ]);
 
   if (catalogResult.error || itemsResult.error) {
@@ -67,6 +75,7 @@ async function PantryScreen() {
         key={account.user.id}
         catalog={(catalogResult.data ?? []) as Ingredient[]}
         items={(itemsResult.data ?? []) as PantryItem[]}
+        chef={readChef(profileResult.data)}
       />
     </div>
   );
