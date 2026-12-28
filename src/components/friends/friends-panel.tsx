@@ -1,0 +1,147 @@
+"use client";
+
+import { useActionState } from "react";
+import { ChefAvatar } from "@/components/profile/chef-avatar";
+import {
+  acceptFriend,
+  declineFriend,
+  removeFriend,
+  requestFriend,
+} from "@/app/friends/actions";
+import { readChef } from "@/lib/profile/chef";
+import type { FriendCook } from "@/lib/friends/friends";
+import { button, card, pixel } from "./styles";
+
+type RequestRow = {
+  id: string;
+  cook: FriendCook;
+};
+
+export function FriendsPanel({
+  incoming,
+  outgoing,
+  friends,
+}: {
+  incoming: RequestRow[];
+  outgoing: RequestRow[];
+  friends: FriendCook[];
+}) {
+  const [feedback, submit, pending] = useActionState(requestFriend, null);
+
+  return (
+    <div className="grid gap-4">
+      <section className={`${card} grid gap-3 p-4`}>
+        <h2 className={`${pixel.className} text-3xl`}>Add a friend</h2>
+        <form action={submit} className="grid gap-3 sm:grid-cols-[1fr_auto]">
+          <label className="grid gap-1 font-semibold">
+            Friend code
+            <input
+              className="min-h-12 rounded-xl border-2 border-border bg-background px-3 font-normal uppercase tracking-widest"
+              name="code"
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={12}
+              required
+            />
+          </label>
+          <button
+            type="submit"
+            className={`${button} self-end bg-[#9be4be]`}
+            disabled={pending}
+          >
+            {pending ? "Sending…" : "Send request"}
+          </button>
+        </form>
+        {feedback?.error && <p role="alert">{feedback.error}</p>}
+        {feedback?.message && <p role="status">{feedback.message}</p>}
+      </section>
+
+      {incoming.length > 0 && (
+        <section className={`${card} grid gap-3 p-4`}>
+          <h2 className={`${pixel.className} text-3xl`}>Requests</h2>
+          <ul className="grid gap-3">
+            {incoming.map((row) => (
+              <li
+                key={row.id}
+                className="flex flex-wrap items-center justify-between gap-3"
+              >
+                <CookChip cook={row.cook} />
+                <div className="flex gap-2">
+                  <form action={acceptFriend}>
+                    <input type="hidden" name="id" value={row.id} />
+                    <button type="submit" className={`${button} bg-[#9be4be]`}>
+                      Accept
+                    </button>
+                  </form>
+                  <form action={declineFriend}>
+                    <input type="hidden" name="id" value={row.id} />
+                    <button type="submit" className={`${button} bg-card`}>
+                      Decline
+                    </button>
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {outgoing.length > 0 && (
+        <section className={`${card} grid gap-3 p-4`}>
+          <h2 className={`${pixel.className} text-3xl`}>Sent</h2>
+          <ul className="grid gap-3">
+            {outgoing.map((row) => (
+              <li
+                key={row.id}
+                className="flex flex-wrap items-center justify-between gap-3"
+              >
+                <CookChip cook={row.cook} />
+                <form action={declineFriend}>
+                  <input type="hidden" name="id" value={row.id} />
+                  <button type="submit" className={`${button} bg-card`}>
+                    Cancel
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className={`${card} grid gap-3 p-4`}>
+        <h2 className={`${pixel.className} text-3xl`}>Friends</h2>
+        {friends.length === 0 ? (
+          <p>No friends yet.</p>
+        ) : (
+          <ul className="grid gap-3">
+            {friends.map((cook) => (
+              <li
+                key={cook.id}
+                className="flex flex-wrap items-center justify-between gap-3"
+              >
+                <CookChip cook={cook} />
+                <form action={removeFriend}>
+                  <input type="hidden" name="id" value={cook.id} />
+                  <button type="submit" className={`${button} bg-card`}>
+                    Remove
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function CookChip({ cook }: { cook: FriendCook }) {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="h-14 w-12 shrink-0">
+        <ChefAvatar chef={readChef(cook.chef)} />
+      </div>
+      <p className={`${pixel.className} text-2xl`}>{cook.name}</p>
+    </div>
+  );
+}

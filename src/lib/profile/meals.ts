@@ -8,6 +8,7 @@ export type MealRow = {
   title: unknown;
   photo_path: unknown;
   cooked_at: unknown;
+  posted_at?: unknown;
 };
 
 export type LoggedMeal = {
@@ -15,6 +16,7 @@ export type LoggedMeal = {
   title: string;
   photoPath: string | null;
   cookedAt: string;
+  postedAt: string | null;
 };
 
 export function toLoggedMeal(row: MealRow): LoggedMeal | null {
@@ -35,11 +37,23 @@ export function toLoggedMeal(row: MealRow): LoggedMeal | null {
     photo = row.photo_path;
   }
 
+  let postedAt: string | null = null;
+  if (row.posted_at != null) {
+    if (
+      typeof row.posted_at !== "string" ||
+      Number.isNaN(Date.parse(row.posted_at))
+    ) {
+      return null;
+    }
+    postedAt = row.posted_at;
+  }
+
   return {
     id: row.id,
     title: row.title.trim(),
     photoPath: photo,
     cookedAt: row.cooked_at,
+    postedAt,
   };
 }
 

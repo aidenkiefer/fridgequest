@@ -72,7 +72,7 @@ async function MealHistory() {
       .maybeSingle(),
     account.supabase
       .from("meals")
-      .select("id, title, photo_path, cooked_at")
+      .select("id, title, photo_path, cooked_at, posted_at")
       .eq("user_id", account.user.id)
       .order("cooked_at", { ascending: false }),
     loadKitchenInsights(account.supabase, account.user.id),

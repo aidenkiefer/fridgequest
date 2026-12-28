@@ -20,6 +20,7 @@ test("keep a completed meal and drop incomplete rows", () => {
     title: "Golden Skillet Eggs",
     photoPath: null,
     cookedAt: meal.cooked_at,
+    postedAt: null,
   });
   assert.equal(toLoggedMeal({ ...meal, title: "   " }), null);
   assert.equal(toLoggedMeal({ ...meal, id: "not-a-meal" }), null);

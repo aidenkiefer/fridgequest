@@ -56,6 +56,10 @@ const guides: Record<string, { tone: string; guide: string }> = {
     tone: "cooking",
     guide: "Follow each step, run timers, and check items off. Keep this screen open while you cook.",
   },
+  Friends: {
+    tone: "friends",
+    guide: "Add friends with a code, then see meals they post.",
+  },
   Profile: {
     tone: "profile",
     guide: "Design your chef, then save finished meals to your cooking log.",
