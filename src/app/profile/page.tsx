@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { ChefEditor } from "@/components/profile/chef-editor";
 import { readChef } from "@/lib/profile/chef";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
@@ -49,7 +50,9 @@ export default function ProfilePage() {
           Account
         </Link>
       </header>
-      <ProfileContent />
+      <Suspense fallback={<p role="status">Loading your chef…</p>}>
+        <ProfileContent />
+      </Suspense>
     </section>
   );
 }
