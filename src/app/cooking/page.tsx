@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { io } from "next/cache";
 import { CookingGuide } from "@/components/cooking/cooking-guide";
 import { card, pixel, primaryLink } from "@/components/cooking/styles";
 import { RecipePot } from "@/components/recipes/recipe-art";
@@ -17,6 +18,8 @@ async function CookingSession({
   searchParams,
 }: Pick<PageProps<"/cooking">, "searchParams">) {
   const { recipe: id } = await searchParams;
+  // Auth cookies and the Supabase session clock are request-time work.
+  await io();
   const recipe = await getCookingRecipe(id, readRecipe);
   if (recipe) return <CookingGuide key={recipe.id} recipe={recipe} />;
 

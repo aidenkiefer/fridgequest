@@ -12,7 +12,8 @@ export const readRecipe: RecipeReader = async (id) => {
     const { snapshot } = await import("@/app/recipes/_test/fixture");
     return snapshot.recipes.find((recipe) => recipe.id === id) ?? null;
   }
-  return null;
+  const { readAuthorizedRecipe } = await import("@/lib/recipes/snapshot");
+  return readAuthorizedRecipe(id);
 };
 
 export async function getCookingRecipe(
