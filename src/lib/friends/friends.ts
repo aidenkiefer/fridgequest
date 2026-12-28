@@ -61,6 +61,40 @@ export function cookName(displayName: string | null | undefined) {
   return name ? name : "Chef";
 }
 
+export function friendProfilePath(cookId: string) {
+  return `/friends/${cookId}`;
+}
+
+export function isKitchenRecipe(
+  ownerId: string | null | undefined,
+  viewerId: string,
+) {
+  return ownerId == null || ownerId === viewerId;
+}
+
+export type FriendRecipeRow = {
+  id: unknown;
+  title: unknown;
+};
+
+export type FriendRecipe = {
+  id: string;
+  title: string;
+};
+
+export function toFriendRecipe(row: FriendRecipeRow): FriendRecipe | null {
+  if (!isUuid(row.id)) return null;
+  if (typeof row.title !== "string" || !row.title.trim()) return null;
+  return { id: row.id, title: row.title.trim() };
+}
+
+export function toFriendRecipes(rows: FriendRecipeRow[] | null): FriendRecipe[] {
+  return (rows ?? []).flatMap((row) => {
+    const recipe = toFriendRecipe(row);
+    return recipe ? [recipe] : [];
+  });
+}
+
 export function otherCookId(
   row: FriendshipRow,
   userId: string,

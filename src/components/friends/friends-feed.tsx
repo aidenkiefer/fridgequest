@@ -1,8 +1,13 @@
+import Link from "next/link";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
 import { DishPlaceholder } from "@/components/profile/dish-art";
 import { formatCookedAt } from "@/lib/profile/meals";
 import { readChef } from "@/lib/profile/chef";
-import type { FriendCook, FeedMeal } from "@/lib/friends/friends";
+import {
+  friendProfilePath,
+  type FriendCook,
+  type FeedMeal,
+} from "@/lib/friends/friends";
 import { card, pixel } from "./styles";
 
 export type FeedEntry = FeedMeal & {
@@ -27,18 +32,23 @@ export function FriendsFeed({ meals }: { meals: FeedEntry[] }) {
       {meals.map((meal) => (
         <li key={meal.id}>
           <article className={`${card} overflow-hidden`}>
-            <header className="flex items-center gap-3 bg-[#ffe9a0] p-3">
-              <div className="h-14 w-12 shrink-0">
-                <ChefAvatar chef={readChef(meal.cook.chef)} />
-              </div>
-              <div className="min-w-0">
-                <p className={`${pixel.className} text-2xl leading-none`}>
-                  {meal.cook.name}
-                </p>
-                <p className="mt-1 text-sm font-semibold text-muted">
-                  {formatCookedAt(meal.postedAt)}
-                </p>
-              </div>
+            <header className="bg-[#ffe9a0] p-3">
+              <Link
+                href={friendProfilePath(meal.cook.id)}
+                className="flex min-h-11 items-center gap-3"
+              >
+                <div className="h-14 w-12 shrink-0">
+                  <ChefAvatar chef={readChef(meal.cook.chef)} />
+                </div>
+                <div className="min-w-0">
+                  <p className={`${pixel.className} text-2xl leading-none`}>
+                    {meal.cook.name}
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-muted">
+                    {formatCookedAt(meal.postedAt)}
+                  </p>
+                </div>
+              </Link>
             </header>
             <div className="grid gap-3 p-3">
               <div className="grid min-h-40 place-items-center rounded-xl border-[3px] border-border bg-[#fff1bf]">
