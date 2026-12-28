@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { KitchenLoader } from "@/components/kitchen-loader";
 import { FriendCode } from "@/components/friends/friend-code";
+import { FriendRecipes, type FriendRecipeCard } from "@/components/friends/friend-recipes";
 import { FriendsFeed, type FeedEntry } from "@/components/friends/friends-feed";
 import { FriendsPanel } from "@/components/friends/friends-panel";
 import { FriendsSignInNotice } from "@/components/friends/sign-in-notice";
@@ -105,7 +106,7 @@ async function FriendsContent() {
       .order("created_at", { ascending: false }),
     account.supabase
       .from("meals")
-      .select("id, user_id, title, photo_path, cooked_at, posted_at")
+      .select("id, user_id, title, photo_path, cooked_at, posted_at, recipe_id")
       .not("posted_at", "is", null)
       .neq("user_id", account.user.id)
       .order("posted_at", { ascending: false }),
@@ -129,8 +130,28 @@ async function FriendsContent() {
     ),
   ];
   const meals = toFeedMeals(mealsResult.data ?? []);
+  const recipesResult = await account.supabase
+    .from("recipes")
+    .select("id, title, user_id, shared_at")
+    .eq("source", "personal")
+    .not("shared_at", "is", null)
+    .neq("user_id", account.user.id)
+    .order("title");
+  if (recipesResult.error) {
+    return (
+      <section className={`${card} mx-auto max-w-md px-6 py-10 text-center`}>
+        <h1 className={`${pixel.className} text-4xl`}>Couldn’t open friends</h1>
+      </section>
+    );
+  }
+  const friendRecipeRows = (recipesResult.data ?? []).flatMap((row) => {
+    if (typeof row.id !== "string" || typeof row.title !== "string") return [];
+    if (typeof row.user_id !== "string") return [];
+    return [{ id: row.id, title: row.title, cookId: row.user_id }];
+  });
   const feedCookIds = [...new Set(meals.map((meal) => meal.cookId))];
-  const profileIds = [...new Set([...cookIds, ...feedCookIds])];
+  const recipeCookIds = [...new Set(friendRecipeRows.map((row) => row.cookId))];
+  const profileIds = [...new Set([...cookIds, ...feedCookIds, ...recipeCookIds])];
 
   const profilesResult = profileIds.length
     ? await account.supabase.from("profiles").select(chefSelect).in("id", profileIds)
@@ -196,6 +217,11 @@ async function FriendsContent() {
     cook: toCook(profiles.get(meal.cookId), meal.cookId),
     cheer: cheerFor(cheers, meal.id),
   }));
+  const friendRecipes: FriendRecipeCard[] = friendRecipeRows.map((recipe) => ({
+    id: recipe.id,
+    title: recipe.title,
+    cookName: toCook(profiles.get(recipe.cookId), recipe.cookId).name,
+  }));
 
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-4 pb-2">
@@ -206,6 +232,7 @@ async function FriendsContent() {
         <h1 className={`${pixel.className} text-4xl sm:text-5xl`}>Kitchen feed</h1>
       </header>
       <FriendsFeed meals={feed} />
+      <FriendRecipes recipes={friendRecipes} />
       <FriendCode code={codeResult.data} />
       <FriendsPanel incoming={incoming} outgoing={outgoing} friends={friends} />
     </div>

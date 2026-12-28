@@ -1,0 +1,95 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
+import Link from "next/link";
+import { KitchenLoader } from "@/components/kitchen-loader";
+import { RecipePantryView } from "@/components/recipes/recipe-pantry-view";
+import { cookName } from "@/lib/friends/friends";
+import { loadAuthorizedRecipe } from "@/lib/recipes/snapshot";
+import { toPantryLots, type PantryRow } from "@/lib/recipes/snapshot-map";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
+
+export const metadata = { title: "Recipe | FridgeQuest" };
+
+async function RecipeDetail({ params }: PageProps<"/recipes/[id]">) {
+  await io();
+  const { id } = await params;
+
+  if (!isSupabaseConfigured()) {
+    return (
+      <section className="mx-auto max-w-md rounded-2xl border-[3px] border-border bg-card px-6 py-10 text-center">
+        <h1 className="text-3xl font-bold">Recipes unavailable</h1>
+      </section>
+    );
+  }
+
+  const account = await getAuthenticatedUser();
+  if (!account) {
+    return (
+      <section className="mx-auto grid max-w-md gap-3 rounded-2xl border-[3px] border-border bg-card px-6 py-10 text-center">
+        <h1 className="text-3xl font-bold">Sign in to see recipes</h1>
+        <Link href="/login" className="font-bold underline">
+          Sign in
+        </Link>
+      </section>
+    );
+  }
+
+  const [recipeResult, pantryResult, recipeMeta] = await Promise.all([
+    loadAuthorizedRecipe(id),
+    account.supabase
+      .from("pantry_items")
+      .select("ingredient_id, quantity, unit, expires_on")
+      .not("ingredient_id", "is", null),
+    account.supabase
+      .from("recipes")
+      .select("id, user_id, shared_at, source")
+      .eq("id", id)
+      .maybeSingle(),
+  ]);
+
+  if (recipeResult.status !== "ok" || pantryResult.error || recipeMeta.error) {
+    return (
+      <section className="mx-auto max-w-md rounded-2xl border-[3px] border-border bg-card px-6 py-10 text-center">
+        <h1 className="text-3xl font-bold">Recipe unavailable</h1>
+        <Link href="/recipes" className="mt-3 inline-block font-bold underline">
+          Back to recipes
+        </Link>
+      </section>
+    );
+  }
+
+  const ownerId =
+    typeof recipeMeta.data?.user_id === "string" ? recipeMeta.data.user_id : null;
+  const mine = ownerId === account.user.id;
+  let ownerName: string | null = null;
+  if (ownerId && !mine) {
+    const profile = await account.supabase
+      .from("profiles")
+      .select("display_name")
+      .eq("id", ownerId)
+      .maybeSingle();
+    ownerName = cookName(profile.data?.display_name);
+  }
+
+  const canClone = !mine && recipeMeta.data?.source === "personal";
+
+  return (
+    <RecipePantryView
+      recipe={recipeResult.recipe}
+      lots={toPantryLots((pantryResult.data ?? []) as PantryRow[])}
+      ownerName={ownerName}
+      mine={mine}
+      shared={Boolean(recipeMeta.data?.shared_at)}
+      canClone={canClone}
+    />
+  );
+}
+
+export default function RecipePage(props: PageProps<"/recipes/[id]">) {
+  return (
+    <Suspense fallback={<KitchenLoader label="Opening recipe…" />}>
+      <RecipeDetail {...props} />
+    </Suspense>
+  );
+}

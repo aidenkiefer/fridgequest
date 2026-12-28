@@ -337,6 +337,9 @@ const RecipeCard = memo(function RecipeCard({
             )}
           </p>
         )}
+        <Link className={`${button} bg-card`} href={`/recipes/${recipe.id}`}>
+          Pantry check
+        </Link>
         {recipe.source === "personal" && (
           <Link
             className={`${button} bg-[#ffd476]`}

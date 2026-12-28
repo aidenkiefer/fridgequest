@@ -144,7 +144,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="kitchen-header-tools">
             <Staples />
             <SettingsGear />
-            <Suspense fallback={<span className="kitchen-help" aria-hidden="true" />}>
+            <Suspense
+              fallback={
+                <Link href="/help" className="kitchen-help" aria-label="Help">
+                  <Sprite>
+                    <path d="M8 2h8v2h2v2h2v6h-2v2h-2v2h-2v2h-4v-4h2v-2h2V8h-2V6H10v2H6V6h2V4h2V2Z" />
+                    <path fill="#fff8e4" d="M9 4h6v1h1v1h1v4h-1v1h-2v2h-2v2h-2v-3h2v-2h2V7h-1V6H9V4Z" />
+                    <path d="M10 19h4v3h-4Z" />
+                    <path fill="#fff8e4" d="M11 20h2v1h-2Z" />
+                  </Sprite>
+                </Link>
+              }
+            >
               <HelpLink>
                 <Sprite>
                   <path d="M8 2h8v2h2v2h2v6h-2v2h-2v2h-2v2h-4v-4h2v-2h2V8h-2V6H10v2H6V6h2V4h2V2Z" />
@@ -158,11 +169,32 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main id="main" tabIndex={-1} className="kitchen-width flex flex-1 flex-col">
-        <Suspense fallback={children}>
+        <Suspense
+          fallback={
+            <div className="kitchen-stage">
+              <div className="kitchen-page">{children}</div>
+            </div>
+          }
+        >
           <KitchenNavTransition>{children}</KitchenNavTransition>
         </Suspense>
       </main>
-      <Suspense fallback={<nav aria-label="Main" className="kitchen-nav" />}>
+      <Suspense
+        fallback={
+          <nav aria-label="Main" className="kitchen-nav">
+            <ul className="kitchen-width">
+              {[home, ...destinations].map((tab) => (
+                <li key={tab.href}>
+                  <Link href={tab.href}>
+                    {tab.icon}
+                    {tab.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        }
+      >
         <BottomNav tabs={[home, ...destinations]} />
       </Suspense>
     </>

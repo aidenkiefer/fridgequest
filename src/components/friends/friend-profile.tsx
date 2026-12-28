@@ -111,7 +111,9 @@ export function FriendProfile({
                 <article className={`${card} flex items-center gap-3 p-3`}>
                   <RecipePot size={48} />
                   <h3 className={`${pixel.className} text-2xl leading-none`}>
-                    {recipe.title}
+                    <Link href={`/recipes/${recipe.id}`} className="underline underline-offset-4">
+                      {recipe.title}
+                    </Link>
                   </h3>
                 </article>
               </li>

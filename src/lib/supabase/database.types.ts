@@ -653,6 +653,7 @@ export type Database = {
       recipes: {
         Row: {
           attribution: string | null;
+          cloned_from: string | null;
           cost_tier: number | null;
           effort: string | null;
           flavor_salty: number | null;
@@ -665,6 +666,7 @@ export type Database = {
           image_url: string | null;
           kitchen_tags: string[];
           minutes: number | null;
+          shared_at: string | null;
           source: Database["public"]["Enums"]["recipe_source"];
           source_id: string | null;
           source_url: string | null;
@@ -674,6 +676,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           attribution?: string | null;
+          cloned_from?: string | null;
           cost_tier?: number | null;
           effort?: string | null;
           flavor_salty?: number | null;
@@ -686,6 +689,7 @@ export type Database = {
           image_url?: string | null;
           kitchen_tags?: string[];
           minutes?: number | null;
+          shared_at?: string | null;
           source?: Database["public"]["Enums"]["recipe_source"];
           source_id?: string | null;
           source_url?: string | null;
@@ -694,6 +698,7 @@ export type Database = {
         };
         Update: {
           attribution?: string | null;
+          cloned_from?: string | null;
           cost_tier?: number | null;
           effort?: string | null;
           flavor_salty?: number | null;
@@ -706,13 +711,22 @@ export type Database = {
           image_url?: string | null;
           kitchen_tags?: string[];
           minutes?: number | null;
+          shared_at?: string | null;
           source?: Database["public"]["Enums"]["recipe_source"];
           source_id?: string | null;
           source_url?: string | null;
           title?: string;
           user_id?: string | null;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "recipes_cloned_from_fkey";
+            columns: ["cloned_from"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       wallets: {
         Row: {
@@ -741,6 +755,7 @@ export type Database = {
         Returns: number;
       };
       buy_cosmetic: { Args: { p_cosmetic_id: string }; Returns: Json };
+      clone_recipe: { Args: { p_recipe_id: string }; Returns: string };
       complete_meal: {
         Args: {
           p_photo_path?: string;
