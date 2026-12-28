@@ -42,6 +42,9 @@ export async function completeMeal(request: {
   revalidatePath("/pantry");
   revalidatePath("/recipes");
   revalidatePath("/cooking");
+  revalidatePath("/profile");
+  revalidatePath("/profile/log");
+  revalidatePath("/profile/graveyard");
   return { status: "saved", mealId };
 }
 

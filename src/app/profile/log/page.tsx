@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { MealLog, MealLogNotice } from "@/components/profile/meal-log";
 import { readChef } from "@/lib/profile/chef";
+import { loadKitchenInsights } from "@/lib/profile/kitchen";
 import {
   ownedPhotoPaths,
   toLoggedMeals,
@@ -61,7 +62,7 @@ async function MealHistory() {
     );
   }
 
-  const [profileResult, mealsResult] = await Promise.all([
+  const [profileResult, mealsResult, insights] = await Promise.all([
     account.supabase
       .from("profiles")
       .select("display_name, hairstyle, apron, hat, expression")
@@ -72,9 +73,10 @@ async function MealHistory() {
       .select("id, title, photo_path, cooked_at")
       .eq("user_id", account.user.id)
       .order("cooked_at", { ascending: false }),
+    loadKitchenInsights(account.supabase, account.user.id),
   ]);
 
-  if (profileResult.error || mealsResult.error) {
+  if (profileResult.error || mealsResult.error || !insights) {
     return (
       <MealLogNotice
         title="Couldn’t open meal history"
@@ -95,6 +97,8 @@ async function MealHistory() {
     <MealLog
       chef={readChef(profileResult.data)}
       chefName={profileResult.data?.display_name?.trim() ?? ""}
+      streak={insights.streak}
+      takeoutUsd={insights.takeoutUsd}
       meals={meals.map((meal) => ({
         ...meal,
         photoUrl: meal.photoPath ? (photos.get(meal.photoPath) ?? null) : null,
