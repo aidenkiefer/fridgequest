@@ -44,6 +44,13 @@ export const snapshot: RecipeSnapshot = {
     salt: "Salt",
     spinach: "Spinach",
     cheddar: "Cheddar cheese",
+    bread: "Bread",
+    tofu: "Tofu",
+    garlic: "Garlic",
+    potato: "Potato",
+    butter: "Butter",
+    "black-pepper": "Black pepper",
+    "soy-sauce": "Soy sauce",
   },
   lots: [
     { ingredientId: "banana", unit: "count", quantity: 1, expiresOn: today },

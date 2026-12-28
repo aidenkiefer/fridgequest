@@ -34,6 +34,9 @@ export const catalog: Ingredient[] = [
   catalogItem("lemon", "Lemon", "produce", "count"),
   catalogItem("garlic", "Garlic", "produce", "count"),
   catalogItem("sour-cream", "Sour cream", "dairy", "g"),
+  catalogItem("cheddar", "Cheddar cheese", "dairy", "g"),
+  catalogItem("bread", "Bread", "pantry", "count"),
+  catalogItem("tofu", "Tofu", "protein", "g"),
 ];
 
 export const items: PantryItem[] = [
