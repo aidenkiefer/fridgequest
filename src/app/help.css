@@ -6,7 +6,8 @@
   gap: 0.5rem;
 }
 
-.kitchen-help {
+.kitchen-help,
+.kitchen-settings {
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -19,9 +20,55 @@
   color: var(--foreground);
 }
 
-.kitchen-help svg {
+.kitchen-help svg,
+.kitchen-settings svg {
   width: 1.35rem;
   height: 1.35rem;
+}
+
+.kitchen-settings {
+  cursor: pointer;
+}
+
+.kitchen-settings-dialog {
+  margin: auto;
+  width: min(24rem, 94vw);
+  border: 3px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--card);
+  color: var(--foreground);
+  padding: 1.15rem;
+  box-shadow: 0 4px 0 var(--border);
+}
+
+.kitchen-settings-dialog::backdrop {
+  background: #32172c99;
+}
+
+.kitchen-settings-panel {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.kitchen-settings-panel h2 {
+  font-family: var(--font-display), monospace;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.kitchen-settings-close {
+  min-height: 3rem;
+  cursor: pointer;
+  border: 3px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--border);
+}
+
+.kitchen-settings-close:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px var(--border);
 }
 
 .kitchen-help[aria-current="page"] {
@@ -29,13 +76,15 @@
   color: var(--card);
 }
 
-.kitchen-help:active {
+.kitchen-help:active,
+.kitchen-settings:active {
   transform: translateY(2px);
   box-shadow: 0 1px var(--border);
 }
 
 @media (hover: hover) {
-  .kitchen-help:hover {
+  .kitchen-help:hover,
+  .kitchen-settings:hover {
     background: #ffe08a;
   }
 
@@ -45,7 +94,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kitchen-help:active {
+  .kitchen-help:active,
+  .kitchen-settings:active,
+  .kitchen-settings-close:active {
     transform: none;
   }
 }

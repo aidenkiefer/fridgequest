@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
-import { PushPermission } from "@/components/notifications/push-permission";
 import { SavedPantry } from "@/components/pantry/saved-pantry";
 import { PantrySignInNotice } from "@/components/pantry/sign-in-notice";
 import type { Ingredient, PantryItem } from "@/components/pantry/inventory";
@@ -78,7 +77,6 @@ async function PantryScreen() {
         items={(itemsResult.data ?? []) as PantryItem[]}
         chef={readChef(profileResult.data)}
       />
-      <PushPermission />
     </div>
   );
 }

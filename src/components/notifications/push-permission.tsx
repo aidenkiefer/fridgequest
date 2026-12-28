@@ -130,7 +130,7 @@ export function PushPermission() {
   if (status === "loading" || status === "unsupported") return null;
 
   return (
-    <div className="mt-3 grid gap-2">
+    <div className="grid gap-2">
       {status === "on" ? (
         <button type="button" className={`${button} bg-[#9be4be]`} onClick={disable}>
           Kitchen alerts on
