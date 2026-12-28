@@ -70,6 +70,18 @@ export const destinations = [
     ),
   },
   {
+    href: "/friends",
+    label: "Friends",
+    icon: (
+      <Sprite>
+        <path d="M3 6h7v1h1v2h1v6H9v2H8v2H6v2H4v-2H2v-2H1V9h1V7h1Z" />
+        <path fill="#ff8aa0" d="M3 8h6v2h1v4H8v2H6v2H5v-2H3v-2H2v-4h1Z" />
+        <path d="M14 6h7v1h1v2h1v6h-3v2h-1v2h-2v2h-2v-2h-2v-2h-1V9h1V7h1Z" />
+        <path fill="#ffb3c0" d="M14 8h6v2h1v4h-2v2h-2v2h-1v-2h-2v-2h-1v-4h1Z" />
+      </Sprite>
+    ),
+  },
+  {
     href: "/profile",
     label: "Profile",
     icon: (

@@ -160,6 +160,10 @@
   background: #ffcea3;
 }
 
+.kitchen-help-card[data-tone="friends"] .kitchen-art {
+  background: #ffc4d0;
+}
+
 .kitchen-help-card[data-tone="profile"] .kitchen-art {
   background: #e5ccff;
 }

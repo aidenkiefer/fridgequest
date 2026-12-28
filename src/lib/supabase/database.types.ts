@@ -3,6 +3,31 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      friendships: {
+        Row: {
+          addressee_id: string;
+          created_at: string;
+          id: string;
+          requester_id: string;
+          status: Database["public"]["Enums"]["friendship_status"];
+        };
+        ComputedFields: never;
+        Insert: {
+          addressee_id: string;
+          created_at?: string;
+          id?: string;
+          requester_id?: string;
+          status?: Database["public"]["Enums"]["friendship_status"];
+        };
+        Update: {
+          addressee_id?: string;
+          created_at?: string;
+          id?: string;
+          requester_id?: string;
+          status?: Database["public"]["Enums"]["friendship_status"];
+        };
+        Relationships: [];
+      };
       ingredients: {
         Row: {
           category: Database["public"]["Enums"]["ingredient_category"];
@@ -33,6 +58,7 @@ export type Database = {
           cooked_at: string;
           id: string;
           photo_path: string | null;
+          posted_at: string | null;
           recipe_id: string | null;
           title: string;
           user_id: string;
@@ -42,6 +68,7 @@ export type Database = {
           cooked_at?: string;
           id?: string;
           photo_path?: string | null;
+          posted_at?: string | null;
           recipe_id?: string | null;
           title: string;
           user_id?: string;
@@ -50,6 +77,7 @@ export type Database = {
           cooked_at?: string;
           id?: string;
           photo_path?: string | null;
+          posted_at?: string | null;
           recipe_id?: string | null;
           title?: string;
           user_id?: string;
@@ -115,6 +143,7 @@ export type Database = {
           display_name: string | null;
           expression: string;
           eye_color: string;
+          friend_code: string;
           hair_color: string;
           hairstyle: string;
           hat: string;
@@ -131,6 +160,7 @@ export type Database = {
           display_name?: string | null;
           expression?: string;
           eye_color?: string;
+          friend_code?: string;
           hair_color?: string;
           hairstyle?: string;
           hat?: string;
@@ -146,6 +176,7 @@ export type Database = {
           display_name?: string | null;
           expression?: string;
           eye_color?: string;
+          friend_code?: string;
           hair_color?: string;
           hairstyle?: string;
           hat?: string;
@@ -292,6 +323,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_friend: { Args: { p_friendship_id: string }; Returns: undefined };
       complete_meal: {
         Args: {
           p_photo_path?: string;
@@ -301,12 +333,24 @@ export type Database = {
         };
         Returns: string;
       };
+      decline_friend: { Args: { p_friendship_id: string }; Returns: undefined };
+      ensure_friend_code: { Args: Record<PropertyKey, never>; Returns: string };
+      lookup_cook: {
+        Args: { p_code: string };
+        Returns: {
+          display_name: string;
+          id: string;
+        }[];
+      };
+      remove_friend: { Args: { p_other_id: string }; Returns: undefined };
+      request_friend: { Args: { p_code: string }; Returns: string };
       save_personal_recipe: {
         Args: { p_ingredients: Json; p_recipe_id?: string; p_steps: Json; p_title: string };
         Returns: string;
       };
     };
     Enums: {
+      friendship_status: "pending" | "accepted";
       ingredient_category: "produce" | "dairy" | "protein" | "pantry" | "other";
       quantity_unit: "count" | "g" | "ml";
       recipe_source: "personal" | "themealdb" | "original";
@@ -425,6 +469,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      friendship_status: ["pending", "accepted"],
       ingredient_category: ["produce", "dairy", "protein", "pantry", "other"],
       quantity_unit: ["count", "g", "ml"],
       recipe_source: ["personal", "themealdb", "original"],

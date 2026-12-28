@@ -1,0 +1,125 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import {
+  isUuid,
+  normalizeFriendCode,
+  requestFriendResult,
+} from "@/lib/friends/friends";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
+
+function refreshFriends() {
+  revalidatePath("/friends");
+  revalidatePath("/profile/log");
+  revalidatePath("/cooking");
+}
+
+export async function requestFriend(
+  _previous: { error: string | null; message?: string } | null,
+  form: FormData,
+) {
+  const code = normalizeFriendCode(form.get("code"));
+  if (!code) return { error: "Enter an 8-character friend code." };
+
+  const account = await getAuthenticatedUser();
+  if (!account) return { error: "Sign in to add a friend." };
+
+  const { data, error } = await account.supabase.rpc("request_friend", {
+    p_code: code,
+  });
+  const result = requestFriendResult(data, error);
+  if (result === "invalid") return { error: "Enter an 8-character friend code." };
+  if (result === "missing") return { error: "No cook uses that friend code." };
+  if (result === "error") return { error: "Couldn’t send that request. Try again." };
+
+  refreshFriends();
+  if (result === "accepted") return { error: null, message: "You are now friends." };
+  if (result === "already_friends") {
+    return { error: null, message: "You are already friends." };
+  }
+  return { error: null, message: "Request sent." };
+}
+
+export async function acceptFriend(form: FormData) {
+  const id = form.get("id");
+  if (!isUuid(id)) return;
+
+  const account = await getAuthenticatedUser();
+  if (!account) return;
+
+  const { error } = await account.supabase.rpc("accept_friend", {
+    p_friendship_id: id,
+  });
+  if (error) return;
+
+  refreshFriends();
+}
+
+export async function declineFriend(form: FormData) {
+  const id = form.get("id");
+  if (!isUuid(id)) return;
+
+  const account = await getAuthenticatedUser();
+  if (!account) return;
+
+  const { error } = await account.supabase.rpc("decline_friend", {
+    p_friendship_id: id,
+  });
+  if (error) return;
+
+  refreshFriends();
+}
+
+export async function removeFriend(form: FormData) {
+  const id = form.get("id");
+  if (!isUuid(id)) return;
+
+  const account = await getAuthenticatedUser();
+  if (!account) return;
+
+  const { error } = await account.supabase.rpc("remove_friend", {
+    p_other_id: id,
+  });
+  if (error) return;
+
+  refreshFriends();
+}
+
+export async function postMeal(mealId: string) {
+  if (!isUuid(mealId)) throw new Error("invalid_meal");
+
+  const account = await getAuthenticatedUser();
+  if (!account) throw new Error("authentication_required");
+
+  const { data, error } = await account.supabase
+    .from("meals")
+    .update({ posted_at: new Date().toISOString() })
+    .eq("id", mealId)
+    .eq("user_id", account.user.id)
+    .is("posted_at", null)
+    .select("id")
+    .maybeSingle();
+  if (error || !data) throw new Error("post_meal_failed");
+
+  refreshFriends();
+  return { posted: true };
+}
+
+export async function unpostMeal(mealId: string) {
+  if (!isUuid(mealId)) throw new Error("invalid_meal");
+
+  const account = await getAuthenticatedUser();
+  if (!account) throw new Error("authentication_required");
+
+  const { data, error } = await account.supabase
+    .from("meals")
+    .update({ posted_at: null })
+    .eq("id", mealId)
+    .eq("user_id", account.user.id)
+    .select("id")
+    .maybeSingle();
+  if (error || !data) throw new Error("unpost_meal_failed");
+
+  refreshFriends();
+  return { posted: false };
+}

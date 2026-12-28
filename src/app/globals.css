@@ -471,6 +471,10 @@
     background: #ffcea3;
   }
 
+  .kitchen-shortcuts a[href="/friends"] .kitchen-art {
+    background: #ffc4d0;
+  }
+
   .kitchen-shortcuts a[href="/profile"] .kitchen-art {
     background: #e5ccff;
   }
@@ -528,8 +532,8 @@
   .kitchen-nav ul {
     --kitchen-gutter: 0.5rem;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    max-width: 52rem;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-width: 56rem;
   }
 
   .kitchen-nav a {
@@ -541,7 +545,7 @@
     height: 100%;
     border: 2px solid transparent;
     border-radius: 0.875rem;
-    font-size: clamp(0.75rem, 3.4vw, 0.875rem);
+    font-size: clamp(0.65rem, 2.8vw, 0.875rem);
     font-weight: 850;
     overflow-wrap: anywhere;
   }
