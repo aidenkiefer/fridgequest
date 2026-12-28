@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { CookingGuide } from "@/components/cooking/cooking-guide";
-import { Pot } from "@/components/cooking/pot";
-import { card, primaryLink } from "@/components/cooking/styles";
+import { card, pixel, primaryLink } from "@/components/cooking/styles";
+import { RecipePot } from "@/components/recipes/recipe-art";
 import { getCookingRecipe, readRecipe } from "@/lib/cooking/recipe";
 
 export default function CookingPage({ searchParams }: PageProps<"/cooking">) {
@@ -24,8 +24,8 @@ async function CookingSession({
     <section
       className={`${card} mx-auto mt-6 flex max-w-md flex-col items-center gap-4 p-6 text-center`}
     >
-      <Pot />
-      <h1 className="font-mono text-2xl font-black">
+      <RecipePot size={96} />
+      <h1 className={`${pixel.className} text-3xl`}>
         {id === undefined ? "Ready to cook?" : "Recipe unavailable"}
       </h1>
       <p className="text-lg">

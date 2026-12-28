@@ -1,23 +1,19 @@
-// The reader must use the signed-in viewer's access, order by position and
-// map nullable timer_seconds to timerSeconds. Never take steps from the URL.
-export type CookingRecipe = {
-  id: string;
-  title: string;
-  source: "starter" | "personal";
-  attribution?: string | null;
-  ingredients: readonly {
-    ingredientId: string;
-    name: string;
-    quantity: number;
-    unit: string;
-  }[];
-  steps: readonly { instruction: string; timerSeconds?: number | null }[];
+import type { BrowserRecipe } from "@/components/recipes/recipe-browser";
+
+export type RecipeReader = (id: string) => Promise<BrowserRecipe | null>;
+
+// The persistence adapter must read as the signed-in viewer, in position order.
+// Never take ingredients or instructions from the URL.
+export const readRecipe: RecipeReader = async (id) => {
+  if (
+    process.env.NODE_ENV === "development" &&
+    process.env.RECIPE_TEST_FIXTURES === "1"
+  ) {
+    const { snapshot } = await import("@/app/recipes/_test/fixture");
+    return snapshot.recipes.find((recipe) => recipe.id === id) ?? null;
+  }
+  return null;
 };
-
-export type RecipeReader = (id: string) => Promise<CookingRecipe | null>;
-
-// Until an authorized reader is available, fail closed for all IDs.
-export const readRecipe: RecipeReader = async () => null;
 
 export async function getCookingRecipe(
   id: string | string[] | undefined,

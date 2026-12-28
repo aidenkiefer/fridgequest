@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import type { CookingRecipe } from "@/lib/cooking/recipe";
+import type { BrowserRecipe } from "@/components/recipes/recipe-browser";
 import { button } from "./styles";
 
 export type CompleteMeal = (request: {
@@ -14,7 +14,7 @@ export function MealConfirmation({
   complete,
   ready,
 }: {
-  recipe: CookingRecipe;
+  recipe: BrowserRecipe;
   complete: CompleteMeal;
   ready: boolean;
 }) {

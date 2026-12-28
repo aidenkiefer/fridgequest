@@ -2,17 +2,17 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import type { CookingRecipe } from "@/lib/cooking/recipe";
+import type { BrowserRecipe } from "@/components/recipes/recipe-browser";
+import { RecipePot } from "@/components/recipes/recipe-art";
 import { MealConfirmation, type CompleteMeal } from "./meal-confirmation";
-import { Pot } from "./pot";
 import { StepTimers } from "./step-timers";
-import { button, card, primaryLink } from "./styles";
+import { button, card, pixel, primaryLink } from "./styles";
 
 export function CookingGuide({
   recipe,
   completeMealAction,
 }: {
-  recipe: CookingRecipe;
+  recipe: BrowserRecipe;
   completeMealAction?: CompleteMeal;
 }) {
   const { steps } = recipe;
@@ -33,12 +33,14 @@ export function CookingGuide({
   return (
     <section className="mx-auto w-full max-w-xl space-y-5 [overflow-wrap:anywhere]">
       <header className="flex items-center gap-4">
-        <Pot />
+        <RecipePot />
         <div className="min-w-0">
           <p className="font-mono text-sm font-bold tracking-widest text-muted uppercase">
             Cooking mode
           </p>
-          <h1 className="text-2xl font-black sm:text-3xl">{recipe.title}</h1>
+          <h1 className={`${pixel.className} text-3xl sm:text-4xl`}>
+            {recipe.title}
+          </h1>
         </div>
       </header>
 
@@ -46,7 +48,7 @@ export function CookingGuide({
         <header className="space-y-2 border-b-[3px] border-border bg-[#ffe098] px-4 py-3 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-1">
             <h2
-              className="scroll-mt-5 font-mono text-xl font-black outline-none"
+              className={`${pixel.className} scroll-mt-5 text-2xl outline-none`}
               ref={heading}
               tabIndex={-1}
               aria-live="polite"
@@ -72,7 +74,7 @@ export function CookingGuide({
           <p className="min-h-24 text-xl leading-relaxed whitespace-pre-line sm:text-2xl">
             {step.instruction}
           </p>
-          <StepTimers step={index} seconds={step.timerSeconds} goTo={goTo} />
+          <StepTimers step={index} seconds={step.timer_seconds} goTo={goTo} />
           <button
             type="button"
             aria-pressed={checked[index]}
@@ -139,6 +141,10 @@ export function CookingGuide({
       <footer className="space-y-2 text-center text-sm text-muted">
         <p>Keep cooking mode open for timers and checkmarks.</p>
         {recipe.attribution && <p>{recipe.attribution}</p>}
+        {recipe.source === "themealdb" &&
+          !recipe.attribution?.toLowerCase().includes("themealdb") && (
+            <p>Recipe data: TheMealDB</p>
+          )}
       </footer>
     </section>
   );

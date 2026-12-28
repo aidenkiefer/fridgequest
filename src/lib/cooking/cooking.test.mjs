@@ -21,9 +21,9 @@ test("look up only one nonblank recipe ID; never fall back to another recipe", a
 test("preserve the reader's step order and optional timers", async () => {
   const id = "rice & beans";
   const steps = [
-    { instruction: "Stir", timerSeconds: null },
-    { instruction: "Cover", timerSeconds: 30 },
-    { instruction: "Serve" },
+    { instruction: "Stir", timer_seconds: null },
+    { instruction: "Cover", timer_seconds: 30 },
+    { instruction: "Serve", timer_seconds: null },
   ];
   const result = await getCookingRecipe(id, async (key) => ({
     id: key,
