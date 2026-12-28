@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import type { BrowserRecipe } from "@/components/recipes/recipe-browser";
 import { RecipePot } from "@/components/recipes/recipe-art";
+import type { Chef } from "@/lib/profile/chef";
 import { MealConfirmation, type CompleteMeal } from "./meal-confirmation";
 import { StepTimers } from "./step-timers";
 import { button, card, pixel, primaryLink } from "./styles";
@@ -11,9 +12,11 @@ import { button, card, pixel, primaryLink } from "./styles";
 export function CookingGuide({
   recipe,
   completeMealAction,
+  chef,
 }: {
   recipe: BrowserRecipe;
   completeMealAction?: CompleteMeal;
+  chef?: Chef;
 }) {
   const { steps } = recipe;
   const [index, setIndex] = useState(0);
@@ -129,11 +132,12 @@ export function CookingGuide({
               </Link>
             )}
           </div>
-          {completeMealAction && (
+          {completeMealAction && chef && (
             <MealConfirmation
               recipe={recipe}
               complete={completeMealAction}
               ready={allChecked}
+              chef={chef}
             />
           )}
         </div>
