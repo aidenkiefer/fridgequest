@@ -19,6 +19,9 @@ import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 export const metadata = { title: "Friend | FridgeQuest" };
 
+// Dynamic cook IDs leave the shared shell's usePathname() unknown at prerender.
+export const instant = false;
+
 const chefSelect =
   "id, display_name, presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality";
 
