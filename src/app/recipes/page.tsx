@@ -12,7 +12,11 @@ async function RecipesKitchen() {
     const { snapshot } = await import("./_test/fixture");
     return (
       <RecipeKitchenView
-        kitchen={{ recipes: [...snapshot.recipes], lots: [...snapshot.lots] }}
+        kitchen={{
+          recipes: [...snapshot.recipes],
+          lots: [...snapshot.lots],
+          names: { ...(snapshot.names ?? {}) },
+        }}
         fixtureToday={snapshot.today}
       />
     );

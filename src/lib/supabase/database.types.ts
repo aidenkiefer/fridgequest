@@ -176,27 +176,85 @@ export type Database = {
           },
         ];
       };
+      ingredient_links: {
+        Row: {
+          ingredient_id: string;
+          kind: string;
+          related_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          ingredient_id: string;
+          kind: string;
+          related_id: string;
+        };
+        Update: {
+          ingredient_id?: string;
+          kind?: string;
+          related_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ingredient_links_ingredient_id_fkey";
+            columns: ["ingredient_id"];
+            isOneToOne: false;
+            referencedRelation: "ingredients";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ingredient_links_related_id_fkey";
+            columns: ["related_id"];
+            isOneToOne: false;
+            referencedRelation: "ingredients";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       ingredients: {
         Row: {
           category: Database["public"]["Enums"]["ingredient_category"];
+          cost_tier: number;
           default_unit: Database["public"]["Enums"]["quantity_unit"];
+          flavor_salty: number;
+          flavor_savory: number;
+          flavor_sour: number;
+          flavor_spicy: number;
+          flavor_sweet: number;
+          flavor_umami: number;
           icon_key: string;
           id: string;
+          kitchen_tags: string[];
           name: string;
         };
         ComputedFields: never;
         Insert: {
           category: Database["public"]["Enums"]["ingredient_category"];
+          cost_tier?: number;
           default_unit: Database["public"]["Enums"]["quantity_unit"];
+          flavor_salty?: number;
+          flavor_savory?: number;
+          flavor_sour?: number;
+          flavor_spicy?: number;
+          flavor_sweet?: number;
+          flavor_umami?: number;
           icon_key: string;
           id: string;
+          kitchen_tags?: string[];
           name: string;
         };
         Update: {
           category?: Database["public"]["Enums"]["ingredient_category"];
+          cost_tier?: number;
           default_unit?: Database["public"]["Enums"]["quantity_unit"];
+          flavor_salty?: number;
+          flavor_savory?: number;
+          flavor_sour?: number;
+          flavor_spicy?: number;
+          flavor_sweet?: number;
+          flavor_umami?: number;
           icon_key?: string;
           id?: string;
+          kitchen_tags?: string[];
           name?: string;
         };
         Relationships: [];
@@ -502,8 +560,18 @@ export type Database = {
       recipes: {
         Row: {
           attribution: string | null;
+          cost_tier: number | null;
+          effort: string | null;
+          flavor_salty: number | null;
+          flavor_savory: number | null;
+          flavor_sour: number | null;
+          flavor_spicy: number | null;
+          flavor_sweet: number | null;
+          flavor_umami: number | null;
           id: string;
           image_url: string | null;
+          kitchen_tags: string[];
+          minutes: number | null;
           source: Database["public"]["Enums"]["recipe_source"];
           source_id: string | null;
           source_url: string | null;
@@ -513,8 +581,18 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           attribution?: string | null;
+          cost_tier?: number | null;
+          effort?: string | null;
+          flavor_salty?: number | null;
+          flavor_savory?: number | null;
+          flavor_sour?: number | null;
+          flavor_spicy?: number | null;
+          flavor_sweet?: number | null;
+          flavor_umami?: number | null;
           id?: string;
           image_url?: string | null;
+          kitchen_tags?: string[];
+          minutes?: number | null;
           source?: Database["public"]["Enums"]["recipe_source"];
           source_id?: string | null;
           source_url?: string | null;
@@ -523,8 +601,18 @@ export type Database = {
         };
         Update: {
           attribution?: string | null;
+          cost_tier?: number | null;
+          effort?: string | null;
+          flavor_salty?: number | null;
+          flavor_savory?: number | null;
+          flavor_sour?: number | null;
+          flavor_spicy?: number | null;
+          flavor_sweet?: number | null;
+          flavor_umami?: number | null;
           id?: string;
           image_url?: string | null;
+          kitchen_tags?: string[];
+          minutes?: number | null;
           source?: Database["public"]["Enums"]["recipe_source"];
           source_id?: string | null;
           source_url?: string | null;

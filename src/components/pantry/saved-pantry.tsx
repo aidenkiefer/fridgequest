@@ -3,6 +3,7 @@
 import { addPantryItem, editPantryItem, removePantryItem } from "@/app/pantry/actions";
 import type { Chef } from "@/lib/profile/chef";
 import type { Ingredient, PantryDraft, PantryItem } from "./inventory";
+import type { LinkRow } from "@/lib/tags/resolve";
 import { Pantry } from "./pantry";
 
 async function save(result: Promise<{ error: string } | { ok: true }>) {
@@ -14,15 +15,18 @@ export function SavedPantry({
   catalog,
   items,
   chef,
+  links = [],
 }: {
   catalog: Ingredient[];
   items: PantryItem[];
   chef: Chef;
+  links?: LinkRow[];
 }) {
   return (
     <Pantry
       catalog={catalog}
       items={items}
+      links={links}
       chef={chef}
       onAdd={async (draft: PantryDraft) => {
         await save(addPantryItem(draft));

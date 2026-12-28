@@ -29,6 +29,7 @@ export type PantryItem = Omit<Tables<"pantry_items">, "user_id">;
 export type PantryProps = {
   catalog: readonly Ingredient[];
   items: readonly PantryItem[];
+  links?: readonly { ingredient_id: string; related_id: string; kind: string }[];
   temporary?: boolean;
   onAdd: (draft: PantryDraft) => Promise<void>;
   onEdit: (id: string, draft: PantryDraft) => Promise<void>;
@@ -64,7 +65,7 @@ export function freshness(
 }
 
 export function visibleItems(
-  { items, catalog }: Pick<PantryProps, "items" | "catalog">,
+  { items, catalog, links = [] }: Pick<PantryProps, "items" | "catalog" | "links">,
   today: string | null,
   filter: string,
   sort: string,
@@ -78,6 +79,8 @@ export function visibleItems(
         name: item.custom_name ?? ingredient?.name ?? item.ingredient_id,
         category: ingredient?.category ?? item.custom_category ?? "other",
         icon: ingredient?.icon_key,
+        ingredient,
+        links,
         status: freshness(item.expires_on, today),
       };
     })

@@ -1,0 +1,51 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.6rem;
+  padding: 0.1rem 0.45rem;
+  border: 2px solid var(--border);
+  border-radius: 0.45rem;
+  background: #fff4cc;
+  box-shadow: 0 2px 0 var(--border);
+  font-family: var(--font-display), monospace;
+  font-size: 0.95rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.chip[data-kind="cost"] {
+  background: #ffe08a;
+}
+
+.chip[data-kind="effort"] {
+  background: #b6e6f7;
+}
+
+.chip[data-kind="flavor"] {
+  background: #ffd0b0;
+}
+
+.chip[data-kind="diet"] {
+  background: #ace7c8;
+}
+
+.chip[data-kind="texture"] {
+  background: #f7c6d8;
+}
+
+.chip[data-kind="pair"] {
+  background: #d9f3c8;
+}
+
+.chip[data-kind="swap"] {
+  background: #f3e0ff;
+}

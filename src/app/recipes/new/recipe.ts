@@ -1,6 +1,20 @@
 import type { Tables } from "@/lib/supabase/database.types";
 
-export type CatalogItem = Pick<Tables<"ingredients">, "id" | "name" | "default_unit">;
+export type CatalogItem = Pick<
+  Tables<"ingredients">,
+  | "id"
+  | "name"
+  | "default_unit"
+  | "category"
+  | "cost_tier"
+  | "kitchen_tags"
+  | "flavor_sweet"
+  | "flavor_savory"
+  | "flavor_salty"
+  | "flavor_sour"
+  | "flavor_spicy"
+  | "flavor_umami"
+>;
 type Ingredient = Pick<Tables<"recipe_ingredients">, "ingredient_id" | "quantity" | "unit">;
 type Step = Pick<Tables<"recipe_steps">, "instruction" | "timer_seconds">;
 export type PersonalRecipe = {
