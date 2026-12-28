@@ -185,28 +185,30 @@ export function ChefEditor({
       className="grid gap-3 sm:grid-cols-[2fr_3fr] sm:gap-6"
       onChange={() => setMessage("")}
     >
-      <div className="flex h-[32rem] flex-col items-center justify-between gap-2 overflow-hidden rounded-xl border-3 border-border bg-[#bcf1df] bg-[repeating-conic-gradient(#ffffff40_0%_25%,transparent_0%_50%)] bg-size-[32px_32px] px-2 py-3 sm:h-auto sm:min-h-[40rem] sm:self-stretch sm:py-5">
-        <div className="flex min-h-0 flex-1 items-center justify-center gap-2">
-          <Sparkles className="mb-16 w-6 shrink-0 sm:w-7" />
-          <ChefAvatar
-            chef={chef}
-            className="h-auto w-[min(78%,15rem)] sm:w-[17rem]"
-          />
-          <Sparkles className="mt-16 w-6 shrink-0 rotate-180 sm:w-7" />
-        </div>
-        <div className="w-[min(100%,18rem)] -rotate-1 rounded-sm border-3 border-border bg-[#fff4c4] px-3 py-2 text-center shadow-[3px_3px_0_var(--border)]">
-          <p
-            className="text-sm tracking-[0.22em] text-muted"
-            style={{ fontFamily: "var(--font-display), monospace" }}
-          >
-            HELLO, CHEF
-          </p>
-          <p
-            className="min-h-12 text-[2.6rem] leading-none tracking-wide text-[#412334] sm:text-5xl"
-            style={{ fontFamily: "var(--font-display), monospace" }}
-          >
-            {plate || "______"}
-          </p>
+      <div className="sm:flex sm:items-center sm:self-stretch">
+        <div className="flex h-[32rem] w-full flex-col items-center justify-between gap-2 overflow-hidden rounded-xl border-3 border-border bg-[#bcf1df] bg-[repeating-conic-gradient(#ffffff40_0%_25%,transparent_0%_50%)] bg-size-[32px_32px] px-2 py-3 sm:h-[70%] sm:py-4">
+          <div className="flex min-h-0 flex-1 items-center justify-center gap-2">
+            <Sparkles className="mb-12 w-6 shrink-0 sm:mb-10 sm:w-7" />
+            <ChefAvatar
+              chef={chef}
+              className="h-auto w-[min(78%,15rem)] sm:w-[min(78%,14rem)]"
+            />
+            <Sparkles className="mt-12 w-6 shrink-0 rotate-180 sm:mt-10 sm:w-7" />
+          </div>
+          <div className="w-[min(100%,18rem)] shrink-0 -rotate-1 rounded-sm border-3 border-border bg-[#fff4c4] px-3 py-2 text-center shadow-[3px_3px_0_var(--border)]">
+            <p
+              className="text-sm tracking-[0.22em] text-muted"
+              style={{ fontFamily: "var(--font-display), monospace" }}
+            >
+              HELLO, CHEF
+            </p>
+            <p
+              className="min-h-12 text-[2.6rem] leading-none tracking-wide text-[#412334] sm:text-5xl"
+              style={{ fontFamily: "var(--font-display), monospace" }}
+            >
+              {plate || "______"}
+            </p>
+          </div>
         </div>
       </div>
       <fieldset disabled={pending} className="grid min-w-0 gap-3">

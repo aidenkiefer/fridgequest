@@ -201,7 +201,7 @@ export function ChefAvatar({
   const { skin, hairColor, hairstyle, expression, eyeColor } = chef;
   const { face, shade, hand, blush } = skins[skin];
   const { hair, shine } = hairColors[hairColor];
-  const label = `Chef: ${options.skin[skin]} skin, ${options.hairColor[hairColor]} ${options.hairstyle[hairstyle]} hair, ${options.eyeColor[eyeColor]} eyes, white apron, white chef hat, ${options.expression[expression]}`;
+  const label = `Chef: ${options.skin[skin]} skin, ${options.hairColor[hairColor]} ${options.hairstyle[hairstyle]} hair, ${options.eyeColor[eyeColor]} eyes, white apron, white chef hat, holding a spatula, ${options.expression[expression]}`;
 
   return (
     <svg
@@ -233,6 +233,15 @@ export function ChefAvatar({
         d="M9 6h2V5h5V4h2V3h4v1h2v1h5v1h2v3h-2v1h-3v2H14v-2h-3V9H9z"
       />
       <path fill="#efe4c8" d="M14 10h12v2H14z" />
+
+      {/* Right arm reaches out so the spatula sits in the hand */}
+      <path d="M28 34h8v4h-8z" />
+      <path fill="#fff9e6" d="M29 35h5v2h-5z" />
+      <path d="M33 20h5v8h-1v9h-3v-9h-1z" />
+      <path fill="#c9a36a" d="M34 28h2v8h-2z" />
+      <path fill="#e8e0d0" d="M34 21h3v6h-3z" />
+      <path d="M35 22h1v4h-1z" />
+      <path fill={hand} d="M33 35h4v3h-4z" />
     </svg>
   );
 }
