@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { type FormEvent, useState, useTransition } from "react";
 import { saveProfile } from "@/app/profile/actions";
 import { options, type Chef } from "@/lib/profile/chef";
 import { ChefAvatar } from "./chef-avatar";
@@ -37,7 +37,10 @@ export function ChefEditor({
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
 
-  function save(form: FormData) {
+  function save(event: FormEvent<HTMLFormElement>) {
+    // A function-valued form action resets the radio group after submission.
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
     startTransition(async () => {
       try {
         const result = await saveProfile(form);
@@ -57,7 +60,8 @@ export function ChefEditor({
 
   return (
     <form
-      action={save}
+      method="post"
+      onSubmit={save}
       className="grid gap-3 sm:grid-cols-[2fr_3fr] sm:gap-6"
       onChange={() => setMessage("")}
     >
@@ -118,7 +122,7 @@ export function ChefEditor({
         >
           {pending ? "Saving…" : "Save chef"}
         </button>
-        <p role="status" className="text-center font-semibold">
+        <p role="status" className="min-h-6 text-center font-semibold">
           {pending ? "" : message}
         </p>
       </fieldset>
