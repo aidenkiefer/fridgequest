@@ -19,7 +19,7 @@ export function TemporaryPantry({ catalog }: { catalog: Ingredient[] }) {
       }}
       onEdit={async (id, draft) => {
         setItems((current) =>
-          current.map((item) => item.id === id ? { ...item, ...draft } : item),
+          current.map((item) => (item.id === id ? { ...item, ...draft } : item)),
         );
       }}
       onRemove={async (id) => {

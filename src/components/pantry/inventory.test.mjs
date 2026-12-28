@@ -17,7 +17,13 @@ const pantry = {
   catalog: [{ id: "milk", name: "Milk", category: "dairy", icon_key: "milk" }],
   items: [
     { id: "a", ingredient_id: "milk", use_count: 1, expires_on: null },
-    { id: "b", custom_name: "Mint", custom_category: "produce", use_count: 2, expires_on: "2027-01-02" },
+    {
+      id: "b",
+      custom_name: "Mint",
+      custom_category: "produce",
+      use_count: 2,
+      expires_on: "2027-01-02",
+    },
     { id: "c", ingredient_id: "milk", use_count: 0, expires_on: "2026-12-31" },
   ],
 };
@@ -30,7 +36,10 @@ test("keep separate lots, sort undated last, and leave source order intact", () 
   assert.deepEqual(ids(""), ["c", "b", "a"]);
   assert.deepEqual(ids("", "used"), ["b", "a", "c"]);
   assert.deepEqual(ids("", "category"), ["a", "c", "b"]);
-  assert.deepEqual(pantry.items.map((item) => item.id), ["a", "b", "c"]);
+  assert.deepEqual(
+    pantry.items.map((item) => item.id),
+    ["a", "b", "c"],
+  );
 });
 
 test("category and date filters cover both catalog and custom items", () => {

@@ -1,3 +1,5 @@
+import type { Tables } from "@/lib/supabase/database.types";
+
 export const units = { count: "Count", g: "Grams (g)", ml: "Milliliters (ml)" };
 export const categories = {
   produce: "Produce",
@@ -7,24 +9,22 @@ export const categories = {
   other: "Other",
 };
 
-export type Ingredient = {
-  id: string;
-  name: string;
-  icon_key: string;
-  category: keyof typeof categories;
-  default_unit: keyof typeof units;
-};
+export type Ingredient = Tables<"ingredients">;
 
 export type PantryDraft = (
   | { ingredient_id: string; custom_name: null; custom_category: null }
-  | { ingredient_id: null; custom_name: string; custom_category: keyof typeof categories | null }
+  | {
+      ingredient_id: null;
+      custom_name: string;
+      custom_category: keyof typeof categories | null;
+    }
 ) & {
   quantity: number;
   unit: keyof typeof units;
   expires_on: string | null;
 };
 
-export type PantryItem = PantryDraft & { id: string; use_count: number };
+export type PantryItem = Omit<Tables<"pantry_items">, "user_id">;
 
 export type PantryProps = {
   catalog: readonly Ingredient[];

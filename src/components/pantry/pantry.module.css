@@ -2,14 +2,17 @@
   --edge: 3px solid var(--border);
   --shadow: 0 4px var(--border);
   --mint: #88e4b9;
-  --gingham: linear-gradient(90deg, #f8bc5624 50%, transparent 50%) 0 0/24px 24px,
+  --gingham:
+    linear-gradient(90deg, #f8bc5624 50%, transparent 50%) 0 0/24px 24px,
     linear-gradient(#f8bc5624 50%, transparent 50%) 0 0/24px 24px var(--card);
   display: grid;
   gap: 1rem;
 }
 
 .title {
-  font: 900 clamp(1.5rem, 7vw, 2rem)/1.2 var(--font-geist-mono), monospace;
+  font:
+    900 clamp(1.5rem, 7vw, 2rem)/1.2 var(--font-geist-mono),
+    monospace;
   letter-spacing: -0.055em;
   text-shadow: 1px 1px #eeb662;
 }

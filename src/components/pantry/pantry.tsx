@@ -21,7 +21,10 @@ function watchDate(refresh: () => void) {
 }
 
 const displayDate = new Intl.DateTimeFormat("en-US", {
-  month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
 });
 
 function Freshness({ status }: { status: keyof typeof freshnessLabels }) {
@@ -56,7 +59,12 @@ export function Pantry({ items, temporary, ...actions }: PantryProps) {
   }
 
   const add = (
-    <button ref={addButton} className={styles.button} data-tone="primary" onClick={() => open("new")}>
+    <button
+      ref={addButton}
+      className={styles.button}
+      data-tone="primary"
+      onClick={() => open("new")}
+    >
       <span aria-hidden>＋</span> Add item
     </button>
   );
@@ -64,12 +72,15 @@ export function Pantry({ items, temporary, ...actions }: PantryProps) {
   return (
     <section className={styles.pantry} aria-labelledby="pantry-heading">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className={styles.title} id="pantry-heading">My pantry</h1>
+        <h1 className={styles.title} id="pantry-heading">
+          My pantry
+        </h1>
         {items.length > 0 && add}
       </div>
       {temporary && (
         <p className={styles.note}>
-          <strong>Temporary pantry.</strong> Items aren’t saved and may disappear when you leave or refresh.
+          <strong>Temporary pantry.</strong> Items aren’t saved and may disappear when you leave
+          or refresh.
         </p>
       )}
       {!items.length ? (
@@ -96,19 +107,24 @@ export function Pantry({ items, temporary, ...actions }: PantryProps) {
                 <option value="">All items</option>
                 <optgroup label="Category">
                   {Object.entries(categories).map(([key, label]) => (
-                    <option key={key} value={key}>{label}</option>
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
                   ))}
                 </optgroup>
                 <optgroup label="Freshness">
                   {Object.entries(freshnessLabels).map(([key, label]) => (
-                    <option key={key} value={key}>{label}</option>
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
                   ))}
                 </optgroup>
               </select>
             </label>
           </div>
           <p className={styles.note} aria-live="polite">
-            {filter && `${visible.length} of `}{items.length} {items.length === 1 ? "item" : "items"} · Select an item to edit
+            {filter && `${visible.length} of `}
+            {items.length} {items.length === 1 ? "item" : "items"} · Select an item to edit
           </p>
           {visible.length ? (
             <ul className={styles.grid}>
@@ -116,8 +132,13 @@ export function Pantry({ items, temporary, ...actions }: PantryProps) {
                 <li key={item.id}>
                   <button className={styles.slot} onClick={() => open(item)}>
                     <IngredientIcon id={icon} />
-                    <strong><span className="sr-only">Edit </span>{name}</strong>
-                    <span>{item.quantity} {item.unit}</span>
+                    <strong>
+                      <span className="sr-only">Edit </span>
+                      {name}
+                    </strong>
+                    <span>
+                      {item.quantity} {item.unit}
+                    </span>
                     {status && <Freshness status={status} />}
                     {item.expires_on && (
                       <time dateTime={item.expires_on}>
@@ -131,14 +152,20 @@ export function Pantry({ items, temporary, ...actions }: PantryProps) {
           ) : (
             <div className={styles.empty}>
               <p>No items match this filter.</p>
-              <button className={styles.button} onClick={() => setFilter("")}>Show all items</button>
+              <button className={styles.button} onClick={() => setFilter("")}>
+                Show all items
+              </button>
             </div>
           )}
         </>
       )}
-      <p role="status" className="sr-only">{message}</p>
+      <p role="status" className="sr-only">
+        {message}
+      </p>
       {editing && (
-        <ItemEditor {...actions} item={editing === "new" ? null : editing}
+        <ItemEditor
+          {...actions}
+          item={editing === "new" ? null : editing}
           onDismiss={(result) => {
             setEditing(null);
             if (result) {
