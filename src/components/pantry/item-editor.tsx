@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
-import Image from "next/image";
 import { formatLook, parseLook } from "@/components/art/ingredient-families";
 import { IngredientTagChips, PairingChips } from "@/components/tags/tag-chips";
 import { catalogIngredientLabel, matchesCatalogName } from "@/lib/pantry/catalog-names";
@@ -9,7 +8,6 @@ import {
   defaultUsage,
   isQuickKind,
   kindLabels,
-  quickArt,
   suggestedLeftoverDate,
   units,
   usageForKind,
@@ -18,7 +16,7 @@ import {
   type PantryProps,
 } from "./inventory";
 import { LookPicker } from "./look-picker";
-import { IngredientIcon } from "./pixel-art";
+import { IngredientIcon, MealIcon } from "./pixel-art";
 import styles from "./pantry.module.css";
 
 type EditorProps = Omit<PantryProps, "items" | "temporary"> & {
@@ -63,7 +61,6 @@ export function ItemEditor({
       : kind === "leftover" && today
         ? suggestedLeftoverDate(today)
         : "");
-  const art = custom && !look ? quickArt(kind) : null;
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -205,15 +202,8 @@ export function ItemEditor({
             />
           </label>
           <div className={styles.picker}>
-            {art ? (
-              <Image
-                src={art}
-                alt=""
-                width={48}
-                height={48}
-                unoptimized
-                className={styles.art}
-              />
+            {custom && isQuickKind(kind) ? (
+              <MealIcon kind={kind} name={typedName} look={look && formatLook(look)} />
             ) : (
               <IngredientIcon
                 id={custom ? undefined : ingredient?.icon_key}

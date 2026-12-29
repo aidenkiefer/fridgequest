@@ -1,3 +1,4 @@
+import { dishArt } from "@/components/art/dish-art";
 import {
   formatLook,
   guessLook,
@@ -17,6 +18,8 @@ const shapes: Record<SpriteTemplate, readonly [label: string, fill: RampName]> =
   bag: ["Bag", "tan"],
   carton: ["Carton", "sky"],
   bowl: ["Bowl", "red"],
+  tub: ["Food container", "orange"],
+  tray: ["Meal tray", "cream"],
   loaf: ["Bread", "cream"],
   cheese: ["Cheese", "yellow"],
   block: ["Block", "yellow"],
@@ -58,9 +61,9 @@ const patterns: Record<Pattern, string> = {
 
 const entries = <K extends string, V>(record: Record<K, V>) => Object.entries(record) as [K, V][];
 
-/** A can is mostly label, so its label takes the chosen color too. */
+/** A can is mostly label, so its label takes the chosen color too. Tubs keep a green lid. */
 function makeLook(shape: SpriteTemplate, fill: RampName, pattern: Pattern): Look {
-  return [shape, fill, pattern, shape === "can" ? fill : "red"];
+  return [shape, fill, pattern, shape === "can" ? fill : shape === "tub" ? "lime" : "red"];
 }
 
 /** Choose a custom item's shape, color and pattern. Null follows the item name. */
@@ -75,9 +78,11 @@ export function LookPicker({
 }) {
   const [shape, fill, pattern = "plain"] = look ?? [];
   const guess = guessLook(name);
+  const dish = dishArt(name)?.fill;
 
   function chooseShape(next: SpriteTemplate) {
-    const start = guess?.[0] === next ? guess[1] : shapes[next][1];
+    const named = next === "tub" || next === "tray" ? dish : guess?.[0] === next && guess[1];
+    const start = named || shapes[next][1];
     onChange(makeLook(next, fill ?? start, pattern));
   }
 

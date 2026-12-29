@@ -1,7 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
-import { quickArt } from "@/components/pantry/inventory";
+import { MealIcon } from "@/components/pantry/pixel-art";
 import type { QuickMealOption } from "@/lib/recipes/quick-meals";
 
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
@@ -25,14 +24,7 @@ export function QuickMealsList({ meals }: { meals: readonly QuickMealOption[] })
         <ul className="grid gap-2">
           {meals.map((meal) => (
             <li key={meal.id} className="flex items-center gap-3">
-              <Image
-                src={quickArt(meal.pantryKind)!}
-                alt=""
-                width={32}
-                height={32}
-                unoptimized
-                className="shrink-0 [image-rendering:pixelated]"
-              />
+              <MealIcon kind={meal.pantryKind} name={meal.name} look={meal.look} size={32} />
               <span className="min-w-0 wrap-anywhere">
                 <strong className="block">{meal.name}</strong>
                 <span className="text-sm text-muted">

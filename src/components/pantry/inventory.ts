@@ -47,13 +47,6 @@ export function suggestedLeftoverDate(today: string) {
   return new Date(Date.parse(today) + 3 * 86_400_000).toISOString().slice(0, 10);
 }
 
-/** Art for a leftover or quick meal that has no catalog ingredient of its own. */
-export function quickArt(kind: PantryKind) {
-  return isQuickKind(kind)
-    ? `/art/ingredients/${kind === "leftover" ? "leftovers" : "ready-meal"}.png`
-    : null;
-}
-
 export type Ingredient = Tables<"ingredients">;
 
 export type PantryDraft = (
