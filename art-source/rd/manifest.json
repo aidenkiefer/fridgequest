@@ -361,7 +361,7 @@
     },
     {
       "key": "ingredients/bacon",
-      "files": "lite-*",
+      "files": "lite-0, lite-1",
       "style": "rd_lite__default",
       "size": "16x16",
       "batch": "ingredients-batch-2",
@@ -411,7 +411,7 @@
     },
     {
       "key": "ingredients/sausages",
-      "files": "lite-*",
+      "files": "lite-0, lite-1",
       "style": "rd_lite__default",
       "size": "16x16",
       "batch": "ingredients-batch-2",
@@ -518,6 +518,28 @@
       "date": "2026-12-29",
       "request_id": "ae426725-995f-4b4b-8b6d-e076efb1c8b5",
       "prompt": "a clear bag of mixed chopped vegetables, green, orange and red, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/sausages",
+      "files": "lite-2, lite-3",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "c8600e86-5b5c-4518-afd6-4c788fd3fc31",
+      "prompt": "a single plump curved sausage lying diagonally, reddish brown with rounded ends, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
+      "note": "reroll Aiden asked for, reworded prompt"
+    },
+    {
+      "key": "ingredients/bacon",
+      "files": "lite-2, lite-3",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "a1b2be15-46bb-424e-8d1b-a41cc2452fdd",
+      "prompt": "a single wide wavy strip of raw bacon lying diagonally, red meat with two cream fat stripes, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
+      "note": "reroll Aiden asked for, reworded prompt"
     }
   ],
   "picks": {
