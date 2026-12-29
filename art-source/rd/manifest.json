@@ -238,6 +238,36 @@
       "size": "64x64",
       "request_id": "00527a25-b3f0-4eb6-a8c3-ac98f2603614",
       "prompt": "a cute red cooking pot mascot with a lid and two side handles, a cream heart on its front, and curls of brown steam rising from the lid, + same key-art suffix as tomato"
+    },
+    {
+      "key": "ingredients/steak",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "213bc47c-16e3-4b83-aa76-4d6e6df1cc64",
+      "prompt": "a single raw steak slab seen from slightly above, solid flat bright orange meat with a cream fat edge, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/ground-meat",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "cded36fb-9ea4-4996-9d0e-6db78e319078",
+      "prompt": "a small white tray heaped with ground meat, solid flat bright orange meat, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/fish-fillet",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "139128ed-5d25-4955-8998-ce0185cb43c6",
+      "prompt": "a single raw fish fillet with three curved lines, solid flat bright orange flesh, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
     }
   ],
   "picks": {
