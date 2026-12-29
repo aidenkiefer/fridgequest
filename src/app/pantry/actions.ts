@@ -3,9 +3,14 @@
 import { refresh } from "next/cache";
 import type { PantryDraft } from "@/components/pantry/inventory";
 import { isPantryItemId, parsePantryDraft } from "@/lib/pantry/draft";
+import type { Tables, TablesInsert } from "@/lib/supabase/database.types";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
-export type PantrySaveResult = { error: string } | { ok: true };
+type PantryWriteResult = Pick<Tables<"pantry_items">, "id" | "pantry_kind" | "recipe_usage">;
+export type PantrySaveResult = { error: string } | { ok: true; item: PantryWriteResult };
+type PantryRemoveResult = { error: string } | { ok: true };
+
+const writeResultColumns = "id, pantry_kind, recipe_usage";
 
 const signedOut = "Sign in to save pantry items.";
 const unavailable = "We couldn’t reach your pantry. Please try again.";
@@ -24,21 +29,10 @@ async function requireAccount() {
   return account;
 }
 
-function rowFromDraft(draft: PantryDraft) {
-  return {
-    ingredient_id: draft.ingredient_id,
-    custom_name: draft.custom_name,
-    custom_category: draft.custom_category,
-    quantity: draft.quantity,
-    unit: draft.unit,
-    expires_on: draft.expires_on,
-  };
-}
-
 async function catalogHasIngredient(
   supabase: NonNullable<Awaited<ReturnType<typeof getAuthenticatedUser>>>["supabase"],
   ingredientId: string,
-) {
+): Promise<{ error: string } | { ok: true }> {
   const { data, error } = await supabase
     .from("ingredients")
     .select("id")
@@ -63,15 +57,15 @@ export async function addPantryItem(input: PantryDraft): Promise<PantrySaveResul
 
   const { data, error } = await account.supabase
     .from("pantry_items")
-    .insert(rowFromDraft(draft))
-    .select("id")
+    .insert<TablesInsert<"pantry_items">>(draft)
+    .select(writeResultColumns)
     .maybeSingle();
 
   if (error) return { error: saveError(error.code, unavailable) };
   if (!data) return { error: unavailable };
 
   refresh();
-  return { ok: true };
+  return { ok: true, item: data };
 }
 
 export async function editPantryItem(id: string, input: PantryDraft): Promise<PantrySaveResult> {
@@ -89,19 +83,19 @@ export async function editPantryItem(id: string, input: PantryDraft): Promise<Pa
 
   const { data, error } = await account.supabase
     .from("pantry_items")
-    .update(rowFromDraft(draft))
+    .update(draft)
     .eq("id", id)
-    .select("id")
+    .select(writeResultColumns)
     .maybeSingle();
 
   if (error) return { error: saveError(error.code, unavailable) };
   if (!data) return { error: missing };
 
   refresh();
-  return { ok: true };
+  return { ok: true, item: data };
 }
 
-export async function removePantryItem(id: string): Promise<PantrySaveResult> {
+export async function removePantryItem(id: string): Promise<PantryRemoveResult> {
   const account = await requireAccount();
   if ("error" in account) return account;
   if (!isPantryItemId(id)) return { error: missing };

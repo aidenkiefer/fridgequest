@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import type { TablesInsert } from "@/lib/supabase/database.types";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import {
   isStapleId,
@@ -43,7 +44,8 @@ export async function saveStaples(
   const { data: existing, error: existingError } = await account.supabase
     .from("pantry_items")
     .select("ingredient_id")
-    .in("ingredient_id", unique);
+    .in("ingredient_id", unique)
+    .eq("recipe_usage", "ingredient");
 
   if (existingError) {
     return { error: "Couldn’t check your pantry. Please try again." };
@@ -55,7 +57,7 @@ export async function saveStaples(
       .filter((id): id is string => Boolean(id)),
   );
 
-  const rows = [];
+  const rows: TablesInsert<"pantry_items">[] = [];
   for (const ingredient of catalog) {
     if (!isStapleId(ingredient.id) || alreadyOwned.has(ingredient.id)) continue;
     const raw = form.get(`quantity-${ingredient.id}`);
@@ -75,6 +77,8 @@ export async function saveStaples(
       ingredient_id: ingredient.id,
       quantity,
       unit: ingredient.default_unit,
+      pantry_kind: "staple",
+      recipe_usage: "ingredient",
     });
   }
 

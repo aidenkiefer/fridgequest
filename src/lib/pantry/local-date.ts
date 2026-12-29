@@ -23,3 +23,9 @@ export function watchLocalCalendarDate(refresh: () => void) {
     document.removeEventListener("visibilitychange", schedule);
   };
 }
+
+export function isLocalCalendarDay(day: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+  const date = new Date(day);
+  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(day);
+}

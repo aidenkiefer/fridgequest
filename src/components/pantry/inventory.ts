@@ -1,4 +1,4 @@
-import type { Tables } from "@/lib/supabase/database.types";
+import type { Enums, Tables } from "@/lib/supabase/database.types";
 
 export const units = { count: "Count", g: "Grams (g)", ml: "Milliliters (ml)" };
 export const categories = {
@@ -22,9 +22,21 @@ export type PantryDraft = (
   quantity: number;
   unit: keyof typeof units;
   expires_on: string | null;
+  pantry_kind?: Enums<"pantry_kind">;
+  recipe_usage?: Enums<"recipe_usage">;
 };
 
-export type PantryItem = Omit<Tables<"pantry_items">, "user_id">;
+export type PantryItem = Pick<
+  Tables<"pantry_items">,
+  | "id"
+  | "ingredient_id"
+  | "custom_name"
+  | "custom_category"
+  | "quantity"
+  | "unit"
+  | "expires_on"
+  | "use_count"
+>;
 
 export type PantryProps = {
   catalog: readonly Ingredient[];

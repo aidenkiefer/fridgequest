@@ -1,3 +1,6 @@
+import { isLocalCalendarDay } from "../pantry/local-date.ts";
+import type { Enums } from "../supabase/database.types";
+
 /** Adapters supply catalog IDs and normalized quantities, never free-text measures. */
 export type RecipeRequirement = {
   ingredientId: string;
@@ -7,6 +10,7 @@ export type RecipeRequirement = {
 
 export type PantryLot = RecipeRequirement & {
   expiresOn?: string | null;
+  recipeUsage?: Enums<"recipe_usage">;
 };
 
 export type MissingIngredient = Pick<RecipeRequirement, "ingredientId" | "unit"> & {
@@ -20,12 +24,6 @@ export type RecipeMatch = {
   missing: MissingIngredient[];
   earliestExpiry: string | null;
 };
-
-function isDay(day: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
-  const date = new Date(day);
-  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(day);
-}
 
 function isValid({ ingredientId, quantity, unit }: RecipeRequirement) {
   return (
@@ -53,11 +51,14 @@ function amount(value: number) {
 }
 
 function indexPantry(lots: readonly PantryLot[], today: string) {
-  if (!isDay(today)) throw new RangeError("Expected a local date (YYYY-MM-DD)");
+  if (!isLocalCalendarDay(today)) throw new RangeError("Expected a local date (YYYY-MM-DD)");
   const stock = new Map<string, { quantity: number; expiry: string | null }>();
   for (const lot of lots) {
+    // All current requirements name a catalog ID and unit. Add-ons can satisfy
+    // those exact keys, and no category or substitution pool sees their stock.
+    if (lot.recipeUsage === "excluded") continue;
     const expiry = lot.expiresOn ?? null;
-    if (!isValid(lot) || (expiry !== null && (!isDay(expiry) || expiry < today))) {
+    if (!isValid(lot) || (expiry !== null && (!isLocalCalendarDay(expiry) || expiry < today))) {
       continue;
     }
     const key = keyOf(lot);

@@ -1,4 +1,5 @@
 import type { PantryDraft } from "@/components/pantry/inventory";
+import { Constants, type Enums } from "../supabase/database.types.ts";
 
 const categories = {
   produce: true,
@@ -8,6 +9,9 @@ const categories = {
   other: true,
 } as const;
 const units = { count: true, g: true, ml: true } as const;
+
+const pantryKinds = new Set<unknown>(Constants.public.Enums.pantry_kind);
+const recipeUsages = new Set<unknown>(Constants.public.Enums.recipe_usage);
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const slug = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -24,6 +28,14 @@ function isCategory(value: unknown): value is keyof typeof categories {
 
 function isUnit(value: unknown): value is keyof typeof units {
   return typeof value === "string" && value in units;
+}
+
+function isPantryKind(value: unknown): value is Enums<"pantry_kind"> {
+  return pantryKinds.has(value);
+}
+
+function isRecipeUsage(value: unknown): value is Enums<"recipe_usage"> {
+  return recipeUsages.has(value);
 }
 
 function isCalendarDate(value: string) {
@@ -63,6 +75,24 @@ export function parsePantryDraft(input: unknown): PantryDraft | { error: string 
     return { error: "Enter a real expiration date, or leave it blank." };
   }
 
+  const { pantry_kind: pantryKind, recipe_usage: recipeUsage } = draft;
+  if (pantryKind !== undefined && !isPantryKind(pantryKind)) {
+    return { error: "Choose a pantry item kind." };
+  }
+  if (recipeUsage !== undefined && !isRecipeUsage(recipeUsage)) {
+    return { error: "Choose how the item can be used in recipes." };
+  }
+
+  // An omitted value uses the database default on insert and preserves an edit's
+  // current classification. Explicit choices are independent of each other.
+  const fields = {
+    quantity,
+    unit: draft.unit,
+    expires_on: expires,
+    ...(pantryKind === undefined ? {} : { pantry_kind: pantryKind }),
+    ...(recipeUsage === undefined ? {} : { recipe_usage: recipeUsage }),
+  };
+
   if (draft.ingredient_id === null) {
     const name = typeof draft.custom_name === "string" ? draft.custom_name.trim() : "";
     if (name.length < 1 || name.length > 100) {
@@ -79,9 +109,7 @@ export function parsePantryDraft(input: unknown): PantryDraft | { error: string 
       ingredient_id: null,
       custom_name: name,
       custom_category: category,
-      quantity,
-      unit: draft.unit,
-      expires_on: expires,
+      ...fields,
     };
   }
 
@@ -96,8 +124,6 @@ export function parsePantryDraft(input: unknown): PantryDraft | { error: string 
     ingredient_id: draft.ingredient_id,
     custom_name: null,
     custom_category: null,
-    quantity,
-    unit: draft.unit,
-    expires_on: expires,
+    ...fields,
   };
 }

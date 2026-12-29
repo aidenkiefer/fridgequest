@@ -117,3 +117,36 @@ test("ranks independent cookable alternatives by expiry, with stable ties and un
   assert.deepEqual(suggestions.map(({ id }) => id), ["c", "d", "b", "a"]);
   assert.deepEqual({ recipes, lots }, before);
 });
+
+test("excluded meals never unlock an exact recipe or affect its expiry rank", () => {
+  const dinner = { ingredientId: "frozen-dinner", unit: "count", quantity: 1 };
+  const excluded = { ...dinner, recipeUsage: "excluded", expiresOn: today };
+  assert.deepEqual(matchRecipe([dinner], [excluded], today).missing, [
+    { ingredientId: "frozen-dinner", unit: "count", required: 1, available: 0, missing: 1 },
+  ]);
+
+  const staple = { ...milk, recipeUsage: "ingredient", expiresOn: tomorrow };
+  const expiredSooner = { ...milk, recipeUsage: "excluded", expiresOn: today };
+  assert.equal(matchRecipe([milk], [staple, expiredSooner], today).earliestExpiry, tomorrow);
+  assert.deepEqual(
+    suggestRecipes(
+      [{ id: "dinner", ingredients: [dinner] }, { id: "milk", ingredients: [milk] }],
+      [excluded, staple],
+      today,
+    ).map(({ id }) => id),
+    ["milk"],
+  );
+});
+
+test("add-ons count for an exact recipe line and never substitute for a different catalog ID", () => {
+  const ramen = { ingredientId: "instant-ramen", unit: "count", quantity: 1 };
+  const noodles = { ...ramen, ingredientId: "noodles" };
+  const addon = { ...ramen, recipeUsage: "addon_only", expiresOn: today };
+
+  assert.deepEqual(matchRecipe([ramen], [addon], today), {
+    canCook: true, missing: [], earliestExpiry: today,
+  });
+  assert.equal(matchRecipe([noodles], [addon], today).missing[0].available, 0);
+  assert.equal(matchRecipe([{ ...ramen, unit: "g" }], [addon], today).missing[0].available, 0);
+  assert.equal(matchRecipe([ramen], [addon], tomorrow).canCook, false);
+});

@@ -4,17 +4,15 @@ import { Suspense } from "react";
 import { FixturePantry } from "@/components/pantry/fixture-pantry";
 import { SavedPantry } from "@/components/pantry/saved-pantry";
 import { PantrySignInNotice } from "@/components/pantry/sign-in-notice";
-import type { Ingredient, PantryItem } from "@/components/pantry/inventory";
+import type { Ingredient } from "@/components/pantry/inventory";
 import type { LinkRow } from "@/lib/tags/resolve";
 import { KitchenLoader } from "@/components/kitchen-loader";
+import { readPantryItems } from "@/lib/pantry/read";
 import { readChef } from "@/lib/profile/chef";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 export const metadata = { title: "Pantry | FridgeQuest" };
-
-const itemColumns =
-  "id, ingredient_id, custom_name, custom_category, quantity, unit, expires_on, use_count";
 
 async function PantryScreen() {
   // Auth cookies and the Supabase session clock are request-time work.
@@ -56,7 +54,7 @@ async function PantryScreen() {
         "id, name, icon_key, category, default_unit, cost_tier, kitchen_tags, flavor_sweet, flavor_savory, flavor_salty, flavor_sour, flavor_spicy, flavor_umami",
       )
       .order("name"),
-    account.supabase.from("pantry_items").select(itemColumns).order("expires_on"),
+    readPantryItems(account),
     account.supabase.from("ingredient_links").select("ingredient_id, related_id, kind"),
     account.supabase
       .from("profiles")
@@ -95,7 +93,7 @@ async function PantryScreen() {
       <SavedPantry
         key={account.user.id}
         catalog={(catalogResult.data ?? []) as Ingredient[]}
-        items={(itemsResult.data ?? []) as PantryItem[]}
+        items={itemsResult.data ?? []}
         links={(linksResult.data ?? []) as LinkRow[]}
         chef={readChef(profileResult.data)}
       />

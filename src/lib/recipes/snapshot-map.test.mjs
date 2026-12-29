@@ -22,7 +22,7 @@ test("maps numeric strings and drops custom or invalid pantry lots", () => {
       { ingredient_id: "oats", quantity: 0, unit: "g", expires_on: null },
       { ingredient_id: "egg", quantity: 2, unit: "cup", expires_on: null },
     ]),
-    [{ ingredientId: "milk", quantity: 180.5, unit: "ml", expiresOn: "2026-12-31" }],
+    [{ ingredientId: "milk", quantity: 180.5, unit: "ml", expiresOn: "2026-12-31", recipeUsage: "ingredient" }],
   );
 });
 
@@ -201,5 +201,16 @@ test("keeps readable recipes, drops broken rows, and sorts by title", () => {
   assert.deepEqual(
     recipes.map((recipe) => recipe.title),
     ["Apple oats", "Banana oat shake"],
+  );
+});
+
+test("carries recipe usage from database rows through the pantry adapter", () => {
+  const base = { ingredient_id: "instant-ramen", quantity: 1, unit: "count", expires_on: null };
+  assert.deepEqual(
+    toPantryLots([
+      { ...base, recipe_usage: "addon_only" },
+      { ...base, recipe_usage: "excluded" },
+    ]).map((lot) => lot.recipeUsage),
+    ["addon_only", "excluded"],
   );
 });

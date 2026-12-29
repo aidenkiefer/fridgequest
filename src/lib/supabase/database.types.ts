@@ -508,7 +508,9 @@ export type Database = {
           expires_on: string | null;
           id: string;
           ingredient_id: string | null;
+          pantry_kind: Database["public"]["Enums"]["pantry_kind"];
           quantity: number;
+          recipe_usage: Database["public"]["Enums"]["recipe_usage"];
           unit: Database["public"]["Enums"]["quantity_unit"];
           use_count: number;
           user_id: string;
@@ -520,7 +522,9 @@ export type Database = {
           expires_on?: string | null;
           id?: string;
           ingredient_id?: string | null;
+          pantry_kind?: Database["public"]["Enums"]["pantry_kind"];
           quantity: number;
+          recipe_usage?: Database["public"]["Enums"]["recipe_usage"];
           unit: Database["public"]["Enums"]["quantity_unit"];
           use_count?: number;
           user_id?: string;
@@ -531,7 +535,9 @@ export type Database = {
           expires_on?: string | null;
           id?: string;
           ingredient_id?: string | null;
+          pantry_kind?: Database["public"]["Enums"]["pantry_kind"];
           quantity?: number;
+          recipe_usage?: Database["public"]["Enums"]["recipe_usage"];
           unit?: Database["public"]["Enums"]["quantity_unit"];
           use_count?: number;
           user_id?: string;
@@ -898,8 +904,10 @@ export type Database = {
       friendship_status: "pending" | "accepted";
       ingredient_category: "produce" | "dairy" | "protein" | "pantry" | "other";
       meal_sticker: "tomato" | "egg" | "chili" | "cake" | "dumpling" | "lemon";
+      pantry_kind: "regular" | "staple" | "leftover" | "ready_meal";
       quantity_unit: "count" | "g" | "ml";
       recipe_source: "personal" | "themealdb" | "original";
+      recipe_usage: "ingredient" | "addon_only" | "excluded";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -1018,8 +1026,10 @@ export const Constants = {
       friendship_status: ["pending", "accepted"],
       ingredient_category: ["produce", "dairy", "protein", "pantry", "other"],
       meal_sticker: ["tomato", "egg", "chili", "cake", "dumpling", "lemon"],
+      pantry_kind: ["regular", "staple", "leftover", "ready_meal"],
       quantity_unit: ["count", "g", "ml"],
       recipe_source: ["personal", "themealdb", "original"],
+      recipe_usage: ["ingredient", "addon_only", "excluded"],
     },
   },
 } as const;
