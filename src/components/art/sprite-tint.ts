@@ -5,7 +5,8 @@ import type { Sprite } from "./pixel-grid.ts";
  * 1 light, 2 main and 3 shade of the fill, 4 and 5 the cap and its shade.
  */
 export type Ramp = readonly [light: string, main: string, shade: string];
-export type Pattern = "plain" | "flecks" | "bands";
+export const patterns = ["plain", "flecks", "bands"] as const;
+export type Pattern = (typeof patterns)[number];
 
 /** Three palette keys each, so a recolored sprite never leaves the palette. */
 export const ramps = {

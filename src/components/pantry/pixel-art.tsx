@@ -6,19 +6,32 @@ import { SpritePaths } from "@/components/art/sprite-paths";
 const pngIcons = new Set(["cheddar", "spinach", "tofu"]);
 
 // Sprite grids live in src/components/art. Provenance: docs/art-provenance.md.
-/** `name` lets a custom item or an undrawn id show a likely container. */
-export function IngredientIcon({ id, name }: { id?: string; name?: string }) {
+/**
+ * `name` lets a custom item or an undrawn id show a likely container, and `look`
+ * is the picture a cook chose. Keep `size` a multiple of 16.
+ */
+export function IngredientIcon({
+  id,
+  name,
+  look,
+  size = 48,
+}: {
+  id?: string;
+  name?: string;
+  look?: string | null;
+  size?: number;
+}) {
   if (id && pngIcons.has(id)) {
     return <PixelImage src={`/art/ingredients/${id}.png`} width={48} />;
   }
-  const { key, sprite } = ingredientArt(id, name);
+  const { key, sprite } = ingredientArt(id, name, look);
   return (
     <svg
-      width="48"
-      height="48"
+      width={size}
+      height={size}
       viewBox="0 0 16 16"
       shapeRendering="crispEdges"
-      // A flex parent must not squeeze the icon below its whole-number 3x scale.
+      // A flex parent must not squeeze the icon below its whole-number scale.
       className="shrink-0"
       data-sprite={key}
       aria-hidden

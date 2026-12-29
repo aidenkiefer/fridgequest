@@ -57,11 +57,13 @@ export function quickArt(kind: PantryKind) {
 export type Ingredient = Tables<"ingredients">;
 
 export type PantryDraft = (
-  | { ingredient_id: string; custom_name: null; custom_category: null }
+  | { ingredient_id: string; custom_name: null; custom_category: null; custom_look?: null }
   | {
       ingredient_id: null;
       custom_name: string;
       custom_category: keyof typeof categories | null;
+      /** A chosen picture, from formatLook(). Null follows the name. */
+      custom_look?: string | null;
     }
 ) & {
   quantity: number;
@@ -83,13 +85,15 @@ export type PantryItem = Pick<
   | "use_count"
   | "pantry_kind"
   | "recipe_usage"
->;
+> & { custom_look?: string | null };
 
 export type PantryProps = {
   catalog: readonly Ingredient[];
   items: readonly PantryItem[];
   links?: readonly { ingredient_id: string; related_id: string; kind: string }[];
   temporary?: boolean;
+  /** Offer the picture picker for custom items. Saving needs pantry_items.custom_look. */
+  customLooks?: boolean;
   onAdd: (draft: PantryDraft) => Promise<void>;
   onEdit: (id: string, draft: PantryDraft) => Promise<void>;
   onRemove: (id: string) => Promise<void>;

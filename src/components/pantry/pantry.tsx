@@ -181,7 +181,7 @@ export function Pantry({
                 return (
                 <li key={item.id}>
                   <button className={styles.slot} onClick={() => open(item)}>
-                    {!item.ingredient_id && quickArt(item.pantry_kind) ? (
+                    {!item.ingredient_id && !item.custom_look && quickArt(item.pantry_kind) ? (
                       <Image
                         src={quickArt(item.pantry_kind)!}
                         alt=""
@@ -191,7 +191,11 @@ export function Pantry({
                         className={styles.art}
                       />
                     ) : (
-                      <IngredientIcon id={icon} name={name ?? undefined} />
+                      <IngredientIcon
+                        id={icon}
+                        name={name ?? undefined}
+                        look={item.custom_look}
+                      />
                     )}
                     <strong>
                       <span className="sr-only">Edit </span>

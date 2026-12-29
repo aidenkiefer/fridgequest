@@ -59,6 +59,22 @@ test("rejects pretend quantities, mixed catalog fields, and impossible dates", (
   );
 });
 
+test("keeps a chosen picture on custom items only", () => {
+  const custom = { ...catalogDraft, ingredient_id: null, custom_name: "Mint" };
+  const look = "jar:sky:bands:red";
+  assert.equal(parsePantryDraft({ ...custom, custom_look: look }).custom_look, look);
+  assert.equal(parsePantryDraft({ ...custom, custom_look: null }).custom_look, null);
+  assert.ok(!("custom_look" in parsePantryDraft(custom)));
+  for (const bad of ["jar:sky", "<svg>", "", 1]) {
+    assert.equal(parsePantryDraft({ ...custom, custom_look: bad }).error, "Choose a picture from the list.");
+  }
+  assert.equal(
+    parsePantryDraft({ ...catalogDraft, custom_look: look }).error,
+    "Catalog items keep the catalog name.",
+  );
+  assert.equal(parsePantryDraft({ ...catalogDraft, custom_look: null }).custom_look, null);
+});
+
 test("item ids must be UUIDs", () => {
   assert.equal(isPantryItemId("1"), false);
   assert.equal(isPantryItemId("00000000-0000-4000-8000-000000000001"), true);

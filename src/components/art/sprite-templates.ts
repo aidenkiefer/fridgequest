@@ -13,6 +13,15 @@ function slots(sprite: Sprite, keys: Readonly<Record<string, string>>): Sprite {
 export const spriteTemplates = {
   citrus: slots(ingredientSprites.lemon, { w: "1", y: "2", Y: "3" }),
   tuber: slots(ingredientSprites.potato, { c: "1", t: "2", n: "3" }),
+  // These bases are only for pictures a cook chooses. No catalog id uses them.
+  block: slots(ingredientSprites.butter, { c: "1", y: "2", Y: "3" }),
+  bowl: slots(ingredientSprites.rice, { r: "2", R: "3" }),
+  bulb: slots(ingredientSprites.onion, { y: "1", t: "2", n: "3", N: "3" }),
+  loaf: slots(ingredientSprites.bread, { w: "1", c: "2", C: "3" }),
+  meat: slots(ingredientSprites.chicken, { y: "1", t: "2", n: "3" }),
+  pepper: slots(ingredientSprites["bell-pepper"], { l: "1", g: "2", G: "3" }),
+  root: slots(ingredientSprites.carrot, { o: "2", O: "3" }),
+  round: slots(ingredientSprites.tomato, { w: "1", r: "2", R: "3" }),
   jar: [
     "................",
     ".....kkkkkk.....",

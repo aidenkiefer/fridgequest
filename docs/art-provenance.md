@@ -34,14 +34,15 @@ Six other catalog ids reuse a drawing: `whole-milk` (milk), `melted-butter` (but
 
 ### Shared ingredient pictures
 
-`art/ingredient-families.ts` picks a picture in this order: the ingredient's own sprite, the same food's sprite, a shared base in the ingredient's own colors, a guess from the last words of the name (for custom items), then `unknown`.
+`art/ingredient-families.ts` picks a picture in this order: the ingredient's own sprite, the same food's sprite, a shared base in the ingredient's own colors, a guess from the last words of the name (for custom items), then `unknown`. A cook can also choose the base, color and pattern for a custom item, which wins over the rest.
 
-No image generator was used for this step. The nine bases in `art/sprite-templates.ts` are existing FridgeQuest sprites with some colors turned into slots, and `art/sprite-tint.ts` fills the slots from the same palette:
+No image generator was used for this step. The 17 bases in `art/sprite-templates.ts` are existing FridgeQuest sprites with some colors turned into slots, and `art/sprite-tint.ts` fills the slots from the same palette:
 
 | Base | Made from |
 | --- | --- |
 | `jar`, `bottle`, `can`, `bag`, `carton` | Typed grids for cumin, soy sauce, crushed tomatoes, flour and milk |
 | `citrus`, `tuber` | Typed grids for lemon and potato |
+| `block`, `bowl`, `bulb`, `loaf`, `meat`, `pepper`, `root`, `round` (only for chosen pictures) | Typed grids for butter, rice, onion, bread, chicken, bell pepper, carrot and tomato |
 | `cheese`, `greens` | Retro Diffusion batch 1 cheddar and spinach, converted to grids and edited by hand |
 
 Each base has the same record and limits as the sprite it came from. `art-source/rd/batch-2.json` lists the images still wanted for the 48.

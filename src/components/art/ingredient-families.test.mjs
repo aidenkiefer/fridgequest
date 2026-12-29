@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { readPng, toGrid } from "../../../art-source/rd/tools/png-to-grid.mjs";
-import { ingredientArt, looks, sameFood } from "./ingredient-families.ts";
+import { formatLook, ingredientArt, looks, parseLook, sameFood } from "./ingredient-families.ts";
 import { ingredientSprites } from "./ingredient-sprites.ts";
 import { palette } from "./pixel-grid.ts";
 import { spriteTemplates } from "./sprite-templates.ts";
@@ -59,11 +59,23 @@ test("the fallback runs own sprite, same food, family, name, then crate", () => 
   assert.match(ingredientArt("paprika").key, /^jar:orange/);
   assert.match(ingredientArt(undefined, "BBQ Sauce").key, /^bottle/);
   assert.match(ingredientArt(undefined, "ground cumin").key, /^jar/);
+  assert.match(ingredientArt(undefined, "Dragonfruit jam").key, /^jar/);
   assert.match(ingredientArt("chipotle-powder").key, /^jar/);
   for (const name of ["", "Ground beef", "Garden herb pie", "Milkshake", "Milk chocolate", "constructor"]) {
     assert.equal(ingredientArt(undefined, name).key, "unknown", name);
   }
   assert.equal(ingredientArt("__proto__").key, "unknown");
+});
+
+test("a chosen look wins, and text the app can't draw is ignored", () => {
+  assert.equal(ingredientArt(undefined, "BBQ sauce", "jar:sky:bands:red").key, "jar:sky:bands:red");
+  assert.equal(formatLook(["jar", "sky"]), "jar:sky:plain:red");
+  for (const look of Object.values(looks)) assert.ok(parseLook(formatLook(look)));
+  for (const bad of [null, "", "jar", "jar:sky:plain", "jar:sky:plain:red:x", "constructor:sky:plain:red",
+    "jar:toString:plain:red", "jar:sky:dots:red", ["jar", "sky", "plain", "red"]]) {
+    assert.equal(parseLook(bad), null, String(bad));
+  }
+  assert.match(ingredientArt(undefined, "BBQ sauce", "gone:sky:plain:red").key, /^bottle/);
 });
 
 test("the next batch covers exactly the ingredients that still show the crate", () => {

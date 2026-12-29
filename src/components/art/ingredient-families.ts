@@ -1,9 +1,9 @@
 import { ingredientSprites, ingredientSpriteKey } from "./ingredient-sprites.ts";
 import type { Sprite } from "./pixel-grid.ts";
 import { spriteTemplates, type SpriteTemplate } from "./sprite-templates.ts";
-import { tint, type Pattern, type RampName } from "./sprite-tint.ts";
+import { patterns, ramps, tint, type Pattern, type RampName } from "./sprite-tint.ts";
 
-type Look = readonly [
+export type Look = readonly [
   base: SpriteTemplate,
   fill: RampName,
   pattern?: Pattern,
@@ -165,7 +165,7 @@ export const sameFood: Readonly<Record<string, string>> = {
 /** A typed name or new catalog id still gets a likely container. First match wins. */
 const guesses: readonly (readonly [RegExp, Look])[] = [
   [/\b(sauce|vinegar|syrup|juice|wine|beer|ketchup|dressing|oil|soda|marinade)$/, ["bottle", "tan"]],
-  [/\b(powder|spices?|seasoning|seeds?|flakes|rub)$/, ["jar", "tan"]],
+  [/\b(powder|spices?|seasoning|seeds?|flakes|rub|jam|jelly|paste|spread|pickles)$/, ["jar", "tan"]],
   [/^ground (?!beef|pork|lamb|turkey|chicken|meat|coffee)/, ["jar", "tan"]],
   [/\b(flour|meal|starch|oatmeal|grains?|quinoa|couscous|lentils)$/, ["bag", "tan"]],
   [/\b(beans|chickpeas)$|^(canned|tinned) /, ["can", "tan", "plain", "green"]],
@@ -182,9 +182,27 @@ export type IngredientArt = {
 
 const drawn = new Map<string, IngredientArt>();
 
+/** The text saved for a chosen look, "base:fill:pattern:cap". */
+export function formatLook([base, fill, pattern = "plain", cap = "red"]: Look) {
+  return [base, fill, pattern, cap].join(":");
+}
+
+/** Read saved or submitted text. Anything the app can't draw is null. */
+export function parseLook(value: unknown): Look | null {
+  if (typeof value !== "string") return null;
+  const [base, fill, pattern, cap, ...rest] = value.split(":");
+  const known =
+    !rest.length &&
+    Object.hasOwn(spriteTemplates, base) &&
+    Object.hasOwn(ramps, fill ?? "") &&
+    patterns.includes(pattern as Pattern) &&
+    Object.hasOwn(ramps, cap ?? "");
+  return known ? ([base, fill, pattern, cap] as unknown as Look) : null;
+}
+
 function draw(look: Look): IngredientArt {
   const [base, fill, pattern = "plain", cap = "red"] = look;
-  const key = [base, fill, pattern, cap].join(":");
+  const key = formatLook(look);
   let art = drawn.get(key);
   if (!art) {
     art = { key, sprite: tint(spriteTemplates[base], fill, pattern, cap) };
@@ -193,16 +211,23 @@ function draw(look: Look): IngredientArt {
   return art;
 }
 
+/** A likely container for a name the catalog doesn't draw. */
+export function guessLook(name: string): Look | null {
+  const words = name.trim().toLowerCase().replaceAll("-", " ");
+  return guesses.find(([pattern]) => pattern.test(words))?.[1] ?? null;
+}
+
 /**
- * The picture for an ingredient: its own sprite, the same food's sprite, its
+ * The picture for an ingredient: the look a cook chose, its own sprite, the same food's sprite, its
  * family in its own colors, a guess from the name, then the plain crate.
  */
-export function ingredientArt(id?: string, name = ""): IngredientArt {
+export function ingredientArt(id?: string, name = "", look?: string | null): IngredientArt {
+  const chosen = parseLook(look);
+  if (chosen) return draw(chosen);
   const food = id && Object.hasOwn(sameFood, id) ? sameFood[id] : id;
   const own = ingredientSpriteKey(food);
   if (own !== "unknown") return { key: own, sprite: ingredientSprites[own] };
   if (food && Object.hasOwn(looks, food)) return draw(looks[food]);
-  const words = (name || id || "").toLowerCase().replaceAll("-", " ");
-  const guess = guesses.find(([pattern]) => pattern.test(words));
-  return guess ? draw(guess[1]) : { key: "unknown", sprite: ingredientSprites.unknown };
+  const guess = guessLook(name || id || "");
+  return guess ? draw(guess) : { key: "unknown", sprite: ingredientSprites.unknown };
 }
