@@ -132,7 +132,8 @@ export function RecipePantryView({
           Edit recipe
         </Link>
       )}
-      {mine && canCook && (
+      {/* Only starters and the cook's own recipes can be completed. A friend's is cloned first. */}
+      {(mine || recipe.source !== "personal") && canCook && (
         <Link
           className={`${button} bg-[#abebc8]`}
           href={{ pathname: "/cooking", query: { recipe: recipe.id } }}
