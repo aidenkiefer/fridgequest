@@ -4,7 +4,7 @@ import test from "node:test";
 import {
   defaultUsage,
   freshness,
-  quickArt,
+  isQuickKind,
   suggestedLeftoverDate,
   usageForKind,
   visibleItems,
@@ -91,6 +91,6 @@ test("a pantry group narrows the list and combines with the other filters", () =
   assert.deepEqual(names("undated", "ready_meal"), ["Ramen"]);
   assert.deepEqual(names("undated", "leftover"), []);
   assert.equal(names("", "").length, 3);
-  assert.equal(quickArt("leftover"), "/art/ingredients/leftovers.png");
-  assert.equal(quickArt("regular"), null);
+  assert.equal(isQuickKind("leftover"), true);
+  assert.equal(isQuickKind("regular"), false);
 });

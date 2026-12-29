@@ -28,9 +28,33 @@ salt 76, oil 57, garlic 45, onion 39, black-pepper 28, eggs 26, butter 26, sugar
 
 That is every catalog ingredient used by 10 or more recipes, and it includes all six setup staples.
 
-Six other catalog ids reuse a drawing: `whole-milk` (milk), `melted-butter` (butter), `new-potatoes` (potato), `baby-plum-tomatoes` (tomato), `granulated-sugar` (sugar), `extra-virgin-olive-oil` (oil). `spinach`, `cheddar` and `tofu` use batch 1 images. The other 178 of 211 seeded catalog ids, most custom items and unrecognized keys draw `unknown`.
+Six other catalog ids reuse a drawing: `whole-milk` (milk), `melted-butter` (butter), `new-potatoes` (potato), `baby-plum-tomatoes` (tomato), `granulated-sugar` (sugar), `extra-virgin-olive-oil` (oil). `spinach`, `cheddar` and `tofu` use batch 1 images. The other 178 of 211 seeded catalog ids used to draw `unknown`. 130 of them now share a picture (next section). The remaining 48, plus unrecognized names, still draw it.
 
 `chicken` is drawn as a drumstick because it reads at 48px. The catalog names it "Boneless chicken breast".
+
+### Shared ingredient pictures
+
+`art/ingredient-families.ts` picks a picture in this order: the ingredient's own sprite, the same food's sprite, a shared base in the ingredient's own colors, a guess from the last words of the name (for custom items), then `unknown`. A cook can also choose the base, color and pattern for a custom item, which wins over the rest.
+
+No image generator was used for this step. The 19 bases in `art/sprite-templates.ts` are existing FridgeQuest sprites with some colors turned into slots, and `art/sprite-tint.ts` fills the slots from the same palette:
+
+| Base | Made from |
+| --- | --- |
+| `jar`, `bottle`, `can`, `bag`, `carton` | Typed grids for cumin, soy sauce, crushed tomatoes, flour and milk |
+| `citrus`, `tuber` | Typed grids for lemon and potato |
+| `block`, `bowl`, `bulb`, `loaf`, `meat`, `pepper`, `root`, `round` (only for chosen pictures) | Typed grids for butter, rice, onion, bread, chicken, bell pepper, carrot and tomato |
+| `tub`, `tray` | Redrawn by Claude Code after the Retro Diffusion batch 1 leftovers container and ready meal |
+| `cheese`, `greens` | Retro Diffusion batch 1 cheddar and spinach, converted to grids and edited by hand |
+
+Each base has the same record and limits as the sprite it came from. `art-source/rd/batch-2.json` lists the images still wanted for the 48.
+
+### Shared dish pictures
+
+`art/dish-art.ts` reads the meal title. It shows a batch 1 dish image, a recolored bowl, an ingredient base on a plate, or the plain `meal-bowl`. A custom leftover or ready meal shows the container in its dish's color. 94 of the 124 starter titles now get a fitting picture, with no new images.
+
+The bowls and plate in `art/dish-templates.ts` are batch 1 soup, pasta, rice bowl, salad and breakfast, converted to grids. The plate is the breakfast plate with its food removed. They have the same record and limits as those images.
+
+The app shows copies with redrawn outlines. `art-source/rd/tools/clean-dishes.mjs` closes gaps in each outline and replaces the bowls and the plate with even shapes. It writes `public/art/dishes/clean/` and `art/dish-templates-clean.ts`. The originals stay in `public/art/dishes/` and `art/dish-templates.ts`.
 
 ### Still unknown provenance
 

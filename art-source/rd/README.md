@@ -20,3 +20,20 @@ Aiden selected these native-size PNGs for FridgeQuest’s first Retro Diffusion 
 | Empty shelf | `public/art/scenes/empty-shelf.png` | `rd_core__default` | 54×34 | core-2 |
 
 None of these is wired into the app yet. `leftovers` and `ready-meal` wait for the item types coming in a separate PR.
+
+# Batch 2: planned, nothing generated
+
+`batch-2.json` covers the 48 catalog ingredients that still show the plain crate, with 28 pictures. A test fails if the plan and the app's fallback disagree.
+
+For the session with the Retro Diffusion MCP:
+
+1. Check the price and balance first. Then run each item at two images, using the batch 1 settings: `common` and `suffix_A` in `manifest.json`.
+2. Save candidates under `art-source/rd/ingredients/<key>/` and add the runs to `manifest.json`.
+3. After Aiden picks, turn each pick into a grid: `node art-source/rd/tools/png-to-grid.mjs <file.png>`. It snaps every pixel to the nearest palette color, so compare the result with the image.
+
+Where the grid goes depends on the item's `kind`:
+
+- **`sprite`:** one food. Add the grid to `src/components/art/ingredient-sprites.ts` under its key.
+- **`base`:** one shape for several foods. The prompts ask for orange so the fill is easy to separate. Turn the fill colors into slots, for example `png-to-grid.mjs steak.png y=1 o=2 O=3`. Add the grid to `sprite-templates.ts`, then add a line per food to `looks` in `ingredient-families.ts`, such as `salmon: ["fish", "pink"]`.
+
+Then remove the finished items from `batch-2.json` and update `docs/art-provenance.md`.

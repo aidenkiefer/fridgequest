@@ -23,6 +23,7 @@ export function FixturePantry({
       links={links}
       chef={readChef(null)}
       temporary
+      customLooks
       onAdd={async (draft: PantryDraft) => {
         setItems((current) => [
           ...current,
