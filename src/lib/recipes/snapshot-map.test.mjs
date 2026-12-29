@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   isRecipeId,
   kitchenLocalDate,
+  toBrowseRecipes,
   toBrowserRecipe,
   toBrowserRecipes,
   toPantryLots,
@@ -212,5 +213,22 @@ test("carries recipe usage from database rows through the pantry adapter", () =>
       { ...base, recipe_usage: "excluded" },
     ]).map((lot) => lot.recipeUsage),
     ["addon_only", "excluded"],
+  );
+});
+
+test("the recipe list gets no steps or credits, and no recipe that cannot be cooked", () => {
+  const line = { ingredientId: "oats", name: "Oats", quantity: 40, unit: "g" };
+  const oats = {
+    id: "a",
+    title: "Oats",
+    source: "original",
+    attribution: "FridgeQuest",
+    tags: null,
+    ingredients: [{ ...line, tags: { cost: 1 } }],
+    steps: [{ instruction: "Stir.", timer_seconds: null }],
+  };
+  assert.deepEqual(
+    toBrowseRecipes([oats, { ...oats, id: "b", steps: [] }, { ...oats, id: "c", ingredients: [] }]),
+    [{ id: "a", title: "Oats", source: "original", tags: null, ingredients: [line] }],
   );
 });

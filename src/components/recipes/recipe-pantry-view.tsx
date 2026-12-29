@@ -6,11 +6,14 @@ import { Pixelify_Sans } from "next/font/google";
 import { KitchenLoader } from "@/components/kitchen-loader";
 import { splitOwnedAndNeeded } from "@/lib/recipes/matching";
 import { localCalendarDate, watchLocalCalendarDate } from "@/lib/pantry/local-date";
+import { AddMissingButton } from "@/components/grocery/add-missing";
+import { DishTagChips } from "@/components/tags/tag-chips";
 import type { PantryLot } from "@/lib/recipes/matching";
 import type { BrowserRecipe } from "./recipe-browser";
 import { CloneRecipeButton } from "./clone-recipe-button";
 import { ShareRecipeButton } from "./share-recipe-button";
 import { RecipePot } from "./recipe-art";
+import { rememberedRecipesHref } from "./recipe-view-memory";
 
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
 const panel =
@@ -21,6 +24,9 @@ function emptyLocalDate() {
   return "";
 }
 
+const noChanges = () => () => {};
+const plainRecipesHref = () => "/recipes";
+
 export function RecipePantryView({
   recipe,
   lots,
@@ -28,6 +34,7 @@ export function RecipePantryView({
   mine,
   shared,
   canClone,
+  fixtureToday,
 }: {
   recipe: BrowserRecipe;
   lots: readonly PantryLot[];
@@ -35,12 +42,15 @@ export function RecipePantryView({
   mine: boolean;
   shared: boolean;
   canClone: boolean;
+  fixtureToday?: string;
 }) {
-  const today = useSyncExternalStore(
+  const localToday = useSyncExternalStore(
     watchLocalCalendarDate,
     localCalendarDate,
     emptyLocalDate,
   );
+  const today = fixtureToday ?? localToday;
+  const recipesHref = useSyncExternalStore(noChanges, rememberedRecipesHref, plainRecipesHref);
   if (!today) return <KitchenLoader label="Checking today’s kitchen date…" />;
 
   const { owned, needed } = splitOwnedAndNeeded(recipe.ingredients, lots, today);
@@ -55,13 +65,25 @@ export function RecipePantryView({
           <RecipePot />
           <div className="min-w-0">
             <p className="text-sm font-semibold text-muted">
-              {mine ? "Your recipe" : ownerName ? `${ownerName}’s recipe` : "Recipe"}
+              {mine
+                ? "Your recipe"
+                : ownerName
+                  ? `${ownerName}’s recipe`
+                  : recipe.source === "themealdb"
+                    ? "Starter recipe from TheMealDB"
+                    : "Starter recipe"}
             </p>
             <h1 className={`${pixel.className} text-4xl leading-none sm:text-5xl`}>
               {recipe.title}
             </h1>
           </div>
         </div>
+        {recipe.tags && (
+          <div className="mt-3 grid gap-2">
+            <DishTagChips tags={recipe.tags} />
+            <p className="text-sm font-semibold text-muted">About {recipe.tags.minutes} min</p>
+          </div>
+        )}
       </header>
 
       <section className={`${panel} grid gap-3 p-4`}>
@@ -121,6 +143,7 @@ export function RecipePantryView({
           {sourceUrl && <a className="underline" href={sourceUrl}>Recipe source</a>}
         </p>
       )}
+      {!fixtureToday && needed.length > 0 && <AddMissingButton recipeId={recipe.id} />}
       {canClone && (
         <CloneRecipeButton recipeId={recipe.id} starter={recipe.source !== "personal"} />
       )}
@@ -142,7 +165,7 @@ export function RecipePantryView({
         </Link>
       )}
       <Link
-        href={mine || recipe.source !== "personal" ? "/recipes" : "/friends"}
+        href={mine || recipe.source !== "personal" ? recipesHref : "/friends"}
         className={`${button} bg-card`}
       >
         {mine || recipe.source !== "personal" ? "Back to recipes" : "Back to friends"}
