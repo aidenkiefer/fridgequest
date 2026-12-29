@@ -78,14 +78,16 @@ async function RecipeDetail({ params }: PageProps<"/recipes/[id]">) {
   );
 
   return (
-    <RecipePantryView
-      recipe={recipeResult.recipe}
-      lots={toPantryLots(pantryResult.data ?? [])}
-      ownerName={ownerName}
-      mine={mine}
-      shared={Boolean(recipeMeta.data?.shared_at)}
-      canClone={canClone}
-    />
+    <div className="tablet-recipe-detail">
+      <RecipePantryView
+        recipe={recipeResult.recipe}
+        lots={toPantryLots(pantryResult.data ?? [])}
+        ownerName={ownerName}
+        mine={mine}
+        shared={Boolean(recipeMeta.data?.shared_at)}
+        canClone={canClone}
+      />
+    </div>
   );
 }
 

@@ -218,3 +218,23 @@
     grid-column: auto;
   }
 }
+
+@media (46rem <= width <= 86rem) and (min-height: 36rem) {
+  .book {
+    max-width: 56rem;
+  }
+
+  .measure {
+    grid-template-columns: minmax(0, 2fr) minmax(6rem, 1fr) minmax(6rem, 1fr);
+  }
+
+  .measure > label {
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .measure > :not(label) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
