@@ -2,12 +2,18 @@
 
 import { useState } from "react";
 import { unstable_rethrow } from "next/navigation";
-import { cloneFriendRecipe } from "@/app/recipes/actions";
+import { copyRecipe } from "@/app/recipes/actions";
 
 const button =
   "inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-xl border-[3px] border-border px-4 text-lg font-bold shadow-[0_3px_var(--border)] active:translate-y-[3px] active:shadow-none disabled:cursor-default disabled:opacity-50";
 
-export function CloneRecipeButton({ recipeId }: { recipeId: string }) {
+export function CloneRecipeButton({
+  recipeId,
+  starter = false,
+}: {
+  recipeId: string;
+  starter?: boolean;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -15,13 +21,20 @@ export function CloneRecipeButton({ recipeId }: { recipeId: string }) {
     setBusy(true);
     setError(null);
     try {
-      await cloneFriendRecipe(recipeId);
+      await copyRecipe(recipeId);
     } catch (error) {
       unstable_rethrow(error);
-      setError("Couldn’t clone that recipe. Try again.");
+      setError(
+        starter
+          ? "Couldn’t save that recipe. Try again."
+          : "Couldn’t clone that recipe. Try again.",
+      );
       setBusy(false);
     }
   }
+
+  const label = starter ? "Save to My Recipes" : "Clone recipe";
+  const busyLabel = starter ? "Saving…" : "Cloning…";
 
   return (
     <div className="grid gap-2">
@@ -31,7 +44,7 @@ export function CloneRecipeButton({ recipeId }: { recipeId: string }) {
         disabled={busy}
         onClick={clone}
       >
-        {busy ? "Cloning…" : "Clone recipe"}
+        {busy ? busyLabel : label}
       </button>
       {error && <p role="alert">{error}</p>}
     </div>

@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { IngredientTagChips } from "@/components/tags/tag-chips";
+import { catalogIngredientLabel } from "@/lib/pantry/catalog-names";
 import { resolveIngredientTags } from "@/lib/tags/resolve";
 import { saveRecipe } from "./actions";
 import { maxRows, type CatalogItem, type PersonalRecipe } from "./recipe";
@@ -77,7 +78,7 @@ function IngredientFields({
           </option>
           {catalog.map(({ id, name }) => (
             <option key={id} value={id}>
-              {name}
+              {catalogIngredientLabel({ id, name })}
             </option>
           ))}
         </select>
