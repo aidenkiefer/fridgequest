@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { destinations } from "@/components/app-shell";
+import { FeedbackCard } from "@/components/help/feedback-card";
 import { KitchenScene } from "@/components/kitchen-scene";
+import { parseFeedbackLink } from "@/lib/help/feedback-link";
 
 export const metadata = { title: "Help | FridgeQuest" };
 
@@ -67,6 +69,14 @@ const guides: Record<string, { tone: string; guide: string }> = {
 };
 
 export default function HelpPage() {
+  // Written out in full so Next can inline it at build time. A change needs a redeploy.
+  const configured = process.env.NEXT_PUBLIC_FEEDBACK_URL;
+  const feedback = parseFeedbackLink(configured);
+  if (configured?.trim() && !feedback) {
+    // Never log the value: a rejected one may hold a password or token.
+    console.warn("NEXT_PUBLIC_FEEDBACK_URL was rejected, so Help hides the feedback link.");
+  }
+
   return (
     <div className="kitchen-help-page">
       <section className="kitchen-help-hero kitchen-card pixel-frame">
@@ -76,6 +86,7 @@ export default function HelpPage() {
         </div>
         <KitchenScene />
       </section>
+      {feedback && <FeedbackCard link={feedback} />}
       <ol className="kitchen-help-grid">
         {extras.map(({ href, label, tone, guide, icon }) => (
           <li key={href}>
@@ -104,6 +115,9 @@ export default function HelpPage() {
           </li>
         ))}
       </ol>
+      <p className="text-center text-sm text-muted">
+        Recipe data: <a className="underline" href="https://www.themealdb.com/">TheMealDB</a>
+      </p>
     </div>
   );
 }

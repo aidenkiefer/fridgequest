@@ -46,6 +46,8 @@ export function RecipePantryView({
   const { owned, needed } = splitOwnedAndNeeded(recipe.ingredients, lots, today);
   const canCook = needed.length === 0 && recipe.ingredients.length > 0;
 
+  const sourceUrl =
+    recipe.source_url && /^https?:\/\//i.test(recipe.source_url) ? recipe.source_url : null;
   return (
     <article className="mx-auto grid w-full max-w-3xl gap-4 pb-2">
       <header className={`${panel} bg-[#ffe9a0] p-4 sm:p-5`}>
@@ -113,12 +115,10 @@ export function RecipePantryView({
         </ol>
       </section>
 
-      {(recipe.attribution || recipe.source_url) && (
+      {(recipe.attribution || sourceUrl) && (
         <p className="text-sm text-muted">
           {recipe.attribution}{" "}
-          {recipe.source_url && (
-            <a className="underline" href={recipe.source_url}>Recipe source</a>
-          )}
+          {sourceUrl && <a className="underline" href={sourceUrl}>Recipe source</a>}
         </p>
       )}
       {canClone && (

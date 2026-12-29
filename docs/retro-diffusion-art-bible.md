@@ -82,7 +82,7 @@ Fonts: Jersey 10 (pixel display), Nunito (body).
 - Art grids are mixed (12, 16, 24, 40×44, 48×40, 164×94), and old flat icons sit next to the new outlined sprites.
 - No utensil art exists, though the design guide asks for it.
 - Generated art drifts in outline weight and scale between batches. Review each group side by side.
-- The accessibility branch was still in progress. It had changed no color tokens when this was written.
+- The accessibility work (issue #53) changes no color tokens.
 
 ## RD style setup
 

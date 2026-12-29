@@ -375,7 +375,7 @@ const COMMERCIAL_PUBLISHERS = [
 
 function sourceHost(source: string) {
   try {
-    return new URL(source).hostname.toLowerCase().replace(/^www\./, "");
+    return new URL(source).hostname.toLowerCase().replace(/^www\./, "").replace(/\.$/, "");
   } catch {
     return "";
   }
