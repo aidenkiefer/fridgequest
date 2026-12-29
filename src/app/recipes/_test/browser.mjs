@@ -100,8 +100,27 @@ test("search, filter, sort, open a recipe and come back to the same list", async
     assert.equal(await page.getByLabel("Recipe name").inputValue(), "Creamy porridge (my version)");
     assert.equal(await page.getByLabel("Amount").nth(1).inputValue(), "250");
     assert.equal(await page.getByLabel("Unit").nth(1).inputValue(), "ml");
-    assert.equal(await page.getByLabel("Timer in seconds").nth(1).inputValue(), "300");
+    assert.equal(await page.getByLabel("Timer in minutes").nth(1).inputValue(), "5");
     await page.getByRole("button", { name: "Save my version" }).waitFor();
+
+    // Add an ingredient by typing, then measure it in spoons.
+    await page.getByRole("button", { name: "+ Add ingredient" }).click();
+    const picker = page.getByRole("combobox", { name: "Ingredient 3" });
+    assert.ok(await picker.evaluate((element) => element === document.activeElement));
+    await picker.pressSequentially("sal");
+    await page.getByRole("option", { name: "Salt" }).waitFor();
+    await picker.press("Enter");
+    assert.equal(await picker.inputValue(), "Salt");
+    assert.equal(await page.getByLabel("Unit").nth(2).inputValue(), "g");
+    await page.getByLabel("Amount").nth(2).fill("1/2");
+    await page.getByLabel("Unit").nth(2).selectOption("tsp");
+    await page.getByText("Saves as 3 g.").waitFor();
+    await picker.fill("o");
+    await page.getByRole("option", { name: "Cooking oil" }).click();
+    assert.equal(await picker.inputValue(), "Cooking oil");
+    await picker.fill("dragon");
+    await page.getByText("No match. Try another name.").waitFor();
+    assert.equal(await picker.evaluate((element) => element.validity.customError), true);
     assert.ok(await fits());
 
     await page.goto(`${base}/recipes/00000000-0000-4000-8000-000000000003`);
