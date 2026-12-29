@@ -1,14 +1,16 @@
+import { isLocalCalendarDay } from "@/lib/pantry/local-date";
 import type { BrowserRecipe } from "@/components/recipes/recipe-browser";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import type { LinkRow } from "@/lib/tags/resolve";
+import { quickMealOptions, type QuickMealOption } from "./quick-meals";
 import {
   isRecipeId,
+  pantryLotColumns,
   toBrowserRecipe,
   toBrowserRecipes,
   toPantryLots,
   type CatalogName,
-  type PantryRow,
   type RecipeRow,
 } from "./snapshot-map";
 
@@ -102,7 +104,7 @@ export async function loadRecipeSnapshot(): Promise<RecipeSnapshotResult> {
         .order("title"),
       supabase
         .from("pantry_items")
-        .select("ingredient_id, quantity, unit, expires_on")
+        .select(pantryLotColumns)
         .not("ingredient_id", "is", null),
       catalogLookup(supabase),
     ]);
@@ -118,7 +120,7 @@ export async function loadRecipeSnapshot(): Promise<RecipeSnapshotResult> {
           catalog.catalog,
           catalog.links,
         ),
-        lots: toPantryLots((pantry.data ?? []) as PantryRow[]),
+        lots: toPantryLots(pantry.data ?? []),
         names: catalog.nameRecord,
       },
     };
@@ -167,4 +169,33 @@ export async function readAuthorizedRecipe(
 ): Promise<BrowserRecipe | null> {
   const result = await loadAuthorizedRecipe(recipeId);
   return result.status === "ok" ? result.recipe : null;
+}
+
+export type QuickMealResult =
+  | RecipeLoadFailure
+  | { status: "invalid-date" }
+  | { status: "ok"; meals: QuickMealOption[] };
+
+/** Standalone pantry portions for the cook's local day, regardless of recipe usage. */
+export async function loadQuickMeals(today: string): Promise<QuickMealResult> {
+  const auth = await requireAccount();
+  if ("failure" in auth) return auth.failure;
+  if (!isLocalCalendarDay(today)) return { status: "invalid-date" };
+
+  try {
+    const { supabase, user } = auth.account;
+    const { data, error } = await supabase
+      .from("pantry_items")
+      .select("id, custom_name, pantry_kind, quantity, unit, expires_on, ingredients(name)")
+      .eq("user_id", user.id)
+      .in("pantry_kind", ["leftover", "ready_meal"])
+      .gt("quantity", 0)
+      .or(`expires_on.is.null,expires_on.gte.${today}`)
+      .order("expires_on", { nullsFirst: false })
+      .order("id");
+    if (error) throw error;
+    return { status: "ok", meals: quickMealOptions(data ?? [], today) };
+  } catch {
+    return { status: "error", message: "We couldn’t load your quick meals. Try again." };
+  }
 }

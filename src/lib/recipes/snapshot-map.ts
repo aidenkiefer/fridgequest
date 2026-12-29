@@ -5,6 +5,7 @@ import {
   type IngredientTagRow,
   type LinkRow,
 } from "../tags/resolve.ts";
+import type { Enums } from "../supabase/database.types";
 import type { PantryLot, RecipeRequirement } from "./matching";
 
 const units = new Set(["count", "g", "ml"]);
@@ -12,11 +13,14 @@ const sources = new Set(["personal", "original", "themealdb"]);
 
 export type CatalogName = IngredientTagRow & { id: string; name: string };
 
+export const pantryLotColumns = "ingredient_id, quantity, unit, expires_on, recipe_usage";
+
 export type PantryRow = {
   ingredient_id: string | null;
   quantity: unknown;
   unit: unknown;
   expires_on: string | null;
+  recipe_usage?: Enums<"recipe_usage">;
 };
 
 export type RecipeIngredientRow = {
@@ -110,6 +114,7 @@ export function toPantryLots(rows: readonly PantryRow[]): PantryLot[] {
       quantity,
       unit,
       expiresOn: row.expires_on,
+      recipeUsage: row.recipe_usage ?? "ingredient",
     });
   }
   return lots;

@@ -5,7 +5,7 @@ import { KitchenLoader } from "@/components/kitchen-loader";
 import { RecipePantryView } from "@/components/recipes/recipe-pantry-view";
 import { cookName } from "@/lib/friends/friends";
 import { loadAuthorizedRecipe } from "@/lib/recipes/snapshot";
-import { toPantryLots, type PantryRow } from "@/lib/recipes/snapshot-map";
+import { pantryLotColumns, toPantryLots } from "@/lib/recipes/snapshot-map";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
@@ -39,7 +39,7 @@ async function RecipeDetail({ params }: PageProps<"/recipes/[id]">) {
     loadAuthorizedRecipe(id),
     account.supabase
       .from("pantry_items")
-      .select("ingredient_id, quantity, unit, expires_on")
+      .select(pantryLotColumns)
       .not("ingredient_id", "is", null),
     account.supabase
       .from("recipes")
@@ -80,7 +80,7 @@ async function RecipeDetail({ params }: PageProps<"/recipes/[id]">) {
   return (
     <RecipePantryView
       recipe={recipeResult.recipe}
-      lots={toPantryLots((pantryResult.data ?? []) as PantryRow[])}
+      lots={toPantryLots(pantryResult.data ?? [])}
       ownerName={ownerName}
       mine={mine}
       shared={Boolean(recipeMeta.data?.shared_at)}

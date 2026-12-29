@@ -76,3 +76,23 @@ test("rejects missing drafts, oversized amounts, and unknown catalog slugs", () 
   );
   assert.equal(parsePantryDraft({ ...catalogDraft, quantity: 1.23456 }).quantity, 1.2346);
 });
+
+test("preserves validated pantry classifications and leaves omitted fields to the write boundary", () => {
+  const quick = { ...catalogDraft, pantry_kind: "ready_meal", recipe_usage: "addon_only" };
+  assert.deepEqual(parsePantryDraft(quick), quick);
+  assert.deepEqual(
+    parsePantryDraft({ ...catalogDraft, pantry_kind: "leftover", expires_on: null }),
+    { ...catalogDraft, pantry_kind: "leftover", expires_on: null },
+  );
+  assert.deepEqual(
+    parsePantryDraft({ ...catalogDraft, recipe_usage: "excluded" }),
+    { ...catalogDraft, recipe_usage: "excluded" },
+  );
+  for (const bad of ["regular meal", "constructor", null, 1]) {
+    assert.equal(parsePantryDraft({ ...catalogDraft, pantry_kind: bad }).error, "Choose a pantry item kind.");
+    assert.equal(
+      parsePantryDraft({ ...catalogDraft, recipe_usage: bad }).error,
+      "Choose how the item can be used in recipes.",
+    );
+  }
+});

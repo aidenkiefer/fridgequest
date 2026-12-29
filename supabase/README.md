@@ -24,10 +24,25 @@ npx next typegen
 npx tsc --noEmit
 ```
 
+## Pantry classification upgrade test
+
+Run the upgrade test against an isolated local stack at migration `20261229020000`.
+From the #103 checkout, point the CLI at that stack's workdir.
+
+```sh
+npx --yes supabase@3.8.0 --workdir /path/to/pre-pantry-worktree test db \
+  "$(pwd)/supabase/upgrade-tests/pantry_item_kinds.test.sql"
+```
+
+The test creates old rows, runs the actual backfill, checks classifications and
+lot data, and rolls back. After applying both pantry migrations to a local
+stack, run `test db` normally for the insert, RLS, grocery, and meal tests.
+
 ## Data contract
 
 - The caller owns their `profiles` row (upsert by `id`, no signup trigger), `pantry_items`, `meals` and `push_subscriptions`. The owner defaults to the signed-in user. Store subscriptions by `(user_id, endpoint)` with the cook's `time_zone`; treat keys as private and validate endpoints in the sending service before making network requests. `expiration_nudges` is service-role only and records one expiration banner per lot per local day.
 - `ingredients.id` is a stable lowercase slug. Store separate lots, with either an `ingredient_id` or `custom_name` and optional `custom_category`. A missing custom category means `other`. Expiry is a calendar date or null, not a timestamp. Match only catalog IDs and compatible units (`count`, `g`, `ml`); normalize measures before saving. `default_unit` is a suggestion, not a conversion rule.
+- `pantry_kind` groups lots in inventory. `recipe_usage` controls stock eligibility independently. The insert defaults classify known starter catalog IDs as staples and default leftovers and ready meals to `excluded`. Discovery, grocery shortages, and meal completion can count `addon_only` stock for an exact catalog ID and unit. `excluded` lots are available to standalone quick-meal reads by kind and expiry.
 - Clients can read the catalog and starter recipes, and edit only their own `personal` recipes. Shared `original` and `themealdb` rows have a null owner, stable source ID and attribution; TheMealDB also needs a source URL. Recipe steps and requirements use one-based positions. A recipe must be visible to be logged. A personal recipe stays private until `shared_at` is set; then mutual friends can read it. Friends can also read a recipe used by a posted meal. Call `clone_recipe` to copy a friend's shared or posted recipe into the caller's library.
 - Upload JPEG, PNG or WebP to the private `meal-photos` bucket at `<user UUID>/<filename>`. Store the relative path in `meals.photo_path`, never a signed URL. Null means a pixel placeholder. Remove unused photos through the Storage API; deleting a meal row does not delete a file.
 - Each cook has one grocery list. `add_recipe_missing_to_grocery` writes the cook-now shortages, `stock_grocery_item` moves a checked row into `pantry_items`, and `create_grocery_share` / `read_shared_grocery_list` expose a token link with names and amounts only.
