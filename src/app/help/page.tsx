@@ -115,6 +115,9 @@ export default function HelpPage() {
           </li>
         ))}
       </ol>
+      <p className="text-center text-sm text-muted">
+        Recipe data: <a className="underline" href="https://www.themealdb.com/">TheMealDB</a>
+      </p>
     </div>
   );
 }
