@@ -9,13 +9,14 @@ async function RecipesKitchen() {
   await io();
 
   if (process.env.NODE_ENV === "development" && process.env.RECIPE_TEST_FIXTURES === "1") {
-    const { snapshot } = await import("./_test/fixture");
+    const { snapshot, quickMealRows } = await import("./_test/fixture");
     return (
       <RecipeKitchenView
         kitchen={{
           recipes: [...snapshot.recipes],
           lots: [...snapshot.lots],
           names: { ...(snapshot.names ?? {}) },
+          quickMeals: [...quickMealRows],
         }}
         fixtureToday={snapshot.today}
       />

@@ -1,5 +1,7 @@
 "use client";
 
+import type { QuickMealOption } from "@/lib/recipes/quick-meals";
+import { QuickMealsList } from "./quick-meals-list";
 import { memo, useMemo, useState } from "react";
 import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
@@ -52,6 +54,7 @@ export type RecipeSnapshot = {
   lots: readonly PantryLot[];
   today: string;
   names?: Readonly<Record<string, string>>;
+  quickMeals?: readonly QuickMealOption[];
 };
 
 export function RecipeBrowser({
@@ -66,6 +69,8 @@ export function RecipeBrowser({
   );
   if (!snapshot || !recipes?.length) {
     return (
+      <div className="grid gap-4">
+      {snapshot?.quickMeals && <QuickMealsList meals={snapshot.quickMeals} />}
       <section className={`${panel} flex flex-col items-center gap-3 px-6 py-10 text-center`}>
         <RecipePot size={112} />
         <h1 className={`${pixel.className} text-4xl`}>Recipes</h1>
@@ -79,6 +84,7 @@ export function RecipeBrowser({
           View pantry
         </Link>
       </section>
+      </div>
     );
   }
 
@@ -90,6 +96,7 @@ function RecipeList({
   lots,
   today,
   names,
+  quickMeals,
   groceryEnabled,
 }: RecipeSnapshot & { groceryEnabled: boolean }) {
   const [cookNow, setCookNow] = useState(false);
@@ -126,6 +133,12 @@ function RecipeList({
           </Link>
         </div>
       </header>
+      {quickMeals && (
+        <>
+          <QuickMealsList meals={quickMeals} />
+          <h2 className={`${pixel.className} text-2xl`}>Recipes to Cook</h2>
+        </>
+      )}
       <input
         type="search"
         aria-label="Search recipes or ingredients"

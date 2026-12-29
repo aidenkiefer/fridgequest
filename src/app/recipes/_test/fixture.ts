@@ -1,4 +1,5 @@
 import type { RecipeSnapshot } from "@/components/recipes/recipe-browser";
+import type { QuickMealRow } from "@/lib/recipes/quick-meals";
 import { catalogIngredientTags } from "@/lib/tags/catalog";
 import { deriveDishTags } from "@/lib/tags/derive";
 import { starterDishTags } from "@/lib/tags/dishes";
@@ -32,6 +33,27 @@ const milk = {
   unit: "ml",
   tags: milkTags,
 } as const;
+
+export const quickMealRows: QuickMealRow[] = [
+  {
+    id: "55555555-5555-4555-8555-555555555555",
+    custom_name: "Instant ramen",
+    pantry_kind: "ready_meal",
+    quantity: 4,
+    unit: "count",
+    expires_on: null,
+    ingredients: null,
+  },
+  {
+    id: "66666666-6666-4666-8666-666666666666",
+    custom_name: "Veggie chili",
+    pantry_kind: "leftover",
+    quantity: 2,
+    unit: "count",
+    expires_on: "2026-12-30",
+    ingredients: null,
+  },
+];
 
 export const snapshot: RecipeSnapshot = {
   today,
