@@ -1,6 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
 import { destinations } from "@/components/app-shell";
-import { KitchenScene } from "@/components/kitchen-scene";
 
 function Arrow() {
   return (
@@ -20,7 +20,15 @@ export default function Home() {
             Browse recipes <Arrow />
           </Link>
         </div>
-        <KitchenScene />
+        <Image
+          src="/art/scenes/home-kitchen.png"
+          alt=""
+          width={164}
+          height={94}
+          loading="eager"
+          unoptimized
+          className="kitchen-scene home-kitchen-scene"
+        />
       </section>
       <section className="kitchen-shortcuts" aria-labelledby="shortcuts">
         <h2 id="shortcuts">My kitchen</h2>

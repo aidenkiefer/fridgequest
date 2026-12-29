@@ -1,20 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { NavigationSprite } from "@/components/navigation-sprite";
 import { PushPermission } from "@/components/notifications/push-permission";
 import { SoundToggle } from "@/components/sound/sound-toggle";
 import { createClient } from "@/lib/supabase/client";
-
-function GearIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="#482835" shapeRendering="crispEdges">
-      <path d="M9 1h6v3h2v2h2v2h3v6h-3v2h-2v2h-2v3H9v-3H7v-2H5v-2H2V8h3V6h2V4h2Z" />
-      <path fill="#fff8e4" d="M10 4h4v2h2v2h2v2h2v4h-2v2h-2v2h-2v2h-4v-2H8v-2H6v-2H4v-4h2V8h2V6h2Z" />
-      <path d="M9 9h6v6H9Z" />
-      <path fill="#ffcc73" d="M10 10h4v4h-4Z" />
-    </svg>
-  );
-}
 
 export function SettingsGear() {
   const titleId = useId();
@@ -65,7 +55,7 @@ export function SettingsGear() {
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <GearIcon />
+        <NavigationSprite name="settings" />
       </button>
       <dialog
         ref={dialog}
