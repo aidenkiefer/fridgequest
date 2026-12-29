@@ -6,52 +6,82 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { chromium } from "playwright";
 
-test("browse, search, check shortages and start an eligible recipe", async (t) => {
+const base = process.env.BASE_URL || "http://localhost:3000";
+
+test("search, filter, sort, open a recipe and come back to the same list", async (t) => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
   t.after(() => browser.close());
   for (const width of [320, 1080]) {
     const page = await browser.newPage({ viewport: { width, height: 800 } });
-    await page.goto(`${process.env.BASE_URL || "http://localhost:3000"}/recipes`);
-    const summaries = page.locator("summary");
+    await page.goto(`${base}/recipes`);
+    const rows = page.locator(".recipe-results li");
+    const titles = () => rows.locator("a > span > span:first-child").allTextContents();
+    const count = (text) => page.getByRole("status").filter({ hasText: text }).waitFor();
+    const filter = (name) =>
+      page.getByRole("group", { name: "Filter recipes" }).getByRole("button", { name, exact: true });
     const search = page.getByRole("searchbox");
-    await summaries.first().click();
-    await page.getByText("Milk: 70 ml").waitFor();
-    assert.equal(await page.getByRole("link", { name: "Start cooking" }).count(), 0);
-    assert.equal(await page.getByRole("link", { name: "Edit recipe" }).count(), 1);
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+
+    // Ready first by expiry, then the fewest things to buy.
+    await count(/^4 recipes$/);
+    assert.deepEqual(await titles(), [
+      "Banana oat shake",
+      "Overnight oats",
+      "Creamy porridge",
+      "Golden Skillet Eggs",
+    ]);
+    assert.match(await rows.first().innerText(), /Ready.*Use today/s);
+    assert.match(await rows.nth(2).innerText(), /Missing 1/);
+    assert.ok(await fits());
+
+    await search.fill(" MILK ");
+    await count("3 of 4 recipes");
+    await search.fill("oats banana");
+    await count("1 of 4 recipes");
+    await search.fill("butter");
+    await page.getByRole("button", { name: "Show all recipes" }).click();
+    await count(/^4 recipes$/);
+    assert.equal(await search.inputValue(), "");
+
+    await page.getByLabel("Sort").selectOption("title");
+    await page.waitForFunction(() => location.search === "?sort=title");
+    assert.equal((await titles())[0], "Banana oat shake");
+    assert.equal((await titles())[1], "Creamy porridge");
+
+    await filter("Ready now").click();
+    await filter("My recipes").click();
+    await count("1 of 4 recipes");
+    assert.equal(await filter("Ready now").getAttribute("aria-pressed"), "true");
+    await filter("Starters").click();
+    assert.equal(await filter("My recipes").getAttribute("aria-pressed"), "false");
+    await page.waitForFunction(() => location.search === "?pantry=ready&from=starters&sort=title");
+
+    // The recipe page, then both ways back to the same view.
+    await rows.first().getByRole("link").press("Enter");
+    await page.getByRole("heading", { level: 1, name: "Banana oat shake" }).waitFor();
+    await page.getByText("FridgeQuest test kitchen").waitFor();
+    assert.ok(await fits());
+    await page.goBack();
+    await count("1 of 4 recipes");
+    assert.equal(await filter("Starters").getAttribute("aria-pressed"), "true");
+    await rows.first().getByRole("link").click();
+    await page.getByRole("link", { name: "Back to recipes" }).click();
+    await count("1 of 4 recipes");
+    await page.reload();
+    await count("1 of 4 recipes");
+
+    await page.getByRole("button", { name: "Clear all" }).click();
+    await count(/^4 recipes$/);
+    await rows.filter({ hasText: "Creamy porridge" }).getByRole("link").click();
     assert.equal(
       await page.getByRole("link", { name: "Edit recipe" }).getAttribute("href"),
       "/recipes/new?edit=00000000-0000-4000-8000-000000000001",
     );
+    assert.equal(await page.getByRole("link", { name: "Start cooking" }).count(), 0);
 
-    await search.fill(" MILK ");
-    await page.getByRole("status").filter({ hasText: "3 recipes" }).waitFor();
-    await search.fill("shake");
-    await page.getByRole("status").filter({ hasText: "1 recipe" }).waitFor();
-    assert.equal(await summaries.count(), 1);
-    await search.fill("butter");
-    await page.getByRole("button", { name: "Clear search" }).click();
-    await page.getByRole("button", { name: /Cook now/ }).click();
-    await page.getByText(/Soonest expiry first/).waitFor();
-    assert.equal(await summaries.count(), 2);
-    assert.match(await summaries.first().innerText(), /Banana oat shake.*Use today/s);
-    assert.match(await summaries.last().innerText(), /Overnight oats.*Dec 31/s);
-
-    await summaries.first().press("Enter");
-    const detail = page.locator("details[open]");
-    await detail.getByText("FridgeQuest test kitchen").waitFor();
-    assert.equal(await detail.getByRole("link", { name: "Edit recipe" }).count(), 0);
-    assert.deepEqual(await detail.locator("strong").allTextContents(), [
-      "1 count",
-      "40 g",
-      "150 ml",
-    ]);
-    assert.deepEqual(await detail.locator("ol li").allTextContents(), [
-      "Peel the banana and slice it into a blender.",
-      "Add the oats and milk. Blend until smooth.",
-    ]);
-    assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
-    const start = page.getByRole("link", { name: "Start cooking" });
-    await start.click();
+    await page.goto(`${base}/recipes/00000000-0000-4000-8000-000000000003`);
+    assert.equal(await page.getByRole("link", { name: "Edit recipe" }).count(), 0);
+    await page.getByRole("link", { name: "Start cooking" }).click();
     await page.waitForURL("**/cooking?recipe=00000000-0000-4000-8000-000000000003");
     await page.close();
   }

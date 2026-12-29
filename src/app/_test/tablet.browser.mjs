@@ -45,15 +45,9 @@ test("iPad portrait and landscape keep navigation and dense kitchen layouts usab
         items.every((item) => item.getBoundingClientRect().height >= 44)));
 
       await assertFits(page, "/recipes");
-      const library = page.locator(".recipe-library-layout > section").filter({
-        has: page.locator("details"),
-      });
-      assert.equal(await columns(library), recipeColumns);
-      await library.locator("summary").first().click();
-      const expanded = library.locator("details[open]");
-      await expanded.getByRole("heading", { name: "Ingredients" }).waitFor();
-      assert.equal(await expanded.evaluate((element) =>
-        getComputedStyle(element).gridColumn), "1 / -1");
+      const results = page.locator(".recipe-results");
+      await results.waitFor();
+      assert.equal(await columns(results), recipeColumns);
 
       await assertFits(page, "/pantry");
       await page.getByRole("button", { name: "Add item" }).click();

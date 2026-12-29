@@ -1,4 +1,4 @@
-import type { RecipeSnapshot } from "@/components/recipes/recipe-browser";
+import type { BrowserRecipe, RecipeSnapshot } from "@/components/recipes/recipe-browser";
 import type { QuickMealRow } from "@/lib/recipes/quick-meals";
 import { catalogIngredientTags } from "@/lib/tags/catalog";
 import { deriveDishTags } from "@/lib/tags/derive";
@@ -55,25 +55,8 @@ export const quickMealRows: QuickMealRow[] = [
   },
 ];
 
-export const snapshot: RecipeSnapshot = {
+export const snapshot: Omit<RecipeSnapshot, "recipes"> & { recipes: readonly BrowserRecipe[] } = {
   today,
-  names: {
-    banana: "Banana",
-    oats: "Oats",
-    milk: "Milk",
-    eggs: "Eggs",
-    oil: "Cooking oil",
-    salt: "Salt",
-    spinach: "Spinach",
-    cheddar: "Cheddar cheese",
-    bread: "Bread",
-    tofu: "Tofu",
-    garlic: "Garlic",
-    potato: "Potato",
-    butter: "Butter",
-    "black-pepper": "Black pepper",
-    "soy-sauce": "Soy sauce",
-  },
   lots: [
     { ingredientId: "banana", unit: "count", quantity: 1, expiresOn: today },
     { ingredientId: "oats", unit: "g", quantity: 100, expiresOn: null },

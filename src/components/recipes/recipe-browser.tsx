@@ -1,32 +1,28 @@
 "use client";
 
-import type { QuickMealOption } from "@/lib/recipes/quick-meals";
-import { QuickMealsList } from "./quick-meals-list";
-import { memo, useMemo, useState } from "react";
+import { memo, useDeferredValue, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Pixelify_Sans } from "next/font/google";
 import {
-  matchRecipe,
-  suggestRecipes,
-  type PantryLot,
-  type RecipeRequirement,
-} from "@/lib/recipes/matching";
-import { AddMissingButton } from "@/components/grocery/add-missing";
-import {
-  DishTagChips,
-  IngredientTagChips,
-  PairingChips,
-} from "@/components/tags/tag-chips";
-import {
-  costLabel,
-  effortLabel,
-  flavorLabel,
-  kitchenTagLabel,
-  topFlavors,
-  type DishTags,
-  type IngredientTags,
-} from "@/lib/tags/types";
+  browseRecipes,
+  emptyView,
+  filterGroups,
+  readView,
+  recipeEntries,
+  sortLabels,
+  writeView,
+  type FilterGroup,
+  type RecipeEntry,
+  type RecipeSort,
+  type RecipeView,
+} from "@/lib/recipes/browse";
+import type { PantryLot, RecipeRequirement } from "@/lib/recipes/matching";
+import type { QuickMealOption } from "@/lib/recipes/quick-meals";
+import type { DishTags, IngredientTags } from "@/lib/tags/types";
+import { QuickMealsList } from "./quick-meals-list";
 import { RecipePot, StatusIcon } from "./recipe-art";
+import { rememberRecipeView } from "./recipe-view-memory";
 
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
 const panel = "rounded-2xl border-[3px] border-border bg-card shadow-[0_4px_var(--border)]";
@@ -47,13 +43,17 @@ export type BrowserRecipe = {
   tags?: DishTags | null;
 };
 
-// The caller supplies only visible recipes, rows in position order, catalog lots
-// and the kitchen's local calendar date. No account data crosses this boundary.
+/** What a list row, search and filters need. Steps and credits stay on the recipe page. */
+export type BrowseRecipe = Pick<BrowserRecipe, "id" | "title" | "source" | "tags"> & {
+  ingredients: readonly (RecipeRequirement & { name: string })[];
+};
+
+// The caller supplies only visible, complete recipes, catalog lots and the
+// kitchen's local calendar date. No account data crosses this boundary.
 export type RecipeSnapshot = {
-  recipes: readonly BrowserRecipe[];
+  recipes: readonly BrowseRecipe[];
   lots: readonly PantryLot[];
   today: string;
-  names?: Readonly<Record<string, string>>;
   quickMeals?: readonly QuickMealOption[];
 };
 
@@ -64,10 +64,7 @@ export function RecipeBrowser({
   snapshot: RecipeSnapshot | null;
   groceryEnabled?: boolean;
 }) {
-  const recipes = snapshot?.recipes.filter(
-    (recipe) => recipe.ingredients.length && recipe.steps.length,
-  );
-  if (!snapshot || !recipes?.length) {
+  if (!snapshot?.recipes.length) {
     return (
       <div className="grid gap-4">
       {snapshot?.quickMeals && <QuickMealsList meals={snapshot.quickMeals} />}
@@ -88,29 +85,42 @@ export function RecipeBrowser({
     );
   }
 
-  return <RecipeList {...snapshot} recipes={recipes} groceryEnabled={groceryEnabled} />;
+  return <RecipeList {...snapshot} groceryEnabled={groceryEnabled} />;
 }
 
 function RecipeList({
   recipes,
   lots,
   today,
-  names,
   quickMeals,
   groceryEnabled,
 }: RecipeSnapshot & { groceryEnabled: boolean }) {
-  const [cookNow, setCookNow] = useState(false);
-  const [query, setQuery] = useState("");
-  const suggestions = useMemo(() => suggestRecipes(recipes, lots, today), [recipes, lots, today]);
-  const search = query.trim().toLowerCase();
-  const results = (cookNow ? suggestions : recipes).filter((recipe) => {
-    if (!search) return true;
-    if (recipe.title.toLowerCase().includes(search)) return true;
-    if (recipe.ingredients.some(({ name }) => name.toLowerCase().includes(search))) {
-      return true;
-    }
-    return dishSearchText(recipe).includes(search);
-  });
+  const params = useSearchParams();
+  const [view, setView] = useState<RecipeView>(() => readView(params));
+  // Typing paints first. The list catches up a moment later on a slow phone.
+  const shown = useDeferredValue(view);
+  const entries = useMemo(() => recipeEntries(recipes, lots, today), [recipes, lots, today]);
+  const results = useMemo(() => browseRecipes(entries, shown), [entries, shown]);
+  const narrowed = Boolean(view.query.trim()) || Object.keys(view.filters).length > 0;
+
+  // Keep the view in the URL for refresh and Back. Waiting for a pause in typing
+  // avoids Safari's limit on how often a page may rewrite its address.
+  const search = writeView(view);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      rememberRecipeView(search);
+      if (window.location.search.slice(1) === search) return;
+      window.history.replaceState(null, "", search ? `/recipes?${search}` : "/recipes");
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  function toggle(group: FilterGroup, value: string) {
+    const filters = { ...view.filters };
+    if (filters[group] === value) delete filters[group];
+    else filters[group] = value;
+    setView({ ...view, filters });
+  }
 
   return (
     <section className="grid min-w-0 gap-4 pb-2">
@@ -125,87 +135,91 @@ function RecipeList({
               Grocery list
             </Link>
           )}
-          <Link href="/recipes/new?library=1" className={`${button} bg-card`}>
-            My recipes
-          </Link>
           <Link href="/recipes/new" className={`${button} bg-[#ffd476]`}>
             New recipe
           </Link>
         </div>
       </header>
-      {quickMeals && (
-        <>
-          <QuickMealsList meals={quickMeals} />
-          <h2 className={`${pixel.className} text-2xl`}>Recipes to Cook</h2>
-        </>
-      )}
       <input
         type="search"
         aria-label="Search recipes or ingredients"
         placeholder="Search recipes or ingredients"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        className="min-h-12 w-full rounded-xl border-[3px] border-border bg-card px-4 placeholder:text-muted"
+        enterKeyHint="search"
+        autoComplete="off"
+        value={view.query}
+        onChange={(event) => setView({ ...view, query: event.target.value })}
+        className="min-h-12 w-full rounded-xl border-[3px] border-border bg-card px-4 text-base placeholder:text-muted"
       />
-      <div className="grid grid-cols-2 gap-3" role="group" aria-label="Filter recipes">
-        <button
-          type="button"
-          aria-pressed={!cookNow}
-          onClick={() => setCookNow(false)}
-          className={`${button} bg-card aria-pressed:bg-[#ffd476]`}
-        >
-          All ({recipes.length})
-        </button>
-        <button
-          type="button"
-          aria-pressed={cookNow}
-          onClick={() => setCookNow(true)}
-          className={`${button} bg-card aria-pressed:bg-[#abebc8]`}
-        >
-          Cook now ({suggestions.length})
-        </button>
+      <div className="recipe-filters" role="group" aria-label="Filter recipes">
+        {(Object.keys(filterGroups) as FilterGroup[]).flatMap((group) =>
+          Object.entries(filterGroups[group]).map(([value, label]) => (
+            <button
+              key={`${group}:${value}`}
+              type="button"
+              aria-pressed={view.filters[group] === value}
+              onClick={() => toggle(group, value)}
+            >
+              {label}
+            </button>
+          )),
+        )}
       </div>
-      <p role="status" className="text-sm font-semibold text-muted">
-        {results.length} {results.length === 1 ? "recipe" : "recipes"}
-        {cookNow && results.length > 0 && " · Soonest expiry first"}
-      </p>
-      {results.length === 0 && (
-        <div className={`${panel} grid justify-items-center gap-4 p-6 text-center`}>
-          {search ? (
-            <>
-              <p>No recipes match your search in this view.</p>
-              <button
-                type="button"
-                className={`${button} bg-[#ffd476]`}
-                onClick={() => setQuery("")}
-              >
-                Clear search
-              </button>
-            </>
-          ) : (
-            <>
-              <p>No pantry matches yet. Open any recipe to see what you need.</p>
-              <button
-                type="button"
-                className={`${button} bg-[#ffd476]`}
-                onClick={() => setCookNow(false)}
-              >
-                Browse all
-              </button>
-            </>
+      {!narrowed && quickMeals?.length ? <QuickMealsList meals={quickMeals} /> : null}
+      <div className="grid gap-1">
+        <h2 className={`${pixel.className} text-2xl`}>Recipes to Cook</h2>
+        <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">
+          <p role="status" className="text-muted">
+            {results.length === recipes.length
+              ? `${recipes.length} ${recipes.length === 1 ? "recipe" : "recipes"}`
+              : `${results.length} of ${recipes.length} recipes`}
+          </p>
+          {narrowed && results.length > 0 && (
+            <button
+              type="button"
+              className="min-h-11 px-1 underline underline-offset-4"
+              onClick={() => setView({ ...emptyView, sort: view.sort })}
+            >
+              Clear all
+            </button>
           )}
+          <label className="ml-auto flex items-center gap-2">
+            Sort
+            <select
+              value={view.sort}
+              onChange={(event) => setView({ ...view, sort: event.target.value as RecipeSort })}
+              className="min-h-11 rounded-xl border-[3px] border-border bg-card px-2 text-base"
+            >
+              {Object.entries(sortLabels).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
+      </div>
+      {results.length === 0 ? (
+        <div className={`${panel} grid justify-items-center gap-4 p-6 text-center`}>
+          <p>
+            {shown.filters.pantry === "ready" && !shown.query.trim()
+              ? "Nothing is ready to cook with these filters. Open any recipe to see what you need."
+              : "No recipes match. Try fewer words or filters."}
+          </p>
+          <button
+            type="button"
+            className={`${button} bg-[#ffd476]`}
+            onClick={() => setView({ ...emptyView, sort: view.sort })}
+          >
+            Show all recipes
+          </button>
+        </div>
+      ) : (
+        <ul className="recipe-results">
+          {results.map((entry) => (
+            <RecipeRow key={entry.recipe.id} entry={entry} today={today} />
+          ))}
+        </ul>
       )}
-      {results.map((recipe) => (
-        <RecipeCard
-          key={recipe.id}
-          recipe={recipe}
-          lots={lots}
-          today={today}
-          groceryEnabled={groceryEnabled}
-          names={names}
-        />
-      ))}
     </section>
   );
 }
@@ -216,65 +230,20 @@ const shortDate = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-function dishSearchText(recipe: BrowserRecipe) {
-  const tags = recipe.tags;
-  if (!tags) return "";
-  return [
-    costLabel[tags.cost],
-    effortLabel[tags.effort],
-    ...topFlavors(tags.flavor, 3).map((flavor) => flavorLabel[flavor]),
-    ...tags.tags.map((tag) => kitchenTagLabel[tag]),
-  ]
-    .join(" ")
-    .toLowerCase();
-}
-
-const RecipeCard = memo(function RecipeCard({
-  recipe,
-  lots,
-  today,
-  names,
-  groceryEnabled,
-}: { recipe: BrowserRecipe; groceryEnabled: boolean } & Pick<RecipeSnapshot, "lots" | "today" | "names">) {
-  const pairNames = new Map([
-    ...Object.entries(names ?? {}),
-    ...recipe.ingredients.map((item) => [item.ingredientId, item.name] as const),
-  ]);
-  const { canCook, earliestExpiry, missing } = matchRecipe(recipe.ingredients, lots, today);
-  const sourceUrl =
-    recipe.source_url && /^https?:\/\//i.test(recipe.source_url) ? recipe.source_url : null;
-  const credit = recipe.attribution?.trim();
-  const showProvider =
-    recipe.source === "themealdb" && !credit?.toLowerCase().includes("themealdb");
-
+const RecipeRow = memo(function RecipeRow({ entry, today }: { entry: RecipeEntry; today: string }) {
+  const { recipe, match, minutes } = entry;
+  const { canCook, earliestExpiry, missing } = match;
   return (
-    <details
-      className={`${panel} group scroll-mt-4 wrap-anywhere`}
-      name="recipes"
-      onToggle={({ currentTarget }) => {
-        if (currentTarget.open) currentTarget.scrollIntoView({ block: "start" });
-      }}
-    >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl p-4 active:bg-[#ffe6ad] [&::-webkit-details-marker]:hidden">
-        <span className="grid gap-1">
-          <span className="text-sm font-semibold text-muted">
-            {recipe.source === "personal"
-              ? "Personal"
-              : recipe.source === "themealdb"
-                ? "TheMealDB"
-                : "Starter"}{" "}
-            · {recipe.steps.length}{" "}
-            {recipe.steps.length === 1 ? "step" : "steps"}
-          </span>
+    <li>
+      <Link
+        href={`/recipes/${recipe.id}`}
+        className={`${panel} flex h-full items-center justify-between gap-3 p-4 wrap-anywhere active:bg-[#ffe6ad]`}
+      >
+        <span className="grid min-w-0 gap-1">
           <span className={`${pixel.className} text-2xl leading-tight`}>{recipe.title}</span>
-          {recipe.tags ? <DishTagChips tags={recipe.tags} compact /> : null}
-          <span className="flex items-center gap-2 text-sm font-semibold">
+          <span className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
             <StatusIcon ready={canCook} />
-            {canCook
-              ? "Ready"
-              : missing.length
-                ? `Missing ${missing.length} ${missing.length === 1 ? "ingredient" : "ingredients"}`
-                : "Check measurements"}
+            {canCook ? "Ready" : missing.length ? `Missing ${missing.length}` : "Check measurements"}
             {canCook && earliestExpiry && (
               <span className={earliestExpiry === today ? "text-[#a62b3c]" : "text-muted"}>
                 ·{" "}
@@ -283,93 +252,19 @@ const RecipeCard = memo(function RecipeCard({
                   : `Use by ${shortDate.format(new Date(earliestExpiry))}`}
               </span>
             )}
+            {minutes !== null && <span className="text-muted">· ~{minutes} min</span>}
           </span>
         </span>
         <svg
           aria-hidden="true"
-          viewBox="0 0 10 6"
-          className="recipe-chevron w-5 shrink-0 group-open:rotate-180"
+          viewBox="0 0 6 10"
+          className="w-3 shrink-0"
           fill="currentColor"
           shapeRendering="crispEdges"
         >
-          <path d="M0 0h2v2h2v2h2V2h2V0h2v2H8v2H6v2H4V4H2V2H0z" />
+          <path d="M0 0h2v2h2v2h2v2H4v2H2v2H0V8h2V6h2V4H2V2H0z" />
         </svg>
-      </summary>
-      <div className="grid gap-3 border-t-2 border-dashed border-[#c69b82] p-4">
-        {recipe.tags ? <DishTagChips tags={recipe.tags} /> : null}
-        <h2 className={`${pixel.className} text-xl`}>Ingredients</h2>
-        <ul className="grid gap-2">
-          {recipe.ingredients.map(({ name, quantity, unit, tags }, index) => (
-            <li className="grid gap-1" key={index}>
-              <span className="flex justify-between gap-4">
-                <span>{name}</span>
-                <strong>
-                  {quantity} {unit}
-                </strong>
-              </span>
-              {tags ? <IngredientTagChips tags={tags} compact /> : null}
-              {tags && (tags.pairs.length > 0 || tags.swaps.length > 0) ? (
-                <PairingChips
-                  pairs={tags.pairs}
-                  swaps={tags.swaps}
-                  names={pairNames}
-                />
-              ) : null}
-            </li>
-          ))}
-        </ul>
-        {missing.length > 0 && (
-          <div className="rounded-lg bg-[#ffe2bb] px-3 py-2">
-            <strong>Still needed</strong>
-            <ul>
-              {missing.map(({ ingredientId, missing, unit }) => (
-                <li key={`${ingredientId}:${unit}`}>
-                  {recipe.ingredients.find((item) => item.ingredientId === ingredientId)?.name}:{" "}
-                  {missing} {unit}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {groceryEnabled && missing.length > 0 && <AddMissingButton recipeId={recipe.id} />}
-        <h2 className={`${pixel.className} text-xl`}>Steps</h2>
-        <ol className="grid list-decimal gap-2 pl-6 marker:font-bold">
-          {recipe.steps.map(({ instruction }, index) => (
-            <li key={index}>{instruction}</li>
-          ))}
-        </ol>
-        {(credit || sourceUrl || showProvider) && (
-          <p className="text-sm text-muted">
-            {credit}{" "}
-            {sourceUrl ? (
-              <a className="underline" href={sourceUrl}>
-                {showProvider ? "TheMealDB" : "Recipe source"}
-              </a>
-            ) : (
-              showProvider && "TheMealDB"
-            )}
-          </p>
-        )}
-        <Link className={`${button} bg-card`} href={`/recipes/${recipe.id}`}>
-          Pantry check
-        </Link>
-        {recipe.source === "personal" && (
-          <Link
-            className={`${button} bg-[#ffd476]`}
-            href={`/recipes/new?edit=${recipe.id}`}
-          >
-            Edit recipe
-          </Link>
-        )}
-        {canCook && (
-          <Link
-            className={`${button} bg-[#abebc8]`}
-            href={{ pathname: "/cooking", query: { recipe: recipe.id } }}
-          >
-            Start cooking
-          </Link>
-        )}
-      </div>
-    </details>
+      </Link>
+    </li>
   );
 });
