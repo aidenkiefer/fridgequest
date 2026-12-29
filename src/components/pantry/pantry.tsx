@@ -17,6 +17,7 @@ import { IngredientTagChips } from "@/components/tags/tag-chips";
 import { resolveIngredientTags } from "@/lib/tags/resolve";
 import { ChefNudge } from "./chef-nudge";
 import { ItemEditor } from "./item-editor";
+import { PixelImage } from "@/components/art/pixel-image";
 import { EmptyShelf, IngredientIcon } from "./pixel-art";
 import { SeasonMark } from "./season-mark";
 import styles from "./pantry.module.css";
@@ -37,18 +38,18 @@ const displayDate = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
+const statusArt = { fresh: "fresh", soon: "use-soon", today: "expiring" } as const;
+
 function Freshness({ status }: { status: keyof typeof freshnessLabels }) {
   return (
     <span className={styles.badge} data-state={status}>
-      <svg width="14" height="14" viewBox="0 0 7 7" fill="currentColor" aria-hidden>
-        {status === "fresh" ? (
-          <path d="M1 1h2v1h1V1h2v1h1v2H6v1H5v1H4v1H3V6H2V5H1V4H0V2h1z" />
-        ) : status === "undated" ? (
-          <path d="M1 3h5v1H1z" />
-        ) : (
-          <path d="M2 0h3v3H4v1H3V3H2zm1 5h1v2H3z" />
-        )}
-      </svg>
+      {status === "expired" || status === "undated" ? (
+        <svg width="14" height="14" viewBox="0 0 7 7" fill="currentColor" aria-hidden>
+          <path d={status === "undated" ? "M1 3h5v1H1z" : "M2 0h3v3H4v1H3V3H2zm1 5h1v2H3z"} />
+        </svg>
+      ) : (
+        <PixelImage src={`/art/status/${statusArt[status]}.png`} width={16} />
+      )}
       {freshnessLabels[status]}
     </span>
   );

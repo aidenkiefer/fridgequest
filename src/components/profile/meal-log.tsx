@@ -118,7 +118,7 @@ export function MealLog({
                           className="size-full rounded-[0.55rem] object-cover"
                         />
                       ) : (
-                        <DishPlaceholder size={72} />
+                        <DishPlaceholder size={72} title={meal.title} />
                       )}
                     </div>
                     <div className="min-w-0 flex-1 self-center">
