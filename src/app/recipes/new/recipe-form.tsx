@@ -2,11 +2,14 @@
 
 import { useRef, useState, useTransition } from "react";
 import { IngredientTagChips } from "@/components/tags/tag-chips";
-import { catalogIngredientLabel } from "@/lib/pantry/catalog-names";
+import { measureGroups, parseAmount, toStored, type MeasureUnit } from "@/lib/recipes/measures";
 import { resolveIngredientTags } from "@/lib/tags/resolve";
 import { saveRecipe } from "./actions";
-import { maxRows, type CatalogItem, type PersonalRecipe } from "./recipe";
+import { IngredientPicker } from "./ingredient-picker";
+import { maxRows, timerMinutes, type CatalogItem, type PersonalRecipe } from "./recipe";
 import styles from "./recipe.module.css";
+
+const unitNames = { count: "pieces", g: "grams", ml: "milliliters" } as const;
 
 type Props = {
   owner: string;
@@ -54,59 +57,74 @@ function IngredientFields({
   catalog: CatalogItem[];
   initial: PersonalRecipe["recipe_ingredients"][number] | null;
   index: number;
-  inputRef: (element: HTMLSelectElement | null) => void;
+  inputRef: (element: HTMLInputElement | null) => void;
 }) {
-  const unit = useRef<HTMLSelectElement>(null);
-  const [selected, setSelected] = useState(initial?.ingredient_id ?? "");
-  const chosen = catalog.find(({ id }) => id === selected);
+  const [chosen, setChosen] = useState(() =>
+    catalog.find(({ id }) => id === initial?.ingredient_id),
+  );
+  const [amount, setAmount] = useState(initial ? String(initial.quantity) : "");
+  const [unit, setUnit] = useState<MeasureUnit>(initial?.unit ?? "count");
   const tags = chosen ? resolveIngredientTags(chosen) : null;
+  const typed = parseAmount(amount);
+  const stored = chosen && typed ? toStored(chosen.id, typed, unit) : null;
   return (
     <div className={styles.measure}>
-      <label>
-        Ingredient {index + 1}
-        <select
-          ref={inputRef}
-          name="ingredient"
-          required
-          defaultValue={initial?.ingredient_id ?? ""}
-          onChange={(event) => {
-            const item = catalog.find(({ id }) => id === event.target.value);
-            setSelected(event.target.value);
-            if (unit.current && item) unit.current.value = item.default_unit;
-          }}
-        >
-          <option value="" disabled>
-            Choose an ingredient
-          </option>
-          {catalog.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {catalogIngredientLabel({ id, name })}
-            </option>
-          ))}
-        </select>
-      </label>
-      {tags ? <IngredientTagChips tags={tags} compact /> : null}
+      <IngredientPicker
+        catalog={catalog}
+        label={`Ingredient ${index + 1}`}
+        chosen={chosen}
+        inputRef={inputRef}
+        onChoose={(item) => {
+          setChosen(item);
+          if (item) setUnit(item.default_unit);
+        }}
+      />
       <label>
         Amount
         <input
-          type="number"
-          inputMode="decimal"
-          min="0.0001"
-          max="9999999999.9999"
-          step="0.0001"
+          type="text"
           name="quantity"
           required
-          defaultValue={initial?.quantity}
+          autoComplete="off"
+          placeholder="1 1/2"
+          value={amount}
+          onChange={(event) => setAmount(event.target.value)}
         />
       </label>
       <label>
         Unit
-        <select ref={unit} name="unit" defaultValue={initial?.unit ?? "count"}>
-          <option value="count">Count</option>
-          <option value="g">Grams (g)</option>
-          <option value="ml">Milliliters (ml)</option>
+        <select
+          name="unit"
+          value={unit}
+          onChange={(event) => setUnit(event.target.value as MeasureUnit)}
+        >
+          {Object.entries(measureGroups).map(([group, units]) => (
+            <optgroup key={group} label={group}>
+              {units.map(([value, name]) => (
+                <option key={value} value={value}>
+                  {name}
+                </option>
+              ))}
+            </optgroup>
+          ))}
         </select>
       </label>
+      {chosen && (
+        <div className={styles.notes}>
+          {tags && <IngredientTagChips tags={tags} compact />}
+          {stored && stored.unit !== unit && (
+            <p className={styles.hint}>
+              Saves as {stored.quantity} {stored.unit}.
+            </p>
+          )}
+          {stored && stored.unit !== chosen.default_unit && (
+            <p className={styles.hint}>
+              {chosen.name} is usually kept in {unitNames[chosen.default_unit]}. This only matches
+              pantry items kept in {unitNames[stored.unit]}.
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -182,14 +200,15 @@ export function RecipeForm({ owner, catalog, recipe, from }: Props) {
                 />
               </label>
               <label className={styles.timer}>
-                Timer in seconds (optional)
+                Timer in minutes (optional)
                 <input
                   type="number"
-                  inputMode="numeric"
-                  min="1"
-                  max="2147483647"
-                  name="timer"
-                  defaultValue={value?.timer_seconds ?? ""}
+                  inputMode="decimal"
+                  min="0.017"
+                  step="any"
+                  max="9999999"
+                  name="minutes"
+                  defaultValue={timerMinutes(value?.timer_seconds)}
                 />
               </label>
               {index > 0 && (
