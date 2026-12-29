@@ -18,13 +18,19 @@ export type CatalogItem = Pick<
 type Ingredient = Pick<Tables<"recipe_ingredients">, "ingredient_id" | "quantity" | "unit">;
 type Step = Pick<Tables<"recipe_steps">, "instruction" | "timer_seconds">;
 export type PersonalRecipe = {
-  id: string;
+  /** Null for a new version that has not been saved. */
+  id: string | null;
   title: string;
   recipe_ingredients: Ingredient[];
   recipe_steps: Step[];
 };
 
 export const maxRows = 100;
+
+/** Start a new version from any recipe the cook can open. */
+export function versionOf(recipe: PersonalRecipe): PersonalRecipe {
+  return { ...recipe, id: null, title: `${recipe.title} (my version)` };
+}
 
 export function parseRecipe(form: FormData) {
   const title = form.get("title");

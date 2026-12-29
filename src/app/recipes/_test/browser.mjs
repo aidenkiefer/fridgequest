@@ -77,7 +77,32 @@ test("search, filter, sort, open a recipe and come back to the same list", async
       await page.getByRole("link", { name: "Edit recipe" }).getAttribute("href"),
       "/recipes/new?edit=00000000-0000-4000-8000-000000000001",
     );
-    assert.equal(await page.getByRole("link", { name: "Start cooking" }).count(), 0);
+    const cook = page.getByRole("link", { name: "Start cooking" });
+    assert.equal(await cook.count(), 0);
+
+    // Ticking the milk adds only what is missing, and unticking takes it back.
+    const milk = page.getByRole("checkbox", { name: /Milk/ });
+    assert.equal(await page.getByRole("checkbox").count(), 1);
+    assert.match(await page.locator("li", { has: milk }).innerText(), /70 ml short/);
+    await milk.press("Space");
+    await page.getByText("Added 70 ml Milk to your pantry").waitFor();
+    await cook.waitFor();
+    await milk.press("Space");
+    await page.getByText("Took Milk back out").waitFor();
+    assert.equal(await cook.count(), 0);
+    assert.equal(await milk.isChecked(), false);
+    await page.getByText("Flavors, pairings and swaps").click();
+    assert.ok(await fits());
+
+    // A new version opens the editor with everything filled in.
+    await page.getByRole("link", { name: "Make my own version" }).click();
+    await page.getByRole("heading", { level: 1, name: "My version" }).waitFor();
+    assert.equal(await page.getByLabel("Recipe name").inputValue(), "Creamy porridge (my version)");
+    assert.equal(await page.getByLabel("Amount").nth(1).inputValue(), "250");
+    assert.equal(await page.getByLabel("Unit").nth(1).inputValue(), "ml");
+    assert.equal(await page.getByLabel("Timer in seconds").nth(1).inputValue(), "300");
+    await page.getByRole("button", { name: "Save my version" }).waitFor();
+    assert.ok(await fits());
 
     await page.goto(`${base}/recipes/00000000-0000-4000-8000-000000000003`);
     assert.equal(await page.getByRole("link", { name: "Edit recipe" }).count(), 0);

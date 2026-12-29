@@ -1,7 +1,7 @@
 // node --experimental-strip-types --test src/app/recipes/new/recipe.test.mjs
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseRecipe } from "./recipe.ts";
+import { parseRecipe, versionOf } from "./recipe.ts";
 
 function recipeForm({
   title = "  Skillet eggs  ",
@@ -73,4 +73,9 @@ test("requires a written step and whole-second timers", () => {
     parseRecipe(recipeForm({ steps: [{ instruction: "Simmer.", timer: "0" }] })).error,
     "Enter whole seconds for step 1 or leave its timer blank.",
   );
+});
+
+test("a new version keeps the recipe but not its id", () => {
+  const recipe = { id: "a", title: "Eggs", recipe_ingredients: [], recipe_steps: [] };
+  assert.deepEqual(versionOf(recipe), { ...recipe, id: null, title: "Eggs (my version)" });
 });
