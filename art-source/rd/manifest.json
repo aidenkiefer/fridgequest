@@ -552,6 +552,34 @@
     "scenes/home-kitchen": "core-3",
     "ingredients/steak": "lite-1",
     "ingredients/ground-meat": "lite-0",
-    "ingredients/fish-fillet": "lite-0"
+    "ingredients/fish-fillet": "lite-0",
+    "ingredients/shrimp": "lite-1",
+    "ingredients/long-onion": "lite-0",
+    "ingredients/chilli": "lite-0",
+    "ingredients/long-squash": "lite-0",
+    "ingredients/tortillas": "lite-0",
+    "ingredients/mushrooms": "lite-0",
+    "ingredients/broccoli": "lite-1",
+    "ingredients/cabbage": "lite-0",
+    "ingredients/apple": "lite-0",
+    "ingredients/bacon": "lite-0",
+    "ingredients/avocado": "lite-1",
+    "ingredients/banana": "lite-0",
+    "ingredients/ginger": "lite-1",
+    "ingredients/celery": "lite-1",
+    "ingredients/sausages": "lite-0",
+    "ingredients/lamb-leg": "lite-0",
+    "ingredients/egg-plants": "recolor-0",
+    "ingredients/blueberries": "lite-1",
+    "ingredients/beets": "lite-0",
+    "ingredients/coconut": "lite-0",
+    "ingredients/fries": "lite-0",
+    "ingredients/shortening": "lite-0",
+    "ingredients/bean-sprouts": "lite-0",
+    "ingredients/pine-nuts": "lite-0",
+    "ingredients/stir-fry-vegetables": "lite-0"
+  },
+  "pick_notes": {
+    "ingredients/egg-plants": "Aiden chose to reuse the long-squash pick (ingredients/long-squash/lite-0) in purple instead of either generated eggplant. recolor-0.png is that file recolored by hand-written color mapping, no generation: body and shade #70407a, highlight #a866a8, stem green. In the app this can be a purple look on the long-squash template with a green stem."
   }
 }
