@@ -28,9 +28,23 @@ salt 76, oil 57, garlic 45, onion 39, black-pepper 28, eggs 26, butter 26, sugar
 
 That is every catalog ingredient used by 10 or more recipes, and it includes all six setup staples.
 
-Six other catalog ids reuse a drawing: `whole-milk` (milk), `melted-butter` (butter), `new-potatoes` (potato), `baby-plum-tomatoes` (tomato), `granulated-sugar` (sugar), `extra-virgin-olive-oil` (oil). `spinach`, `cheddar` and `tofu` use batch 1 images. The other 178 of 211 seeded catalog ids, most custom items and unrecognized keys draw `unknown`.
+Six other catalog ids reuse a drawing: `whole-milk` (milk), `melted-butter` (butter), `new-potatoes` (potato), `baby-plum-tomatoes` (tomato), `granulated-sugar` (sugar), `extra-virgin-olive-oil` (oil). `spinach`, `cheddar` and `tofu` use batch 1 images. The other 178 of 211 seeded catalog ids used to draw `unknown`. 130 of them now share a picture (next section). The remaining 48, plus unrecognized names, still draw it.
 
 `chicken` is drawn as a drumstick because it reads at 48px. The catalog names it "Boneless chicken breast".
+
+### Shared ingredient pictures
+
+`art/ingredient-families.ts` picks a picture in this order: the ingredient's own sprite, the same food's sprite, a shared base in the ingredient's own colors, a guess from the last words of the name (for custom items), then `unknown`.
+
+No image generator was used for this step. The nine bases in `art/sprite-templates.ts` are existing FridgeQuest sprites with some colors turned into slots, and `art/sprite-tint.ts` fills the slots from the same palette:
+
+| Base | Made from |
+| --- | --- |
+| `jar`, `bottle`, `can`, `bag`, `carton` | Typed grids for cumin, soy sauce, crushed tomatoes, flour and milk |
+| `citrus`, `tuber` | Typed grids for lemon and potato |
+| `cheese`, `greens` | Retro Diffusion batch 1 cheddar and spinach, converted to grids and edited by hand |
+
+Each base has the same record and limits as the sprite it came from. `art-source/rd/batch-2.json` lists the images still wanted for the 48.
 
 ### Still unknown provenance
 

@@ -114,7 +114,7 @@ export function GroceryList({
                   }}
                 />
               </label>
-              <IngredientIcon id={item.iconKey} />
+              <IngredientIcon id={item.iconKey} name={item.name} />
               <div className="min-w-0 flex-1">
                 <p className="font-bold wrap-anywhere">{item.name}</p>
                 <p className="text-sm font-semibold text-muted">

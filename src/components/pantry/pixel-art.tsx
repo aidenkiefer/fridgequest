@@ -1,4 +1,4 @@
-import { ingredientSpriteKey, ingredientSprites } from "@/components/art/ingredient-sprites";
+import { ingredientArt } from "@/components/art/ingredient-families";
 import { PixelImage } from "@/components/art/pixel-image";
 import { SpritePaths } from "@/components/art/sprite-paths";
 
@@ -6,11 +6,12 @@ import { SpritePaths } from "@/components/art/sprite-paths";
 const pngIcons = new Set(["cheddar", "spinach", "tofu"]);
 
 // Sprite grids live in src/components/art. Provenance: docs/art-provenance.md.
-export function IngredientIcon({ id }: { id?: string }) {
+/** `name` lets a custom item or an undrawn id show a likely container. */
+export function IngredientIcon({ id, name }: { id?: string; name?: string }) {
   if (id && pngIcons.has(id)) {
     return <PixelImage src={`/art/ingredients/${id}.png`} width={48} />;
   }
-  const key = ingredientSpriteKey(id);
+  const { key, sprite } = ingredientArt(id, name);
   return (
     <svg
       width="48"
@@ -22,7 +23,7 @@ export function IngredientIcon({ id }: { id?: string }) {
       data-sprite={key}
       aria-hidden
     >
-      <SpritePaths sprite={ingredientSprites[key]} />
+      <SpritePaths sprite={sprite} />
     </svg>
   );
 }

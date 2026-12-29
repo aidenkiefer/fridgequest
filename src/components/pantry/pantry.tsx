@@ -191,7 +191,7 @@ export function Pantry({
                         className={styles.art}
                       />
                     ) : (
-                      <IngredientIcon id={icon} />
+                      <IngredientIcon id={icon} name={name ?? undefined} />
                     )}
                     <strong>
                       <span className="sr-only">Edit </span>

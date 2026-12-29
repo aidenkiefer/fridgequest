@@ -40,6 +40,7 @@ export function ItemEditor({
   const dialog = useRef<HTMLDialogElement>(null);
   const backButton = useRef<HTMLButtonElement>(null);
   const [custom, setCustom] = useState(item ? !item.ingredient_id : !catalog.length);
+  const [typedName, setTypedName] = useState(item?.custom_name ?? "");
   const [ingredientId, setIngredientId] = useState(item?.ingredient_id ?? "");
   const [search, setSearch] = useState("");
   const ingredient = catalog.find((entry) => entry.id === ingredientId);
@@ -200,7 +201,10 @@ export function ItemEditor({
                 className={styles.art}
               />
             ) : (
-              <IngredientIcon id={custom ? undefined : ingredient?.icon_key} />
+              <IngredientIcon
+                id={custom ? undefined : ingredient?.icon_key}
+                name={custom ? typedName : ingredient?.name}
+              />
             )}
             <label hidden={!custom}>
               Item name
@@ -210,6 +214,7 @@ export function ItemEditor({
                 disabled={!custom}
                 maxLength={100}
                 defaultValue={item?.custom_name ?? ""}
+                onChange={(event) => setTypedName(event.target.value)}
                 autoComplete="off"
               />
             </label>
