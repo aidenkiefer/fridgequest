@@ -22,15 +22,13 @@ Covers the first replacement slice for issue #49 and the source notes asked for 
 | `recipe-pot` | `art/dish-sprites.ts`, drawn by `recipes/recipe-art.tsx` `RecipePot` (also through `cooking/pixel-dish.tsx`) | Recipes, cooking, meal photo and celebration, friend profile | 24×24 | 48, 64, 88, 112, 128px boxes |
 | `meal-bowl` | `art/dish-sprites.ts`, drawn by `profile/dish-art.tsx` `DishPlaceholder` | Cooking log, friends feed, friend profile | 24×24 | 72, 88, 96, 112px boxes |
 
-The crate inside the empty-shelf art (`EmptyShelf`, `pantry/pixel-art.tsx`) is now the new `unknown` crate without its produce. The leaves, sparkles and shelf around it are the old drawing, so `EmptyShelf` as a whole is still **unknown**.
-
 Ingredient keys, with the number of seeded recipes (of 124 in `supabase/seed.sql` and `themealdb-seed.sql`) that use each:
 
 salt 76, oil 57, garlic 45, onion 39, black-pepper 28, eggs 26, butter 26, sugar 22, flour 21, milk 19, broth 16, cumin 15, crushed-tomatoes 15, soy-sauce 15, potato 15, bell-pepper 14, rice 13, pasta 13, carrot 13, bread 12, yogurt 12, tomato 10, lemon 10, chicken 10.
 
 That is every catalog ingredient used by 10 or more recipes, and it includes all six setup staples.
 
-Six other catalog ids reuse a drawing: `whole-milk` (milk), `melted-butter` (butter), `new-potatoes` (potato), `baby-plum-tomatoes` (tomato), `granulated-sugar` (sugar), `extra-virgin-olive-oil` (oil). The other 181 of 211 seeded catalog ids, custom items and unrecognized keys draw `unknown`.
+Six other catalog ids reuse a drawing: `whole-milk` (milk), `melted-butter` (butter), `new-potatoes` (potato), `baby-plum-tomatoes` (tomato), `granulated-sugar` (sugar), `extra-virgin-olive-oil` (oil). `spinach`, `cheddar` and `tofu` use batch 1 images. The other 178 of 211 seeded catalog ids, most custom items and unrecognized keys draw `unknown`.
 
 `chicken` is drawn as a drumstick because it reads at 48px. The catalog names it "Boneless chicken breast".
 
@@ -39,8 +37,6 @@ Six other catalog ids reuse a drawing: `whole-milk` (milk), `melted-butter` (but
 | Asset | File | Screens | Keys or variants |
 | --- | --- | --- | --- |
 | Season marks | `pantry/season-mark.tsx` | Pantry heading | winter, spring, summer, autumn |
-| Empty-shelf surroundings | `pantry/pixel-art.tsx` | Empty and signed-out pantry | one |
-| Status glyph | `recipes/recipe-art.tsx` `StatusIcon` | Recipe rows | ready, not ready |
 | Chef avatar | `profile/chef-avatar.tsx` | Profile, log, friends, shop, pantry nudge, celebration, sign-in notices | hairstyles, expressions, hats, aprons |
 | Header tomato, nav icons, header staples, help glyph | `app-shell.tsx` | Every screen | logo, home, pantry, recipes, cooking, friends, profile, four staples |
 | Settings gear | `settings-gear.tsx` | Header when signed in | one |
@@ -49,7 +45,7 @@ Six other catalog ids reuse a drawing: `whole-milk` (milk), `melted-butter` (but
 | Food stickers, pixel heart | `friends/food-stickers.tsx`, `friends/pixel-heart.tsx` | Friends feed | 6 stickers, heart filled or empty |
 | Presentation slider thumb | `profile/pixel-tomato.svg` | Chef editor | one |
 | Chef editor marks, stat icons | `profile/chef-editor.tsx`, `profile/kitchen-stats.tsx` | Profile | sparkles, presentation marks, flame, coin |
-| Small inline glyphs | `app/page.tsx`, `app/help/page.tsx`, `app/login/page.tsx`, `app/recipes/new/page.tsx`, `recipes/recipe-browser.tsx`, `pantry/pantry.tsx`, `cooking/cooking-guide.tsx` | Various | arrows, chevron, freshness, checkbox, page art |
+| Small inline glyphs | `app/page.tsx`, `app/help/page.tsx`, `app/login/page.tsx`, `app/recipes/new/page.tsx`, `recipes/recipe-browser.tsx`, `pantry/pantry.tsx`, `cooking/cooking-guide.tsx` | Various | arrows, chevron, expired and no-date marks, checkbox, page art |
 | Pixel frame | `public/pixel-frame.svg` | Framed buttons and boxes | one |
 | App icons | `public/icon-*.png`, `public/apple-touch-icon.png`, `src/app/{icon.png,apple-icon.png,favicon.ico}` | Browser tab, home screen, push notifications | tomato |
 | Scaffold files | `public/{file,globe,window,next,vercel}.svg` | No reference found in `src/` or `public/sw.js` | unused |
@@ -179,6 +175,14 @@ Generated images, unlike the typed grids above. Aiden chose the picks from four 
 | Empty shelf | `public/art/scenes/empty-shelf.png` | `rd_core__default` | 54×34 | core-2 |
 
 None of these is wired into the app yet. `leftovers` and `ready-meal` wait for the item types coming in a separate PR.
+
+### Where batch 1 shows
+
+- **Dishes:** meals without a photo, in the cooking log, friends feed, friend profiles, cooking and the celebration. The app has no dish type, so `src/components/art/dish-art.ts` picks one from the title. A title with no match keeps `meal-bowl` or `recipe-pot`.
+- **Status:** pantry freshness tags and recipe rows. Expired and no-date tags keep their small inline marks.
+- **Ingredients:** pantry slots, item editor and grocery list.
+- **Scenes:** home, and the empty and signed-out pantry.
+- **Not shown yet:** the three logo concepts, until one is chosen.
 
 ## For Aiden
 
