@@ -59,11 +59,8 @@ export function MealIcon({
   size?: number;
 }) {
   if (look) return <IngredientIcon name={name} look={look} size={size} />;
-  const fill = dishArt(name)?.fill;
   const leftover = kind === "leftover";
-  if (!fill) {
-    return <PixelImage src={`/art/ingredients/${leftover ? "leftovers" : "ready-meal"}.png`} width={size} />;
-  }
+  const fill = dishArt(name)?.fill ?? (leftover ? "orange" : "cream");
   return (
     <IngredientIcon look={formatLook([leftover ? "tub" : "tray", fill, "plain", "lime"])} size={size} />
   );

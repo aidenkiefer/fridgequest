@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { dishArt } from "./dish-art.ts";
-import { dishTemplates } from "./dish-templates.ts";
+import { dishTemplates } from "./dish-templates-clean.ts";
+import { dishTemplates as originals } from "./dish-templates.ts";
 import { palette } from "./pixel-grid.ts";
 
 const cases = [
@@ -39,8 +40,9 @@ test("a meal title picks its dish art, and the first match wins", () => {
   }
 });
 
-test("every dish base is a full 32px grid", () => {
-  for (const [key, rows] of Object.entries(dishTemplates)) {
+test("every dish base is a full 32px grid, before and after its outline was redrawn", () => {
+  assert.deepEqual(Object.keys(dishTemplates), Object.keys(originals));
+  for (const [key, rows] of [...Object.entries(dishTemplates), ...Object.entries(originals)]) {
     assert.equal(rows.length, 32, key);
     for (const row of rows) assert.equal(row.length, 32, key);
   }

@@ -1,9 +1,12 @@
-import { dishTemplates } from "./dish-templates.ts";
+import { dishTemplates } from "./dish-templates-clean.ts";
 import type { Sprite } from "./pixel-grid.ts";
 import { spriteTemplates, type SpriteTemplate } from "./sprite-templates.ts";
 import { tint, type Pattern, type RampName } from "./sprite-tint.ts";
 
-/** Dishes with their own 32px art in public/art/dishes, and each one's main color. */
+/**
+ * Dishes with their own 32px art, and each one's main color. To go back to the art before
+ * its outlines were redrawn, drop "clean" from the image path and the import above.
+ */
 const images = {
   breakfast: "yellow",
   pasta: "red",
@@ -19,7 +22,7 @@ type Base = Exclude<keyof typeof dishTemplates, "plate"> | `plate-${SpriteTempla
 type DishLook = readonly [base: Base, fill: RampName, pattern?: Pattern, bowl?: RampName];
 
 export type DishArt = { key: string; fill: RampName } & (
-  | { src: `/art/dishes/${DishImage}.png` }
+  | { src: `/art/dishes/clean/${DishImage}.png` }
   | { sprite: Sprite }
 );
 
@@ -107,5 +110,5 @@ export function dishArt(title: string): DishArt | null {
   const match = words.find(([pattern]) => pattern.test(text))?.[1];
   if (!match) return null;
   if (typeof match !== "string") return draw(match);
-  return { key: match, fill: images[match], src: `/art/dishes/${match}.png` };
+  return { key: match, fill: images[match], src: `/art/dishes/clean/${match}.png` };
 }

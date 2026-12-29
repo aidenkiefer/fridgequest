@@ -43,7 +43,7 @@ No image generator was used for this step. The 19 bases in `art/sprite-templates
 | `jar`, `bottle`, `can`, `bag`, `carton` | Typed grids for cumin, soy sauce, crushed tomatoes, flour and milk |
 | `citrus`, `tuber` | Typed grids for lemon and potato |
 | `block`, `bowl`, `bulb`, `loaf`, `meat`, `pepper`, `root`, `round` (only for chosen pictures) | Typed grids for butter, rice, onion, bread, chicken, bell pepper, carrot and tomato |
-| `tub`, `tray` | Retro Diffusion batch 1 leftovers container and ready meal, converted to grids |
+| `tub`, `tray` | Redrawn by Claude Code after the Retro Diffusion batch 1 leftovers container and ready meal |
 | `cheese`, `greens` | Retro Diffusion batch 1 cheddar and spinach, converted to grids and edited by hand |
 
 Each base has the same record and limits as the sprite it came from. `art-source/rd/batch-2.json` lists the images still wanted for the 48.
@@ -53,6 +53,8 @@ Each base has the same record and limits as the sprite it came from. `art-source
 `art/dish-art.ts` reads the meal title. It shows a batch 1 dish image, a recolored bowl, an ingredient base on a plate, or the plain `meal-bowl`. A custom leftover or ready meal shows the container in its dish's color. 94 of the 124 starter titles now get a fitting picture, with no new images.
 
 The bowls and plate in `art/dish-templates.ts` are batch 1 soup, pasta, rice bowl, salad and breakfast, converted to grids. The plate is the breakfast plate with its food removed. They have the same record and limits as those images.
+
+The app shows copies with redrawn outlines. `art-source/rd/tools/clean-dishes.mjs` closes gaps in each outline and replaces the bowls and the plate with even shapes. It writes `public/art/dishes/clean/` and `art/dish-templates-clean.ts`. The originals stay in `public/art/dishes/` and `art/dish-templates.ts`.
 
 ### Still unknown provenance
 
