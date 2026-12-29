@@ -51,7 +51,7 @@
     grid-column: 1 / -1;
   }
 
-  /* The first two sections in this view are Owned and Needed. */
+  /* The first two sections in this view are Ingredients and Steps. */
   .tablet-recipe-detail > article > section:nth-of-type(-n + 2) {
     grid-column: auto;
   }

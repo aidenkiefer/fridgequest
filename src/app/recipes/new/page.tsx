@@ -5,6 +5,7 @@ import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { isRecipeId } from "@/lib/recipes/snapshot-map";
 import { KitchenLoader } from "@/components/kitchen-loader";
 import { ShareRecipeButton } from "@/components/recipes/share-recipe-button";
+import { versionOf } from "./recipe";
 import { RecipeForm } from "./recipe-form";
 import styles from "./recipe.module.css";
 
@@ -14,6 +15,24 @@ const library = "/recipes/new?library=1";
 
 async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
   await io();
+  if (process.env.NODE_ENV === "development" && process.env.RECIPE_TEST_FIXTURES === "1") {
+    const { from } = await searchParams;
+    const { catalog, editable } = await import("../_test/fixture");
+    const source = editable(from);
+    return (
+      <>
+        <header className={styles.header}>
+          <h1>{source ? "My version" : "New recipe"}</h1>
+        </header>
+        <RecipeForm
+          owner="fixture"
+          catalog={catalog}
+          recipe={source && versionOf(source)}
+          from={source?.id ?? undefined}
+        />
+      </>
+    );
+  }
   const account = await getAuthenticatedUser();
   if (!account) {
     return (
@@ -26,7 +45,7 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
     );
   }
   const { supabase, user } = account;
-  const { edit, saved, library: showLibrary } = await searchParams;
+  const { edit, from, saved, library: showLibrary } = await searchParams;
 
   if (showLibrary) {
     const { data: recipes, error } = await supabase
@@ -70,6 +89,7 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
     );
   }
 
+  const start = edit ?? from;
   const [catalog, recipe] = await Promise.all([
     supabase
       .from("ingredients")
@@ -77,15 +97,15 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
         "id, name, default_unit, category, cost_tier, kitchen_tags, flavor_sweet, flavor_savory, flavor_salty, flavor_sour, flavor_spicy, flavor_umami",
       )
       .order("name"),
-    typeof edit === "string" && isRecipeId(edit)
+    typeof start === "string" && isRecipeId(start)
       ? supabase
           .from("recipes")
           .select(
             "id, title, recipe_ingredients(ingredient_id, quantity, unit), recipe_steps(instruction, timer_seconds)",
           )
-          .eq("id", edit)
-          .eq("user_id", user.id)
-          .eq("source", "personal")
+          .eq("id", start)
+          // Edit only the cook's own. Row security decides what a version can start from.
+          .match(edit === undefined ? {} : { user_id: user.id, source: "personal" })
           .order("position", { referencedTable: "recipe_ingredients" })
           .order("position", { referencedTable: "recipe_steps" })
           .maybeSingle()
@@ -94,12 +114,12 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
   return (
     <>
       <header className={styles.header}>
-        <h1>{edit ? "Edit recipe" : "New recipe"}</h1>
+        <h1>{edit ? "Edit recipe" : from ? "My version" : "New recipe"}</h1>
         <Link href={library}>My recipes</Link>
       </header>
-      {edit !== undefined && !recipe?.data ? (
+      {start !== undefined && !recipe?.data ? (
         <p role="alert" className={styles.card}>
-          This recipe is unavailable. Try opening it from the recipe book.
+          This recipe is unavailable. Try opening it from your recipes.
         </p>
       ) : !catalog.data?.length ? (
         <p role="alert" className={styles.card}>
@@ -107,10 +127,11 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
         </p>
       ) : (
         <RecipeForm
-          key={`${user.id}:${edit ?? "new"}`}
+          key={`${user.id}:${edit ? "edit" : "from"}:${start ?? "new"}`}
           owner={user.id}
           catalog={catalog.data}
-          recipe={recipe?.data ?? null}
+          recipe={recipe?.data ? (edit === undefined ? versionOf(recipe.data) : recipe.data) : null}
+          from={edit === undefined ? recipe?.data?.id : undefined}
         />
       )}
     </>

@@ -12,6 +12,8 @@ type Props = {
   owner: string;
   catalog: CatalogItem[];
   recipe: PersonalRecipe | null;
+  /** The recipe a new version starts from, so its credit carries over. */
+  from?: string;
 };
 
 function useRows<T>(initial?: T[]) {
@@ -109,7 +111,7 @@ function IngredientFields({
   );
 }
 
-export function RecipeForm({ owner, catalog, recipe }: Props) {
+export function RecipeForm({ owner, catalog, recipe, from }: Props) {
   const ingredients = useRows(recipe?.recipe_ingredients);
   const steps = useRows(recipe?.recipe_steps);
   const [error, setError] = useState("");
@@ -124,7 +126,7 @@ export function RecipeForm({ owner, catalog, recipe }: Props) {
         const form = new FormData(event.currentTarget);
         setError("");
         startTransition(async () => {
-          setError(await saveRecipe(owner, recipe?.id ?? null, form));
+          setError(await saveRecipe(owner, recipe?.id ?? null, form, from));
         });
       }}
     >
@@ -225,7 +227,7 @@ export function RecipeForm({ owner, catalog, recipe }: Props) {
           </p>
         )}
         <button className={`${styles.primary} pixel-frame`} type="submit">
-          {pending ? "Saving…" : recipe ? "Save changes" : "Save recipe"}
+          {pending ? "Saving…" : recipe?.id ? "Save changes" : from ? "Save my version" : "Save recipe"}
         </button>
       </fieldset>
     </form>

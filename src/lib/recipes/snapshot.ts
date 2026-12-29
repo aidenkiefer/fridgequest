@@ -40,7 +40,8 @@ export type RecipeSnapshotResult =
 export type AuthorizedRecipeResult =
   | RecipeLoadFailure
   | { status: "not-found" }
-  | { status: "ok"; recipe: BrowserRecipe };
+  /** `names` covers the ingredients its pairings and swaps point to. */
+  | { status: "ok"; recipe: BrowserRecipe; names: Record<string, string> };
 
 const recipeSelect = `
   id, title, source, source_id, source_url, attribution, image_url,
@@ -174,7 +175,18 @@ export async function loadAuthorizedRecipe(
           catalog.links,
         )
       : null;
-    return recipe ? { status: "ok", recipe } : { status: "not-found" };
+    if (!recipe) return { status: "not-found" };
+    const related = recipe.ingredients.flatMap(({ tags }) => [
+      ...(tags?.pairs ?? []),
+      ...(tags?.swaps ?? []),
+    ]);
+    const names = Object.fromEntries(
+      related.flatMap((id) => {
+        const name = catalog.names.get(id);
+        return name ? [[id, name]] : [];
+      }),
+    );
+    return { status: "ok", recipe, names };
   } catch {
     return { status: "error", message: loadError };
   }

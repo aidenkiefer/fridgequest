@@ -16,7 +16,7 @@ async function RecipeDetail({ params }: PageProps<"/recipes/[id]">) {
   const { id } = await params;
 
   if (process.env.NODE_ENV === "development" && process.env.RECIPE_TEST_FIXTURES === "1") {
-    const { snapshot } = await import("../_test/fixture");
+    const { names, snapshot } = await import("../_test/fixture");
     const recipe = snapshot.recipes.find((item) => item.id === id);
     if (recipe) {
       const mine = recipe.source === "personal";
@@ -25,6 +25,7 @@ async function RecipeDetail({ params }: PageProps<"/recipes/[id]">) {
           <RecipePantryView
             recipe={recipe}
             lots={snapshot.lots}
+            names={names}
             ownerName={null}
             mine={mine}
             shared={false}
@@ -103,6 +104,7 @@ async function RecipeDetail({ params }: PageProps<"/recipes/[id]">) {
       <RecipePantryView
         recipe={recipeResult.recipe}
         lots={toPantryLots(pantryResult.data ?? [])}
+        names={recipeResult.names}
         ownerName={ownerName}
         mine={mine}
         shared={Boolean(recipeMeta.data?.shared_at)}
