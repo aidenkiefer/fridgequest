@@ -33,7 +33,7 @@ export async function setRecipeShared(recipeId: string, shared: boolean) {
   return { shared };
 }
 
-export async function cloneFriendRecipe(recipeId: string) {
+export async function copyRecipe(recipeId: string) {
   if (!isRecipeId(recipeId)) throw new Error("recipe_unavailable");
 
   const account = await getAuthenticatedUser();

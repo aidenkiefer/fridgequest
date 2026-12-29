@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(22);
+select plan(29);
 
 insert into auth.users (id) values
   ('60000000-0000-4000-8000-000000000001'),
@@ -11,6 +11,18 @@ insert into public.ingredients (id, name, category, icon_key, default_unit)
 values
   ('clone-eggs', 'Clone eggs', 'protein', 'clone-eggs', 'count'),
   ('clone-tomato', 'Clone tomato', 'produce', 'clone-tomato', 'count');
+
+insert into public.recipes (id, user_id, title, source, source_id, source_url, attribution)
+values
+  ('70000000-0000-4000-8000-000000000002', null, 'Starter eggs', 'original', 'issue-52-original', null, 'FridgeQuest test kitchen'),
+  ('70000000-0000-4000-8000-000000000003', null, 'Imported eggs', 'themealdb', 'issue-52-imported',
+    'https://www.themealdb.com/meal/example', 'TheMealDB');
+insert into public.recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit)
+select id, 1, 'clone-eggs', 2, 'count' from public.recipes
+where id in ('70000000-0000-4000-8000-000000000002', '70000000-0000-4000-8000-000000000003');
+insert into public.recipe_steps (recipe_id, position, instruction, timer_seconds)
+select id, 1, 'Cook the eggs.', 60 from public.recipes
+where id in ('70000000-0000-4000-8000-000000000002', '70000000-0000-4000-8000-000000000003');
 
 select ok(not has_function_privilege('anon', 'public.clone_recipe(uuid)', 'execute'),
   'signed-out cooks cannot clone');
@@ -168,6 +180,46 @@ set local request.jwt.claims = '{"sub":"60000000-0000-4000-8000-000000000002","i
 select isnt_empty(
   $$select id from public.recipes where title = 'My version' and cloned_from is null$$,
   'deleting the source keeps the friend''s copy'
+);
+
+select lives_ok(
+  $$select clone_recipe('70000000-0000-4000-8000-000000000002')$$,
+  'a cook can save an original starter without a friend post'
+);
+select lives_ok(
+  $$select clone_recipe('70000000-0000-4000-8000-000000000003')$$,
+  'a cook can save an imported starter without a friend post'
+);
+select is(
+  clone_recipe('70000000-0000-4000-8000-000000000003'),
+  (select id from public.recipes where cloned_from = '70000000-0000-4000-8000-000000000003'),
+  'saving the same starter again opens the existing personal copy'
+);
+select results_eq(
+  $$select source::text, attribution, source_url, shared_at from public.recipes
+    where cloned_from = '70000000-0000-4000-8000-000000000003'$$,
+  $$values ('personal'::text, 'TheMealDB'::text, 'https://www.themealdb.com/meal/example'::text,
+    null::timestamptz)$$,
+  'the copy is private and preserves attribution and source URL'
+);
+select is(
+  (select timer_seconds from public.recipe_steps join public.recipes
+    on recipes.id = recipe_steps.recipe_id
+    where recipes.cloned_from = '70000000-0000-4000-8000-000000000003'),
+  60,
+  'the copy retains the starter step timer'
+);
+update public.recipes set title = 'My starter eggs'
+where cloned_from = '70000000-0000-4000-8000-000000000003';
+select is(
+  (select title from public.recipes where cloned_from = '70000000-0000-4000-8000-000000000003'),
+  'My starter eggs',
+  'a cook can edit the saved starter'
+);
+select is(
+  (select title from public.recipes where id = '70000000-0000-4000-8000-000000000003'),
+  'Imported eggs',
+  'edits leave the starter unchanged'
 );
 
 select * from finish();

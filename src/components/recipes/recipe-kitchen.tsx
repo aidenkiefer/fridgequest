@@ -6,7 +6,7 @@ import { Pixelify_Sans } from "next/font/google";
 import { KitchenLoader } from "@/components/kitchen-loader";
 import { RecipeBrowser, type RecipeSnapshot } from "./recipe-browser";
 import { RecipePot } from "./recipe-art";
-import { kitchenLocalDate } from "@/lib/recipes/snapshot-map";
+import { localCalendarDate, watchLocalCalendarDate } from "@/lib/pantry/local-date";
 import type { RecipeKitchen, RecipeLoadFailure } from "@/lib/recipes/snapshot";
 
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
@@ -24,8 +24,8 @@ export function RecipeKitchenView({
   failure?: RecipeLoadFailure;
 }) {
   const localToday = useSyncExternalStore(
-    subscribeToLocalDate,
-    kitchenLocalDate,
+    watchLocalCalendarDate,
+    localCalendarDate,
     emptyLocalDate,
   );
   const today = fixtureToday ?? localToday;
@@ -38,10 +38,6 @@ export function RecipeKitchenView({
 
   const snapshot: RecipeSnapshot = { ...kitchen, today };
   return <RecipeBrowser snapshot={snapshot} groceryEnabled={!fixtureToday} />;
-}
-
-function subscribeToLocalDate() {
-  return () => {};
 }
 
 function emptyLocalDate() {

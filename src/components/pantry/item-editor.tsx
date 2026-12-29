@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { IngredientTagChips, PairingChips } from "@/components/tags/tag-chips";
+import { catalogIngredientLabel, matchesCatalogName } from "@/lib/pantry/catalog-names";
 import { resolveIngredientTags } from "@/lib/tags/resolve";
 import { categories, units, type PantryItem, type PantryProps } from "./inventory";
 import { IngredientIcon } from "./pixel-art";
@@ -23,6 +24,7 @@ export function ItemEditor({
   const backButton = useRef<HTMLButtonElement>(null);
   const [custom, setCustom] = useState(item ? !item.ingredient_id : !catalog.length);
   const [ingredientId, setIngredientId] = useState(item?.ingredient_id ?? "");
+  const [search, setSearch] = useState("");
   const ingredient = catalog.find((entry) => entry.id === ingredientId);
   const ingredientTags =
     !custom && ingredient ? resolveIngredientTags(ingredient, links) : null;
@@ -130,6 +132,15 @@ export function ItemEditor({
           ) : (
             <p className={styles.note}>Catalog unavailable. Enter a custom item.</p>
           )}
+          <label hidden={custom}>
+            Search ingredients
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              disabled={custom}
+            />
+          </label>
           <div className={styles.picker}>
             <IngredientIcon id={custom ? undefined : ingredient?.icon_key} />
             <label hidden={!custom}>
@@ -161,10 +172,14 @@ export function ItemEditor({
                 {Object.entries(categories).map(([key, label]) => (
                   <optgroup label={label} key={key}>
                     {catalog
-                      .filter((entry) => entry.category === key)
+                      .filter(
+                        (entry) =>
+                          entry.category === key &&
+                          (entry.id === ingredientId || matchesCatalogName(entry, search)),
+                      )
                       .map((entry) => (
                         <option value={entry.id} key={entry.id}>
-                          {entry.name}
+                          {catalogIngredientLabel(entry)}
                         </option>
                       ))}
                   </optgroup>

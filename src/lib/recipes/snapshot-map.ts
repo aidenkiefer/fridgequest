@@ -61,11 +61,7 @@ export type RecipeRow = {
 };
 
 /** Kitchen local calendar date. Call in the browser, not from the server clock. */
-export function kitchenLocalDate(now = new Date()) {
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
-}
+export { localCalendarDate as kitchenLocalDate } from "../pantry/local-date.ts";
 
 export function isRecipeId(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(

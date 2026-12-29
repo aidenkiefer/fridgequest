@@ -72,7 +72,10 @@ async function RecipeDetail({ params }: PageProps<"/recipes/[id]">) {
     ownerName = cookName(profile.data?.display_name);
   }
 
-  const canClone = !mine && recipeMeta.data?.source === "personal";
+  const source = recipeMeta.data?.source;
+  const canClone = !mine && (
+    source === "personal" || source === "original" || source === "themealdb"
+  );
 
   return (
     <RecipePantryView

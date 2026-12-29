@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
 import { KitchenLoader } from "@/components/kitchen-loader";
 import { splitOwnedAndNeeded } from "@/lib/recipes/matching";
-import { kitchenLocalDate } from "@/lib/recipes/snapshot-map";
+import { localCalendarDate, watchLocalCalendarDate } from "@/lib/pantry/local-date";
 import type { PantryLot } from "@/lib/recipes/matching";
 import type { BrowserRecipe } from "./recipe-browser";
 import { CloneRecipeButton } from "./clone-recipe-button";
@@ -16,10 +16,6 @@ const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
 const panel =
   "rounded-2xl border-[3px] border-border bg-card shadow-[0_4px_var(--border)]";
 const button = `${pixel.className} flex min-h-12 items-center justify-center gap-2 rounded-xl border-[3px] border-border px-3 text-lg shadow-[0_3px_var(--border)] active:translate-y-[3px] active:shadow-none`;
-
-function subscribeToLocalDate() {
-  return () => {};
-}
 
 function emptyLocalDate() {
   return "";
@@ -41,8 +37,8 @@ export function RecipePantryView({
   canClone: boolean;
 }) {
   const today = useSyncExternalStore(
-    subscribeToLocalDate,
-    kitchenLocalDate,
+    watchLocalCalendarDate,
+    localCalendarDate,
     emptyLocalDate,
   );
   if (!today) return <KitchenLoader label="Checking today’s kitchen date…" />;
@@ -117,7 +113,17 @@ export function RecipePantryView({
         </ol>
       </section>
 
-      {canClone && <CloneRecipeButton recipeId={recipe.id} />}
+      {(recipe.attribution || recipe.source_url) && (
+        <p className="text-sm text-muted">
+          {recipe.attribution}{" "}
+          {recipe.source_url && (
+            <a className="underline" href={recipe.source_url}>Recipe source</a>
+          )}
+        </p>
+      )}
+      {canClone && (
+        <CloneRecipeButton recipeId={recipe.id} starter={recipe.source !== "personal"} />
+      )}
       {mine && recipe.source === "personal" && (
         <ShareRecipeButton recipeId={recipe.id} shared={shared} />
       )}

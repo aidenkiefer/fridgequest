@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  formatTime,
-  remainingMs,
-  toggleTimer,
-  type StepTimer,
-} from "@/lib/cooking/timer";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useRef, useSyncExternalStore } from "react";
+import { formatTime, remainingMs, toggleTimer } from "@/lib/cooking/timer";
+import { createTimerSession, emptyTimerSnapshot } from "@/lib/cooking/timer-session";
 import { showKitchenNotification } from "@/lib/notifications/browser";
 import { timerDoneCopy } from "@/lib/notifications/copy";
 import { button } from "./styles";
+
+// The client module outlives the cooking route during in-app navigation.
+const sessions = new Map<string, ReturnType<typeof createTimerSession>>();
 
 export function StepTimers({
   step,
@@ -20,34 +20,36 @@ export function StepTimers({
   goTo: (index: number) => void;
   recipeTitle?: string;
 }) {
-  const [timers, setTimers] = useState(() => new Map<number, StepTimer>());
-  const [now, setNow] = useState(0);
+  const recipeId = useSearchParams().get("recipe") ?? "";
+  const getSnapshot = useCallback(
+    () => sessions.get(recipeId)?.getSnapshot() ?? emptyTimerSnapshot,
+    [recipeId],
+  );
+  const subscribe = useCallback(
+    (listener: () => void) => {
+      let session = sessions.get(recipeId);
+      if (!session) {
+        session = createTimerSession((index) => {
+          const copy = timerDoneCopy(index + 1, recipeTitle);
+          void showKitchenNotification({
+            ...copy,
+            tag: `timer-${recipeId}-${index}`,
+          }).catch(() => {});
+        }, notified.current);
+        sessions.set(recipeId, session);
+      }
+      return session.subscribe(listener);
+    },
+    [recipeId, recipeTitle],
+  );
+  const { timers, now } = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    () => emptyTimerSnapshot,
+  );
+  const setTimers = (next: typeof timers) => sessions.get(recipeId)?.setTimers(next);
   const notified = useRef(new Set<number>());
   const entries = Array.from(timers);
-  const running = entries.some(
-    ([, timer]) => "deadline" in timer && timer.deadline > now,
-  );
-
-  // One clock for all cards. Recompute from deadlines after a throttled tab.
-  useEffect(() => {
-    if (!running) return;
-    const tick = () => setNow(Date.now());
-    const interval = window.setInterval(tick, 250);
-    document.addEventListener("visibilitychange", tick);
-    return () => {
-      window.clearInterval(interval);
-      document.removeEventListener("visibilitychange", tick);
-    };
-  }, [running]);
-
-  useEffect(() => {
-    for (const [index, timer] of timers) {
-      if (remainingMs(timer, now) !== 0 || notified.current.has(index)) continue;
-      notified.current.add(index);
-      const copy = timerDoneCopy(index + 1, recipeTitle);
-      void showKitchenNotification({ ...copy, tag: `timer-${index}` });
-    }
-  }, [now, recipeTitle, timers]);
 
   const timer = timers.get(step);
   const left = timer ? remainingMs(timer, now) : 0;
@@ -78,14 +80,12 @@ export function StepTimers({
               className={`${button} bg-[#ffcc73]`}
               onClick={() => {
                 const at = Date.now();
-                setNow(at);
                 if (
                   typeof Notification !== "undefined" &&
                   Notification.permission === "default"
                 ) {
                   void Notification.requestPermission();
                 }
-                notified.current.delete(step);
                 const next = toggleTimer(left ? timer : undefined, seconds, at);
                 setTimers(new Map(timers).set(step, next));
               }}
