@@ -3,6 +3,7 @@ import type { BrowserRecipe } from "@/components/recipes/recipe-browser";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import type { LinkRow } from "@/lib/tags/resolve";
+import { limitRecipeAccess, type RecipeUse } from "./access";
 import { quickMealOptions, type QuickMealOption, type QuickMealRow } from "./quick-meals";
 import {
   isRecipeId,
@@ -145,9 +146,10 @@ export async function loadRecipeSnapshot(): Promise<RecipeSnapshotResult> {
   }
 }
 
-/** One recipe the signed-in viewer may read. Ingredients and steps stay in position order. */
+/** One recipe the signed-in viewer may open. Ingredients and steps stay in position order. */
 export async function loadAuthorizedRecipe(
   recipeId: string,
+  use: RecipeUse = "view",
 ): Promise<AuthorizedRecipeResult> {
   const auth = await requireAccount();
   if ("failure" in auth) return auth.failure;
@@ -156,12 +158,11 @@ export async function loadAuthorizedRecipe(
   try {
     const { supabase, user } = auth.account;
     const [{ data, error }, catalog] = await Promise.all([
-      supabase
-        .from("recipes")
-        .select(recipeSelect)
-        .eq("id", recipeId)
-        .or(`user_id.is.null,user_id.eq.${user.id}`)
-        .maybeSingle(),
+      limitRecipeAccess(
+        supabase.from("recipes").select(recipeSelect).eq("id", recipeId),
+        use,
+        user.id,
+      ).maybeSingle(),
       catalogLookup(supabase),
     ]);
     if (error) throw error;
@@ -179,11 +180,11 @@ export async function loadAuthorizedRecipe(
   }
 }
 
-/** Cooking RecipeReader shape: null unless the signed-in viewer can read that id. */
+/** Cooking RecipeReader shape: null unless the signed-in viewer can cook that id. */
 export async function readAuthorizedRecipe(
   recipeId: string,
 ): Promise<BrowserRecipe | null> {
-  const result = await loadAuthorizedRecipe(recipeId);
+  const result = await loadAuthorizedRecipe(recipeId, "cook");
   return result.status === "ok" ? result.recipe : null;
 }
 
