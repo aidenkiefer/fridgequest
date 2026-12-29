@@ -157,9 +157,33 @@ Aiden reviewed the first slice, approved the general look and asked for changes:
 
 This approval covers appearance. Whether to accept AI-authored grids as original art is still open. Further asset work moves to a separate workflow ([art bible](retro-diffusion-art-bible.md)).
 
+## Retro Diffusion batch 1, 2026-12-28
+
+Generated images, unlike the typed grids above. Aiden chose the picks from four candidates per asset (two for the logo concepts).
+
+- **Author and tool:** Claude Code, working for Aiden, calling Retro Diffusion's hosted API through its MCP server on Aiden's Starter plan.
+- **Inputs:** a 24-color palette image made from `pixel-grid.ts`, and one reference image: the approved tomato, carrot, eggs and bread grids on a 2×2 sheet, scaled ×4 with nearest-neighbor. No third-party image was used as input.
+- **Prompts:** describe the subject plus the style anchors in the art bible. None names a game, character, artist or brand.
+- **Record:** `art-source/rd/manifest.json` gives the model, size, full prompt and request id of every run. The API returned no seeds, so the request id is the only identifier. Every candidate is kept under `art-source/rd/<group>/<key>/`, with a review sheet in `art-source/rd/_review/`.
+- **Output:** native size, RGBA, alpha fully on or off, with no resizing or edits after download.
+- **Limits:** nobody has checked how close these images are to existing art, and nobody here knows what the model was trained on. Retro Diffusion's homepage says users own outputs for commercial use. The terms page has not been read.
+
+| Asset | File | Model | Size | Candidate |
+| --- | --- | --- | --- | --- |
+| Logo concepts (pick later) | `public/art/brand/mark-fridge.png`, `mark-pot.png`, `mark-tomato.png` | `rd_pro__default` | 64×64 | fridge-0, pot-1, tomato-0 |
+| Nav: home, pantry, recipes, cooking, friends, profile, help, settings | `public/art/nav/*.png` | `rd_lite__default` | 16×16 | lite-0, 1, 2, 1, 0, 3, 0, 2 |
+| Status: fresh, use soon, expiring, ready, not ready | `public/art/status/*.png` | `rd_lite__default` | 16×16 | lite-3, 0, 0, 2, 0 |
+| Pantry: leftovers, ready meal, spinach, cheddar, tofu | `public/art/ingredients/*.png` | `rd_lite__default` | 16×16 | lite-3, 2, 0, 2, 0 |
+| Dishes: pasta, soup, rice bowl, salad, sandwich, breakfast | `public/art/dishes/*.png` | `rd_lite__default` | 32×32 | lite-2, 1, 2, 1, 2, 2 |
+| Home kitchen | `public/art/scenes/home-kitchen.png` | `rd_core__default` | 164×94, opaque | core-3 |
+| Empty shelf | `public/art/scenes/empty-shelf.png` | `rd_core__default` | 54×34 | core-2 |
+
+None of these is wired into the app yet. `leftovers` and `ready-meal` wait for the item types coming in a separate PR.
+
 ## For Aiden
 
 - Accept or reject AI-authored grids as FridgeQuest's original art. This includes whether you are comfortable with what can and cannot be claimed about ownership of AI-made work before a launch.
 - Approve the look: palette, outline, the drumstick for chicken, and the smaller pot at 64px.
 - Decide what to do about the older art with unknown provenance. Redrawing it (batches above) is one route; recording how it was made is another, if that information still exists.
 - Confirm font license notices before a public launch.
+- Read Retro Diffusion's terms on output ownership before launch, and choose which logo concept becomes the app mark.

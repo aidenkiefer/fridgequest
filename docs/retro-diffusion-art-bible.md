@@ -2,13 +2,15 @@
 
 Written 28 December 2026 from this repo (design guide, `globals.css`, inline art, [art provenance](art-provenance.md)) and Retro Diffusion's public docs. It is a plan: no images were generated and no app code changed. The visual choices are provisional until a Figma board exists.
 
-## Decide these before batch 1
+## Decisions (settled 28 December 2026)
 
-1. **Sprite grid.** Custom "My Styles" run on RD Pro and declare sizes from 64 to 512px. Pantry sprites are 16×16. **Recommended:** keep 16×16, generate small art with built-in styles, and use a Pro custom style only for the logo.
-2. **Item types.** `REGULAR`, `STAPLE`, `LEFTOVER` and `READY_MEAL` are not in this codebase. It only has a staple *setup list*. Leftover and ready-meal art can be made now but has no type to attach to.
-3. **Stack.** This app is Next.js and React, not Angular. Wiring notes below are for Next.js.
-4. **Chef avatar.** It is layered SVG with user-chosen hair, skin, eyes and clothes. Raster generation would lose that. **Recommended:** keep it out of Tier 1.
-5. **Approved sprites.** You approved the look of the 24 ingredient sprites, crate, pot and meal bowl. **Recommended:** don't regenerate them; use them as RD reference images.
+1. **Sprite grid.** Generate at native size (16×16 icons, 32×32 dishes). Making art at 64px and shrinking it costs the same with RD Lite and breaks the one-pixel outlines. The pilot picked `rd_lite__default` with the palette and one reference sheet. `rd_craft__item` tilted items diagonally, and `rd_core__default` left a background halo at 16px. The logo used built-in `rd_pro__default`, not a custom style.
+2. **Item types.** Leftover and ready-meal types arrive in a separate PR. Ready meals are foods that can be eaten without a recipe, such as ramen, hot dogs and frozen meals. The batch 1 ready-meal art is a frozen tray.
+3. **Stack.** Next.js and React. Angular and Spring Boot references were left over from an old plan.
+4. **Chef avatar.** Kept out of Tier 1.
+5. **Approved sprites.** Not regenerated. Four of them make up the reference sheet.
+
+Batch 1 is generated and the picks are in `public/art/`. See [art provenance](art-provenance.md#retro-diffusion-batch-1-2026-12-28). It used about a third of a Starter plan month.
 
 ## Visual language
 
