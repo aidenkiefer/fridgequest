@@ -53,7 +53,10 @@ function ink(grid, from = 0) {
   );
 }
 
-/** One even bowl, 12 rows tall, in place of each hand-wobbled one. */
+/** The last row of the front lip in a column. It curves with the bowl's opening. */
+const lipRow = (x, top) => Math.round(top - 6 + 7 * Math.sqrt(1 - ((x - 15.5) / 13.5) ** 2));
+
+/** One even bowl, 12 rows tall, in place of each hand-wobbled one, with a curved lip. */
 function bowl(grid, top, shade = "C") {
   const left = [2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 9];
   left.forEach((start, at) => {
@@ -63,10 +66,22 @@ function bowl(grid, top, shade = "C") {
       const side = Math.min(x, size - 1 - x);
       if (side < start) return ".";
       if (side === start || side < next) return "k";
-      if (at < 5 && x === start + 3) return "w";
+      if (at > 2 && at < 6 && x === start + 3) return "w";
       return x >= end - 5 - (at >> 1) || at > 8 ? shade : "c";
     });
   });
+  for (let x = 2; x < size - 2; x += 1) {
+    const lip = lipRow(x, top);
+    const light = x < 23 ? "w" : "c";
+    // Fill the lip under the food, then the side of the bowl up to it.
+    if ("wcCyYt".includes(grid[lip - 1][x])) grid[lip - 1][x] = light;
+    if (grid[lip][x] !== "k") grid[lip][x] = light;
+    for (let y = lip + 1; y < top + 3; y += 1) {
+      if (grid[y][x] === "k" || grid[y][x] === ".") continue;
+      if (y === lip + 1 || (y < top && x > 23)) grid[y][x] = shade;
+      else if (y < top) grid[y][x] = "c";
+    }
+  }
   grid[top + 11] = Array.from({ length: size }, (_, x) => (x > 10 && x < 21 ? "k" : "."));
   return grid;
 }
@@ -128,8 +143,8 @@ for (const [name, grid] of Object.entries(clean)) {
 function slots(name, [from, to], keys, top) {
   return clean[name].map((row, y) =>
     row
-      .map((key) => {
-        if (y >= top) return { c: "4", C: "5", t: "5" }[key] ?? key;
+      .map((key, x) => {
+        if (y > lipRow(x, top)) return { c: "4", C: "5", t: "5" }[key] ?? key;
         return y >= from && y <= to ? (keys[key] ?? key) : key;
       })
       .join(""),
