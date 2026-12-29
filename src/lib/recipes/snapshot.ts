@@ -3,7 +3,7 @@ import type { BrowserRecipe } from "@/components/recipes/recipe-browser";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import type { LinkRow } from "@/lib/tags/resolve";
-import { quickMealOptions, type QuickMealOption } from "./quick-meals";
+import { quickMealOptions, type QuickMealOption, type QuickMealRow } from "./quick-meals";
 import {
   isRecipeId,
   pantryLotColumns,
@@ -23,6 +23,8 @@ export type RecipeKitchen = {
   recipes: BrowserRecipe[];
   lots: ReturnType<typeof toPantryLots>;
   names: Record<string, string>;
+  /** Unfiltered by date: the browser applies the cook's local day. */
+  quickMeals: QuickMealRow[];
 };
 
 export type RecipeLoadFailure =
@@ -90,13 +92,24 @@ async function catalogLookup(
 }
 
 /** Signed-in kitchen: visible recipes, catalog pantry lots. Custom lots omitted. */
+function selectQuickMeals(
+  { supabase, user }: NonNullable<Awaited<ReturnType<typeof getAuthenticatedUser>>>,
+) {
+  return supabase
+    .from("pantry_items")
+    .select("id, custom_name, pantry_kind, quantity, unit, expires_on, ingredients(name)")
+    .eq("user_id", user.id)
+    .in("pantry_kind", ["leftover", "ready_meal"])
+    .gt("quantity", 0);
+}
+
 export async function loadRecipeSnapshot(): Promise<RecipeSnapshotResult> {
   const auth = await requireAccount();
   if ("failure" in auth) return auth.failure;
 
   try {
     const { supabase, user } = auth.account;
-    const [recipes, pantry, catalog] = await Promise.all([
+    const [recipes, pantry, catalog, quickMeals] = await Promise.all([
       supabase
         .from("recipes")
         .select(recipeSelect)
@@ -107,9 +120,11 @@ export async function loadRecipeSnapshot(): Promise<RecipeSnapshotResult> {
         .select(pantryLotColumns)
         .not("ingredient_id", "is", null),
       catalogLookup(supabase),
+      selectQuickMeals(auth.account).order("id"),
     ]);
     if (recipes.error) throw recipes.error;
     if (pantry.error) throw pantry.error;
+    if (quickMeals.error) throw quickMeals.error;
 
     return {
       status: "ok",
@@ -122,6 +137,7 @@ export async function loadRecipeSnapshot(): Promise<RecipeSnapshotResult> {
         ),
         lots: toPantryLots(pantry.data ?? []),
         names: catalog.nameRecord,
+        quickMeals: quickMeals.data ?? [],
       },
     };
   } catch {
@@ -183,13 +199,7 @@ export async function loadQuickMeals(today: string): Promise<QuickMealResult> {
   if (!isLocalCalendarDay(today)) return { status: "invalid-date" };
 
   try {
-    const { supabase, user } = auth.account;
-    const { data, error } = await supabase
-      .from("pantry_items")
-      .select("id, custom_name, pantry_kind, quantity, unit, expires_on, ingredients(name)")
-      .eq("user_id", user.id)
-      .in("pantry_kind", ["leftover", "ready_meal"])
-      .gt("quantity", 0)
+    const { data, error } = await selectQuickMeals(auth.account)
       .or(`expires_on.is.null,expires_on.gte.${today}`)
       .order("expires_on", { nullsFirst: false })
       .order("id");

@@ -30,12 +30,23 @@ export function FixturePantry({
             id: crypto.randomUUID(),
             use_count: 0,
             ...draft,
+            pantry_kind: draft.pantry_kind ?? "regular",
+            recipe_usage: draft.recipe_usage ?? "ingredient",
           },
         ]);
       }}
       onEdit={async (id, draft) => {
         setItems((current) =>
-          current.map((item) => (item.id === id ? { ...item, ...draft } : item)),
+          current.map((item) =>
+            item.id === id
+              ? {
+                  ...item,
+                  ...draft,
+                  pantry_kind: draft.pantry_kind ?? item.pantry_kind,
+                  recipe_usage: draft.recipe_usage ?? item.recipe_usage,
+                }
+              : item,
+          ),
         );
       }}
       onRemove={async (id) => {

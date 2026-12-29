@@ -9,6 +9,51 @@ export const categories = {
   other: "Other",
 };
 
+export type PantryKind = Enums<"pantry_kind">;
+export type RecipeUsage = Enums<"recipe_usage">;
+
+export const kindLabels: Record<PantryKind, string> = {
+  regular: "Regular",
+  staple: "Staple",
+  leftover: "Leftover",
+  ready_meal: "Quick meal",
+};
+export const kindViews: Record<PantryKind, string> = {
+  regular: "Regular",
+  staple: "Staples",
+  leftover: "Leftovers",
+  ready_meal: "Quick Meals",
+};
+
+export function isQuickKind(kind: PantryKind) {
+  return kind === "leftover" || kind === "ready_meal";
+}
+
+/** What a new item of this kind does in recipe matching unless the cook says otherwise. */
+export function defaultUsage(kind: PantryKind): RecipeUsage {
+  return isQuickKind(kind) ? "excluded" : "ingredient";
+}
+
+/** Changing kind applies that kind's default. Changing back restores the saved choice. */
+export function usageForKind(
+  saved: Pick<PantryItem, "pantry_kind" | "recipe_usage"> | null,
+  kind: PantryKind,
+): RecipeUsage {
+  return saved && saved.pantry_kind === kind ? saved.recipe_usage : defaultUsage(kind);
+}
+
+/** Three calendar days after the cook's local date (YYYY-MM-DD). */
+export function suggestedLeftoverDate(today: string) {
+  return new Date(Date.parse(today) + 3 * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** Art for a leftover or quick meal that has no catalog ingredient of its own. */
+export function quickArt(kind: PantryKind) {
+  return isQuickKind(kind)
+    ? `/art/ingredients/${kind === "leftover" ? "leftovers" : "ready-meal"}.png`
+    : null;
+}
+
 export type Ingredient = Tables<"ingredients">;
 
 export type PantryDraft = (
@@ -36,6 +81,8 @@ export type PantryItem = Pick<
   | "unit"
   | "expires_on"
   | "use_count"
+  | "pantry_kind"
+  | "recipe_usage"
 >;
 
 export type PantryProps = {
@@ -76,6 +123,7 @@ export function visibleItems(
   today: string | null,
   filter: string,
   sort: string,
+  kind: PantryKind | "" = "",
 ) {
   const ingredients = new Map(catalog.map((entry) => [entry.id, entry]));
   return items
@@ -91,6 +139,7 @@ export function visibleItems(
         status: freshness(item.expires_on, today),
       };
     })
+    .filter(({ item }) => !kind || item.pantry_kind === kind)
     .filter(({ category, status }) => !filter || filter === category || filter === status)
     .sort((a, b) => {
       if (sort === "used") return b.item.use_count - a.item.use_count;

@@ -1,12 +1,16 @@
 import { useRef, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import type { Chef } from "@/lib/profile/chef";
 import { seasonFor } from "@/lib/pantry/season";
 import {
   categories,
   freshnessLabels,
+  kindViews,
   localDate,
+  quickArt,
   visibleItems,
   type PantryItem,
+  type PantryKind,
   type PantryProps,
 } from "./inventory";
 import { IngredientTagChips } from "@/components/tags/tag-chips";
@@ -64,6 +68,7 @@ export function Pantry({
   );
   const [sort, setSort] = useState("expiry");
   const [filter, setFilter] = useState("");
+  const [view, setView] = useState<PantryKind | "">("");
   const [editing, setEditing] = useState<PantryItem | "new" | null>(null);
   const [message, setMessage] = useState("");
   const addButton = useRef<HTMLButtonElement>(null);
@@ -72,6 +77,7 @@ export function Pantry({
     today,
     filter,
     sort,
+    view,
   );
 
   function open(item: PantryItem | "new") {
@@ -119,6 +125,18 @@ export function Pantry({
         </div>
       ) : (
         <>
+          <div className={styles.views} role="group" aria-label="Pantry groups">
+            {[["", "All"], ...Object.entries(kindViews)].map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={view === key}
+                onClick={() => setView(key as PantryKind | "")}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <div className={styles.row}>
             <label>
               Sort by
@@ -150,7 +168,7 @@ export function Pantry({
             </label>
           </div>
           <p className={styles.note} aria-live="polite">
-            {filter && `${visible.length} of `}
+            {(filter || view) && `${visible.length} of `}
             {items.length} {items.length === 1 ? "item" : "items"}
           </p>
           {visible.length ? (
@@ -162,7 +180,18 @@ export function Pantry({
                 return (
                 <li key={item.id}>
                   <button className={styles.slot} onClick={() => open(item)}>
-                    <IngredientIcon id={icon} />
+                    {!item.ingredient_id && quickArt(item.pantry_kind) ? (
+                      <Image
+                        src={quickArt(item.pantry_kind)!}
+                        alt=""
+                        width={48}
+                        height={48}
+                        unoptimized
+                        className={styles.art}
+                      />
+                    ) : (
+                      <IngredientIcon id={icon} />
+                    )}
                     <strong>
                       <span className="sr-only">Edit </span>
                       {name}
@@ -185,7 +214,13 @@ export function Pantry({
           ) : (
             <div className={styles.empty}>
               <p>No items match this filter.</p>
-              <button className={styles.button} onClick={() => setFilter("")}>
+              <button
+                className={styles.button}
+                onClick={() => {
+                  setFilter("");
+                  setView("");
+                }}
+              >
                 Show all items
               </button>
             </div>
@@ -199,11 +234,14 @@ export function Pantry({
         <ItemEditor
           {...actions}
           item={editing === "new" ? null : editing}
+          today={today}
+          defaultKind={view || "regular"}
           onDismiss={(result) => {
             setEditing(null);
             if (result) {
               setMessage(result);
               setFilter("");
+              setView("");
             }
             requestAnimationFrame(() => {
               if (document.activeElement === document.body) addButton.current?.focus();

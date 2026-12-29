@@ -1,19 +1,36 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import Image from "next/image";
 import { IngredientTagChips, PairingChips } from "@/components/tags/tag-chips";
 import { catalogIngredientLabel, matchesCatalogName } from "@/lib/pantry/catalog-names";
 import { resolveIngredientTags } from "@/lib/tags/resolve";
-import { categories, units, type PantryItem, type PantryProps } from "./inventory";
+import {
+  categories,
+  defaultUsage,
+  isQuickKind,
+  kindLabels,
+  quickArt,
+  suggestedLeftoverDate,
+  units,
+  usageForKind,
+  type PantryItem,
+  type PantryKind,
+  type PantryProps,
+} from "./inventory";
 import { IngredientIcon } from "./pixel-art";
 import styles from "./pantry.module.css";
 
 type EditorProps = Omit<PantryProps, "items" | "temporary"> & {
   item: PantryItem | null;
+  today: string | null;
+  defaultKind?: PantryKind;
   onDismiss: (message?: string) => void;
 };
 
 export function ItemEditor({
   catalog,
   item,
+  today,
+  defaultKind = "regular",
   links = [],
   onAdd,
   onEdit,
@@ -30,6 +47,18 @@ export function ItemEditor({
     !custom && ingredient ? resolveIngredientTags(ingredient, links) : null;
   const catalogNames = new Map(catalog.map((entry) => [entry.id, entry.name]));
   const [unit, setUnit] = useState(item?.unit ?? "count");
+  const [kind, setKind] = useState<PantryKind>(item?.pantry_kind ?? defaultKind);
+  const [usage, setUsage] = useState(item?.recipe_usage ?? defaultUsage(defaultKind));
+  // null until the cook touches the date, so a cleared date stays cleared.
+  const [chosenDate, setChosenDate] = useState<string | null>(null);
+  const expires =
+    chosenDate ??
+    (item
+      ? (item.expires_on ?? "")
+      : kind === "leftover" && today
+        ? suggestedLeftoverDate(today)
+        : "");
+  const art = custom ? quickArt(kind) : null;
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -72,7 +101,9 @@ export function ItemEditor({
           : { custom_name: null, ingredient_id: ingredientId, custom_category: null }),
         quantity,
         unit,
-        expires_on: String(form.get("expires")) || null,
+        expires_on: expires || null,
+        pantry_kind: kind,
+        recipe_usage: usage,
       };
       if (item) await onEdit(item.id, draft);
       else await onAdd(draft);
@@ -106,6 +137,23 @@ export function ItemEditor({
           {confirming ? "Remove item?" : item ? "Edit item" : "Add item"}
         </h2>
         <fieldset disabled={busy || confirming} hidden={confirming}>
+          <label>
+            Kind
+            <select
+              value={kind}
+              onChange={(event) => {
+                const next = event.target.value as PantryKind;
+                setKind(next);
+                setUsage(usageForKind(item, next));
+              }}
+            >
+              {Object.entries(kindLabels).map(([value, label]) => (
+                <option value={value} key={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
           {catalog.length ? (
             <div className={styles.segment}>
               <button
@@ -142,7 +190,18 @@ export function ItemEditor({
             />
           </label>
           <div className={styles.picker}>
-            <IngredientIcon id={custom ? undefined : ingredient?.icon_key} />
+            {art ? (
+              <Image
+                src={art}
+                alt=""
+                width={48}
+                height={48}
+                unoptimized
+                className={styles.art}
+              />
+            ) : (
+              <IngredientIcon id={custom ? undefined : ingredient?.icon_key} />
+            )}
             <label hidden={!custom}>
               Item name
               <input
@@ -239,11 +298,31 @@ export function ItemEditor({
             Expiration date (optional)
             <input
               type="date"
-              name="expires"
               max="9999-12-31"
-              defaultValue={item?.expires_on ?? ""}
+              value={expires}
+              onChange={(event) => setChosenDate(event.target.value)}
             />
           </label>
+          {isQuickKind(kind) && (
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={usage !== "excluded"}
+                onChange={(event) => setUsage(event.target.checked ? "addon_only" : "excluded")}
+                aria-describedby="usage-note"
+              />
+              Can also be used in recipes
+            </label>
+          )}
+          <p id="usage-note" className={styles.note}>
+            {usage === "ingredient"
+              ? "Counts toward recipes like any ingredient."
+              : usage === "addon_only"
+                ? "Only a recipe that calls for this exact item can use it."
+                : "Stays out of recipe matching."}
+            {custom && usage !== "excluded" &&
+              " A custom item has no catalog match, so no recipe can call for it yet."}
+          </p>
         </fieldset>
         {confirming && (
           <p role="alert">

@@ -49,6 +49,8 @@ export const items: PantryItem[] = [
     unit: "count",
     expires_on: "2026-12-30",
     use_count: 2,
+    pantry_kind: "regular",
+    recipe_usage: "ingredient",
   },
   {
     id: "22222222-2222-4222-8222-222222222222",
@@ -59,6 +61,8 @@ export const items: PantryItem[] = [
     unit: "count",
     expires_on: "2026-12-28",
     use_count: 1,
+    pantry_kind: "regular",
+    recipe_usage: "ingredient",
   },
   {
     id: "33333333-3333-4333-8333-333333333333",
@@ -69,6 +73,8 @@ export const items: PantryItem[] = [
     unit: "g",
     expires_on: null,
     use_count: 0,
+    pantry_kind: "regular",
+    recipe_usage: "ingredient",
   },
   {
     id: "44444444-4444-4444-8444-444444444444",
@@ -79,6 +85,20 @@ export const items: PantryItem[] = [
     unit: "count",
     expires_on: null,
     use_count: 0,
+    pantry_kind: "regular",
+    recipe_usage: "ingredient",
+  },
+  {
+    id: "66666666-6666-4666-8666-666666666666",
+    ingredient_id: null,
+    custom_name: "Veggie chili",
+    custom_category: null,
+    quantity: 2,
+    unit: "count",
+    expires_on: "2026-12-30",
+    use_count: 0,
+    pantry_kind: "leftover",
+    recipe_usage: "excluded",
   },
 ];
 

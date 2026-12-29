@@ -147,6 +147,45 @@
   background: var(--mint);
 }
 
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.views button {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+  background: var(--card);
+  border: var(--edge);
+  border-radius: 0.875rem;
+  box-shadow: var(--shadow);
+  font-weight: 800;
+}
+
+.views button[aria-pressed="true"] {
+  background: var(--mint);
+  text-decoration: underline 3px;
+  text-underline-offset: 4px;
+}
+
+.art {
+  image-rendering: pixelated;
+}
+
+.dialog .check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+}
+
+.dialog .check input {
+  width: 1.5rem;
+  min-height: 1.5rem;
+  accent-color: var(--accent);
+}
+
 .button[data-tone="danger"] {
   background: #ff9c8e;
 }
