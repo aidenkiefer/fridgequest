@@ -1,0 +1,274 @@
+{
+  "batch": "tier-1-batch-1",
+  "date": "2026-12-28",
+  "tool": "Retro Diffusion via MCP, Starter plan (billed to plan usage, no balance charged)",
+  "common": {
+    "input_palette": "_inputs/fridgequest-palette.png (24 colors from src/components/art/pixel-grid.ts)",
+    "reference_images": [
+      "_inputs/ref-sheet-4-x4.png (approved tomato, carrot, eggs, bread; 32x32 nearest-neighbor x4)"
+    ],
+    "remove_bg": true,
+    "seed": "not set; the API returned no seed. request_id identifies each run; outputs retained by RD until about 2026-12-30"
+  },
+  "suffix_A": "centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
+  "suffix_B": "front view, very bold readable silhouette, one pixel dark plum outline all around, two or three flat warm colors, centered, cozy retro game menu icon, on a plain white background",
+  "runs": [
+    {
+      "key": "ingredients/spinach",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "2d67f267-d6d6-4399-a50d-dbdd9b4d390d",
+      "prompt": "a single bunch of dark green spinach leaves tied at the stems, + suffix_A"
+    },
+    {
+      "key": "ingredients/spinach",
+      "files": "craft-*",
+      "style": "rd_craft__item",
+      "size": "16x16",
+      "request_id": "fc903576-566d-459f-ae49-226f4c93e0fa",
+      "prompt": "same as lite",
+      "note": "pilot comparison; rejected (diagonal Minecraft-style tilt)"
+    },
+    {
+      "key": "ingredients/spinach",
+      "files": "core-*",
+      "style": "rd_core__default",
+      "size": "16x16",
+      "request_id": "1bc88ca7-bd25-4490-93fa-8f18c904a5f4",
+      "prompt": "same as lite",
+      "note": "pilot comparison; rejected (background halo)"
+    },
+    {
+      "key": "nav/pantry",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "38c0d459-1727-4ff9-9790-b927acb95479",
+      "prompt": "a simple mint green refrigerator icon with two doors and small handles, front view, very bold readable silhouette, one pixel dark plum outline, two or three flat warm colors, centered, cozy retro game menu icon, on a plain white background"
+    },
+    {
+      "key": "ingredients/leftovers",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "e82e4bc0-05be-4684-bdc4-a21608df04fe",
+      "prompt": "a single clear plastic food storage box with a mint green snap lid, holding leftover spaghetti pasta with red sauce, side view, + suffix_A"
+    },
+    {
+      "key": "ingredients/ready-meal",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "3d3669fe-a910-4cae-b38b-697e972df762",
+      "prompt": "a single frozen dinner tray seen from slightly above, with three compartments holding peas, mashed potatoes and a slice of meat, + suffix_A"
+    },
+    {
+      "key": "ingredients/cheddar",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "230df33d-0256-469f-9cba-3bf8e5620197",
+      "prompt": "a single orange wedge of cheddar cheese with a few round holes, + suffix_A"
+    },
+    {
+      "key": "ingredients/tofu",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "029e6b4c-4672-4570-815d-d161762b87e2",
+      "prompt": "a single white block of tofu sitting on a small round plate, + suffix_A"
+    },
+    {
+      "key": "nav/home",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "4c7ebbcb-350c-4126-9a52-eceb7b7bfb9d",
+      "prompt": "a simple little cottage icon with a red roof, cream walls, a brown door and one small window, + suffix_B"
+    },
+    {
+      "key": "nav/recipes",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "240f6788-4b44-4b76-8337-5b579bf416f6",
+      "prompt": "a simple closed red recipe book icon with a cream heart on the cover and a green ribbon bookmark hanging from the bottom, + suffix_B"
+    },
+    {
+      "key": "nav/cooking",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "33d06f5e-5229-44d3-b9af-2b77dbf92d82",
+      "prompt": "a simple orange cooking pot icon with a lid, a round knob on top and two side handles, + suffix_B"
+    },
+    {
+      "key": "nav/friends",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "831ba059-c6ea-487b-89c9-dd4a100bea11",
+      "prompt": "a simple icon of two small pink hearts side by side, slightly overlapping, + suffix_B"
+    },
+    {
+      "key": "nav/profile",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "827b2786-6cff-4ebd-9a2c-d46936926b80",
+      "prompt": "a simple white puffy chef hat icon with a cream band, + suffix_B with 'on a plain sky blue background'"
+    },
+    {
+      "key": "nav/help",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "53a39142-c456-48f3-8641-992685756cb8",
+      "prompt": "a simple chunky cream colored question mark symbol icon, + suffix_B (two flat warm colors) with 'on a plain sky blue background'"
+    },
+    {
+      "key": "nav/settings",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "c84c038d-35d9-4bd6-bb0c-7f02f81740b2",
+      "prompt": "a simple chunky steel gray gear cog icon with six rounded teeth and a hole in the middle, + suffix_B (two flat colors)"
+    },
+    {
+      "key": "status/fresh",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "cde014a4-6ecc-4e91-9fee-a2c6973e81c4",
+      "prompt": "a simple green heart icon with a small light green shine in the upper left, + suffix_B (two flat colors, status icon)"
+    },
+    {
+      "key": "status/use-soon",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "03b12e2f-a4c6-487d-8f94-4d0ffc8d5181",
+      "prompt": "a simple yellow warning triangle icon with rounded corners and a bold dark exclamation mark in the middle, + suffix_B (two flat colors, status icon)"
+    },
+    {
+      "key": "status/expiring",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "7964f669-afa1-4e6e-a3d8-5f6ac032492a",
+      "prompt": "a simple red alarm clock icon with two bells on top, a cream clock face and short dark hands, + suffix_B (status icon)"
+    },
+    {
+      "key": "status/ready",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "1f8a8c63-05ac-45b6-8e2c-92eeb56396b1",
+      "prompt": "a simple icon of a bold dark green check mark inside a rounded light green square tile, + suffix_B (two flat colors, status icon)"
+    },
+    {
+      "key": "status/not-ready",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "request_id": "fe858dd1-d22f-48fe-a750-e9eac3b28d26",
+      "prompt": "a simple icon of a bold orange exclamation mark inside a rounded cream square tile, + suffix_B (two flat colors, status icon) with 'on a plain sky blue background'"
+    },
+    {
+      "key": "dishes/pasta",
+      "style": "rd_lite__default",
+      "size": "32x32",
+      "request_id": "af756562-38c0-47f4-b6bb-3d628a93e4c6",
+      "prompt": "a single cream ceramic bowl of spaghetti with red tomato sauce and one green basil leaf on top, three quarter view, + suffix_A with 'warm food colors'"
+    },
+    {
+      "key": "dishes/soup",
+      "style": "rd_lite__default",
+      "size": "32x32",
+      "request_id": "850a7a13-85eb-45b2-80ba-2c7722192137",
+      "prompt": "a single cream ceramic bowl of smooth orange soup with curls of steam rising above it, three quarter view, + suffix_A with 'warm food colors'"
+    },
+    {
+      "key": "dishes/rice-bowl",
+      "style": "rd_lite__default",
+      "size": "32x32",
+      "request_id": "f6b81f1d-cefa-42d4-b42a-f9f5ce337123",
+      "prompt": "a single cream ceramic bowl of golden fried rice with green peas and little orange carrot cubes, three quarter view, + suffix_A with 'warm food colors'"
+    },
+    {
+      "key": "dishes/salad",
+      "style": "rd_lite__default",
+      "size": "32x32",
+      "request_id": "7c3d7c83-3f41-44f6-b207-15334ee66905",
+      "prompt": "a single cream ceramic bowl of fresh green leafy salad with red tomato slices on top, three quarter view, + suffix_A with 'warm food colors'"
+    },
+    {
+      "key": "dishes/sandwich",
+      "style": "rd_lite__default",
+      "size": "32x32",
+      "request_id": "9188ce7e-ca1d-493a-b342-779bb2273986",
+      "prompt": "a single golden grilled cheese sandwich cut diagonally in half, with melted orange cheese peeking out, two halves slightly apart, + suffix_A with 'warm food colors'"
+    },
+    {
+      "key": "dishes/breakfast",
+      "style": "rd_lite__default",
+      "size": "32x32",
+      "request_id": "a21a3699-0a2c-4735-b093-c6a391549547",
+      "prompt": "a single round cream plate with one sunny side up fried egg and a slice of golden toast beside it, three quarter view, + suffix_A with 'warm food colors' and 'on a plain sky blue background'"
+    },
+    {
+      "key": "scenes/home-kitchen",
+      "style": "rd_core__default",
+      "size": "164x94",
+      "remove_bg": false,
+      "request_id": "52a63aaf-3a17-4085-946a-b97e4fddf5d5",
+      "prompt": "a small cozy kitchen interior seen from the front: a smiling mint green refrigerator with a little red heart magnet on the left, a window with a red and cream striped awning in the middle showing a blue sky, and a red cooking pot with curls of steam on a cream stove on the right, warm butter yellow wall, wooden floor, cheerful rounded shapes, chunky dark plum outlines, flat shading with light from upper left"
+    },
+    {
+      "key": "scenes/empty-shelf",
+      "style": "rd_core__default",
+      "size": "54x34",
+      "request_id": "e9ecdadc-1cf3-436f-b756-1ad4ffbf02d1",
+      "prompt": "a single empty wooden pantry shelf plank seen from the front, with one small wooden crate sitting on the left end and a few green leaves curling over the right end, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, warm colors, on a plain white background"
+    },
+    {
+      "key": "brand/mark",
+      "files": "tomato-*",
+      "style": "rd_pro__default",
+      "size": "64x64",
+      "request_id": "cb2dbb1a-296e-4d6f-aea7-b6ac086cf132",
+      "prompt": "a smiling round red tomato mascot with a leafy green top, rosy pink cheeks and a happy closed-eye smile, two tiny plum sparkles beside it, cozy retro handheld cooking game key art, chunky dark plum outline, cheerful rounded shapes, clean flat shading, light from upper left, centered with wide empty margins, on a plain white background"
+    },
+    {
+      "key": "brand/mark",
+      "files": "fridge-*",
+      "style": "rd_pro__default",
+      "size": "64x64",
+      "request_id": "311d3e0c-a9bf-4dc9-8721-62e2b907b00c",
+      "prompt": "a smiling mint green refrigerator mascot with two doors, a happy face on the upper door and a small red heart magnet, + same key-art suffix as tomato"
+    },
+    {
+      "key": "brand/mark",
+      "files": "pot-*",
+      "style": "rd_pro__default",
+      "size": "64x64",
+      "request_id": "00527a25-b3f0-4eb6-a8c3-ac98f2603614",
+      "prompt": "a cute red cooking pot mascot with a lid and two side handles, a cream heart on its front, and curls of brown steam rising from the lid, + same key-art suffix as tomato"
+    }
+  ],
+  "picks": {
+    "brand/mark-fridge": "brand/mark/fridge-0",
+    "brand/mark-pot": "brand/mark/pot-1",
+    "brand/mark-tomato": "brand/mark/tomato-0",
+    "nav/cooking": "lite-1",
+    "nav/friends": "lite-0",
+    "nav/help": "lite-0",
+    "nav/home": "lite-0",
+    "nav/pantry": "lite-1",
+    "nav/profile": "lite-3",
+    "nav/recipes": "lite-2",
+    "nav/settings": "lite-2",
+    "status/expiring": "lite-0",
+    "status/fresh": "lite-3",
+    "status/not-ready": "lite-0",
+    "status/ready": "lite-2",
+    "status/use-soon": "lite-0",
+    "ingredients/cheddar": "lite-2",
+    "ingredients/leftovers": "lite-3",
+    "ingredients/ready-meal": "lite-2",
+    "ingredients/spinach": "lite-0",
+    "ingredients/tofu": "lite-0",
+    "dishes/breakfast": "lite-2",
+    "dishes/pasta": "lite-2",
+    "dishes/rice-bowl": "lite-2",
+    "dishes/salad": "lite-1",
+    "dishes/sandwich": "lite-2",
+    "dishes/soup": "lite-1",
+    "scenes/empty-shelf": "core-2",
+    "scenes/home-kitchen": "core-3"
+  }
+}
