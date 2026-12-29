@@ -1,5 +1,5 @@
 import { isLocalCalendarDay } from "@/lib/pantry/local-date";
-import type { BrowserRecipe } from "@/components/recipes/recipe-browser";
+import type { BrowseRecipe, BrowserRecipe } from "@/components/recipes/recipe-browser";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import type { LinkRow } from "@/lib/tags/resolve";
@@ -8,6 +8,7 @@ import { quickMealOptions, type QuickMealOption, type QuickMealRow } from "./qui
 import {
   isRecipeId,
   pantryLotColumns,
+  toBrowseRecipes,
   toBrowserRecipe,
   toBrowserRecipes,
   toPantryLots,
@@ -21,9 +22,8 @@ export {
 } from "./snapshot-map";
 
 export type RecipeKitchen = {
-  recipes: BrowserRecipe[];
+  recipes: BrowseRecipe[];
   lots: ReturnType<typeof toPantryLots>;
-  names: Record<string, string>;
   /** Unfiltered by date: the browser applies the cook's local day. */
   quickMeals: QuickMealRow[];
 };
@@ -88,7 +88,6 @@ async function catalogLookup(
     names: new Map(rows.map((row) => [row.id, row.name])),
     catalog: new Map(rows.map((row) => [row.id, row])),
     links: (links.data ?? []) as LinkRow[],
-    nameRecord: Object.fromEntries(rows.map((row) => [row.id, row.name])),
   };
 }
 
@@ -130,14 +129,15 @@ export async function loadRecipeSnapshot(): Promise<RecipeSnapshotResult> {
     return {
       status: "ok",
       kitchen: {
-        recipes: toBrowserRecipes(
-          (recipes.data ?? []) as RecipeRow[],
-          catalog.names,
-          catalog.catalog,
-          catalog.links,
+        recipes: toBrowseRecipes(
+          toBrowserRecipes(
+            (recipes.data ?? []) as RecipeRow[],
+            catalog.names,
+            catalog.catalog,
+            catalog.links,
+          ),
         ),
         lots: toPantryLots(pantry.data ?? []),
-        names: catalog.nameRecord,
         quickMeals: quickMeals.data ?? [],
       },
     };

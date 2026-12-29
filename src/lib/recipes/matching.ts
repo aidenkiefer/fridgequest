@@ -163,6 +163,16 @@ export function matchRecipe(
   return compareStock(requirements, indexPantry(lots, today));
 }
 
+/** Match many recipes against one pantry, in the same order, indexing the pantry once. */
+export function matchRecipes(
+  recipes: readonly { ingredients: readonly RecipeRequirement[] }[],
+  lots: readonly PantryLot[],
+  today: string,
+): RecipeMatch[] {
+  const stock = indexPantry(lots, today);
+  return recipes.map((recipe) => compareStock(recipe.ingredients, stock));
+}
+
 /** Compare each option independently, earliest expiry first, retaining ties. */
 export function suggestRecipes<T extends { ingredients: readonly RecipeRequirement[] }>(
   recipes: readonly T[],
