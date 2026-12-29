@@ -144,14 +144,14 @@ Traced from the code, not exercised in a browser.
 | Import | stored | stored | `src/lib/recipes/themealdb.ts` (`curateMeal`) |
 | Database | required | required | `supabase/migrations/20261228072516_solo_kitchen.sql`, `personal_or_credited_starter` |
 | Recipe list | yes | yes | `src/components/recipes/recipe-browser.tsx:328-338` |
-| Recipe page `/recipes/[id]` | **no** | **no** | `src/components/recipes/recipe-pantry-view.tsx` |
-| Cooking mode | yes | **no** | `src/components/cooking/cooking-guide.tsx:154-160` |
+| Recipe page `/recipes/[id]` | yes | yes | `src/components/recipes/recipe-pantry-view.tsx` |
+| Cooking mode | yes | yes | `src/components/cooking/cooking-guide.tsx` footer |
 | Clone | copied | copied | `supabase/migrations/20261228140000_recipe_cloning.sql:143-148` |
 | Friend recipe lists (title only) | no | no | `friend-recipes.tsx:24`, `friend-profile.tsx:115` |
 | Friends feed (title only) | no | no | `friends-feed.tsx:72` |
 | Cooking log (title only) | no | no | `meal-log.tsx:125` |
 
-Missing and needed before release: the recipe page, and a link in cooking mode. There is also no app-wide credit.
+The Help page carries an app-wide "Recipe data: TheMealDB" credit. The title-only lists show no credit.
 
 ## Decisions for Aiden
 
