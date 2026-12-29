@@ -24,11 +24,16 @@ import {
   type DishTags,
   type IngredientTags,
 } from "@/lib/tags/types";
+import { freshness } from "@/components/pantry/inventory";
 import { RecipePot, StatusIcon } from "./recipe-art";
 
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
 const panel = "rounded-2xl border-[3px] border-border bg-card shadow-[0_4px_var(--border)]";
 const button = `${pixel.className} flex min-h-12 items-center justify-center gap-2 rounded-xl border-[3px] border-border px-3 text-lg shadow-[0_3px_var(--border)] active:translate-y-[3px] active:shadow-none`;
+
+// An underline so the chosen filter does not rely on fill color alone.
+const pressed =
+  "aria-pressed:underline aria-pressed:decoration-[3px] aria-pressed:underline-offset-4";
 
 export type BrowserRecipe = {
   id: string;
@@ -139,7 +144,7 @@ function RecipeList({
           type="button"
           aria-pressed={!cookNow}
           onClick={() => setCookNow(false)}
-          className={`${button} bg-card aria-pressed:bg-[#ffd476]`}
+          className={`${button} ${pressed} bg-card aria-pressed:bg-[#ffd476]`}
         >
           All ({recipes.length})
         </button>
@@ -147,7 +152,7 @@ function RecipeList({
           type="button"
           aria-pressed={cookNow}
           onClick={() => setCookNow(true)}
-          className={`${button} bg-card aria-pressed:bg-[#abebc8]`}
+          className={`${button} ${pressed} bg-card aria-pressed:bg-[#abebc8]`}
         >
           Cook now ({suggestions.length})
         </button>
@@ -216,6 +221,15 @@ function dishSearchText(recipe: BrowserRecipe) {
     .toLowerCase();
 }
 
+// Same static exclamation shape as the pantry freshness badge.
+function ExpiryIcon() {
+  return (
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 7 7" fill="currentColor">
+      <path d="M2 0h3v3H4v1H3V3H2zm1 5h1v2H3z" />
+    </svg>
+  );
+}
+
 const RecipeCard = memo(function RecipeCard({
   recipe,
   lots,
@@ -263,8 +277,11 @@ const RecipeCard = memo(function RecipeCard({
                 ? `Missing ${missing.length} ${missing.length === 1 ? "ingredient" : "ingredients"}`
                 : "Check measurements"}
             {canCook && earliestExpiry && (
-              <span className={earliestExpiry === today ? "text-[#a62b3c]" : "text-muted"}>
+              <span
+                className={`flex items-center gap-1 ${earliestExpiry === today ? "text-[#a62b3c]" : "text-muted"}`}
+              >
                 ·{" "}
+                {freshness(earliestExpiry, today) !== "fresh" && <ExpiryIcon />}
                 {earliestExpiry === today
                   ? "Use today"
                   : `Use by ${shortDate.format(new Date(earliestExpiry))}`}
