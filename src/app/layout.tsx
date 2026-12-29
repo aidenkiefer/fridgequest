@@ -6,6 +6,7 @@ import { SoundProvider } from "@/components/sound/sound-provider";
 import "./globals.css";
 import "./pixel-frame.css";
 import "./help.css";
+import "./tablet.css";
 
 const sans = Nunito({
   variable: "--font-body",

@@ -228,32 +228,38 @@ async function FriendsContent() {
   const blockedCooks = blocksResult.data ?? [];
 
   return (
-    <div className="mx-auto grid w-full max-w-3xl gap-4 pb-2">
+    <div className="tablet-friends mx-auto grid w-full max-w-3xl gap-4 pb-2">
       <header className={`${card} bg-[#ffe9a0] p-4 sm:p-5`}>
         <p className="font-mono text-sm font-bold tracking-widest text-muted uppercase">
           Friends
         </p>
         <h1 className={`${pixel.className} text-4xl sm:text-5xl`}>Kitchen feed</h1>
       </header>
-      <FriendsFeed key={blockedCooks.map((cook) => cook.id).join(",")} meals={feed} />
-      <FriendRecipes recipes={friendRecipes} />
-      <FriendCode code={codeResult.data} />
-      <FriendsPanel incoming={incoming} outgoing={outgoing} friends={friends} />
-      <details className={`${card} p-4`}>
-        <summary className={`${pixel.className} cursor-pointer text-2xl`}>Blocked cooks</summary>
-        {blocksResult.error && <p role="alert" className="mt-2">Couldn’t load blocked cooks.</p>}
-        {!blocksResult.error && blockedCooks.length === 0 && <p className="mt-2">No blocked cooks.</p>}
-        {blockedCooks.length > 0 && (
-          <ul className="mt-3 grid gap-2">
-            {blockedCooks.map((cook) => (
-              <li key={cook.id} className="flex flex-wrap items-center justify-between gap-2">
-                <span>{cookName(cook.display_name)}</span>
-                <UnblockCookControl cookId={cook.id} name={cookName(cook.display_name)} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </details>
+      <div className="tablet-friends-columns grid items-start gap-4">
+        <div className="min-w-0">
+          <FriendsFeed key={blockedCooks.map((cook) => cook.id).join(",")} meals={feed} />
+        </div>
+        <div className="min-w-0 grid gap-4">
+          <FriendRecipes recipes={friendRecipes} />
+          <FriendCode code={codeResult.data} />
+          <FriendsPanel incoming={incoming} outgoing={outgoing} friends={friends} />
+          <details className={`${card} p-4`}>
+            <summary className={`${pixel.className} cursor-pointer text-2xl`}>Blocked cooks</summary>
+            {blocksResult.error && <p role="alert" className="mt-2">Couldn’t load blocked cooks.</p>}
+            {!blocksResult.error && blockedCooks.length === 0 && <p className="mt-2">No blocked cooks.</p>}
+            {blockedCooks.length > 0 && (
+              <ul className="mt-3 grid gap-2">
+                {blockedCooks.map((cook) => (
+                  <li key={cook.id} className="flex flex-wrap items-center justify-between gap-2">
+                    <span>{cookName(cook.display_name)}</span>
+                    <UnblockCookControl cookId={cook.id} name={cookName(cook.display_name)} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </details>
+        </div>
+      </div>
     </div>
   );
 }
