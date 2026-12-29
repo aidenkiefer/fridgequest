@@ -164,6 +164,31 @@
   margin: 0;
 }
 
+.kitchen-help-feedback {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.kitchen-help-feedback h2 {
+  font: clamp(1.6rem, 5vw, 2rem) / 1 var(--font-display), monospace;
+}
+
+.kitchen-help-feedback p {
+  max-width: 44ch;
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.kitchen-help-feedback strong {
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
 .kitchen-help-grid {
   display: grid;
   gap: 0.85rem;
