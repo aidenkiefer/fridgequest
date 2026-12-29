@@ -299,6 +299,9 @@
     "dishes/sandwich": "lite-2",
     "dishes/soup": "lite-1",
     "scenes/empty-shelf": "core-2",
-    "scenes/home-kitchen": "core-3"
+    "scenes/home-kitchen": "core-3",
+    "ingredients/steak": "lite-1",
+    "ingredients/ground-meat": "lite-0",
+    "ingredients/fish-fillet": "lite-0"
   }
 }
