@@ -67,6 +67,7 @@ export function Pantry({
   const [editing, setEditing] = useState<PantryItem | "new" | null>(null);
   const [message, setMessage] = useState("");
   const addButton = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const visible = visibleItems(
     { items, catalog: actions.catalog, links: actions.links },
     today,
@@ -75,6 +76,7 @@ export function Pantry({
   );
 
   function open(item: PantryItem | "new") {
+    opener.current = document.activeElement as HTMLElement | null;
     setMessage("");
     setEditing(item);
   }
@@ -206,7 +208,10 @@ export function Pantry({
               setFilter("");
             }
             requestAnimationFrame(() => {
-              if (document.activeElement === document.body) addButton.current?.focus();
+              if (document.activeElement !== document.body) return;
+              // Back to the slot that was opened; Add item if it is gone.
+              const last = opener.current;
+              (last?.isConnected ? last : addButton.current)?.focus();
             });
           }}
         />
