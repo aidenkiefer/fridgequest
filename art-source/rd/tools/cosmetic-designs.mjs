@@ -19,7 +19,7 @@ const H = 44;
 const INK = "#442336";
 const ROLES = ["outline", "details", "light", "shade", "cloth"];
 
-const PALETTES = {
+export const PALETTES = {
   ...CLOTHS,
   steel: { label: "Steel", base: "#a9bfca", light: "#e8f1f4", shade: "#7690a0", accent: "#fffdf5", accentShade: "#d5e3e8" },
   strawberry: { label: "Strawberry", base: "#ff695b", light: "#ffc0a8", shade: "#bd3648", accent: "#fff1bf", accentShade: "#e4c590" },
@@ -101,7 +101,7 @@ const SHAPES = {
     },
   },
 };
-const TEMPLATES = { ...FIRST, ...SHAPES };
+export const TEMPLATES = { ...FIRST, ...SHAPES };
 
 // Where pocket ornaments go: [center x, pocket top y, pocket center y].
 const POCKETS = {
@@ -125,7 +125,7 @@ const COLOR = {
   t: ["#e6a457", "#b56f3d"], B: ["#b56f3d", "#7d4a37"], b: ["#7d4a37", "#5a3428"], P: ["#a866a8", "#70407a"],
   a: ["#8fd0f0", "#4a8fbd"], g: ["#d5e3e8", "#8fa9b6"], h: ["#ffe48a", "#efc04e"], "#": [INK, INK],
 };
-const at = (rows, x, y) => {
+export const at = (rows, x, y) => {
   const c = rows[y]?.[x];
   return c && c !== "." ? COLOR[c] : null;
 };
@@ -137,7 +137,7 @@ const wheel = (big, rind, pulp) => (big
 // Themed patterns. cell(x, y, box) returns [color, shade] or null for plain cloth.
 // box: l, t, r, b, cx, cy, big, plus top(x) and bottom(x) of the cloth in a column.
 const DRIP = [4, 7, 8, 6, 3, 2, 3, 6, 10, 11, 9, 4, 2, 3, 5, 5, 3];
-const THEMES = {
+export const THEMES = {
   citrus: {
     label: "Citrus Slice", cloth: "mint",
     cell(x, y, box) {
@@ -222,13 +222,13 @@ const THEMES = {
 };
 
 // Ornaments. Ink is added around the raised ones automatically.
-const TOPPERS = {
+export const TOPPERS = {
   cherry: { label: "Cherry", big: ["....VVll.", "...V.Vv..", "..V...V..", ".V....V..", "rrr..rrr.", "rkrr.rkrr", "rrrR.rrrR", ".RR...RR."], small: ["..V..", ".V.V.", "rk.rk", "rR.rR"] },
   butter: { label: "Butter Pat", big: ["CCCCCCCy", "CYYYYYYy", "YYYYYYYy", "YYYYYYyy", ".Y...Y.."], small: ["CYYy", "YYYy"] },
   sprig: { label: "Herb Sprig", big: ["...l...", "..lv...", "l..v..l", "lv.v.vl", ".vvVvv.", "l..V..l", ".vvVvv.", "...V..."], small: ["..l..", "l.v.l", ".vVv."] },
   star: { label: "Star Pick", big: ["....Y....", "....Y....", "...CYy...", "YYYYYYYyy", ".YYYYYyy.", "..YYYyy..", ".YYy.yyy.", ".Y..t..y.", "....t...."], small: ["..Y..", "YYYYy", ".Yyy.", ".y.y."] },
 };
-const POCKET_ORNAMENTS = {
+export const POCKET_ORNAMENTS = {
   spoon: { label: "Wooden Spoon", peek: true, big: [".ttt.", "ttBtt", "tBBtB", ".tBB.", "..t..", "..t..", "..t.."], small: ["tB", "tB"] },
   carrot: { label: "Carrot Tops", peek: true, big: ["l..l..l..", "vl.v.lv.l", ".vvv.vvv.", "..v...v..", ".ooo.ooo.", ".oOo.oOo."], small: ["l.l.l", "ooOoo"] },
   heart: { label: "Heart Patch", big: [".rr.rr.", "rkrrrrr", "rrrrrrR", ".rrrrR.", "..rrR..", "...R..."], small: ["r.r", "rrr", ".R."] },
@@ -238,7 +238,7 @@ Object.assign(POCKET_ORNAMENTS, {
   star: { label: "Peeking Star", peek: true, big: ["...Y...", "..CYy..", "YYYYYyy", ".YYYyy.", ".YYyyy."], small: [".Y.", "YYy"] },
   lily: { label: "Water Lily", peek: true, big: ["...k...", "k.kWk.k", "kkkWkkk", ".krrrk.", "vvvvvvv"], small: ["k.k", "kWk"] },
 });
-const EDGES = {
+export const EDGES = {
   lace: { label: "Lace", cell: (x, y, box) => {
     const up = box.bottom(x) - y;
     if (box.big) return up < 2 || (up < 4 && mod(x, 4) < 3) ? (up === 1 && mod(x, 4) === 1 ? null : COLOR.W) : null;
