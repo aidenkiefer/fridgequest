@@ -49,6 +49,7 @@ export function StepTimers({
   );
   const setTimers = (next: typeof timers) => sessions.get(recipeId)?.setTimers(next);
   const notified = useRef(new Set<number>());
+  const startButton = useRef<HTMLButtonElement>(null);
   const entries = Array.from(timers);
 
   const timer = timers.get(step);
@@ -76,6 +77,7 @@ export function StepTimers({
           </div>
           <div className="grid grid-cols-2 gap-3 pb-1">
             <button
+              ref={startButton}
               type="button"
               className={`${button} bg-[#ffcc73]`}
               onClick={() => {
@@ -97,6 +99,8 @@ export function StepTimers({
               className={`${button} bg-card`}
               disabled={!timer}
               onClick={() => {
+                // Reset disables itself, which would drop keyboard focus.
+                startButton.current?.focus();
                 const next = new Map(timers);
                 next.delete(step);
                 setTimers(next);

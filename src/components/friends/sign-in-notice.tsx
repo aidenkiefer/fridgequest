@@ -12,7 +12,7 @@ export function FriendsSignInNotice() {
         <ChefAvatar chef={readChef(null)} />
       </div>
       <h1 className={`${pixel.className} text-4xl`}>Sign in to see friends</h1>
-      <Link href="/login" className={`${button} mt-3 bg-[#ffd476]`}>
+      <Link href="/login?next=/friends" className={`${button} mt-3 bg-[#ffd476]`}>
         Sign in
       </Link>
     </section>

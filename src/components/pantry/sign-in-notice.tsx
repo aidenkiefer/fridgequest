@@ -17,7 +17,7 @@ export function PantrySignInNotice() {
       <p className="max-w-sm">
         Pantry items stay with your account. Sign in before adding what you have.
       </p>
-      <Link href="/login" className={`${button} mt-3 bg-[#ffd476]`}>
+      <Link href="/login?next=/pantry" className={`${button} mt-3 bg-[#ffd476]`}>
         Sign in
       </Link>
       <Link href="/pantry/setup" className={`${button} bg-card`}>

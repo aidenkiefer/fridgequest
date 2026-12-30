@@ -54,7 +54,7 @@ export function CookingGuide({
         <header className="space-y-2 border-b-[3px] border-border bg-[#ffe098] px-4 py-3 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-1">
             <h2
-              className={`${pixel.className} scroll-mt-5 text-2xl outline-none`}
+              className={`${pixel.className} scroll-mt-5 text-2xl`}
               ref={heading}
               tabIndex={-1}
               aria-live="polite"

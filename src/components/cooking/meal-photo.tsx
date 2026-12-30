@@ -86,6 +86,8 @@ export function MealPhoto({
       <input
         ref={input}
         className="sr-only"
+        // The visible button below opens this; an invisible Tab stop would hide focus.
+        tabIndex={-1}
         type="file"
         accept="image/jpeg,image/png,image/webp"
         aria-label={photoUrl ? "Replace meal photo" : "Add a meal photo"}
