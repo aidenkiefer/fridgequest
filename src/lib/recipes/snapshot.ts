@@ -98,7 +98,7 @@ function selectQuickMeals(
 ) {
   return supabase
     .from("pantry_items")
-    .select("id, custom_name, pantry_kind, quantity, unit, expires_on, ingredients(name)")
+    .select("id, custom_name, custom_look, pantry_kind, quantity, unit, expires_on, ingredients(name)")
     .eq("user_id", user.id)
     .in("pantry_kind", ["leftover", "ready_meal"])
     .gt("quantity", 0);
