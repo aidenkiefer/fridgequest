@@ -14,7 +14,7 @@ A handheld spatula is an idea for a future avatar creation pass. It is not part 
 
 ## Current app and pilot status
 
-The first live version pays for four recurring quests and offers four rotating cosmetics a week. The expanded design below is locally verified and is awaiting review and rollout. Crate pools stay empty and campaign rewards are future design. [First shop](https://github.com/aidenkiefer/fridgequest/pull/91) · [Economy pilot](https://github.com/aidenkiefer/fridgequest/issues/124)
+The first live version pays for four recurring quests and offers four rotating cosmetics a week. The expanded design below is locally verified and is awaiting review and rollout. Campaign rewards are future design. [First shop](https://github.com/aidenkiefer/fridgequest/pull/91) · [Economy pilot](https://github.com/aidenkiefer/fridgequest/issues/124)
 
 ## First economy balance
 
@@ -53,11 +53,32 @@ Aiden set these four levels on 2026-12-30. Rarity describes how much design a pi
 
 A shape alone does not raise the rarity, so new shapes can also come in common and uncommon versions. Prices are set separately in the shop catalog.
 
-## Inventory, gifting, and crates
+## Loot boxes
+
+Aiden set the price and chances on 2026-12-30. The shop sells one box a week, and the boxes take turns.
+
+- A box costs 100 Crumbs and holds one piece: 30% common, 60% uncommon, 7.5% rare, 2.5% legendary. Every piece of the rolled rarity is equally likely.
+- The shop lists every chance and every piece before anyone pays. Keep boxes funded solely by earned Crumbs.
+- A duplicate becomes a spare that can be gifted to a friend.
+- The server rolls the prize and records each opening. Retrying a failed request returns the same prize without paying twice.
+- A pool that changes gets a new ID, such as `garden-2`, and the old one is retired. The shop skips a box whose chances do not add up or that is missing a rarity.
+
+| Box | Colors | Common | Uncommon | Rare |
+| --- | --- | ---: | ---: | ---: |
+| Strawberry Box | Reds and pinks | 7 | 14 | 6 |
+| Lemon Box | Yellows and oranges | 8 | 9 | 3 |
+| Garden Box | Greens | 6 | 18 | 2 |
+| Blueberry Box | Blues and purples | 7 | 21 | 2 |
+| Cocoa and Cream Box | Browns and creams | 6 | 20 | 1 |
+
+All six legendary pieces are in every box until each color has its own. The next art should add rare pieces to the last three boxes, and legendary pieces in red, green, and brown.
+
+Ideas for later boxes: matching hat and apron sets, meals of the day (Breakfast, Picnic, Midnight Snack), seasons and holidays, hats only or aprons only, and a pricier Golden Box without commons.
+
+## Inventory and gifting
 
 - Cosmetics have stable IDs, slots, rarity, and a distribution channel. Ownership tracks quantity by item and player. Direct purchases grant an unlock once. Equipped items remain owned when a spare is gifted.
 - Gifting is a direct transfer of one surplus copy to a current mutual friend. Blocked players cannot gift each other. The database records the transfer and keeps one copy with the sender. Two-way trading can follow if beta players want it. Exchanges would need both players to confirm the same offer and the server to move both items together.
-- Mystery crates have server-side weighted pools and a recorded opening receipt. Launch starts with an empty pool and no purchase UI. Before enabling a crate, approve its price, exclusive art, item-level odds, duplicate treatment, and acquisition policy. A suggested first tier mix is 65% common, 25% uncommon, 8% rare, and 2% legendary; that is a design input, not a live configuration. Show individual odds and duplicate behavior before spending. Publish each changed pool as a new ID. Keep crates funded solely by earned Crumbs.
 - Crumbs can also buy items that show up in ordinary play. Start with wall or tile treatments, counter props such as a kettle or plant, and meal-log frames or stickers. Those have recurring value to players besides dressing their avatar. Kitchen tools purchased as cosmetics should have no effect on pantry stock, recipe access, timers, or rewards.
 
 ## Pilot verification and rollout

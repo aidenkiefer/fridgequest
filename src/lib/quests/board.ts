@@ -8,6 +8,7 @@ import {
   type QuestCadence,
   type QuestId,
 } from "./catalog.ts";
+import type { LootBox } from "./loot-box.ts";
 
 export type QuestCard = {
   id: QuestId;
@@ -44,6 +45,7 @@ export type QuestBoard = {
   shopResetsAt: string | null;
   inventory: Partial<Record<CosmeticId, number>>;
   activity: CrumbActivity[];
+  lootBox: LootBox | null;
   owned: CosmeticId[];
   equipped: {
     apron: CosmeticId;
@@ -148,6 +150,7 @@ export function parseQuestBoard(value: unknown): QuestBoard | null {
     shopResetsAt: typeof row.shop_resets_at === "string" ? row.shop_resets_at : null,
     inventory,
     activity: [],
+    lootBox: null,
     owned: owned.length ? owned : [starterLook.apron, starterLook.hat, starterLook.background],
     equipped: {
       apron: mapCosmetic("apron", equippedRow.apron),

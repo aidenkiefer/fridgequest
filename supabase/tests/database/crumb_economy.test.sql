@@ -76,21 +76,25 @@ select is((select count(*) from crumb_activity where source = 'shop'), 0::bigint
 reset role;
 insert into cosmetics (id, name, slot, price, starter, distribution, rarity)
 values ('crate-apron-test', 'Crate apron', 'apron', 0, false, 'crate', 'rare');
-insert into private.cosmetic_crates (id, price, available) values ('crate-test-v1', 17, true);
-insert into private.cosmetic_crate_loot (crate_id, cosmetic_id, weight) values ('crate-test-v1', 'crate-apron-test', 10);
+insert into private.cosmetic_crates (id, name, position, price, available) values ('crate-test-v1', 'Test Box', 0, 17, true);
+insert into private.cosmetic_crate_chances (crate_id, rarity, per_thousand) values ('crate-test-v1', 'rare', 1000);
+insert into private.cosmetic_crate_loot (crate_id, cosmetic_id) values ('crate-test-v1', 'crate-apron-test');
+insert into private.crate_weeks (week_start, crate_id) values (private.shop_week_at(now()), 'crate-test-v1')
+  on conflict (week_start) do update set crate_id = excluded.crate_id;
 select ok(private.apply_crumb_event('77777777-0000-4000-8000-000000000001', 'quest', 'test-credit', 5000), 'add test balance');
 
 set local role authenticated;
-select is((select total_weight from cosmetic_crate_odds('crate-test-v1')), 10::bigint, 'public odds are derived from the same pool');
+select is(weekly_crate() -> 'chances', '[{"rarity": "rare", "per_thousand": 1000, "items": ["crate-apron-test"]}]'::jsonb,
+  'public odds are derived from the same pool');
 select throws_ok($$select buy_cosmetic('crate-apron-test')$$, '22023', 'not_in_shop', 'crate-only loot cannot be bought directly');
 select throws_ok($$select open_cosmetic_crate('absent', '99999999-0000-4000-8000-000000000009')$$,
   '22023', 'crate_unavailable', 'unpublished crate cannot be opened');
-select is(open_cosmetic_crate('crate-test-v1', '99999999-0000-4000-8000-000000000006'), 'crate-apron-test', 'opening awards a pooled cosmetic');
-select is(open_cosmetic_crate('crate-test-v1', '99999999-0000-4000-8000-000000000006'), 'crate-apron-test', 'retry returns the same roll');
+select is(open_cosmetic_crate('crate-test-v1', '99999999-0000-4000-8000-000000000006') ->> 'id', 'crate-apron-test', 'opening awards a pooled cosmetic');
+select is(open_cosmetic_crate('crate-test-v1', '99999999-0000-4000-8000-000000000006') ->> 'id', 'crate-apron-test', 'retry returns the same roll');
 select is((select quantity from owned_cosmetics where cosmetic_id = 'crate-apron-test'), 1, 'retry does not grant a duplicate');
 select throws_ok($$select gift_cosmetic('77777777-0000-4000-8000-000000000002', 'crate-apron-test', '99999999-0000-4000-8000-000000000008')$$,
   '22023', 'gift_requires_duplicate', 'players keep their last copy');
-select is(open_cosmetic_crate('crate-test-v1', '99999999-0000-4000-8000-000000000007'), 'crate-apron-test', 'a new roll may award a duplicate');
+select is(open_cosmetic_crate('crate-test-v1', '99999999-0000-4000-8000-000000000007') ->> 'id', 'crate-apron-test', 'a new roll may award a duplicate');
 select is((select crumbs from wallets), 21, 'only two successful distinct opens charged');
 select throws_ok($$select gift_cosmetic('77777777-0000-4000-8000-000000000003', 'crate-apron-test', '99999999-0000-4000-8000-000000000008')$$,
   '42501', 'gift_requires_friend', 'gifts require a current mutual friendship');

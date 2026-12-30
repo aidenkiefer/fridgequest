@@ -9,6 +9,8 @@ import { ChefAvatar } from "@/components/profile/chef-avatar";
 import type { QuestBoard } from "@/lib/quests/board";
 import { cosmetics, currencyName, type CosmeticId } from "@/lib/quests/catalog";
 import type { Chef } from "@/lib/profile/chef";
+import { LootBoxCard } from "./loot-box-card";
+import { LootBoxModal } from "./loot-box-modal";
 
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
 const card =
@@ -39,6 +41,7 @@ export function CosmeticShop({
   const [giftItem, setGiftItem] = useState<CosmeticId | "">("");
   const [recipient, setRecipient] = useState("");
   const giftAttempt = useRef<{ friend: string; item: CosmeticId; id: string } | null>(null);
+  const [boxOpen, setBoxOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
   const look = tryOn ? { ...board.equipped, [cosmetics[tryOn].slot]: tryOn } : board.equipped;
@@ -47,12 +50,16 @@ export function CosmeticShop({
   const background = cosmetics[look.background];
   const fill = background.slot === "background" ? background.fill : "#bcf1df";
 
+  async function refresh() {
+    const next = await loadBoard(kitchenTimeZone());
+    if (next) onBoard(next);
+  }
+
   function buy(id: CosmeticId) {
     startTransition(async () => {
       const result = await buyCosmetic(id);
       setMessage(result.error ?? "Cosmetic unlocked!");
-      const next = await loadBoard(kitchenTimeZone());
-      if (next) onBoard(next);
+      await refresh();
     });
   }
 
@@ -61,8 +68,7 @@ export function CosmeticShop({
     startTransition(async () => {
       const result = await equipCosmetics(next);
       setMessage(result.error ?? "Look saved!");
-      const boardNow = await loadBoard(kitchenTimeZone());
-      if (boardNow) onBoard(boardNow);
+      await refresh();
     });
   }
 
@@ -81,8 +87,7 @@ export function CosmeticShop({
         if (!result.error) {
           giftAttempt.current = null;
           setGiftItem("");
-          const next = await loadBoard(kitchenTimeZone());
-          if (next) onBoard(next);
+          await refresh();
         }
       } catch {
         setMessage("Couldn’t confirm the gift. Retry to check the same gift.");
@@ -116,6 +121,31 @@ export function CosmeticShop({
         <ChefAvatar chef={preview} className="h-40 w-auto" />
         {tryOn && <p className="mt-2 rounded-lg bg-card px-2 py-1 font-bold">Previewing {cosmetics[tryOn].name}</p>}
       </div>
+
+      {board.lootBox && (
+        <LootBoxCard
+          box={board.lootBox}
+          owned={board.owned}
+          disabled={pending || board.crumbs < board.lootBox.price}
+          headingClass={pixel.className}
+          cardClass={card}
+          buttonClass={button}
+          onOpen={() => setBoxOpen(true)}
+        />
+      )}
+      {board.lootBox && boxOpen && (
+        <LootBoxModal
+          box={board.lootBox}
+          chef={{ ...chef, ...board.equipped }}
+          crumbs={board.crumbs}
+          onPrize={() => startTransition(refresh)}
+          onWear={(id) => {
+            setBoxOpen(false);
+            wear({ ...board.equipped, [cosmetics[id].slot]: id });
+          }}
+          onClose={() => setBoxOpen(false)}
+        />
+      )}
 
       <ul className="grid gap-3 sm:grid-cols-2">
         {board.shop.map((item) => (
