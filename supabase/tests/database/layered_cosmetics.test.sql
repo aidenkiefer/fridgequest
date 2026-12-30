@@ -5,7 +5,7 @@ select plan(12);
 
 select results_eq(
   $$select rarity, min(price), max(price), count(*) from cosmetics where not starter group by rarity order by min(price)$$,
-  $$values ('common', 30, 30, 62::bigint), ('uncommon', 85, 85, 128::bigint), ('rare', 170, 170, 31::bigint),
+  $$values ('common', 30, 30, 62::bigint), ('uncommon', 85, 85, 134::bigint), ('rare', 170, 170, 31::bigint),
     ('legendary', 375, 375, 11::bigint)$$,
   'each rarity has one price');
 select is((select count(*) from cosmetics where rarity = 'legendary' and distribution = 'shop'), 0::bigint,

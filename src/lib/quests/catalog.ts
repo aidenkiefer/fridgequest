@@ -27,6 +27,13 @@ export const quests = {
     target: 3,
     reward: 16,
   },
+  // Pays a random kitchen background instead of crumbs.
+  "new-recipes": {
+    cadence: "weekly",
+    title: "Try 2 new recipes this week",
+    target: 2,
+    reward: 0,
+  },
 } as const;
 
 export type QuestId = keyof typeof quests;
@@ -140,6 +147,49 @@ const classicCosmetics = {
     starter: false,
     fill: "#5c3d48",
     check: "#7a556044",
+  },
+  // `tile` is the width of public/art/walls/<id>.png.
+  "diner-check": {
+    slot: "background",
+    name: "Diner checkerboard",
+    starter: false,
+    fill: "#fffaf0",
+    tile: 16,
+  },
+  "teal-subway-tile": {
+    slot: "background",
+    name: "Teal subway tile",
+    starter: false,
+    fill: "#5cb8ae",
+    tile: 24,
+  },
+  "terracotta-hex": {
+    slot: "background",
+    name: "Terracotta hexagons",
+    starter: false,
+    fill: "#dc8156",
+    tile: 16,
+  },
+  "painted-tile": {
+    slot: "background",
+    name: "Painted tile",
+    starter: false,
+    fill: "#fdf8ea",
+    tile: 16,
+  },
+  "lemon-grove": {
+    slot: "background",
+    name: "Lemon grove",
+    starter: false,
+    fill: "#d3eef2",
+    tile: 32,
+  },
+  "cozy-cabin": {
+    slot: "background",
+    name: "Cozy cabin",
+    starter: false,
+    fill: "#c98f5e",
+    tile: 48,
   },
 } as const;
 

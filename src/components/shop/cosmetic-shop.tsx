@@ -9,7 +9,7 @@ import { CrumbsIcon } from "@/components/art/crumbs-icon";
 import { CrumbBalance } from "@/components/quests/crumb-balance";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
 import type { QuestBoard, ShopItem } from "@/lib/quests/board";
-import { cosmetics } from "@/lib/quests/catalog";
+import { kitchenWall } from "@/lib/quests/kitchen-wall";
 import type { Chef } from "@/lib/profile/chef";
 import { LootBoxCard } from "./loot-box-card";
 import { ResetTimer } from "./reset-timer";
@@ -37,7 +37,6 @@ type ShopView = (typeof shopViews)[number][0];
 function TryOnDialog({ item, chef, onClose }: { item: ShopItem; chef: Chef; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const preview = { ...chef, [item.slot]: item.id };
-  const background = cosmetics[preview.background];
 
   useEffect(() => {
     const modal = dialog.current!;
@@ -66,7 +65,7 @@ function TryOnDialog({ item, chef, onClose }: { item: ShopItem; chef: Chef; onCl
       <div
         aria-hidden={!item.owned}
         className="grid place-items-center rounded-xl border-2 border-border pt-6 pb-3"
-        style={{ background: background.slot === "background" ? background.fill : "#bcf1df" }}
+        style={kitchenWall(preview.background)}
       >
         <ChefAvatar chef={preview} className="h-40 w-auto" />
       </div>

@@ -30,7 +30,7 @@ These are pilot values. Use the activity examples to tune the economy with beta 
 
 Offer a hat and an apron of each rarity every week: two common, two uncommon, and two rare pieces. Each rarity has one price: common 30 Crumbs, uncommon 85, rare 170. A full week costs 570 Crumbs. Legendary pieces cost 375 and are sold in the [monthly set](#monthly-legendary-set) or won from [loot boxes](#loot-boxes). Purchased cosmetics remain in the inventory even when their offers rotate out.
 
-The shop never sells a piece that this week's loot box can hold, so nobody saves up for a piece and then pulls it from the box. Aiden asked for both rules on 2026-12-30. The four kitchen backgrounds come from loot boxes only.
+The shop never sells a piece that this week's loot box can hold, so nobody saves up for a piece and then pulls it from the box. Aiden asked for both rules on 2026-12-30. Kitchen backgrounds are [quest prizes](#kitchen-backgrounds) only.
 
 Within each pair, the shop offers pieces it has never shown, then the ones it showed longest ago. New art goes to the front of the line. With today's catalog, a full cycle takes about 31 weeks for common, 62 for uncommon, and 17 for rare. The database records each week's offers, so adding a piece never changes the current shop.
 
@@ -47,6 +47,12 @@ The summer set came next: Tropical Shirts in four prints (uncommon), and four ra
 | High | Three homemade meals daily, one share each day, every quest and both streak milestones | 309 | 4 |
 
 The table uses the cheapest available picks. Players may save across weeks, buy a rare piece sooner, open a loot box, or keep their Crumbs.
+
+## Kitchen backgrounds
+
+Aiden took backgrounds out of the shop and the loot boxes on 2026-12-30. They are the prize of a weekly quest, "Try 2 new recipes this week". A recipe counts the first time a cook ever finishes it, and the second one in a week wins a random background they do not have yet. Once they have all ten, they win a spare to gift. The quest pays no Crumbs.
+
+There are ten: Butter tile, Mint check, Berry kitchen, Night pantry, Diner checkerboard, Teal subway tile, Terracotta hexagons, Painted tile, Lemon grove, and Cozy cabin. Every cook starts with Cream kitchen. `src/lib/quests/kitchen-wall.ts` draws them the same way everywhere they appear.
 
 ## Rarity
 
@@ -80,14 +86,14 @@ Aiden set the price and chances on 2026-12-30. The shop sells one box a week, an
 
 | Box | Colors | Common | Uncommon | Rare | Legendary |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Strawberry Box | Reds and pinks | 11 | 21 | 7 | 2 |
-| Lemon Box | Yellows and oranges | 13 | 19 | 8 | 2 |
-| Garden Box | Greens and teals | 11 | 28 | 4 | 1 |
-| Blueberry Box | Blues, purples, and steel | 13 | 31 | 6 | 5 |
+| Strawberry Box | Reds and pinks | 11 | 20 | 7 | 2 |
+| Lemon Box | Yellows and oranges | 13 | 18 | 8 | 2 |
+| Garden Box | Greens and teals | 11 | 27 | 4 | 1 |
+| Blueberry Box | Blues, purples, and steel | 13 | 30 | 6 | 5 |
 | Cocoa and Cream Box | Browns, creams, and charcoal | 14 | 29 | 6 | 1 |
-| **All** | | **62** | **128** | **31** | **11** |
+| **All** | | **62** | **124** | **31** | **11** |
 
-These are the version 2 boxes, such as `garden-2`. Each piece is in exactly one box on sale. The next art should add legendary pieces to Garden and Cocoa and Cream, and rare pieces to Garden.
+These are the version 2 boxes, such as `garden-2`. Each hat and apron is in exactly one box on sale. The next art should add legendary pieces to Garden and Cocoa and Cream, and rare pieces to Garden.
 
 Ideas for later boxes: matching hat and apron sets, meals of the day (Breakfast, Picnic, Midnight Snack), seasons and holidays, hats only or aprons only, and a pricier Golden Box without commons.
 

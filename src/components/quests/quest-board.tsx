@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
 import type { QuestBoard } from "@/lib/quests/board";
 import { CrumbBalance } from "./crumb-balance";
+import { QuestReward } from "./quest-reward";
 
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
 const card =
@@ -80,9 +81,7 @@ function QuestGroup({
             <article className={`${card} grid gap-2 p-4`}>
               <div className="flex items-start justify-between gap-2">
                 <h3 className="text-lg font-bold">{quest.title}</h3>
-                <span className="shrink-0 font-mono text-sm font-bold">
-                  +{quest.reward}
-                </span>
+                <QuestReward reward={quest.reward} prize={quest.prize} />
               </div>
               <div
                 className="h-3 overflow-hidden rounded-full border-2 border-border bg-[#fffdf5]"

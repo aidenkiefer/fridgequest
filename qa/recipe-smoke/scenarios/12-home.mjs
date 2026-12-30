@@ -23,7 +23,8 @@ export async function run(ctx) {
   const visitor = await (await newContext(ctx.browser, ctx.base, ctx.violations)).newPage();
   await open(visitor, ctx.base, "/");
   await section(visitor, "Quests").getByRole("link", { name: "Sign in to start" }).waitFor();
-  assert.equal(await section(visitor, "Quests").getByRole("listitem").count(), 4);
+  assert.equal(await section(visitor, "Quests").getByRole("listitem").count(), 5);
+  await section(visitor, "Quests").getByText("Random background").waitFor();
   assert.equal(await section(visitor, "Ready to cook").count(), 0);
   await shot(visitor, "12-signed-out.png");
   await visitor.context().close();

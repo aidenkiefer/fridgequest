@@ -87,6 +87,8 @@ dir) and `FQ_EVIDENCE_DIR` (screenshots and `app.log`, default `qa/recipe-smoke/
 14. Recipes: meals first, with Back, Forward and the tab bar; dish art; the top filter
    drawer; pantry ingredients with And and Or; the view surviving a reload and a recipe;
    320, 390, 820 and 1180 px.
+15. Background quest: cook a second new recipe, win a background, find it from home and
+   put it up; every background's picture loads; 320, 390, 820 and 1180 px.
 
 ## Known product issues (reported, not asserted as correct)
 
