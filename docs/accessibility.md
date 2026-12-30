@@ -35,7 +35,7 @@ With the system setting on:
 | Celebration | No falling confetti, hop, twinkle or stamp. The stamp, chef, dish and button stay on screen until dismissed. |
 | Buttons | CSS module and kitchen buttons do not shift when pressed. Utility-class buttons still move 3 px instantly; there is no animated movement. |
 | Recipe chevron | Flips without a transition. |
-| Expiring food | Pantry badges show a static icon plus "Expired", "Expires today" or "Use soon". Recipe cards show the same exclamation icon plus "Use today" or "Use by (date)". Nothing pulses. |
+| Expiring food | Pantry tiles pair each border color with a corner tag: "Expired", "Today" or the days left. Food with over a week left, or no date, has no tag; its details and the counted filter chips say which. The tile's accessible name includes the time left. Recipe cards show the same exclamation icon plus "Use today" or "Use by (date)". Nothing pulses. |
 
 No running animations were found under reduced motion on: home, pantry and its
 add, error and remove dialogs, recipes (closed, open, cook now), cooking (empty,

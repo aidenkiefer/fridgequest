@@ -21,6 +21,17 @@ test("fresh shelves get a calm tip", () => {
   assert.equal(pantryNudge(items, catalog, "2026-12-28").mood, "idle");
 });
 
+test("food that is only close to its date is not called wilted", () => {
+  const items = [
+    { id: "a", ingredient_id: "spinach", custom_name: null, expires_on: "2026-12-26" },
+    { id: "b", ingredient_id: "milk", custom_name: null, expires_on: "2026-12-29" },
+  ];
+  assert.equal(
+    pantryNudge(items, catalog, "2026-12-28").line,
+    "Your Spinach already wilted. Cook it or clear the shelf.",
+  );
+});
+
 test("spinach expiring today makes the chef sweat", () => {
   const items = [
     { id: "a", ingredient_id: "spinach", custom_name: null, expires_on: "2026-12-28" },

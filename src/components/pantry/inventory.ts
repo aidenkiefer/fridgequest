@@ -1,3 +1,6 @@
+import { matchesCatalogName } from "../../lib/pantry/catalog-names.ts";
+import { resolveIngredientTags } from "../../lib/tags/resolve.ts";
+import type { IngredientTags, KitchenTag } from "@/lib/tags/types";
 import type { Enums, Tables } from "@/lib/supabase/database.types";
 
 export const units = { count: "Count", g: "Grams (g)", ml: "Milliliters (ml)" };
@@ -17,12 +20,6 @@ export const kindLabels: Record<PantryKind, string> = {
   staple: "Staple",
   leftover: "Leftover",
   ready_meal: "Quick meal",
-};
-export const kindViews: Record<PantryKind, string> = {
-  regular: "Regular",
-  staple: "Staples",
-  leftover: "Leftovers",
-  ready_meal: "Quick Meals",
 };
 
 export function isQuickKind(kind: PantryKind) {
@@ -93,20 +90,12 @@ export type PantryProps = {
   onLogMeal?: (id: string, quantity: number, requestId: string) => Promise<void>;
 };
 
-export const freshnessLabels = {
-  expired: "Expired",
-  today: "Expires today",
-  soon: "Use soon",
-  fresh: "Fresh",
-  undated: "No date",
-};
-
 export { localCalendarDate as localDate } from "../../lib/pantry/local-date.ts";
 
 export function freshness(
   expires: string | null,
   today: string | null,
-): keyof typeof freshnessLabels | null {
+): "expired" | "today" | "soon" | "fresh" | "undated" | null {
   if (!expires) return "undated";
   if (!today) return null;
   // Compare calendar dates, not elapsed local hours across DST changes.
@@ -116,34 +105,111 @@ export function freshness(
   return days <= 3 ? "soon" : "fresh";
 }
 
-export function visibleItems(
+/** How far off the expiration date is. Each step has its own tile border. */
+export const shelfLabels = {
+  expired: "Expired",
+  today: "Today",
+  soon: "1–3 days",
+  week: "4–7 days",
+  fresh: "Over a week",
+  undated: "No date",
+};
+export type Shelf = keyof typeof shelfLabels;
+
+function daysLeft(expires: string | null, today: string | null) {
+  return expires && today ? Math.round((Date.parse(expires) - Date.parse(today)) / 86_400_000) : null;
+}
+
+/** Splits "fresh" at a week. Everything else follows freshness(). */
+export function shelfOf(expires: string | null, today: string | null): Shelf | null {
+  const status = freshness(expires, today);
+  return status === "fresh" && daysLeft(expires, today)! <= 7 ? "week" : status;
+}
+
+export function shelfText(days: number | null) {
+  if (days === null) return "No date";
+  if (days === 0) return "Expires today";
+  if (days === 1) return "Expires tomorrow";
+  if (days > 0) return `${days} days left`;
+  return days === -1 ? "Expired yesterday" : `Expired ${-days} days ago`;
+}
+
+export const sortLabels = {
+  expiry: "Expires first",
+  name: "A to Z",
+  category: "By category",
+  used: "Most used",
+};
+
+/** Choices in one list widen it. Different lists narrow each other. */
+export type PantryView = {
+  query: string;
+  sort: keyof typeof sortLabels;
+  shelves: readonly Shelf[];
+  kinds: readonly PantryKind[];
+  categories: readonly (keyof typeof categories)[];
+  tags: readonly KitchenTag[];
+};
+
+export const emptyView: PantryView = {
+  query: "",
+  sort: "expiry",
+  shelves: [],
+  kinds: [],
+  categories: [],
+  tags: [],
+};
+
+export type PantryEntry = {
+  item: PantryItem;
+  name: string;
+  category: keyof typeof categories;
+  ingredient: Ingredient | undefined;
+  tags: IngredientTags | null;
+  shelf: Shelf | null;
+  days: number | null;
+};
+
+export function pantryEntries(
   { items, catalog, links = [] }: Pick<PantryProps, "items" | "catalog" | "links">,
   today: string | null,
-  filter: string,
-  sort: string,
-  kind: PantryKind | "" = "",
-) {
+): PantryEntry[] {
   const ingredients = new Map(catalog.map((entry) => [entry.id, entry]));
-  return items
-    .map((item) => {
-      const ingredient = ingredients.get(item.ingredient_id ?? "");
-      return {
-        item,
-        name: item.custom_name ?? ingredient?.name ?? item.ingredient_id,
-        category: ingredient?.category ?? item.custom_category ?? "other",
-        icon: ingredient?.icon_key,
-        ingredient,
-        links,
-        status: freshness(item.expires_on, today),
-      };
-    })
-    .filter(({ item }) => !kind || item.pantry_kind === kind)
-    .filter(({ category, status }) => !filter || filter === category || filter === status)
+  return items.map((item) => {
+    const ingredient = ingredients.get(item.ingredient_id ?? "");
+    return {
+      item,
+      name: item.custom_name ?? ingredient?.name ?? item.ingredient_id ?? "",
+      category: ingredient?.category ?? item.custom_category ?? "other",
+      ingredient,
+      tags: ingredient ? resolveIngredientTags(ingredient, links) : null,
+      shelf: shelfOf(item.expires_on, today),
+      days: daysLeft(item.expires_on, today),
+    };
+  });
+}
+
+const categoryOrder = Object.keys(categories);
+const allows = <T,>(chosen: readonly T[], value: T | null) =>
+  !chosen.length || (value !== null && chosen.includes(value));
+
+export function viewPantry(entries: readonly PantryEntry[], view: PantryView): PantryEntry[] {
+  const query = view.query.trim();
+  return entries
+    .filter(({ item, name, category, ingredient, tags, shelf }) =>
+      allows(view.shelves, shelf) &&
+      allows(view.kinds, item.pantry_kind) &&
+      allows(view.categories, category) &&
+      view.tags.every((tag) => tags?.tags.includes(tag)) &&
+      (!query || matchesCatalogName({ id: ingredient?.id ?? "", name }, query)))
     .sort((a, b) => {
-      if (sort === "used") return b.item.use_count - a.item.use_count;
-      if (sort === "category") return a.category.localeCompare(b.category);
-      if (!a.item.expires_on) return b.item.expires_on ? 1 : 0;
-      if (!b.item.expires_on) return -1;
-      return a.item.expires_on.localeCompare(b.item.expires_on);
+      const first =
+        view.sort === "used" ? b.item.use_count - a.item.use_count
+        : view.sort === "category" ? categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category)
+        : view.sort === "name" ? a.name.localeCompare(b.name)
+        : 0;
+      // Ties go to whatever expires first. Undated food comes last.
+      return first || (a.item.expires_on ?? "9999-99").localeCompare(b.item.expires_on ?? "9999-99") ||
+        a.name.localeCompare(b.name);
     });
 }
