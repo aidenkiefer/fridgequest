@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { isUuid } from "@/lib/friends/friends";
 import { isCosmeticId } from "@/lib/quests/catalog";
-import { parseQuestBoard } from "@/lib/quests/board";
+import { parseMonthlySet, parseQuestBoard } from "@/lib/quests/board";
+import { parseLootBox, parseLootPrize } from "@/lib/quests/loot-box";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 function refreshKitchen() {
@@ -28,15 +29,24 @@ export async function loadBoard(timeZone: string) {
   const board = parseQuestBoard(data);
   if (!board) return null;
 
-  const activity = await account.supabase
-    .from("crumb_activity")
-    .select("source, event_key, amount_hundredths, created_at")
-    .eq("user_id", account.user.id)
-    .order("created_at", { ascending: false })
-    .order("event_key")
-    .limit(12);
+  const [activity, crate, monthly] = await Promise.all([
+    account.supabase
+      .from("crumb_activity")
+      .select("source, event_key, amount_hundredths, created_at")
+      .eq("user_id", account.user.id)
+      .order("created_at", { ascending: false })
+      .order("event_key")
+      .limit(12),
+    account.supabase.rpc("weekly_crate"),
+    account.supabase.rpc("monthly_legendaries"),
+  ]);
 
-  return { ...board, activity: activity.data ?? [] };
+  return {
+    ...board,
+    activity: activity.data ?? [],
+    lootBox: crate.error ? null : parseLootBox(crate.data),
+    monthlySet: monthly.error ? null : parseMonthlySet(monthly.data),
+  };
 }
 
 export async function buyCosmetic(cosmeticId: string) {
@@ -56,12 +66,39 @@ export async function buyCosmetic(cosmeticId: string) {
     return { error: "You already own that." };
   }
   if (error?.message?.includes("not_in_shop")) {
-    return { error: "That piece isn’t in this week’s shop." };
+    return { error: "That piece isn’t in the shop right now." };
   }
   if (error) return { error: "Couldn’t buy that cosmetic. Try again." };
 
   refreshKitchen();
   return { error: null };
+}
+
+/** Retrying with the same request id returns the same prize and never pays twice. */
+export async function openLootBox(boxId: string, requestId: string) {
+  if (typeof boxId !== "string" || !/^[a-z0-9-]{1,40}$/.test(boxId) || !isUuid(requestId)) {
+    return { error: "That box isn’t in the shop.", retry: false, prize: null };
+  }
+  const account = await getAuthenticatedUser();
+  if (!account) return { error: "Sign in to open a box.", retry: false, prize: null };
+
+  const { data, error } = await account.supabase.rpc("open_cosmetic_crate", {
+    p_crate_id: boxId,
+    p_request_id: requestId,
+  });
+  if (error?.message.includes("not_enough_crumbs")) {
+    return { error: "Not enough crumbs yet.", retry: false, prize: null };
+  }
+  if (error?.message.includes("crate_unavailable")) {
+    return { error: "This box has left the shop. Refresh to see the new one.", retry: false, prize: null };
+  }
+  const prize = error ? null : parseLootPrize(data);
+  if (!prize) {
+    return { error: "Couldn’t open the box. Try again. You won’t pay twice.", retry: true, prize: null };
+  }
+
+  refreshKitchen();
+  return { error: null, retry: false, prize };
 }
 
 export async function equipCosmetics(look: {

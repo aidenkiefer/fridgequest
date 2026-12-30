@@ -1,0 +1,174 @@
+.dialog {
+  width: min(calc(100% - 2rem), 26rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow: hidden auto;
+  border: 3px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+  color: inherit;
+  box-shadow: 0 4px 0 var(--border);
+}
+
+.dialog::backdrop {
+  background: #442336b3;
+}
+
+.stage {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  padding: 1.25rem 1rem 1rem;
+  text-align: center;
+}
+
+.scene {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 15rem;
+}
+
+.box {
+  width: 9rem;
+  transform-origin: 50% 100%;
+}
+
+.idle {
+  animation: breathe 1.8s steps(4, end) infinite;
+}
+
+.wiggle {
+  animation: wiggle 350ms steps(6, end) infinite;
+}
+
+.openBox {
+  position: absolute;
+  bottom: 0;
+  width: 7rem;
+  z-index: 1;
+}
+
+.lidOff {
+  animation: lid-off 600ms steps(8, end) both;
+}
+
+.prize {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 4rem;
+  animation: pop-up 600ms steps(8, end) both;
+}
+
+.rays {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: 24rem;
+  height: 24rem;
+  margin: -13rem 0 0 -12rem;
+  opacity: 0.75;
+  background: repeating-conic-gradient(var(--glow) 0 15deg, transparent 0 30deg);
+  mask: radial-gradient(#000 20%, transparent 62%);
+  animation: spin 12s steps(48, end) infinite;
+}
+
+.confetti {
+  pointer-events: none;
+  position: absolute;
+  z-index: 3;
+  top: 60%;
+  left: 50%;
+}
+
+.bit {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  box-shadow: 2px 2px 0 var(--border);
+  opacity: 0;
+  animation: burst 1.5s steps(14, end) var(--delay) both;
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.04, 0.96);
+  }
+}
+
+@keyframes wiggle {
+  25% {
+    transform: rotate(-7deg) scale(1.03);
+  }
+  75% {
+    transform: rotate(7deg) scale(1.03);
+  }
+}
+
+@keyframes lid-off {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translate(14px, -10px) rotate(50deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pop-up {
+  from {
+    transform: translateY(6rem) scale(0.3);
+    opacity: 0;
+  }
+  70% {
+    transform: translateY(-0.75rem) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes burst {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  45% {
+    transform: translate(var(--x), var(--y)) rotate(180deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 9rem)) rotate(420deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idle,
+  .wiggle,
+  .prize,
+  .rays,
+  .lidOff,
+  .bit {
+    animation: none;
+  }
+
+  .lidOff {
+    opacity: 0;
+  }
+
+  /* Confetti stays, already scattered. */
+  .bit {
+    opacity: 1;
+    transform: translate(var(--x), var(--y));
+  }
+}

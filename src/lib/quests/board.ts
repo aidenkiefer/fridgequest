@@ -8,6 +8,7 @@ import {
   type QuestCadence,
   type QuestId,
 } from "./catalog.ts";
+import type { LootBox } from "./loot-box.ts";
 
 export type QuestCard = {
   id: QuestId;
@@ -29,6 +30,8 @@ export type ShopItem = {
   rarity: "common" | "uncommon" | "rare" | "legendary";
 };
 
+export type MonthlySet = { name: string; resetsAt: string; items: ShopItem[] };
+
 export type CrumbActivity = {
   source: string;
   event_key: string;
@@ -44,6 +47,8 @@ export type QuestBoard = {
   shopResetsAt: string | null;
   inventory: Partial<Record<CosmeticId, number>>;
   activity: CrumbActivity[];
+  lootBox: LootBox | null;
+  monthlySet: MonthlySet | null;
   owned: CosmeticId[];
   equipped: {
     apron: CosmeticId;
@@ -64,6 +69,31 @@ function asInt(value: unknown) {
   return typeof value === "number" && Number.isInteger(value) ? value : null;
 }
 
+/** The pieces this version can draw, each with the price the database charges. */
+function parseShopItems(value: unknown, owned: readonly CosmeticId[]): ShopItem[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    const entry = asRecord(item);
+    if (!entry || !isCosmeticId(entry.id)) return [];
+    const { slot, name } = cosmetics[entry.id];
+    const price = asInt(entry.price);
+    if (price === null || price <= 0) return [];
+    const rarity: ShopItem["rarity"] =
+      entry.rarity === "uncommon" || entry.rarity === "rare" || entry.rarity === "legendary"
+        ? entry.rarity
+        : "common";
+    return [{ id: entry.id, slot, name, price, rarity, owned: entry.owned === true || owned.includes(entry.id) }];
+  });
+}
+
+/** This month's legendary hat and apron, or null when there is no set to show. */
+export function parseMonthlySet(value: unknown): MonthlySet | null {
+  const row = asRecord(value);
+  if (!row || typeof row.name !== "string" || typeof row.resets_at !== "string") return null;
+  const items = parseShopItems(row.items, []);
+  return items.length ? { name: row.name, resetsAt: row.resets_at, items } : null;
+}
+
 export function parseQuestBoard(value: unknown): QuestBoard | null {
   const row = asRecord(value);
   if (!row) return null;
@@ -76,29 +106,7 @@ export function parseQuestBoard(value: unknown): QuestBoard | null {
     ? row.owned.filter(isCosmeticId)
     : [];
   const equippedRow = asRecord(row.equipped) ?? {};
-  const shop = Array.isArray(row.shop)
-    ? row.shop.flatMap((item) => {
-        const entry = asRecord(item);
-        if (!entry || !isCosmeticId(entry.id)) return [];
-        const cosmetic = cosmetics[entry.id];
-        const price = asInt(entry.price);
-        if (price === null || price <= 0) return [];
-        const rarity: ShopItem["rarity"] =
-          entry.rarity === "uncommon" || entry.rarity === "rare" || entry.rarity === "legendary"
-            ? entry.rarity
-            : "common";
-        return [
-          {
-            id: entry.id,
-            slot: cosmetic.slot,
-            name: cosmetic.name,
-            price,
-            rarity,
-            owned: entry.owned === true || owned.includes(entry.id),
-          },
-        ];
-      })
-    : [];
+  const shop = parseShopItems(row.shop, owned);
   const quests = Array.isArray(row.quests)
     ? row.quests.flatMap((item) => {
         const entry = asRecord(item);
@@ -148,6 +156,8 @@ export function parseQuestBoard(value: unknown): QuestBoard | null {
     shopResetsAt: typeof row.shop_resets_at === "string" ? row.shop_resets_at : null,
     inventory,
     activity: [],
+    lootBox: null,
+    monthlySet: null,
     owned: owned.length ? owned : [starterLook.apron, starterLook.hat, starterLook.background],
     equipped: {
       apron: mapCosmetic("apron", equippedRow.apron),
