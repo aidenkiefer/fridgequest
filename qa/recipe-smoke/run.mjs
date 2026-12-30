@@ -28,6 +28,7 @@ const scenarioFiles = [
   "04-cook-owned-copy",
   "05-friends",
   "06-viewports",
+  "07-cosmetics",
 ];
 
 function log(message) {

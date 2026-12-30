@@ -14,7 +14,7 @@ A handheld spatula is an idea for a future avatar creation pass. It is not part 
 
 ## Current app and pilot status
 
-The first live version pays for four recurring quests and offers four rotating cosmetics a week. The expanded design below is locally verified on `codex/crumbs-economy` and is awaiting review and rollout. Crate pools stay empty and campaign rewards are future design. [First shop](https://github.com/aidenkiefer/fridgequest/pull/91) · [Economy pilot](https://github.com/aidenkiefer/fridgequest/issues/124)
+The first live version pays for four recurring quests and offers four rotating cosmetics a week. The expanded design below is locally verified and is awaiting review and rollout. Crate pools stay empty and campaign rewards are future design. [First shop](https://github.com/aidenkiefer/fridgequest/pull/91) · [Economy pilot](https://github.com/aidenkiefer/fridgequest/issues/124)
 
 ## First economy balance
 
@@ -28,7 +28,7 @@ These are pilot values. Use the activity examples to tune the economy with beta 
 
 ## Six weekly offers
 
-List one cosmetic at each of 30, 40, 55, 65, 85, and 130 Crumbs. The entry pieces are straightforward, the middle tiers add richer silhouettes or patterns, and the top tiers give players a saving goal. Every fully stocked rotation costs 405 Crumbs. Purchased cosmetics remain in the closet even when their offers rotate out.
+Offer two common, two uncommon, one rare, and one legendary piece each week. Common pieces cost 35 Crumbs, uncommon 55 or 65, rare 85, and legendary 130. The entry pieces are straightforward, the middle tiers add richer silhouettes or patterns, and the top tiers give players a saving goal. Every fully stocked rotation costs 405 Crumbs. Purchased cosmetics remain in the closet even when their offers rotate out.
 
 | Example week | Activity used for the model | Earns | Affordable items from zero |
 | --- | --- | ---: | --- |
@@ -36,7 +36,7 @@ List one cosmetic at each of 30, 40, 55, 65, 85, and 130 Crumbs. The entry piece
 | Regular | Seven homemade meals across five consecutive days, three shared, two quick quests and both weekly quests | 161 | 3 |
 | High | Three homemade meals daily, one share each day, every quest and both streak milestones | 309 | 5 |
 
-The table uses the cheapest available picks. Players may save across weeks, buy a premium piece sooner, or keep their Crumbs. The existing paid pieces give each price band two choices. That is enough to test how the shop works. Expand the catalog before treating rotation as a durable reason to return. Aim for four meaningfully distinct choices per price band in the direct-purchase catalog before a longer beta.
+The table uses the cheapest available picks. Players may save across weeks, buy a premium piece sooner, or keep their Crumbs. The first cosmetics batch brings the shop to 34 common and 78 rare pieces, against four uncommon and two legendary, so the next art should fill those two. At one rare offer a week, a full pass through the rare pieces takes 78 weeks. Pieces rotate in a fixed shuffled order, and every piece gets a turn before any repeats.
 
 ## Inventory, gifting, and crates
 

@@ -69,16 +69,19 @@ select throws_ok(
 );
 
 select lives_ok($$select complete_meal('20000000-0000-4000-8000-000000000012', '30000000-0000-4000-8000-000000000012')$$,
-  'a second slower cook earns the remaining price for the starter offer');
+  'a second slower cook succeeds');
 select is((quest_board('UTC') -> 'quests' -> 2 ->> 'progress')::numeric, 1::numeric,
   'several portions of the same lot still count as one rescue');
+reset role;
+update wallets set crumbs = 40 where user_id = '10000000-0000-4000-8000-000000000011';
+set local role authenticated;
 select lives_ok(
   format('select buy_cosmetic(%L)', (quest_board('UTC') -> 'shop' -> 0 ->> 'id')),
   'buying this week’s first shop item succeeds'
 );
 select is(
   (select crumbs from wallets),
-  30 - (select price from cosmetics where id = quest_board('UTC') -> 'shop' -> 0 ->> 'id'),
+  40 - (select price from cosmetics where id = quest_board('UTC') -> 'shop' -> 0 ->> 'id'),
   'purchase spends the listed price'
 );
 
