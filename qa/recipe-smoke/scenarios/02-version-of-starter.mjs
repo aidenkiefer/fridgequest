@@ -3,7 +3,7 @@
 import { strict as assert } from "node:assert";
 import { STARTER, personalRecipes, recipeBody } from "../fixtures/data.mjs";
 import { lit, sql } from "../lib/stack.mjs";
-import { open, ready } from "../lib/ui.mjs";
+import { open, ready, recipeOptions } from "../lib/ui.mjs";
 
 export const name = "2. Make my own version of a starter: nothing saved on leave, one credited copy on save";
 
@@ -22,6 +22,7 @@ export async function run({ cooks, base }) {
   const page = await context.newPage();
   await open(page, base, `/recipes/${STARTER.id}`);
   assert.match(await page.locator("article").innerText(), new RegExp(STARTER.attribution));
+  await recipeOptions(page);
   await page.getByRole("link", { name: "Make my own version" }).click();
   await page.getByRole("heading", { level: 1, name: "My version" }).waitFor();
   await ready(page);
@@ -77,6 +78,7 @@ export async function run({ cooks, base }) {
   const text = await page.locator("article").innerText();
   assert.match(text, /Your recipe/);
   assert.match(text, new RegExp(STARTER.attribution));
+  await recipeOptions(page);
   assert.equal(await page.getByRole("link", { name: "Edit recipe" }).count(), 1);
   assert.equal(personalRecipes(uid).length, 1);
   await page.close();

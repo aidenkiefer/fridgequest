@@ -52,12 +52,13 @@ export function pantryNudge(
   if (!urgent.length) {
     return {
       mood: "idle",
-      line: "Sort by expiration to rescue sleepy ingredients first.",
+      line: "Everything looks fresh. What shall we cook?",
     };
   }
 
   const first = urgent[0];
-  const extra = urgent.length - 1;
+  // Food that is only close to its date has not wilted.
+  const extra = urgent.filter(({ status }) => (status === "expired") === (first.status === "expired")).length - 1;
   const more = extra > 0 ? ` and ${extra} more` : "";
   const verb = extra > 0 ? "are" : "is";
 

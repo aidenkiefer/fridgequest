@@ -5,13 +5,23 @@ import { strict as assert } from "node:assert";
 import { personalRecipes, recipeBody } from "../fixtures/data.mjs";
 import { callAs, readAs } from "../lib/rest.mjs";
 import { lit, sql, sqlMany } from "../lib/stack.mjs";
-import { open, ready } from "../lib/ui.mjs";
+import { open, ready, recipeOptions } from "../lib/ui.mjs";
 
 export const name = "5. Friends: shared recipe reaches the friend only, private stays private, copy credits the origin";
 
 const SHARED = "a0000000-0000-4000-8000-0000000000b1";
 const PRIVATE = "a0000000-0000-4000-8000-0000000000b2";
 const TOAST = "a0000000-0000-4000-8000-0000000000b3";
+
+/** Friends, their requests and their recipes live in a dialog on the profile. */
+const openFriends = async (page, base) => {
+  await open(page, base, "/profile");
+  await page.getByRole("button", { name: /^Friends \(/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Friends" });
+  await dialog.waitFor();
+  const recipes = dialog.getByText("Recipes from friends");
+  if (await recipes.count()) await recipes.click();
+};
 
 const credit = (page) => page.locator("article p", { hasText: /^Based on/ });
 
@@ -44,27 +54,30 @@ export async function run(ctx) {
 
   // A shares one recipe from its page. The other stays private.
   await open(pa, base, `/recipes/${SHARED}`);
+  await recipeOptions(pa);
   await pa.getByRole("button", { name: "Share with friends" }).click();
   await pa.getByRole("button", { name: "Shared with friends" }).waitFor();
   assert.equal(recipeRow(SHARED)[0].shared, true);
   assert.equal(recipeRow(PRIVATE)[0].shared, false);
 
   // Not friends yet: B sees nothing of A's, through the app or the API.
-  await open(pb, base, "/friends");
+  await openFriends(pb, base);
   assert.equal(await pb.getByRole("heading", { name: "Friend recipes" }).count(), 0);
   await open(pb, base, `/recipes/${SHARED}`);
   await pb.getByRole("heading", { name: "Recipe unavailable" }).waitFor();
   assert.deepEqual(await readAs(ctx, b.email, "recipes", `id=eq.${SHARED}&select=id`), []);
 
-  // A and B become friends through the friends page.
-  await open(pa, base, "/friends");
+  // A and B become friends through their profiles.
+  await open(pa, base, "/profile");
+  await pa.getByRole("button", { name: "Add friend" }).click();
   const code = (await pa.locator("section", { hasText: "Your friend code" }).locator("p").nth(1).innerText()).trim();
   assert.match(code, /^[A-Z0-9]{8}$/);
-  await open(pb, base, "/friends");
-  await pb.getByLabel("Friend code").fill(code);
+  await open(pb, base, "/profile");
+  await pb.getByRole("button", { name: "Add friend" }).click();
+  await pb.getByLabel("Enter a friend code").fill(code);
   await pb.getByRole("button", { name: "Send request" }).click();
   await pb.getByRole("status").filter({ hasText: "Request sent." }).waitFor();
-  await open(pa, base, "/friends");
+  await openFriends(pa, base);
   await pa.getByRole("heading", { name: "Requests" }).waitFor();
   await pa.getByRole("button", { name: "Accept" }).click();
   await pa.getByText("Cook B").first().waitFor();
@@ -74,7 +87,7 @@ export async function run(ctx) {
   );
 
   // B now sees the shared recipe, and only that one.
-  await open(pb, base, "/friends");
+  await openFriends(pb, base);
   const card = pb.locator("li", { hasText: "QA Shared Salad" });
   await card.waitFor();
   assert.match(await card.innerText(), /Cook A/);
@@ -85,7 +98,7 @@ export async function run(ctx) {
   assert.equal(await pb.getByText("QA Private Soup").count(), 0);
 
   // A stranger sees neither, nor can they take a copy.
-  await open(pc, base, "/friends");
+  await openFriends(pc, base);
   assert.equal(await pc.getByRole("heading", { name: "Friend recipes" }).count(), 0);
   for (const id of [SHARED, PRIVATE]) {
     await open(pc, base, `/recipes/${id}`);
@@ -101,6 +114,7 @@ export async function run(ctx) {
   await open(pb, base, `/recipes/${SHARED}`);
   await pb.getByRole("heading", { level: 1, name: "QA Shared Salad" }).waitFor();
   assert.match(await pb.locator("article").innerText(), /Cook A’s recipe/);
+  await recipeOptions(pb);
   await pb.getByRole("button", { name: "Clone recipe" }).click();
   await pb.waitForURL((url) => /\/recipes\/[0-9a-f-]{36}$/.test(url.pathname) && !url.pathname.endsWith(SHARED));
   await pb.getByText("Your recipe", { exact: true }).waitFor();
@@ -152,6 +166,7 @@ export async function run(ctx) {
   // not of A, can read the version yet never learns whose recipe it came from.
   await open(pb, base, `/recipes/${toast.id}`);
   assert.match(await credit(pb).innerText(), /^Based on Cook A’s QA Shared Toast$/);
+  await recipeOptions(pb);
   await pb.getByRole("button", { name: "Share with friends" }).click();
   await pb.getByRole("button", { name: "Shared with friends" }).waitFor();
   await open(pa, base, `/recipes/${toast.id}`);
@@ -166,8 +181,9 @@ export async function run(ctx) {
   sql(`delete from public.friendships where addressee_id = ${lit(c.id)}`);
 
   // Ending the friendship closes the door; B keeps the copies already made.
-  await open(pb, base, "/friends");
-  await pb.getByRole("button", { name: "Remove" }).click();
+  await openFriends(pb, base);
+  await pb.getByText("Manage").first().click();
+  await pb.getByRole("button", { name: "Remove friend" }).click();
   await pb.getByText("No friends yet.").waitFor();
   await open(pb, base, `/recipes/${SHARED}`);
   await pb.getByRole("heading", { name: "Recipe unavailable" }).waitFor();

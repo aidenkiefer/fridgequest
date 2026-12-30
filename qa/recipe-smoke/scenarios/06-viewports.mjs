@@ -4,7 +4,7 @@
 import { strict as assert } from "node:assert";
 import { STARTER, clearPantry, personalRecipes, recipeBody, stockPantry } from "../fixtures/data.mjs";
 import { lit, sql } from "../lib/stack.mjs";
-import { WIDTHS, noOverflow, open, reachable } from "../lib/ui.mjs";
+import { WIDTHS, noOverflow, open, reachable, recipeOptions } from "../lib/ui.mjs";
 
 export const name = "6. 320/390/820/1180 px: no overflow, controls reachable, keyboard ingredient entry";
 
@@ -32,7 +32,7 @@ export async function run({ cooks, base, evidenceDir }) {
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 800 });
 
-    await open(page, base, "/recipes");
+    await open(page, base, "/recipes?meal=all");
     await page.getByRole("searchbox").waitFor();
     await check(page, width, "recipe list", [
       ["search box", page.getByRole("searchbox")],
@@ -44,9 +44,12 @@ export async function run({ cooks, base, evidenceDir }) {
     await page.getByRole("heading", { level: 1, name: STARTER.title }).waitFor();
     await check(page, width, "starter page", [
       ["milk tick", page.getByRole("checkbox", { name: /Milk/ })],
+      ["Back to recipes", page.getByRole("link", { name: "Back to recipes" })],
+    ]);
+    await recipeOptions(page);
+    await check(page, width, "starter options", [
       ["Make my own version", page.getByRole("link", { name: "Make my own version" })],
       ["Save to My Recipes", page.getByRole("button", { name: "Save to My Recipes" })],
-      ["Back to recipes", page.getByRole("link", { name: "Back to recipes" })],
     ]);
 
     await open(page, base, `/recipes/new?from=${STARTER.id}`);

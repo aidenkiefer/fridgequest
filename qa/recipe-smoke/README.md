@@ -81,6 +81,12 @@ dir) and `FQ_EVIDENCE_DIR` (screenshots and `app.log`, default `qa/recipe-smoke/
 12. Home: quests signed out, on a first visit (which must save the browser's time zone)
    and with progress; shortcut counts; food to use soon and ready recipes in expiry
    order; 320, 390, 820 and 1180 px.
+13. Pantry: a full kitchen as a grid; borders by time left; search, time-left chips,
+   sorting and filters; details with edit, log as eaten and remove; focus returning to
+   the tile; 320, 390, 820 and 1180 px.
+14. Recipes: meals first, with Back, Forward and the tab bar; dish art; the top filter
+   drawer; pantry ingredients with And and Or; the view surviving a reload and a recipe;
+   320, 390, 820 and 1180 px.
 
 ## Known product issues (reported, not asserted as correct)
 
