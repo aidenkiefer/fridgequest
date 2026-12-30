@@ -269,10 +269,12 @@ export function openBox(name) {
 }
 
 // ---- shop splash ----------------------------------------------------------
-export const SPLASH = [256, 184];
+export const SPLASH = [256, 192];
 /** Clear space between the box and each piece around it. */
 const GAP = 13;
 const TILT = 16;
+/** Hats are drawn bigger than aprons, so bring the two closer together. */
+const SCALE = { hats: 0.85, aprons: 1.25 };
 
 const crop = (image) => {
   const [l, t, r, b] = bounds(image);
@@ -295,16 +297,26 @@ function double(source) {
   return c;
 }
 
-/** Tilt a finished piece. Turning it at eight times its size keeps the lines whole. */
-function tilt(piece, degrees) {
+/** Resize and tilt a finished piece. Working at eight times its size keeps the lines whole. */
+function pose(piece, scale, degrees = 0) {
   const big = double(double(double(piece)));
-  const size = Math.ceil(Math.hypot(piece.width, piece.height)) + 2;
+  const size = Math.ceil(Math.hypot(piece.width, piece.height) * scale) + 2;
   const c = makeCanvas(size, size);
   const [cos, sin] = [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)];
-  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
-    const [u, v] = [(x + 0.5 - size / 2) * 8, (y + 0.5 - size / 2) * 8];
+  const sample = (x, y) => {
+    const [u, v] = [((x + 0.5 - size / 2) * 8) / scale, ((y + 0.5 - size / 2) * 8) / scale];
     const [sx, sy] = [Math.floor(cos * u + sin * v + big.width / 2), Math.floor(-sin * u + cos * v + big.height / 2)];
-    if (sx >= 0 && sy >= 0 && sx < big.width && sy < big.height && alphaAt(big, sx, sy)) c.data.set(getPixel(big, sx, sy), (y * size + x) * 4);
+    return sx >= 0 && sy >= 0 && sx < big.width && sy < big.height && alphaAt(big, sx, sy) ? getPixel(big, sx, sy) : null;
+  };
+  const ink = hexToRgb(INK);
+  const isInk = (color) => color && ink.every((value, i) => Math.abs(value - color[i]) < 12);
+  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
+    const color = sample(x, y);
+    if (!color) continue;
+    // Where a smaller size skipped over the outline, put it back.
+    const lost = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) =>
+      !sample(x + dx, y + dy) && [1, 2, 3, 4, 5, 6, 7].some((n) => isInk(sample(x + (dx * n) / 8, y + (dy * n) / 8))));
+    c.data.set(lost ? [...ink.slice(0, 3), 255] : color, (y * size + x) * 4);
   }
   return crop(c);
 }
@@ -348,8 +360,10 @@ function gear(slug) {
     });
   }
   overlay(c, outline(strap));
-  // The hidden part of the bib mirrors the rows just below it.
-  for (let y = 0; y < bib; y += 1) for (let x = l; x <= r; x += 1) c.data.set(getPixel(worn, x - side, bib - y), ((loop + y) * c.width + x) * 4);
+  // The hidden part of the bib mirrors the rows just below it, stopping short of
+  // anything that peeks out of the pocket.
+  const mirrored = (y) => 5 - Math.abs(5 - (bib - y));
+  for (let y = 0; y < bib; y += 1) for (let x = l; x <= r; x += 1) c.data.set(getPixel(worn, x - side, mirrored(y)), ((loop + y) * c.width + x) * 4);
   blit(c, worn, side, top);
   for (let x = l; x <= r; x += 1) put(c, x, loop, INK);
   return crop(c);
@@ -381,14 +395,13 @@ export function splash(name) {
     blit(c, piece, x, y);
   };
   // side is -1 for the row over the box and 1 for the row under it.
-  for (const [slugs, side] of [[look.hats, -1], [look.aprons, 1]]) {
-    const [middle, before, after] = slugs.map(gear);
-    const row = (side < 0 ? top + dy - GAP - 1 : bottom + dy + GAP + 1) + (side * (middle.height - 1)) / 2;
-    place(middle, Math.round(cx - (middle.width - 1) / 2), row);
+  for (const [row, side] of [["hats", -1], ["aprons", 1]]) {
+    const [middle, leftPiece, rightPiece] = look[row].map((slug, i) => pose(gear(slug), SCALE[row], [0, -TILT, TILT][i]));
+    const level = (side < 0 ? top + dy - GAP - 1 : bottom + dy + GAP + 1) + (side * (middle.height - 1)) / 2;
+    place(middle, Math.round(cx - (middle.width - 1) / 2), level);
     // The outer pieces sit halfway between the box's middle and that row.
-    const [leftPiece, rightPiece] = [tilt(before, -TILT), tilt(after, TILT)];
-    place(leftPiece, left + dx - GAP - leftPiece.width, (cy + row) / 2);
-    place(rightPiece, right + dx + GAP + 1, (cy + row) / 2);
+    place(leftPiece, left + dx - GAP - leftPiece.width, (cy + level) / 2);
+    place(rightPiece, right + dx + GAP + 1, (cy + level) / 2);
   }
   const [r, b] = [w - 14, h - 16];
   for (const [size, x, y] of [["big", 24, 16], ["small", 62, 10], ["small", r - 57, 10], ["big", r - 22, 16], ["small", 30, b - 8], ["big", 66, b], ["big", r - 64, b], ["small", r - 28, b - 8]]) {
