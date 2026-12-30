@@ -20,8 +20,13 @@ const BRIM = 31;
 export const hatRow = (y) => (y - BRIM) * HAT_SCALE + BRIM + HAT_LIFT;
 export const hatCol = (dx) => 40 + dx * HAT_SCALE;
 export const fromHat = (dx, y) => [dx / HAT_SCALE, (y - HAT_LIFT - BRIM) / HAT_SCALE + BRIM];
+// An outfit can dye the chef's own sleeves, trousers and gloves: `wear` names a
+// palette for each. See wearColors.
 const JACKET = { base: "#fffdf5", shade: "#e4d3b0" };
 const PANTS = { base: "#6b4560", shade: "#573350" };
+export const wearColors = ({ sleeves, legs, gloves } = {}, hand) => Object.fromEntries([
+  [sleeves, JACKET.base, JACKET.shade], [legs, PANTS.base, PANTS.shade], [gloves, hand, hand],
+].flatMap(([palette, base, shade]) => (palette && base ? [[shade, PALETTES[palette].shade], [base, PALETTES[palette].base]] : [])));
 
 // Draw order, back to front. Every layer is a full 80x88 canvas.
 export const LAYERS = ["hatRear", "body", "apron", "arms", "neck", "head", "face", "hatFront", "held"];
