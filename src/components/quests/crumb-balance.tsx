@@ -1,14 +1,20 @@
+import type { ReactNode } from "react";
 import { CrumbsIcon } from "@/components/art/crumbs-icon";
 import { KitchenDialog } from "@/components/kitchen-dialog";
 import type { QuestBoard } from "@/lib/quests/board";
 import { currencyName, isQuestId, quests } from "@/lib/quests/catalog";
 
-export function CrumbBalance({ crumbs, activity }: Pick<QuestBoard, "crumbs" | "activity">) {
+export function CrumbBalance({
+  crumbs,
+  activity,
+  buttonClass = "inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-border bg-card px-3 text-lg font-bold",
+  buttonText,
+}: Pick<QuestBoard, "crumbs" | "activity"> & { buttonClass?: string; buttonText?: ReactNode }) {
   return (
     <KitchenDialog title="Crumb balance"
       buttonLabel={`${crumbs} ${currencyName}, view recent activity`}
-      buttonClass="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-border bg-card px-3 text-lg font-bold"
-      buttonText={<><CrumbsIcon size={16} /> {crumbs} {currencyName}</>}>
+      buttonClass={buttonClass}
+      buttonText={buttonText ?? <><CrumbsIcon size={16} /> {crumbs} {currencyName}</>}>
       <p className="text-lg font-bold">{crumbs} {currencyName} available</p>
       <section>
         <h3 className="font-bold">Recent Crumb activity</h3>
