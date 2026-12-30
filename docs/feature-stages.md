@@ -1,6 +1,6 @@
 # FridgeQuest feature stages
 
-Planning outline for Aiden. Product facts come from `docs/project-context.md` and the aesthetic brief. Confirmed product calls come from `docs/decisions.md`. This file places every brief feature into a stage. It does not scaffold the app.
+This is the release-scope outline. Use the [product roadmap](roadmap.md) for current delivery and the development layers that run across these stages. Product direction comes from the [brief](project-context.md) and [confirmed decisions](decisions.md).
 
 ## Stack
 
@@ -10,9 +10,9 @@ A later Angular and Spring Boot idea was rescinded. Stages below describe produc
 
 ## Before app scaffolding
 
-Aiden’s pre-implementation sequence happens before any app scaffolding:
+The original pre-implementation sequence was:
 
-1. Decisions and features (this outline, plus the calls still open in `docs/floorplan-open-decisions.md`).
+1. Decisions and features from this outline and the [design guide](design-guide.md).
 2. Aesthetic and design guide, plus a Figma inspiration board Aiden will make.
 3. GitHub Project created and populated with a rough draft roadmap.
 4. First-draft UI components, icons, and art.
@@ -26,7 +26,7 @@ Licensed placeholder packs are allowed while building. Original art is required 
 - **v2** is a complete early draft.
 - **v3** is ready for beta testing and user feedback.
 
-Confirmed calls are stated as decided. Where a feature’s stage is a judgment call, it is marked **Suggested default** with a one-line reason.
+Work can move across the [development layers](roadmap.md#release-stages-and-development-layers) as dependencies or player feedback change. The stage lists below preserve the original release scope.
 
 Held-later items from the decisions file are not in MVP. They still appear in a later stage so nothing from the brief is dropped.
 
@@ -174,7 +174,7 @@ v3 is the build handed to beta testers. The cooking loop, social loop, extras, a
 
 **Trust, rights, and safety**
 
-- Confirm TheMealDB’s commercial supporter tier before any public launch. Keep attribution. Continue skipping records whose publisher rights are unclear.
+- Keep TheMealDB attribution. The owner approved the existing library for the noncommercial closed beta. Confirm the provider and publisher position separately before public launch. [Recipe rights record](themealdb-rights.md)
 - Reporting, blocking, and basic content rules for photos, comments, and profiles now that other people can see them. **Suggested default:** friends-only still needs a way to handle a bad photo or comment once real testers invite friends.
 - Photo visibility stays limited to the author until a meal is posted, and then to friends. **Suggested default:** matches friends-only posts; exact size and retention limits can be set during beta.
 
@@ -280,6 +280,6 @@ Every brief feature, and the stage that owns it.
 ## Still suggested
 
 1. Avatar expire reactions and speech bubbles wait until v1.
-2. Moderation, TheMealDB commercial confirmation, accessibility, and a feedback path are v3 beta requirements.
+2. Moderation, accessibility, and a feedback path are v3 beta requirements. Public-launch recipe permissions have their own [release check](themealdb-rights.md).
 5. Home-screen install is enough for v3; native stores and offline use stay after beta.
 6. Local-date expiration, ingredient aliases, timer persistence, and starter recipes as templates are locked during v3 with tester input.

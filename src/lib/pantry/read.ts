@@ -15,7 +15,7 @@ export function readPantryItems(
   let items = supabase
     .from("pantry_items")
     .select(
-      "id, ingredient_id, custom_name, custom_category, quantity, unit, expires_on, use_count, pantry_kind, recipe_usage",
+      "id, ingredient_id, custom_name, custom_category, custom_look, quantity, unit, expires_on, use_count, pantry_kind, recipe_usage",
     )
     .eq("user_id", user.id);
 

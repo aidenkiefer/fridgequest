@@ -161,15 +161,13 @@ From the code, not measured: stickers at 28px and the heart at 28px are 1.75×, 
 3. Run `npm test`. It checks grid bounds, palette keys, fallback behavior, seeded keys and placeholder scaling.
 4. Look at it at actual size before calling it done.
 
-## Remaining batches for #49
+## Remaining work for #49
 
-1. **Ingredients used by 5 to 9 recipes:** vinegar, spinach, cheddar, baking-powder, tortillas, black-beans, beef, cinnamon, mushrooms, salsa, bay-leaf, parsley, broccoli, red-lentils, paprika. Then the rest of the first-party catalog (apple, banana, tofu and others).
-2. **Small UI icons on whole-number grids:** season marks, status and freshness glyphs, checkbox, chevrons, stickers, heart, gear, help.
-3. **Shell and brand:** nav icons, header tomato and staples, then the app icons made from the final tomato.
-4. **Chef avatar:** needs the construction decision (design guide note 41) before redrawing hair, faces and cosmetics.
-5. **Scenes and chrome:** kitchen scene, loader, pixel frame, slider thumb, empty-shelf surroundings, page art.
-6. **Utensils and badges:** no utensil art exists yet; draw it when a screen needs it.
-7. **Cleanup:** delete the unused scaffold SVGs.
+1. **Batch 2 runtime integration.** Convert the selected 16×16 images to native grids and map shared shapes and colors. Batch 1 reuse left 48 of 211 catalog ingredients on the plain fallback. Verify the resulting pantry and grocery icons at actual size and update the manifest and fallback checks.
+2. **Saved custom pictures.** The manual picker is available with fixture data. Signed-in persistence needs the pantry schema follow-up. [Saved pictures #123](https://github.com/aidenkiefer/fridgequest/issues/123)
+3. **Small icons, brand, and chrome.** Review older season marks, stickers, hearts, gear, utensils, badges, the loader, and other remaining legacy art. Select and review the final app mark.
+4. **Avatar and cosmetics.** Fit the new wearable masks to the existing chef before expanding wardrobe, avatar, and decor coverage. [Cosmetic art production plan](cosmetic-art-production.md)
+5. **Cleanup and evidence.** Record each runtime import and derivation here, and verify unused or unknown legacy files before removal.
 
 ## Revision, 2026-12-28
 
@@ -198,7 +196,7 @@ Generated images, unlike the typed grids above. Aiden chose the picks from four 
 | Home kitchen | `public/art/scenes/home-kitchen.png` | `rd_core__default` | 164×94, opaque | core-3 |
 | Empty shelf | `public/art/scenes/empty-shelf.png` | `rd_core__default` | 54×34 | core-2 |
 
-None of these is wired into the app yet. `leftovers` and `ready-meal` wait for the item types coming in a separate PR.
+Batch 1 runtime integration landed across navigation, Home, freshness states, ingredients, and dishes. The quick-meal UI uses the leftover and ready-meal icons. The three logo concepts await selection.
 
 ### Where batch 1 shows
 
@@ -207,6 +205,10 @@ None of these is wired into the app yet. `leftovers` and `ready-meal` wait for t
 - **Ingredients:** pantry slots, item editor and grocery list.
 - **Scenes:** home, and the empty and signed-out pantry.
 - **Not shown yet:** the three logo concepts, until one is chosen.
+
+## Retro Diffusion batch 2, 2026-12-29
+
+PR #120 added 60 generated 16×16 candidates, one hand-recolored eggplant, the selected source image for each of 28 items, and two review sheets. The inputs and generation runs are recorded in [the manifest](../art-source/rd/manifest.json). These are approved source assets waiting for runtime integration. The [batch workflow](../art-source/rd/README.md#batch-2-source-picks-approved) describes the remaining import work. [Batch 2 PR](https://github.com/aidenkiefer/fridgequest/pull/120)
 
 ## For Aiden
 

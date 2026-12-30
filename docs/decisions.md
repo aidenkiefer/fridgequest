@@ -1,8 +1,8 @@
 # FridgeQuest decisions
 
-Confirmed by Aiden on 2026-12-27. Open items stay in `docs/floorplan-open-decisions.md` until decided.
+The original scope decisions were confirmed by Aiden on 27 December 2026. See the [roadmap](roadmap.md) for delivery and the current planning queue.
 
-## Confirmed
+## Original scope
 
 - **First usable version:** solo cooking loop. Chef avatar and staple kitchen setup, visual pantry with expiration and sorting, starter recipes plus personal recipes, cook-now suggestions that favor expiring food, cooking mode with timers and checkmarks, and a personal cooking log with a photo or pixel dish placeholder.
 - **Held for later:** friends feed, likes, comments, recipe cloning from other people, quests, grocery lists, streaks, the LLM chef, and native app stores.
@@ -22,3 +22,11 @@ Confirmed by Aiden on 2026-12-27. Open items stay in `docs/floorplan-open-decisi
 - **Hosting:** Vercel for the Next.js app.
 - **Push:** standard web push from the Next.js app.
 - **Recipe data:** TheMealDB, already chosen as the starter recipe source.
+
+
+## Current product direction
+
+- Keep MVP through v3 as release checkpoints. Organize ongoing work into Foundation, Quality of life and social, and Game design. Live operations is a proposed fourth layer for sustaining the game after launch. [Roadmap](roadmap.md)
+- Use Crumbs as the earned cosmetic currency. Quests and streaks follow the cook’s local calendar, with the shop refresh on Chicago time. Use 100% homemade, 40% ready-meal, and 15% leftover credit as the first reward and progress weights. The six-offer price ladder and earnings are pilot values to validate with players. [Economy design](cosmetic-shop.md)
+- Campaign chapters unlock in order and remain playable when newer chapters release. Home Sweet Home is the first pilot. A roughly three-month cadence, later chapters, kitchen visits, and seasonal events remain draft designs. [Campaign draft](campaign-roadmap.md)
+- Proceed with the current recipe library for the noncommercial closed beta. Recheck the public-release path, and carry forward provider attribution on saved versions. [Recipe rights record](themealdb-rights.md)

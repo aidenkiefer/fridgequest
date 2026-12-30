@@ -12,6 +12,10 @@ Saved profiles keep a matching hairstyle and expression. Older color keys map on
 
 A handheld spatula is an idea for a future avatar creation pass. It is not part of the current chef look.
 
+## Current app and pilot status
+
+The first live version pays for four recurring quests and offers four rotating cosmetics a week. The expanded design below is locally verified on `codex/crumbs-economy` and is awaiting review and rollout. Crate pools stay empty and campaign rewards are future design. [First shop](https://github.com/aidenkiefer/fridgequest/pull/91) · [Economy pilot](https://github.com/aidenkiefer/fridgequest/issues/124)
+
 ## First economy balance
 
 These are pilot values. Use the activity examples to tune the economy with beta data, especially time to first purchase, how often players skip a rotation, how long they save for a premium item, and how quickly high earners run out of things to buy.
@@ -41,7 +45,7 @@ The table uses the cheapest available picks. Players may save across weeks, buy 
 - Mystery crates have server-side weighted pools and a recorded opening receipt. Launch starts with an empty pool and no purchase UI. Before enabling a crate, approve its price, exclusive art, item-level odds, duplicate treatment, and acquisition policy. A suggested first tier mix is 65% common, 25% uncommon, 8% rare, and 2% legendary; that is a design input, not a live configuration. Show individual odds and duplicate behavior before spending. Publish each changed pool as a new ID. Keep crates funded solely by earned Crumbs.
 - Crumbs can also buy items that show up in ordinary play. Start with wall or tile treatments, counter props such as a kettle or plant, and meal-log frames or stickers. Those have recurring value to players besides dressing their avatar. Kitchen tools purchased as cosmetics should have no effect on pantry stock, recipe access, timers, or rewards.
 
-## Verification and rollout
+## Pilot verification and rollout
 
 The wallet records activity with source and event keys. Existing balances are carried forward as opening credits, and existing unlocks receive one copy each. Credits, debits, inventory changes, and their receipts are transactional. The launch path is the shop and closet, meal logging from Cooking or Pantry, and recent activity under Quests. Stage the database changes and client together. Keep crate content and campaign or seasonal rewards separate from this rollout.
 

@@ -29,6 +29,7 @@ export function SavedPantry({
       items={items}
       links={links}
       chef={chef}
+      customLooks
       onAdd={async (draft: PantryDraft) => {
         await save(addPantryItem(draft));
       }}

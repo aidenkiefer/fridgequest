@@ -2,6 +2,8 @@
 
 Use the current static chef as the reference for every wearable. Today the renderer uses a 40×44 viewBox, fixed apron paths over the body, and three hat silhouettes. Shop backgrounds are colors. The cheapest scalable upgrade is to keep the composed chef and add small, registered transparent art layers. The chef's face, skin, expression, and hair still come from the existing renderer. A layered wearable can then serve the shop preview, player closet, profile, and feed.
 
+The fit test and new cosmetic art are planned. Ingredient and dish production continue on their existing RD templates. [Cosmetic fit test](https://github.com/aidenkiefer/fridgequest/issues/125)
+
 ## Source and render contract
 
 | Asset | Work reusable across variants | Unique work |
