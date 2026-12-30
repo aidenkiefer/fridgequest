@@ -74,8 +74,8 @@ select throws_ok($$select buy_cosmetic(quest_board('UTC')->'shop'->0->>'id')$$, 
 select is((select count(*) from crumb_activity where source = 'shop'), 0::bigint, 'failed debit creates no ledger activity');
 
 reset role;
-insert into cosmetics (id, name, slot, price, starter, distribution, rarity)
-values ('crate-apron-test', 'Crate apron', 'apron', 0, false, 'crate', 'rare');
+insert into cosmetics (id, name, slot, price, starter, distribution, rarity, shape)
+values ('crate-apron-test', 'Crate apron', 'apron', 0, false, 'crate', 'rare', 'crate-test');
 insert into private.cosmetic_crates (id, name, position, price, available) values ('crate-test-v1', 'Test Box', 0, 17, true);
 insert into private.cosmetic_crate_chances (crate_id, rarity, per_thousand) values ('crate-test-v1', 'rare', 1000);
 insert into private.cosmetic_crate_loot (crate_id, cosmetic_id) values ('crate-test-v1', 'crate-apron-test');

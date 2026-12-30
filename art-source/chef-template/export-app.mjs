@@ -9,9 +9,18 @@ import { encodePng } from "../cosmetics/tools/lib/png.mjs";
 import { CLASSIC_DESIGNS, NAMED_DESIGNS, VARIATION_DESIGNS } from "./classics.mjs";
 import { GEAR_DESIGNS } from "./gear.mjs";
 import { EXPRESSIONS, HAIRSTYLES, drawChef, drawFace, drawSkull, mix } from "./heads.mjs";
+import { SHAPE_DESIGNS } from "./shapes.mjs";
 import { H, W, drawApron, drawArms, drawBody, drawHat } from "./template.mjs";
 
-export const PIECES = [...VARIATION_DESIGNS, ...NAMED_DESIGNS, ...GEAR_DESIGNS];
+export const PIECES = [...VARIATION_DESIGNS, ...NAMED_DESIGNS, ...GEAR_DESIGNS, ...SHAPE_DESIGNS];
+
+// The shape name the shop uses to keep a week varied (cosmetics.shape in the database).
+// Pieces that look the same from a distance share one.
+const LOOKALIKES = {
+  "stitch-pocket-apron": "pocket-apron", "market-pocket-apron": "pocket-apron",
+  "classic-apron": "bib-apron", "novelty-apron": "bib-apron", "badge-overalls": "kitchen-overalls",
+};
+export const shopShape = ({ shape }) => LOOKALIKES[shape] ?? shape;
 
 // Stand-in colors that no piece uses, so each one can be recognized after drawing.
 const skin = { face: "#0000f0", shade: "#0001f0", hand: "#0002f0", blush: "#0003f0" };

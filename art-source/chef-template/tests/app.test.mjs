@@ -8,18 +8,18 @@ import { parseMonthlySet, parseQuestBoard } from "../../../src/lib/quests/board.
 import { cosmetics, mapCosmetic } from "../../../src/lib/quests/catalog.ts";
 import { wearables } from "../../../src/lib/quests/wearables.ts";
 import { CLASSIC_DESIGNS } from "../classics.mjs";
-import { PIECES, artFile, catalogFile } from "../export-app.mjs";
+import { PIECES, artFile, catalogFile, shopShape } from "../export-app.mjs";
 import { EYES, HAIRS, SKINS, drawChef } from "../heads.mjs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const approved = ["../../rd/cosmetics/variations", "../../rd/cosmetics/designs", "../out/gear"].flatMap(
+const approved = ["../../rd/cosmetics/variations", "../../rd/cosmetics/designs", "../out/gear", "../out/shapes"].flatMap(
   (batch) => JSON.parse(read(`${batch}/catalog.json`)).items,
 );
 const ids = Object.keys(wearables);
 const design = Object.fromEntries([...CLASSIC_DESIGNS, ...PIECES].map((piece) => [piece.slug, piece]));
 
 test("the app carries every approved piece under its approved name and rarity", () => {
-  assert.equal(approved.length, 96 + 28 + 28);
+  assert.equal(approved.length, 96 + 28 + 28 + 60);
   assert.deepEqual(
     ids.map((id) => ({ slug: id, name: wearables[id].name, slot: wearables[id].slot, rarity: wearables[id].rarity })),
     approved.map(({ slug, name, slot, rarity }) => ({ slug, name, slot, rarity })),
@@ -32,6 +32,12 @@ test("the database rows match the pieces the app can draw", () => {
   const sql = readdirSync(new URL(folder, import.meta.url)).map((file) => read(`${folder}/${file}`)).join("\n");
   const rows = [...sql.matchAll(/\('([^']+)', '(apron|hat)', '([^']+)', (\d+), false, '(?:shop|crate)', '(\w+)'\)/g)];
   assert.deepEqual(Object.fromEntries(rows.map(([, id, slot, name, , rarity]) => [id, { slot, name, starter: false, rarity }])), wearables);
+});
+
+test("the shop knows the shape of every hat and apron", () => {
+  const sql = read("../../../supabase/migrations/20261230018000_shape_variety.sql").split(") as known (id, shape)")[0];
+  const rows = [...sql.matchAll(/^  \('([^']+)', '([^']+)'\)/gm)].filter(([, , shape]) => shape !== "background");
+  assert.deepEqual(Object.fromEntries(rows.map(([, id, shape]) => [id, shape])), Object.fromEntries(Object.entries(design).map(([id, piece]) => [id, shopShape(piece)])));
 });
 
 test("the exported art is up to date", () => {

@@ -59,3 +59,13 @@ node art-source/chef-template/build-gear.mjs
 ```
 
 This writes each piece, `catalog.json` and three review sheets to `out/gear/`, including one hat of each new shape on all 18 hairstyles. Rarity follows the [four levels](../../docs/cosmetic-shop.md#rarity).
+
+## Everyday shapes
+
+`shapes.mjs` adds three hats and three garments in common and uncommon versions: Bucket Hat, Picnic Boater, Cat Ear Cap, Chef Coat, Wrap Apron and Sweater Vest. Each comes in four solid colors and six patterns. Add a look with one line in `SETS`.
+
+```
+node art-source/chef-template/build-shapes.mjs
+```
+
+This writes each piece, `catalog.json` and two review sheets to `out/shapes/`. `shopShape` in `export-app.mjs` names the shape the weekly shop counts, because it offers at most two pieces of one shape.
