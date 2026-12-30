@@ -12,7 +12,7 @@ export async function run(ctx) {
   const page = await cook.context.newPage();
   await open(page, ctx.base, "/shop");
   await page.getByRole("heading", { name: "Cosmetics" }).waitFor();
-  assert.equal(await page.locator("li article").count(), 6);
+  assert.equal(await page.locator("li article").count(), 5);
 
   // This week's rare offer comes from the shuffled rotation. Older pieces can
   // land there too, so stop the week from deciding what the test covers.

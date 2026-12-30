@@ -23,10 +23,10 @@ test("the app carries every approved piece under its approved name and rarity", 
 
 test("the database rows match the pieces the app can draw", () => {
   const sql = readFileSync(
-    new URL("../../../supabase/migrations/20261230013000_cosmetics_batch_1.sql", import.meta.url),
+    new URL("../../../supabase/migrations/20261230013000_layered_cosmetics.sql", import.meta.url),
     "utf8",
   );
-  const rows = [...sql.matchAll(/\('([^']+)', '(apron|hat)', '([^']+)', (\d+), false, 'shop', '(\w+)'\)/g)];
+  const rows = [...sql.matchAll(/\('([^']+)', '(apron|hat)', '([^']+)', (\d+), false, '(?:shop|crate)', '(\w+)'\)/g)];
   assert.deepEqual(
     rows.map(([, id, slot, name, , rarity]) => ({ id, slot, name, rarity })),
     ids.map((id) => ({ id, slot: wearables[id].slot, name: wearables[id].name, rarity: wearables[id].rarity })),
