@@ -2,10 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { io } from "next/cache";
+import { PixelImage } from "@/components/art/pixel-image";
 import { AddFriend } from "@/components/friends/add-friend";
 import { ResumeCooking } from "@/components/cooking/resume-cooking";
 import { HomeExpiry } from "@/components/pantry/home-expiry";
 import { quietAction } from "@/components/kitchen-dialog";
+import { parseGifts } from "@/lib/quests/gifts";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 async function PantryExpiry() {
@@ -16,6 +18,21 @@ async function PantryExpiry() {
     .eq("user_id", account.user.id).not("expires_on", "is", null);
   const dates = (data ?? []).flatMap((item) => item.expires_on ? [item.expires_on] : []);
   return dates.length ? <HomeExpiry dates={dates} /> : null;
+}
+
+async function WaitingGifts() {
+  await io();
+  const account = await getAuthenticatedUser();
+  if (!account) return null;
+  const { data } = await account.supabase.rpc("gift_inbox");
+  const count = parseGifts(data).filter((gift) => gift.received).length;
+  if (!count) return null;
+  return (
+    <Link href="/profile/inbox" className={quietAction}>
+      <PixelImage src="/art/icons/inbox.png" width={16} />
+      {count} {count === 1 ? "gift" : "gifts"} from friends to claim
+    </Link>
+  );
 }
 
 function Arrow() {
@@ -34,6 +51,7 @@ export default function Home() {
           <h1>What’s cooking?</h1>
           <ResumeCooking><Arrow /></ResumeCooking>
           <Suspense fallback={null}><PantryExpiry /></Suspense>
+          <Suspense fallback={null}><WaitingGifts /></Suspense>
         </div>
         <Image
           src="/art/scenes/home-kitchen.png"

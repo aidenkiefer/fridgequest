@@ -66,7 +66,7 @@ Aiden set the price and chances on 2026-12-30. The shop sells one box a week, an
 - A box costs 100 Crumbs and holds one piece: 25% common, 55% uncommon, 12.5% rare, 7.5% legendary. Every piece of the rolled rarity is equally likely. At shop prices, the average prize is worth about 104 Crumbs; keep it between 100 and 115.
 - A box can be opened at once or bought and saved. Saved boxes wait unopened in the profile inventory and open for free, with the pool and chances they were sold with, even after the box leaves the shop.
 - The shop lists every chance and every piece before anyone pays. Keep boxes funded solely by earned Crumbs.
-- A duplicate becomes a spare that can be gifted to a friend.
+- A duplicate becomes a spare.
 - The server rolls the prize and records each opening. Retrying a failed request returns the same prize without paying twice.
 - A pool that changes gets a new ID, such as `garden-2`, and the old one is retired. The shop skips a box whose chances do not add up or that is missing a rarity.
 
@@ -85,9 +85,10 @@ Ideas for later boxes: matching hat and apron sets, meals of the day (Breakfast,
 
 ## Inventory and gifting
 
-- The profile shows an inventory grid: unopened loot boxes first, then every owned piece from rarest to starter clothes. Tapping a piece previews it on the chef and can wear it. Gifting stays in the shop's Closet.
-- Cosmetics have stable IDs, slots, rarity, and a distribution channel. Ownership tracks quantity by item and player. Direct purchases grant an unlock once. Equipped items remain owned when a spare is gifted.
-- Gifting is a direct transfer of one surplus copy to a current mutual friend. Blocked players cannot gift each other. The database records the transfer and keeps one copy with the sender. Two-way trading can follow if beta players want it. Exchanges would need both players to confirm the same offer and the server to move both items together.
+- The profile shows an inventory grid: unopened loot boxes first, then every owned piece from rarest to starter clothes. Tapping a piece previews it on the chef and can wear it. Any piece or box there can be sent as a gift.
+- Cosmetics have stable IDs, slots, rarity, and a distribution channel. Ownership tracks quantity by item and player. Direct purchases grant an unlock once.
+- Aiden widened gifting on 2026-12-30. A cook can send any piece except starter clothes, including their only copy, or any unopened loot box to a current friend. It leaves the sender's inventory at once and waits in the friend's gift inbox (`/profile/inbox`) until they claim it. Giving away a worn last copy puts the starter piece back on. Home and the profile show how many gifts are waiting.
+- An unclaimed gift is never lost. It returns when the sender takes it back, when the friendship ends or either cook blocks the other, or when the friend's account is deleted. A claimed gift stays with the friend. Two-way trading can follow if beta players want it. Exchanges would need both players to confirm the same offer and the server to move both items together.
 - Crumbs can also buy items that show up in ordinary play. Start with wall or tile treatments, counter props such as a kettle or plant, and meal-log frames or stickers. Those have recurring value to players besides dressing their avatar. Kitchen tools purchased as cosmetics should have no effect on pantry stock, recipe access, timers, or rewards.
 
 ## Pilot verification and rollout

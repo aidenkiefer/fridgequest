@@ -11,6 +11,7 @@ function refreshKitchen() {
   revalidatePath("/quests");
   revalidatePath("/shop");
   revalidatePath("/profile");
+  revalidatePath("/profile/inbox");
   revalidatePath("/profile/log");
   revalidatePath("/cooking");
 }
@@ -176,26 +177,60 @@ export async function equipCosmetics(look: {
   return { error: null };
 }
 
+function giftError(error: { message: string } | null) {
+  if (!error) return null;
+  if (error.message.includes("gift_unavailable")) return "You don’t have that any more. Refresh to see your inventory.";
+  if (error.message.includes("gift_requires_friend")) return "You can only send gifts to current friends.";
+  return "Couldn’t send that gift. Try again.";
+}
+
+/** Retrying with the same request id never sends a second copy. */
 export async function giftCosmetic(friendId: string, cosmeticId: string, requestId: string) {
   if (!isUuid(friendId) || !isCosmeticId(cosmeticId) || !isUuid(requestId)) {
-    return { error: "Choose a duplicate and a friend." };
+    return { error: "Choose a friend to send it to." };
   }
   const account = await getAuthenticatedUser();
-  if (!account) return { error: "Sign in to give a cosmetic." };
+  if (!account) return { error: "Sign in to send a gift." };
 
   const { error } = await account.supabase.rpc("gift_cosmetic", {
     p_friend_id: friendId,
     p_cosmetic_id: cosmeticId,
     p_request_id: requestId,
   });
-  if (error?.message.includes("gift_requires_duplicate")) {
-    return { error: "You need a spare copy to give this cosmetic." };
-  }
-  if (error?.message.includes("gift_requires_friend")) {
-    return { error: "You can only send gifts to current friends." };
-  }
-  if (error) return { error: "Couldn’t send that gift. Try again." };
+  if (!error) refreshKitchen();
+  return { error: giftError(error) };
+}
 
+export async function giftSavedBox(friendId: string, savedId: string) {
+  if (!isUuid(friendId) || !isUuid(savedId)) return { error: "Choose a friend to send it to." };
+  const account = await getAuthenticatedUser();
+  if (!account) return { error: "Sign in to send a gift." };
+
+  const { error } = await account.supabase.rpc("gift_saved_crate", { p_friend_id: friendId, p_saved_id: savedId });
+  if (!error) refreshKitchen();
+  return { error: giftError(error) };
+}
+
+export async function claimGift(giftId: string) {
+  if (!isUuid(giftId)) return { error: "That gift isn’t in your inbox." };
+  const account = await getAuthenticatedUser();
+  if (!account) return { error: "Sign in to claim your gift." };
+
+  const { error } = await account.supabase.rpc("claim_gift", { p_gift_id: giftId });
+  if (error?.message.includes("gift_not_found")) return { error: "That gift was taken back." };
+  if (error) return { error: "Couldn’t claim that gift. Try again." };
+  refreshKitchen();
+  return { error: null };
+}
+
+export async function takeBackGift(giftId: string) {
+  if (!isUuid(giftId)) return { error: "That gift isn’t in your inbox." };
+  const account = await getAuthenticatedUser();
+  if (!account) return { error: "Sign in to take back a gift." };
+
+  const { error } = await account.supabase.rpc("take_back_gift", { p_gift_id: giftId });
+  if (error?.message.includes("gift_not_found")) return { error: "Your friend already claimed it." };
+  if (error) return { error: "Couldn’t take back that gift. Try again." };
   refreshKitchen();
   return { error: null };
 }

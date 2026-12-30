@@ -92,17 +92,18 @@ select throws_ok($$select open_cosmetic_crate('absent', '99999999-0000-4000-8000
 select is(open_cosmetic_crate('crate-test-v1', '99999999-0000-4000-8000-000000000006') ->> 'id', 'crate-apron-test', 'opening awards a pooled cosmetic');
 select is(open_cosmetic_crate('crate-test-v1', '99999999-0000-4000-8000-000000000006') ->> 'id', 'crate-apron-test', 'retry returns the same roll');
 select is((select quantity from owned_cosmetics where cosmetic_id = 'crate-apron-test'), 1, 'retry does not grant a duplicate');
-select throws_ok($$select gift_cosmetic('77777777-0000-4000-8000-000000000002', 'crate-apron-test', '99999999-0000-4000-8000-000000000008')$$,
-  '22023', 'gift_requires_duplicate', 'players keep their last copy');
+select throws_ok($$select gift_cosmetic('77777777-0000-4000-8000-000000000002', 'white', '99999999-0000-4000-8000-000000000008')$$,
+  '22023', 'gift_unavailable', 'starter clothes cannot be given away');
 select is(open_cosmetic_crate('crate-test-v1', '99999999-0000-4000-8000-000000000007') ->> 'id', 'crate-apron-test', 'a new roll may award a duplicate');
 select is((select crumbs from wallets), 21, 'only two successful distinct opens charged');
 select throws_ok($$select gift_cosmetic('77777777-0000-4000-8000-000000000003', 'crate-apron-test', '99999999-0000-4000-8000-000000000008')$$,
   '42501', 'gift_requires_friend', 'gifts require a current mutual friendship');
-select lives_ok($$select gift_cosmetic('77777777-0000-4000-8000-000000000002', 'crate-apron-test', '99999999-0000-4000-8000-000000000008')$$, 'friend receives a spare');
+select lives_ok($$select gift_cosmetic('77777777-0000-4000-8000-000000000002', 'crate-apron-test', '99999999-0000-4000-8000-000000000008')$$, 'a spare is sent to a friend');
 select lives_ok($$select gift_cosmetic('77777777-0000-4000-8000-000000000002', 'crate-apron-test', '99999999-0000-4000-8000-000000000008')$$, 'retry keeps the original transfer');
 select is((select quantity from owned_cosmetics where cosmetic_id = 'crate-apron-test'), 1, 'sender keeps one copy after retry');
 
 set local request.jwt.claims = '{"sub":"77777777-0000-4000-8000-000000000002","is_anonymous":false}';
+select claim_gift((gift_inbox() -> 0 ->> 'id')::uuid);
 select is((select quantity from owned_cosmetics where cosmetic_id = 'crate-apron-test'), 1, 'recipient received a single copy');
 select is((select count(*) from crumb_activity), 0::bigint, 'wallet activity remains private');
 

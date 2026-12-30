@@ -9,7 +9,7 @@
 
 ## Blocking
 
-A block hides profiles, shared recipes, meals, and photos between the two cooks and prevents friend-code lookup, new requests, and new cook-along tags between them. The block removes the pair's friendship or pending request and their existing cook-along tags in both directions. It also hides each cook's comments, hearts, and stickers from the other on a shared friend's post. It leaves each cook's own meal history and the other cook's photos intact.
+A block hides profiles, shared recipes, meals, and photos between the two cooks and prevents friend-code lookup, new requests, and new cook-along tags between them. The block removes the pair's friendship or pending request and their existing cook-along tags in both directions. Gifts between them that nobody has claimed go back to the sender. It also hides each cook's comments, hearts, and stickers from the other on a shared friend's post. It leaves each cook's own meal history and the other cook's photos intact.
 
 The blocker can unblock the cook from Friends. Unblocking opens the way for a new friend request. Previously removed friendships and tags need to be created again. A block set by the other cook stays in effect until they remove it.
 
