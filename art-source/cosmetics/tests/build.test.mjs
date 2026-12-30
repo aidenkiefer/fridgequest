@@ -4,6 +4,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
+import { parseSvg } from "../tools/lib/chef.mjs";
 import { fileURLToPath } from "node:url";
 import { buildOutputs, loadManifest } from "../tools/build.mjs";
 import { encodePng, decodePng } from "../tools/lib/png.mjs";
@@ -69,4 +70,8 @@ test("the CLI exits non-zero with a clear message on a bad fixture", () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("a chef shape the rasterizer cannot draw is an error, not a silent gap", () => {
+  assert.throws(() => parseSvg('<svg viewBox="0 0 40 44"><rect width="4" height="4"/></svg>'), /<rect>/);
 });

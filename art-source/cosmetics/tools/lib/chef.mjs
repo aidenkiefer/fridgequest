@@ -93,6 +93,8 @@ export function parseSvg(markup) {
   const attr = (text, name) => new RegExp(`\\b${name}="([^"]*)"`).exec(text)?.[1];
   const viewBox = numbers(attr(svg[1], "viewBox") ?? "");
   const inkFill = attr(svg[1], "fill") ?? "#000000";
+  const unsupported = /<(rect|circle|ellipse|line|polyline|polygon|use|image|text)\b/.exec(markup);
+  if (unsupported) throw new Error(`Chef uses <${unsupported[1]}>, which this rasterizer cannot draw`);
   const elements = [];
   const groups = [];
   for (const [, closing, tag, rest] of markup.matchAll(/<(\/?)(g|path)\b([^>]*)>/g)) {
