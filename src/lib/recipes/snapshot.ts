@@ -48,7 +48,7 @@ const recipeSelect = `
   cost_tier, effort, minutes, kitchen_tags,
   flavor_sweet, flavor_savory, flavor_salty, flavor_sour, flavor_spicy, flavor_umami,
   recipe_ingredients (
-    position, ingredient_id, quantity, unit,
+    position, ingredient_id, custom_name, custom_name_key, quantity, unit,
     ingredients (
       name, category, cost_tier, kitchen_tags,
       flavor_sweet, flavor_savory, flavor_salty, flavor_sour, flavor_spicy, flavor_umami
@@ -92,7 +92,6 @@ async function catalogLookup(
   };
 }
 
-/** Signed-in kitchen: visible recipes, catalog pantry lots. Custom lots omitted. */
 function selectQuickMeals(
   { supabase, user }: NonNullable<Awaited<ReturnType<typeof getAuthenticatedUser>>>,
 ) {
@@ -104,6 +103,7 @@ function selectQuickMeals(
     .gt("quantity", 0);
 }
 
+/** Signed-in kitchen: visible recipes and every pantry lot that could match one. */
 export async function loadRecipeSnapshot(): Promise<RecipeSnapshotResult> {
   const auth = await requireAccount();
   if ("failure" in auth) return auth.failure;
@@ -116,10 +116,7 @@ export async function loadRecipeSnapshot(): Promise<RecipeSnapshotResult> {
         .select(recipeSelect)
         .or(`user_id.is.null,user_id.eq.${user.id}`)
         .order("title"),
-      supabase
-        .from("pantry_items")
-        .select(pantryLotColumns)
-        .not("ingredient_id", "is", null),
+      supabase.from("pantry_items").select(pantryLotColumns),
       catalogLookup(supabase),
       selectQuickMeals(auth.account).order("id"),
     ]);

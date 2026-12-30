@@ -11,12 +11,15 @@ export type InsightMeal = {
 
 export type RecipeUse = {
   recipeId: string;
-  ingredientId: string;
+  ingredientId: string | null;
+  customName?: string | null;
+  customKey?: string | null;
 };
 
 export type PantryHold = {
   ingredientId: string | null;
   customName: string | null;
+  customKey?: string | null;
   useCount: number;
   expiresOn: string | null;
 };
@@ -136,6 +139,11 @@ export function monthLabel(day: string) {
   }).format(date);
 }
 
+/** Spellings that differ only in case or spacing share the database's key. */
+function itemKey(item: Omit<RecipeUse, "recipeId">) {
+  return item.ingredientId ?? `custom:${item.customKey ?? item.customName ?? "item"}`;
+}
+
 function itemName(
   ingredientId: string | null,
   customName: string | null,
@@ -161,10 +169,10 @@ export function graveyardRecap({
 }): GraveyardRecap {
   const names = new Map(catalog.map((entry) => [entry.id, entry.name]));
   const month = monthKey(today);
-  const usesByRecipe = new Map<string, string[]>();
+  const usesByRecipe = new Map<string, RecipeUse[]>();
   for (const line of recipeUses) {
     const list = usesByRecipe.get(line.recipeId) ?? [];
-    list.push(line.ingredientId);
+    list.push(line);
     usesByRecipe.set(line.recipeId, list);
   }
 
@@ -173,15 +181,16 @@ export function graveyardRecap({
     const day = utcDay(meal.cookedAt);
     if (!day || monthKey(day) !== month || !meal.recipeId) continue;
     const seen = new Set<string>();
-    for (const ingredientId of usesByRecipe.get(meal.recipeId) ?? []) {
-      if (seen.has(ingredientId)) continue;
-      seen.add(ingredientId);
-      const current = used.get(ingredientId);
+    for (const line of usesByRecipe.get(meal.recipeId) ?? []) {
+      const key = itemKey(line);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const current = used.get(key);
       if (current) current.count += 1;
       else {
-        used.set(ingredientId, {
-          key: ingredientId,
-          name: itemName(ingredientId, null, names),
+        used.set(key, {
+          key,
+          name: itemName(line.ingredientId, line.customName ?? null, names),
           count: 1,
         });
       }
@@ -192,7 +201,7 @@ export function graveyardRecap({
   for (const hold of pantry) {
     const expired = Boolean(hold.expiresOn && hold.expiresOn < today);
     if (hold.useCount > 0 && !expired) continue;
-    const key = hold.ingredientId ?? `custom:${hold.customName ?? "item"}`;
+    const key = itemKey(hold);
     const current = unused.get(key);
     if (current) current.count += 1;
     else {

@@ -5,6 +5,7 @@ import {
   type IngredientTagRow,
   type LinkRow,
 } from "../tags/resolve.ts";
+import { emptyFlavor, type IngredientTags } from "../tags/types.ts";
 import type { Enums } from "../supabase/database.types";
 import type { PantryLot, RecipeRequirement } from "./matching";
 
@@ -13,10 +14,12 @@ const sources = new Set(["personal", "original", "themealdb"]);
 
 export type CatalogName = IngredientTagRow & { id: string; name: string };
 
-export const pantryLotColumns = "ingredient_id, quantity, unit, expires_on, recipe_usage";
+export const pantryLotColumns = 
+  "ingredient_id, custom_name_key, quantity, unit, expires_on, recipe_usage";
 
 export type PantryRow = {
   ingredient_id: string | null;
+  custom_name_key?: string | null;
   quantity: unknown;
   unit: unknown;
   expires_on: string | null;
@@ -25,7 +28,9 @@ export type PantryRow = {
 
 export type RecipeIngredientRow = {
   position: number;
-  ingredient_id: string;
+  ingredient_id: string | null;
+  custom_name?: string | null;
+  custom_name_key?: string | null;
   quantity: unknown;
   unit: unknown;
   ingredients:
@@ -102,15 +107,31 @@ function byPosition<T extends { position: number }>(rows: readonly T[]) {
   return [...rows].sort((a, b) => a.position - b.position);
 }
 
-/** Catalog lots only. Custom pantry names cannot match recipe requirements. */
+/** An ingredient we know nothing about must stop a dish being called vegetarian or vegan. */
+const unknownTags: IngredientTags = {
+  cost: 1,
+  flavor: emptyFlavor(),
+  tags: [],
+  pairs: [],
+  swaps: [],
+};
+
+/** The one identity a row has, or null for a row with neither. */
+function identity(row: { ingredient_id: string | null; custom_name_key?: string | null }) {
+  if (row.ingredient_id) return { ingredientId: row.ingredient_id };
+  if (row.custom_name_key) return { ingredientId: null, customKey: row.custom_name_key };
+  return null;
+}
+
 export function toPantryLots(rows: readonly PantryRow[]): PantryLot[] {
   const lots: PantryLot[] = [];
   for (const row of rows) {
     const quantity = asQuantity(row.quantity);
     const unit = asUnit(row.unit);
-    if (!row.ingredient_id || quantity === null || unit === null) continue;
+    const item = identity(row);
+    if (!item || quantity === null || unit === null) continue;
     lots.push({
-      ingredientId: row.ingredient_id,
+      ...item,
       quantity,
       unit,
       expiresOn: row.expires_on,
@@ -129,8 +150,9 @@ export function toBrowseRecipes(recipes: readonly BrowserRecipe[]): BrowseRecipe
       title,
       source,
       tags,
-      ingredients: ingredients.map(({ ingredientId, name, quantity, unit }) => ({
+      ingredients: ingredients.map(({ ingredientId, customKey, name, quantity, unit }) => ({
         ingredientId,
+        ...(ingredientId === null && { customKey }),
         name,
         quantity,
         unit,
@@ -150,17 +172,24 @@ export function toBrowserRecipe(
   for (const line of byPosition(row.recipe_ingredients ?? [])) {
     const quantity = asQuantity(line.quantity);
     const unit = asUnit(line.unit);
-    if (!line.ingredient_id || quantity === null || unit === null) return null;
+    const item = identity(line);
+    if (!item || quantity === null || unit === null) return null;
+    if (item.ingredientId === null) {
+      // The catalog knows no flavors, pairings or swaps for a cook's own ingredient.
+      const name = line.custom_name?.trim() || item.customKey;
+      ingredients.push({ ...item, name, quantity, unit, tags: null });
+      continue;
+    }
     const nested = nestedIngredient(line.ingredients);
     const tagRow = {
-      ...(catalog.get(line.ingredient_id) ?? {}),
+      ...(catalog.get(item.ingredientId) ?? {}),
       ...(nested && "id" in nested ? nested : {}),
-      id: line.ingredient_id,
-      name: catalogName(line.ingredient_id, line.ingredients, names),
+      id: item.ingredientId,
+      name: catalogName(item.ingredientId, line.ingredients, names),
     };
     ingredients.push({
-      ingredientId: line.ingredient_id,
-      name: tagRow.name ?? line.ingredient_id,
+      ingredientId: item.ingredientId,
+      name: tagRow.name ?? item.ingredientId,
       quantity,
       unit,
       tags: resolveIngredientTags(tagRow, links),
@@ -185,7 +214,7 @@ export function toBrowserRecipe(
     steps,
     tags: resolveDishTags(
       row,
-      ingredients.flatMap((item) => (item.tags ? [item.tags] : [])),
+      ingredients.map((item) => item.tags ?? unknownTags),
       steps,
     ),
   };

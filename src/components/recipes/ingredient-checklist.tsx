@@ -3,7 +3,7 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { addPantryItem, removePantryItem } from "@/app/pantry/actions";
 import { IngredientTagChips } from "@/components/tags/tag-chips";
-import type { ChecklistLine, PantryLot } from "@/lib/recipes/matching";
+import { stockKey, type ChecklistLine, type PantryLot } from "@/lib/recipes/matching";
 import type { IngredientTags } from "@/lib/tags/types";
 
 type Line = ChecklistLine & { tags?: IngredientTags | null };
@@ -13,8 +13,6 @@ export type AddedLots = Readonly<Record<string, { id: string; lot: PantryLot }>>
 
 const row = "flex min-h-12 items-center gap-3 rounded-lg px-3 py-2";
 const box = "grid size-6 shrink-0 place-items-center rounded-md border-2 border-border";
-
-const keyOf = ({ unit, ingredientId }: Line) => `${unit}:${ingredientId}`;
 
 function Tick() {
   return (
@@ -46,30 +44,32 @@ export function IngredientChecklist({
   const [error, setError] = useState("");
 
   async function have(line: Line) {
-    const { ingredientId, unit, missing: quantity } = line;
+    const { ingredientId, customKey, unit, missing: quantity } = line;
+    const identity =
+      ingredientId === null
+        ? { ingredient_id: null, custom_name: line.name, custom_category: null }
+        : { ingredient_id: ingredientId, custom_name: null, custom_category: null };
     const result = fixture
       ? { item: { id: "fixture" } }
       : await addPantryItem({
-          ingredient_id: ingredientId,
-          custom_name: null,
-          custom_category: null,
+          ...identity,
           quantity,
           unit,
           expires_on: null,
           recipe_usage: "ingredient",
         });
     if ("error" in result) return setError(result.error);
-    const lot = { ingredientId, unit, quantity };
-    onAdded((current) => ({ ...current, [keyOf(line)]: { id: result.item.id, lot } }));
+    const lot = { ingredientId, customKey, unit, quantity };
+    onAdded((current) => ({ ...current, [stockKey(line)]: { id: result.item.id, lot } }));
     setMessage(`Added ${quantity} ${unit} ${line.name} to your pantry. Untick it to undo.`);
   }
 
   async function undo(line: Line) {
-    const result = fixture ? { ok: true } : await removePantryItem(added[keyOf(line)].id);
+    const result = fixture ? { ok: true } : await removePantryItem(added[stockKey(line)].id);
     if ("error" in result) return setError(result.error);
     onAdded((current) => {
       const next = { ...current };
-      delete next[keyOf(line)];
+      delete next[stockKey(line)];
       return next;
     });
     setMessage(`Took ${line.name} back out of your pantry.`);
@@ -77,11 +77,11 @@ export function IngredientChecklist({
 
   async function toggle(line: Line) {
     if (busy) return;
-    setBusy(keyOf(line));
+    setBusy(stockKey(line));
     setError("");
     setMessage("");
     try {
-      await (added[keyOf(line)] ? undo(line) : have(line));
+      await (added[stockKey(line)] ? undo(line) : have(line));
     } catch {
       setError("Couldn’t update your pantry. Please try again.");
     } finally {
@@ -96,7 +96,7 @@ export function IngredientChecklist({
     <>
       <ul className="grid gap-2">
         {lines.map((line) => {
-          const key = keyOf(line);
+          const key = stockKey(line);
           const mine = Boolean(added[key]);
           const total = `${line.quantity} ${line.unit}`;
           if (!mine && !line.missing) {
@@ -163,7 +163,7 @@ export function IngredientChecklist({
           </summary>
           <ul className="mt-2 grid gap-3">
             {notes.map((line) => (
-              <li key={keyOf(line)} className="grid gap-1">
+              <li key={stockKey(line)} className="grid gap-1">
                 <strong>{line.name}</strong>
                 <IngredientTagChips tags={line.tags!} compact />
                 {list(line.tags!.pairs) && (

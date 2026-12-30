@@ -1,7 +1,7 @@
 // node --experimental-strip-types --test src/app/recipes/new/recipe.test.mjs
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseRecipe, timerMinutes, versionOf } from "./recipe.ts";
+import { ownIngredients, parseRecipe, timerMinutes, versionOf } from "./recipe.ts";
 
 function recipeForm({
   title = "  Skillet eggs  ",
@@ -11,7 +11,8 @@ function recipeForm({
   const form = new FormData();
   form.set("title", title);
   for (const ingredient of ingredients) {
-    form.append("ingredient", ingredient.id);
+    form.append("ingredient", ingredient.id ?? "");
+    form.append("custom", ingredient.custom ?? "");
     form.append("quantity", ingredient.quantity);
     form.append("unit", ingredient.unit);
   }
@@ -103,4 +104,49 @@ test("a saved timer survives being edited", () => {
     assert.equal(parseRecipe(recipeForm({ steps })).steps[0].timer_seconds, seconds);
   }
   assert.equal(timerMinutes(null), "");
+});
+
+test("saves the cook's own ingredients by name, beside catalog ones", () => {
+  const { ingredients } = parseRecipe(
+    recipeForm({
+      ingredients: [
+        { id: "eggs", quantity: "2", unit: "count" },
+        { custom: "  Dragonfruit   jam ", quantity: "2", unit: "tbsp" },
+        // Named like a catalog item we know the weight of, but still not that item.
+        { custom: "flour", quantity: "1", unit: "cup" },
+      ],
+    }),
+  );
+  assert.deepEqual(ingredients, [
+    { ingredient_id: "eggs", quantity: 2, unit: "count" },
+    { custom_name: "Dragonfruit jam", quantity: 30, unit: "ml" },
+    { custom_name: "flour", quantity: 240, unit: "ml" },
+  ]);
+});
+
+test("each row needs exactly one ingredient, with a name that fits", () => {
+  const error = (row) =>
+    parseRecipe(recipeForm({ ingredients: [{ quantity: "1", unit: "g", ...row }] })).error;
+  assert.equal(error({ custom: " \t " }), "Choose an ingredient and unit for row 1.");
+  assert.equal(error({ id: "eggs", custom: "Eggs" }), "Choose an ingredient and unit for row 1.");
+  assert.equal(
+    error({ custom: "a".repeat(101) }),
+    "Use 100 characters or fewer to name ingredient 1.",
+  );
+  assert.equal(error({ custom: "a".repeat(100) }), undefined);
+});
+
+test("offers each of the cook's own pantry names once, with all its units", () => {
+  assert.deepEqual(
+    ownIngredients([
+      { custom_name: "Dragonfruit  Jam", custom_name_key: "dragonfruit jam", unit: "g" },
+      { custom_name: "chili crisp", custom_name_key: "chili crisp", unit: "ml" },
+      { custom_name: "dragonfruit jam", custom_name_key: "dragonfruit jam", unit: "count" },
+      { custom_name: "dragonfruit jam", custom_name_key: "dragonfruit jam", unit: "g" },
+    ]),
+    [
+      { key: "chili crisp", name: "chili crisp", units: ["ml"] },
+      { key: "dragonfruit jam", name: "Dragonfruit Jam", units: ["g", "count"] },
+    ],
+  );
 });

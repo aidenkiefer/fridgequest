@@ -75,6 +75,9 @@ dir) and `FQ_EVIDENCE_DIR` (screenshots and `app.log`, default `qa/recipe-smoke/
 6. 320, 390, 820 and 1180 px on the list, a recipe, the editor and cooking: no
    horizontal overflow, controls on screen and not covered; the ingredient search
    and save work from the keyboard alone.
+9. A recipe with the cook's own ingredients: offered from the pantry or added by
+   name, matched, ticked, shopped for, cooked, paid in Crumbs and counted on the
+   profile. Runs after scenario 3.
 
 ## Known product issues (reported, not asserted as correct)
 
@@ -96,4 +99,4 @@ ounce factor in `src/lib/recipes/measures.ts` fails scenario 3.
 ## Not covered
 
 Real devices and touch, Safari/Firefox (Chromium only), screen readers, photo
-upload, push, the grocery list, custom ingredients (PR #131).
+upload, push, most of the grocery list.
