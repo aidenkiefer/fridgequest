@@ -5,8 +5,8 @@ select plan(8);
 
 select results_eq(
   $$select rarity, min(price), max(price), count(*) from cosmetics where not starter group by rarity order by min(price)$$,
-  $$values ('common', 35, 35, 38::bigint), ('uncommon', 60, 60, 88::bigint), ('rare', 85, 85, 27::bigint),
-    ('legendary', 130, 130, 11::bigint)$$,
+  $$values ('common', 30, 30, 38::bigint), ('uncommon', 85, 85, 88::bigint), ('rare', 170, 170, 27::bigint),
+    ('legendary', 375, 375, 11::bigint)$$,
   'each rarity has one price');
 select is((select count(*) from cosmetics where rarity = 'legendary' and distribution = 'shop'), 0::bigint,
   'legendary pieces stay out of the weekly shop');
@@ -36,7 +36,7 @@ select is((select count(*) from offers as first join offers as again
 
 select is(private.shop_stock(date '2030-01-07'), private.shop_stock(date '2030-01-07'), 'a week keeps its offers');
 insert into cosmetics (id, slot, name, price, starter, distribution, rarity)
-values ('new-rare-test', 'hat', 'New rare', 85, false, 'shop', 'rare');
+values ('new-rare-test', 'hat', 'New rare', 170, false, 'shop', 'rare');
 select ok('new-rare-test' <> all(private.shop_stock(date '2030-01-07' + 87 * 7)), 'new art does not change a week already set');
 select ok('new-rare-test' = any(private.shop_stock(date '2030-01-07' + 88 * 7)), 'new art is offered the next week');
 

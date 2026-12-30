@@ -22,7 +22,8 @@ const loadError = "We couldn’t open your grocery list. Try again.";
 
 type ItemRow = {
   id: string;
-  ingredient_id: string;
+  ingredient_id: string | null;
+  custom_name: string | null;
   quantity: unknown;
   unit: unknown;
   ingredients: { name: string; icon_key: string } | { name: string; icon_key: string }[] | null;
@@ -48,7 +49,7 @@ export async function loadGroceryKitchen(): Promise<
     const [itemsResult, listResult] = await Promise.all([
       account.supabase
         .from("grocery_items")
-        .select("id, ingredient_id, quantity, unit, ingredients ( name, icon_key )")
+        .select("id, ingredient_id, custom_name, quantity, unit, ingredients ( name, icon_key )")
         .order("ingredient_id"),
       account.supabase.from("grocery_lists").select("share_token").maybeSingle(),
     ]);
@@ -59,12 +60,13 @@ export async function loadGroceryKitchen(): Promise<
     for (const row of (itemsResult.data ?? []) as ItemRow[]) {
       const quantity = asQuantity(row.quantity);
       const unit = asGroceryUnit(row.unit);
-      if (!row.id || !row.ingredient_id || quantity === null || unit === null) continue;
       const catalog = catalogBits(row.ingredients);
+      const name = row.ingredient_id ? catalog.name || row.ingredient_id : row.custom_name?.trim();
+      if (!row.id || !name || quantity === null || unit === null) continue;
       items.push({
         id: row.id,
         ingredientId: row.ingredient_id,
-        name: catalog.name || row.ingredient_id,
+        name,
         iconKey: catalog.iconKey,
         quantity,
         unit,

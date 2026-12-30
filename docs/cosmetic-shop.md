@@ -28,7 +28,7 @@ These are pilot values. Use the activity examples to tune the economy with beta 
 
 ## Five weekly offers
 
-Offer two common, two uncommon, and one rare piece each week. Each rarity has one price: common 35 Crumbs, uncommon 60, rare 85. A full week costs 275 Crumbs. Legendary pieces come from [loot boxes](#loot-boxes). Purchased cosmetics remain in the closet even when their offers rotate out.
+Offer two common, two uncommon, and one rare piece each week. Each rarity has one price: common 30 Crumbs, uncommon 85, rare 170. A full week costs 400 Crumbs. Legendary pieces come from [loot boxes](#loot-boxes). Purchased cosmetics remain in the closet even when their offers rotate out.
 
 Within each rarity, the shop offers pieces it has never shown, then the ones it showed longest ago. Every piece gets a turn before any piece returns, and new art goes to the front of the line. With today's catalog, a full cycle takes 19 weeks for common, 44 for uncommon, and 27 for rare. The database records each week's offers, so adding a piece never changes the current shop.
 
@@ -36,7 +36,7 @@ Within each rarity, the shop offers pieces it has never shown, then the ones it 
 | --- | --- | ---: | --- |
 | Light | Two homemade meals on separate days, one shared | 35 | 1 |
 | Regular | Seven homemade meals across five consecutive days, three shared, two quick quests and both weekly quests | 161 | 3 |
-| High | Three homemade meals daily, one share each day, every quest and both streak milestones | 309 | 5 |
+| High | Three homemade meals daily, one share each day, every quest and both streak milestones | 309 | 4 |
 
 The table uses the cheapest available picks. Players may save across weeks, buy a rare piece sooner, open a loot box, or keep their Crumbs.
 

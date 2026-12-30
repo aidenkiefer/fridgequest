@@ -189,7 +189,7 @@ insert into private.cosmetic_crates (id, name, price, available, position) value
 insert into private.cosmetic_crate_chances (crate_id, rarity, per_thousand)
 select crate.id, chance.rarity, chance.per_thousand
 from private.cosmetic_crates as crate
-cross join (values ('common', 300), ('uncommon', 600), ('rare', 75), ('legendary', 25)) as chance (rarity, per_thousand);
+cross join (values ('common', 250), ('uncommon', 550), ('rare', 125), ('legendary', 75)) as chance (rarity, per_thousand);
 
 insert into private.cosmetic_crate_loot (crate_id, cosmetic_id) values
   -- strawberry

@@ -17,7 +17,7 @@ export async function run(ctx) {
   await openCard.waitFor();
   assert.equal(await openCard.isDisabled(), true, "an empty wallet cannot open the box");
   await page.getByText("Chances and what’s inside").click();
-  for (const chance of ["common · 30%", "uncommon · 60%", "rare · 7.5%", "legendary · 2.5%"]) {
+  for (const chance of ["common · 25%", "uncommon · 55%", "rare · 12.5%", "legendary · 7.5%"]) {
     await page.getByText(chance, { exact: true }).waitFor();
   }
 

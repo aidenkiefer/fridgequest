@@ -196,8 +196,10 @@ export type Database = {
       };
       grocery_items: {
         Row: {
+          custom_name: string | null;
+          custom_name_key: string | null;
           id: string;
-          ingredient_id: string;
+          ingredient_id: string | null;
           list_id: string;
           quantity: number;
           unit: Database["public"]["Enums"]["quantity_unit"];
@@ -205,16 +207,20 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          custom_name?: string | null;
+          custom_name_key?: never;
           id?: string;
-          ingredient_id: string;
+          ingredient_id?: string | null;
           list_id: string;
           quantity: number;
           unit: Database["public"]["Enums"]["quantity_unit"];
           user_id?: string;
         };
         Update: {
+          custom_name?: string | null;
+          custom_name_key?: never;
           id?: string;
-          ingredient_id?: string;
+          ingredient_id?: string | null;
           list_id?: string;
           quantity?: number;
           unit?: Database["public"]["Enums"]["quantity_unit"];
@@ -543,6 +549,7 @@ export type Database = {
           custom_category: Database["public"]["Enums"]["ingredient_category"] | null;
           custom_look: string | null;
           custom_name: string | null;
+          custom_name_key: string | null;
           expires_on: string | null;
           id: string;
           ingredient_id: string | null;
@@ -558,6 +565,7 @@ export type Database = {
           custom_category?: Database["public"]["Enums"]["ingredient_category"] | null;
           custom_look?: string | null;
           custom_name?: string | null;
+          custom_name_key?: never;
           expires_on?: string | null;
           id?: string;
           ingredient_id?: string | null;
@@ -572,6 +580,7 @@ export type Database = {
           custom_category?: Database["public"]["Enums"]["ingredient_category"] | null;
           custom_look?: string | null;
           custom_name?: string | null;
+          custom_name_key?: never;
           expires_on?: string | null;
           id?: string;
           ingredient_id?: string | null;
@@ -708,7 +717,9 @@ export type Database = {
       };
       recipe_ingredients: {
         Row: {
-          ingredient_id: string;
+          custom_name: string | null;
+          custom_name_key: string | null;
+          ingredient_id: string | null;
           position: number;
           quantity: number;
           raw_measure: string | null;
@@ -717,7 +728,9 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          ingredient_id: string;
+          custom_name?: string | null;
+          custom_name_key?: never;
+          ingredient_id?: string | null;
           position: number;
           quantity: number;
           raw_measure?: string | null;
@@ -725,7 +738,9 @@ export type Database = {
           unit: Database["public"]["Enums"]["quantity_unit"];
         };
         Update: {
-          ingredient_id?: string;
+          custom_name?: string | null;
+          custom_name_key?: never;
+          ingredient_id?: string | null;
           position?: number;
           quantity?: number;
           raw_measure?: string | null;
