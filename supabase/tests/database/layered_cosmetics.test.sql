@@ -5,7 +5,7 @@ select plan(10);
 
 select results_eq(
   $$select rarity, min(price), max(price), count(*) from cosmetics where not starter group by rarity order by min(price)$$,
-  $$values ('common', 30, 30, 62::bigint), ('uncommon', 85, 85, 124::bigint), ('rare', 170, 170, 27::bigint),
+  $$values ('common', 30, 30, 62::bigint), ('uncommon', 85, 85, 128::bigint), ('rare', 170, 170, 31::bigint),
     ('legendary', 375, 375, 11::bigint)$$,
   'each rarity has one price');
 select is((select count(*) from cosmetics where rarity = 'legendary' and distribution = 'shop'), 0::bigint,
@@ -29,9 +29,9 @@ select is((select max(alike) from (select count(*) as alike from offers group by
 select is(
   (select array[
     (select count(distinct id) from offers where rarity = 'common' and week < 32),
-    (select count(distinct id) from offers where rarity = 'uncommon' and week < 63),
-    (select count(distinct id) from offers where rarity = 'rare' and week < 27)]),
-  array[62, 124, 27]::bigint[], 'every piece gets a turn within a week of a full cycle');
+    (select count(distinct id) from offers where rarity = 'uncommon' and week < 65),
+    (select count(distinct id) from offers where rarity = 'rare' and week < 31)]),
+  array[62, 128, 31]::bigint[], 'every piece gets a turn within a week of a full cycle');
 select is((select count(*) from offers as first join offers as again
     on again.id = first.id and again.week > first.week and again.week < first.week + 26),
   0::bigint, 'nothing returns within half a year');
