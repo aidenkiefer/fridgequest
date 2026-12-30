@@ -1,0 +1,371 @@
+{
+  "_notice": "LOCAL TEST FIXTURES, NOT APPROVED ART. Everything in this manifest exists to exercise the pipeline.",
+  "version": 1,
+  "items": [
+    {
+      "slug": "fixture-apron-bib-cream-plain",
+      "slot": "apron",
+      "name": "TEST bib apron, cream, plain",
+      "baseTemplate": "chef-40x44-v1",
+      "palette": "cream",
+      "pattern": "plain",
+      "patternOrigin": [
+        0,
+        0
+      ],
+      "anchors": {
+        "centerX": 20,
+        "topY": 30,
+        "hemY": 40
+      },
+      "dimensions": [
+        40,
+        44
+      ],
+      "source": {
+        "kind": "local-test-fixture",
+        "label": "LOCAL TEST FIXTURE (apron-bib), drawn as pixel rows by tools/make-fixtures.mjs; not approved art",
+        "path": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/"
+      },
+      "provenance": {
+        "origin": "Original shapes written for this pilot; palette colors copied from the app's own cloth colors in src/lib/quests/catalog.ts",
+        "author": "Claude Code, for Aiden",
+        "status": "local-test-fixture, not approved art",
+        "thirdParty": "none"
+      },
+      "layers": {
+        "front": {
+          "outline": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-outline.png",
+          "cloth": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-cloth.png",
+          "light": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-light.png",
+          "shade": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-shade.png",
+          "details": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-details.png"
+        }
+      }
+    },
+    {
+      "slug": "fixture-apron-bib-berry-gingham",
+      "slot": "apron",
+      "name": "TEST bib apron, berry, gingham",
+      "baseTemplate": "chef-40x44-v1",
+      "palette": "berry",
+      "pattern": "gingham",
+      "patternOrigin": [
+        0,
+        0
+      ],
+      "anchors": {
+        "centerX": 20,
+        "topY": 30,
+        "hemY": 40
+      },
+      "dimensions": [
+        40,
+        44
+      ],
+      "source": {
+        "kind": "local-test-fixture",
+        "label": "LOCAL TEST FIXTURE (apron-bib), drawn as pixel rows by tools/make-fixtures.mjs; not approved art",
+        "path": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/"
+      },
+      "provenance": {
+        "origin": "Original shapes written for this pilot; palette colors copied from the app's own cloth colors in src/lib/quests/catalog.ts",
+        "author": "Claude Code, for Aiden",
+        "status": "local-test-fixture, not approved art",
+        "thirdParty": "none"
+      },
+      "layers": {
+        "front": {
+          "outline": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-outline.png",
+          "cloth": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-cloth.png",
+          "light": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-light.png",
+          "shade": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-shade.png",
+          "details": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-details.png"
+        }
+      }
+    },
+    {
+      "slug": "fixture-apron-bib-mint-plain",
+      "slot": "apron",
+      "name": "TEST bib apron, mint, plain",
+      "baseTemplate": "chef-40x44-v1",
+      "palette": "mint",
+      "pattern": "plain",
+      "patternOrigin": [
+        0,
+        0
+      ],
+      "anchors": {
+        "centerX": 20,
+        "topY": 30,
+        "hemY": 40
+      },
+      "dimensions": [
+        40,
+        44
+      ],
+      "source": {
+        "kind": "local-test-fixture",
+        "label": "LOCAL TEST FIXTURE (apron-bib), drawn as pixel rows by tools/make-fixtures.mjs; not approved art",
+        "path": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/"
+      },
+      "provenance": {
+        "origin": "Original shapes written for this pilot; palette colors copied from the app's own cloth colors in src/lib/quests/catalog.ts",
+        "author": "Claude Code, for Aiden",
+        "status": "local-test-fixture, not approved art",
+        "thirdParty": "none"
+      },
+      "layers": {
+        "front": {
+          "outline": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-outline.png",
+          "cloth": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-cloth.png",
+          "light": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-light.png",
+          "shade": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-shade.png",
+          "details": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-details.png"
+        }
+      }
+    },
+    {
+      "slug": "fixture-apron-bib-mint-dots",
+      "slot": "apron",
+      "name": "TEST bib apron, mint, dots",
+      "baseTemplate": "chef-40x44-v1",
+      "palette": "mint",
+      "pattern": "dots",
+      "patternOrigin": [
+        0,
+        0
+      ],
+      "anchors": {
+        "centerX": 20,
+        "topY": 30,
+        "hemY": 40
+      },
+      "dimensions": [
+        40,
+        44
+      ],
+      "source": {
+        "kind": "local-test-fixture",
+        "label": "LOCAL TEST FIXTURE (apron-bib), drawn as pixel rows by tools/make-fixtures.mjs; not approved art",
+        "path": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/"
+      },
+      "provenance": {
+        "origin": "Original shapes written for this pilot; palette colors copied from the app's own cloth colors in src/lib/quests/catalog.ts",
+        "author": "Claude Code, for Aiden",
+        "status": "local-test-fixture, not approved art",
+        "thirdParty": "none"
+      },
+      "layers": {
+        "front": {
+          "outline": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-outline.png",
+          "cloth": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-cloth.png",
+          "light": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-light.png",
+          "shade": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-shade.png",
+          "details": "fixtures/LOCAL-TEST-FIXTURE-apron-bib/front-details.png"
+        }
+      }
+    },
+    {
+      "slug": "fixture-hat-puff-cream-plain",
+      "slot": "hat",
+      "name": "TEST puff cap, cream, plain",
+      "baseTemplate": "chef-40x44-v1",
+      "palette": "cream",
+      "pattern": "plain",
+      "patternOrigin": [
+        0,
+        0
+      ],
+      "anchors": {
+        "centerX": 20,
+        "browY": 14
+      },
+      "dimensions": [
+        40,
+        44
+      ],
+      "source": {
+        "kind": "local-test-fixture",
+        "label": "LOCAL TEST FIXTURE (hat-puff), drawn as pixel rows by tools/make-fixtures.mjs; not approved art",
+        "path": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/"
+      },
+      "provenance": {
+        "origin": "Original shapes written for this pilot; palette colors copied from the app's own cloth colors in src/lib/quests/catalog.ts",
+        "author": "Claude Code, for Aiden",
+        "status": "local-test-fixture, not approved art",
+        "thirdParty": "none"
+      },
+      "layers": {
+        "front": {
+          "outline": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-outline.png",
+          "cloth": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-cloth.png",
+          "light": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-light.png",
+          "shade": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-shade.png",
+          "details": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-details.png"
+        },
+        "rear": {
+          "outline": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/rear-outline.png",
+          "cloth": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/rear-cloth.png",
+          "light": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/rear-light.png",
+          "shade": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/rear-shade.png"
+        }
+      }
+    },
+    {
+      "slug": "fixture-hat-puff-berry-gingham",
+      "slot": "hat",
+      "name": "TEST puff cap, berry, gingham",
+      "baseTemplate": "chef-40x44-v1",
+      "palette": "berry",
+      "pattern": "gingham",
+      "patternOrigin": [
+        0,
+        0
+      ],
+      "anchors": {
+        "centerX": 20,
+        "browY": 14
+      },
+      "dimensions": [
+        40,
+        44
+      ],
+      "source": {
+        "kind": "local-test-fixture",
+        "label": "LOCAL TEST FIXTURE (hat-puff), drawn as pixel rows by tools/make-fixtures.mjs; not approved art",
+        "path": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/"
+      },
+      "provenance": {
+        "origin": "Original shapes written for this pilot; palette colors copied from the app's own cloth colors in src/lib/quests/catalog.ts",
+        "author": "Claude Code, for Aiden",
+        "status": "local-test-fixture, not approved art",
+        "thirdParty": "none"
+      },
+      "layers": {
+        "front": {
+          "outline": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-outline.png",
+          "cloth": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-cloth.png",
+          "light": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-light.png",
+          "shade": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-shade.png",
+          "details": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-details.png"
+        },
+        "rear": {
+          "outline": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/rear-outline.png",
+          "cloth": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/rear-cloth.png",
+          "light": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/rear-light.png",
+          "shade": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/rear-shade.png"
+        }
+      }
+    },
+    {
+      "slug": "fixture-hat-puff-sky-plain",
+      "slot": "hat",
+      "name": "TEST puff cap, sky, plain",
+      "baseTemplate": "chef-40x44-v1",
+      "palette": "sky",
+      "pattern": "plain",
+      "patternOrigin": [
+        0,
+        0
+      ],
+      "anchors": {
+        "centerX": 20,
+        "browY": 14
+      },
+      "dimensions": [
+        40,
+        44
+      ],
+      "source": {
+        "kind": "local-test-fixture",
+        "label": "LOCAL TEST FIXTURE (hat-puff), drawn as pixel rows by tools/make-fixtures.mjs; not approved art",
+        "path": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/"
+      },
+      "provenance": {
+        "origin": "Original shapes written for this pilot; palette colors copied from the app's own cloth colors in src/lib/quests/catalog.ts",
+        "author": "Claude Code, for Aiden",
+        "status": "local-test-fixture, not approved art",
+        "thirdParty": "none"
+      },
+      "layers": {
+        "front": {
+          "outline": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-outline.png",
+          "cloth": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-cloth.png",
+          "light": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-light.png",
+          "shade": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-shade.png",
+          "details": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-details.png"
+        },
+        "rear": {
+          "outline": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/rear-outline.png",
+          "cloth": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/rear-cloth.png",
+          "light": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/rear-light.png",
+          "shade": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/rear-shade.png"
+        }
+      }
+    },
+    {
+      "slug": "fixture-hat-puff-sky-stripes",
+      "slot": "hat",
+      "name": "TEST puff cap, sky, stripes",
+      "baseTemplate": "chef-40x44-v1",
+      "palette": "sky",
+      "pattern": "stripes",
+      "patternOrigin": [
+        0,
+        0
+      ],
+      "anchors": {
+        "centerX": 20,
+        "browY": 14
+      },
+      "dimensions": [
+        40,
+        44
+      ],
+      "source": {
+        "kind": "local-test-fixture",
+        "label": "LOCAL TEST FIXTURE (hat-puff), drawn as pixel rows by tools/make-fixtures.mjs; not approved art",
+        "path": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/"
+      },
+      "provenance": {
+        "origin": "Original shapes written for this pilot; palette colors copied from the app's own cloth colors in src/lib/quests/catalog.ts",
+        "author": "Claude Code, for Aiden",
+        "status": "local-test-fixture, not approved art",
+        "thirdParty": "none"
+      },
+      "layers": {
+        "front": {
+          "outline": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-outline.png",
+          "cloth": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-cloth.png",
+          "light": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-light.png",
+          "shade": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-shade.png",
+          "details": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/front-details.png"
+        },
+        "rear": {
+          "outline": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/rear-outline.png",
+          "cloth": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/rear-cloth.png",
+          "light": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/rear-light.png",
+          "shade": "fixtures/LOCAL-TEST-FIXTURE-hat-puff/rear-shade.png"
+        }
+      }
+    }
+  ],
+  "outfits": [
+    {
+      "id": "cream-plain",
+      "apron": "fixture-apron-bib-cream-plain",
+      "hat": "fixture-hat-puff-cream-plain"
+    },
+    {
+      "id": "berry-gingham",
+      "apron": "fixture-apron-bib-berry-gingham",
+      "hat": "fixture-hat-puff-berry-gingham"
+    },
+    {
+      "id": "mint-dots-sky-stripes",
+      "apron": "fixture-apron-bib-mint-dots",
+      "hat": "fixture-hat-puff-sky-stripes"
+    }
+  ]
+}
