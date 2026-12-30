@@ -59,10 +59,7 @@ async function RecipeDetail({ params }: PageProps<"/recipes/[id]">) {
 
   const [recipeResult, pantryResult, recipeMeta] = await Promise.all([
     loadAuthorizedRecipe(id),
-    account.supabase
-      .from("pantry_items")
-      .select(pantryLotColumns)
-      .not("ingredient_id", "is", null),
+    account.supabase.from("pantry_items").select(pantryLotColumns),
     account.supabase
       .from("recipes")
       .select("id, user_id, shared_at, source, cloned_from")

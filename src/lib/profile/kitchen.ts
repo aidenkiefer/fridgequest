@@ -48,7 +48,7 @@ export async function loadKitchenInsights(
     supabase.from("cook_alongs").select("meal_id").eq("cook_id", userId),
     supabase
       .from("pantry_items")
-      .select("ingredient_id, custom_name, use_count, expires_on")
+      .select("ingredient_id, custom_name, custom_name_key, use_count, expires_on")
       .eq("user_id", userId),
     supabase.from("ingredients").select("id, name"),
     supabase.rpc("crumb_calendar"),
@@ -100,23 +100,21 @@ export async function loadKitchenInsights(
   if (recipeIds.length) {
     const usesResult = await supabase
       .from("recipe_ingredients")
-      .select("recipe_id, ingredient_id")
+      .select("recipe_id, ingredient_id, custom_name, custom_name_key")
       .in("recipe_id", recipeIds);
     if (usesResult.error) return null;
-    recipeUses = (usesResult.data ?? []).flatMap((row) => {
-      if (
-        typeof row.recipe_id !== "string" ||
-        typeof row.ingredient_id !== "string"
-      ) {
-        return [];
-      }
-      return [{ recipeId: row.recipe_id, ingredientId: row.ingredient_id }];
-    });
+    recipeUses = (usesResult.data ?? []).map((row) => ({
+      recipeId: row.recipe_id,
+      ingredientId: row.ingredient_id,
+      customName: row.custom_name,
+      customKey: row.custom_name_key,
+    }));
   }
 
   const pantry: PantryHold[] = (pantryResult.data ?? []).map((row) => ({
     ingredientId: row.ingredient_id,
     customName: row.custom_name,
+    customKey: row.custom_name_key,
     useCount: row.use_count,
     expiresOn: row.expires_on,
   }));

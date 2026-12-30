@@ -46,10 +46,9 @@ Completion consumes eligible lots by earliest expiry, then lot ID, with undated 
 
 Custom recipe lines follow the parent recipe’s RLS for owners and mutually connected friends. A friend can read or copy the names when the parent is shared or visible through a posted meal. The copy starts private. Pantry and grocery rows are owner-only. The existing share token exposes only the grocery names, amounts, and units.
 
-## Application handoff and release order
+## In the app
 
-- The recipe editor in `src/app/recipes/new/*` should send the appropriate identity and load custom display names on edit.
-- In `src/lib/recipes/snapshot.ts`, select custom names and keys on requirements and eligible pantry rows. Include custom pantry lots in the stock query. In `snapshot-map.ts` and `matching.ts`, carry both identities through display, readiness, shortages, and expiry ordering.
-- In `src/lib/profile/kitchen.ts`, use `custom_name` for display and `custom_name_key` for grouping when the profile consumes custom recipe lines. Keep the existing catalog IDs for catalog statistics.
-- This PR includes the grocery reader for custom rows. Apply and verify `20261230013500_custom_recipe_ingredients.sql` on hosted Supabase before merging or deploying this PR, because the grocery read selects a new column. During the migration-to-deploy window, the current application continues sending catalog payloads through the existing RPC signatures.
-- Enable custom recipe writes after the recipe editor and the recipe and pantry readers and matchers have shipped. Keep that order for rollbacks too. Once custom lines exist, app versions deployed over that data must be able to read them.
+- The recipe editor (`src/app/recipes/new/*`) offers catalog items, the cook's own pantry names, and any new name the cook adds on purpose. Typing alone never creates a custom ingredient, so a misspelled catalog name is not saved by accident.
+- `src/lib/recipes/matching.ts` keeps catalog IDs and custom keys apart in `stockKey`. `snapshot-map.ts` maps both from the database.
+- A dish with a custom ingredient is never labelled vegetarian or vegan from its ingredients, because the app cannot know what the custom item contains.
+- Once custom lines exist, any app version deployed over that data must be able to read them. Roll back to a version that includes this support, or clear the custom lines first.
