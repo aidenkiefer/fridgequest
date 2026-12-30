@@ -16,7 +16,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 const save = (name, image) => writeFileSync(join(out, name), encodePng(image));
 for (const design of GEAR_DESIGNS) save(`${design.slug}.png`, design.slot === "hat" ? drawHat(design) : drawApron(design));
-writeFileSync(join(out, "catalog.json"), `${JSON.stringify({ status: "proposed", canvas: [80, 88], items: GEAR_DESIGNS.map((design) => ({ ...design, file: `${design.slug}.png` })) }, null, 2)}\n`);
+writeFileSync(join(out, "catalog.json"), `${JSON.stringify({ status: "approved", canvas: [80, 88], items: GEAR_DESIGNS.map((design) => ({ ...design, file: `${design.slug}.png` })) }, null, 2)}\n`);
 
 const face = { skin: "latte", hair: "cocoa", eye: "cocoa", expression: "smile", hairstyle: "short" };
 function grid(name, rows) {

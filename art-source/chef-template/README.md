@@ -2,7 +2,7 @@
 
 A larger chef that keeps the original round shape and gives cosmetics room for detail. Aiden chose the B1 body on 2026-12-30: twice the pixels of the 40×44 chef, four extra rows at the tummy, and gently curved sides. The canvas keeps the same proportions as 40×44, so the chef should take up the same space on each screen.
 
-**Status:** art for review. The app still draws the 40×44 chef.
+**Status:** Aiden approved the template, heads and gear on 2026-12-30. The app still draws the 40×44 chef.
 
 ## Rebuild
 
@@ -33,7 +33,7 @@ This writes the layers, three finished outfits, and two review sheets to `out/`,
 
 Aiden chose the bold outline on 2026-12-30. Parts are drawn with one-pixel lines, then `drawChef` adds one more pixel of ink inside the outer edge of the finished chef. That step needs the whole picture, so the app has to add it after stacking the layers.
 
-## Gear collection (proposed)
+## Gear collection
 
 `gear.mjs` holds 28 tougher, funnier and non-gendered cosmetics in 14 sets, drawn directly on this template with no generation. It adds seven hat shapes, four garment shapes, and 14 colors outside the first batches' cream, orange, pink, mint and blue. Themes such as lava, sunset and tartan mix several colors, and are meant for chosen pieces only, not every shape.
 
