@@ -107,8 +107,9 @@ export const TEMPLATES = {
 };
 
 // Pixels touching transparency always become outline, so every shape is closed.
-export function buildMasks(name) {
-  const { source, classify } = TEMPLATES[name];
+export const buildMasks = (name) => masksFrom(TEMPLATES[name]);
+
+export function masksFrom({ source, classify }) {
   const art = decodePng(readFileSync(join(rd, "cosmetics", source)));
   const open = (x, y) => x < 0 || y < 0 || x >= W || y >= H || art.data[(y * W + x) * 4 + 3] === 0;
   const part = () => Object.fromEntries(["outline", "cloth", "light", "shade", "details"].map((r) => [r, makeCanvas(W, H)]));
@@ -143,8 +144,9 @@ export const VARIANTS = [...basics, ...specials];
 export const labelOf = (v) => v.trimPattern
   ? `${PALETTES[v.palette].label} ${PALETTES[v.trim].label} trim`
   : `${PALETTES[v.palette].label} ${PATTERNS[v.pattern].label}`;
-// Aiden's rule: solid cloth is common, anything with a pattern is rare.
-export const rarityOf = (v) => (v.pattern === "plain" && !v.trimPattern ? "common" : "rare");
+// Rarity ladder: docs/cosmetic-shop.md. Solid cloth is common, a simple pattern is uncommon.
+// Themed patterns, ornaments and rarer pieces come from cosmetic-designs.mjs.
+export const rarityOf = (v) => (v.pattern === "plain" && !v.trimPattern ? "common" : "uncommon");
 export const slugOf = (v) => [v.palette, v.pattern, ...(specials.includes(v) ? [v.trim, "trim"] : [])].join("-");
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -186,7 +188,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const y = 24 + Math.floor(i / COLS) * CH;
       blit(sheet, scaleNearest(image, SCALE), x, y);
       drawText(sheet, labelOf(variant), x, y + H * SCALE + 6, hexToRgb(INK), 1);
-      drawText(sheet, rarityOf(variant), x, y + H * SCALE + 14, hexToRgb(rarityOf(variant) === "rare" ? "#2f5f8c" : "#7d4a37"), 1);
+      drawText(sheet, rarityOf(variant), x, y + H * SCALE + 14, hexToRgb(rarityOf(variant) === "uncommon" ? "#43804a" : "#7d4a37"), 1);
     });
     writeFileSync(join(rd, "_review", `cosmetics-batch-1-variations-${name}.png`), encodePng(sheet));
   }

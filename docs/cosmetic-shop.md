@@ -38,6 +38,19 @@ Offer two common, two uncommon, one rare, and one legendary piece each week. Com
 
 The table uses the cheapest available picks. Players may save across weeks, buy a premium piece sooner, or keep their Crumbs. The first cosmetics batch brings the shop to 34 common and 78 rare pieces, against four uncommon and two legendary, so the next art should fill those two. At one rare offer a week, a full pass through the rare pieces takes 78 weeks. Pieces rotate in a fixed shuffled order, and every piece gets a turn before any repeats.
 
+## Rarity
+
+Aiden set these four levels on 2026-12-30. Rarity describes how much design a piece carries. It never changes pantry stock, recipes, timers, or rewards.
+
+| Rarity | What earns it | Example |
+| --- | --- | --- |
+| Common | Solid colors | Denim Kitchen Overalls |
+| Uncommon | A simple repeating pattern, such as gingham, dots, or stripes | Gingham Knotted Kerchief |
+| Rare | A themed pattern or an ornament | Watermelon Mushroom Cap |
+| Legendary | Placed artwork with a matching ornament, usually on a special shape | Midnight Snack Mushroom Cap |
+
+A shape alone does not raise the rarity, so new shapes can also come in common and uncommon versions. Prices are set separately in the shop catalog.
+
 ## Inventory, gifting, and crates
 
 - Cosmetics have stable IDs, slots, rarity, and a distribution channel. Ownership tracks quantity by item and player. Direct purchases grant an unlock once. Equipped items remain owned when a spare is gifted.

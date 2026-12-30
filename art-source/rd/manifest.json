@@ -564,6 +564,78 @@
       "cost": "$0.10 estimated for 2 images; billed to plan usage, no balance charged",
       "prompt": "Single soft chef beret with a small lemon-leaf tab, front view, broad brim and clean outline, empty garment by itself, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
       "note": "Issue #125. Same palette, reference sheet and remove_bg as common. Subject from art-source/cosmetics/RD-BRIEF.md on claude/cosmetic-pipeline (cb95b2b, PR #138), plus the 'empty garment' wording."
+    },
+    {
+      "key": "cosmetics/button-mushroom-cap",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "40x44",
+      "batch": "cosmetics-batch-2",
+      "date": "2026-12-30",
+      "request_id": "b9bf1b92-71bb-4ffa-81d9-50a7b46819fa",
+      "cost": "$0.10 estimated for 2 images; billed to plan usage, no balance charged",
+      "prompt": "Single button mushroom chef cap, wide smooth brown dome with a cream band and cream underside, front view, large clean shapes, empty hat by itself, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
+      "note": "Issue #125. Same palette, reference sheet and remove_bg as common."
+    },
+    {
+      "key": "cosmetics/sunny-side-beret",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "40x44",
+      "batch": "cosmetics-batch-2",
+      "date": "2026-12-30",
+      "request_id": "ee25ff3a-6f8e-4f4c-8dee-e33ca91a881b",
+      "cost": "$0.10 estimated for 2 images; billed to plan usage, no balance charged",
+      "prompt": "Single floppy fried egg beret, wide white cloth with a soft uneven wavy edge and one large round golden yolk on top, front view, large clean shapes, empty hat by itself, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain sky blue background",
+      "note": "Issue #125. Same palette, reference sheet and remove_bg as common."
+    },
+    {
+      "key": "cosmetics/stockpot-helmet",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "40x44",
+      "batch": "cosmetics-batch-2",
+      "date": "2026-12-30",
+      "request_id": "7e75f70e-581f-4954-a7d6-b451743ff071",
+      "cost": "$0.10 estimated for 2 images; billed to plan usage, no balance charged",
+      "prompt": "Single steel stockpot worn as a silly helmet hat, pot turned upside down with a flat rounded top, two round side handles and a wide rim at the bottom, front view, large clean shapes, empty hat by itself, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
+      "note": "Issue #125. Same palette, reference sheet and remove_bg as common."
+    },
+    {
+      "key": "cosmetics/knotted-kerchief",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "40x44",
+      "batch": "cosmetics-batch-2",
+      "date": "2026-12-30",
+      "request_id": "a8add91e-9f7b-418e-86bd-edd7f8c3d918",
+      "cost": "$0.10 estimated for 2 images; billed to plan usage, no balance charged",
+      "prompt": "Single red cloth kitchen kerchief headscarf with a big knotted bow on top at the front, smooth wide band, front view, large clean cloth shapes, empty headscarf by itself, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
+      "note": "Issue #125. Same palette, reference sheet and remove_bg as common."
+    },
+    {
+      "key": "cosmetics/ruffle-cafe-apron",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "40x44",
+      "batch": "cosmetics-batch-2",
+      "date": "2026-12-30",
+      "request_id": "a25c8e1c-d06d-4eba-9341-3568dcc3fc30",
+      "cost": "$0.10 estimated for 2 images; billed to plan usage, no balance charged",
+      "prompt": "Single ruffled cafe apron with a square bib, a wide waistband and a full skirt with a large scalloped ruffle hem, front view, large clean cloth shapes, empty garment laid flat by itself, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
+      "note": "Issue #125. Same palette, reference sheet and remove_bg as common."
+    },
+    {
+      "key": "cosmetics/kitchen-overalls",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "40x44",
+      "batch": "cosmetics-batch-2",
+      "date": "2026-12-30",
+      "request_id": "0cfe9bfe-50e6-4c2d-88fd-e0e40d6a0962",
+      "cost": "$0.10 estimated for 2 images; billed to plan usage, no balance charged",
+      "prompt": "Single pair of kitchen overalls, square bib with a pocket, two wide shoulder straps with two big round gold buttons, short legs, front view, large clean cloth shapes, empty garment laid flat by itself, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
+      "note": "Issue #125. Same palette, reference sheet and remove_bg as common."
     }
   ],
   "picks": {
@@ -627,13 +699,21 @@
     "cosmetics/stitch-pocket-apron": "cosmetics/market-pocket-apron/lite-0",
     "cosmetics/market-pocket-apron": "cosmetics/market-pocket-apron/lite-1",
     "cosmetics/apple-hat": "cosmetics/little-lemon-beret/lite-0",
-    "cosmetics/little-lemon-beret": "cosmetics/little-lemon-beret/lite-1"
+    "cosmetics/little-lemon-beret": "cosmetics/little-lemon-beret/lite-1",
+    "cosmetics/button-mushroom-cap": "cosmetics/button-mushroom-cap/lite-0",
+    "cosmetics/sunny-side-beret": "cosmetics/sunny-side-beret/lite-0",
+    "cosmetics/stockpot-helmet": "cosmetics/stockpot-helmet/lite-0",
+    "cosmetics/knotted-kerchief": "cosmetics/knotted-kerchief/lite-0",
+    "cosmetics/ruffle-cafe-apron": "cosmetics/ruffle-cafe-apron/lite-1",
+    "cosmetics/kitchen-overalls": "cosmetics/kitchen-overalls/lite-1"
   },
   "pick_notes": {
     "ingredients/egg-plants": "Aiden chose to reuse the long-squash pick (ingredients/long-squash/lite-0) in purple instead of either generated eggplant. recolor-0.png is that file recolored by hand-written color mapping, no generation: body and shade #70407a, highlight #a866a8, stem green. In the app this can be a purple look on the long-squash template with a green stem.",
-    "cosmetics": "Aiden kept all four candidates as templates and all 96 variations. The second candidates keep the original names; the first candidates became Stitch Pocket Apron and Apple Hat. Solid colors are common, patterned ones are rare."
+    "cosmetics": "Aiden kept all four candidates as templates and all 96 variations. The second candidates keep the original names; the first candidates became Stitch Pocket Apron and Apple Hat. Solid colors are common, simple patterns are uncommon.",
+    "cosmetics-batch-2": "Aiden approved all 28 designs, their names and rarities, and the candidate used for each shape."
   },
   "derived": {
-    "cosmetics/variations": "No generation. art-source/rd/tools/cosmetic-variations.mjs sorts the four unedited cosmetics-batch-1 candidates into masks and colors them with palettes and patterns, 24 variations each. catalog.json lists the names and rarities. Candidate size, not fitted to the chef."
+    "cosmetics/variations": "No generation. art-source/rd/tools/cosmetic-variations.mjs sorts the four unedited cosmetics-batch-1 candidates into masks and colors them with palettes and patterns, 24 variations each. catalog.json lists the names and rarities. Candidate size, not fitted to the chef.",
+    "cosmetics/designs": "No generation beyond the cosmetics-batch-2 shapes. art-source/rd/tools/cosmetic-designs.mjs sorts batch 1 and batch 2 candidates into masks, then adds hand-drawn themed patterns, placed artwork and ornaments. catalog.json lists each recipe and rarity. Approved, candidate size, not fitted to the chef."
   }
 }
