@@ -35,8 +35,8 @@ async function InboxScreen() {
     );
   }
   const gifts = parseGifts(data);
-  const names = await loadCookNames(account.supabase, [...new Set(gifts.map((gift) => gift.friendId))]);
-  return <GiftInbox gifts={gifts.map((gift) => ({ ...gift, friend: names.get(gift.friendId) ?? "Chef" }))} />;
+  const names = await loadCookNames(account.supabase, [...new Set(gifts.flatMap((gift) => gift.friendId ?? []))]);
+  return <GiftInbox gifts={gifts.map((gift) => ({ ...gift, friend: gift.friendId ? (names.get(gift.friendId) ?? "Chef") : "FridgeQuest" }))} />;
 }
 
 export default function InboxPage() {

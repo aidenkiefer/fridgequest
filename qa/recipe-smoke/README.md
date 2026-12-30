@@ -87,6 +87,10 @@ dir) and `FQ_EVIDENCE_DIR` (screenshots and `app.log`, default `qa/recipe-smoke/
 14. Recipes: meals first, with Back, Forward and the tab bar; dish art; the top filter
    drawer; pantry ingredients with And and Or; the view surviving a reload and a recipe;
    320, 390, 820 and 1180 px.
+16. Admin: the dashboard is hidden from players and visitors; an admin changes a
+   player's Crumbs, reads a box's odds, sends boxes and pieces that the player claims,
+   changes the live shop without moving its timer, and reviews a reported photo;
+   320, 390, 820 and 1180 px.
 
 ## Known product issues (reported, not asserted as correct)
 

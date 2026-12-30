@@ -952,6 +952,33 @@ export type Database = {
       gift_saved_crate: { Args: { p_friend_id: string; p_saved_id: string }; Returns: undefined };
       claim_gift: { Args: { p_gift_id: string }; Returns: undefined };
       take_back_gift: { Args: { p_gift_id: string }; Returns: undefined };
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      admin_players: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_adjust_crumbs: { Args: { p_amount: number; p_player_id: string; p_request_id: string }; Returns: number };
+      admin_send_gift: {
+        Args: {
+          p_cosmetic_id: string | null;
+          p_crate_id: string | null;
+          p_player_id: string;
+          p_quantity: number;
+          p_request_id: string;
+        };
+        Returns: undefined;
+      };
+      admin_shop: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_save_shop: {
+        Args: {
+          p_box_id: string | null;
+          p_month_start: string;
+          p_pieces: string[] | null;
+          p_set_id: string | null;
+          p_week_start: string;
+        };
+        Returns: undefined;
+      };
+      admin_catalog: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_reports: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_review_report: { Args: { p_report_id: string }; Returns: undefined };
       gift_inbox: { Args: Record<PropertyKey, never>; Returns: Json };
       saved_crates: { Args: Record<PropertyKey, never>; Returns: Json };
       quest_board: { Args: { p_time_zone?: string }; Returns: Json };

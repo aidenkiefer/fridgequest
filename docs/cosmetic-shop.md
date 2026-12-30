@@ -44,6 +44,8 @@ Six everyday shapes were added the same day, each in four solid colors and six p
 
 The table uses the cheapest available picks. Players may save across weeks, buy a rare piece sooner, open a loot box, or keep their Crumbs.
 
+An admin can replace the weekly offers, the loot box, or the legendary set from the [admin dashboard](admin-dashboard.md). Those picks apply only to the current week or month. The reset times stay put, and the rotation keeps its own history and later weeks as if nothing changed.
+
 ## Rarity
 
 Aiden set these four levels on 2026-12-30. Rarity describes how much design a piece carries. It never changes pantry stock, recipes, timers, or rewards.
