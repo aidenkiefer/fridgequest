@@ -3,6 +3,7 @@
 import { CLASSIC_DESIGNS } from "./classics.mjs";
 import { PIECES } from "./export-app.mjs";
 import { COSTUME_SETS } from "./sets/index.mjs";
+import { LEGENDS } from "./sets/legends.mjs";
 
 export const ODDS = { common: 25, uncommon: 55, rare: 12.5, legendary: 7.5 };
 export const RARITIES = Object.keys(ODDS);
@@ -40,10 +41,21 @@ const auditedRarity = ({ name, rarity = "common" }) => {
 
 // The first clothes in the game keep their names in the app, so they are listed here too.
 const FIRST = { strawberry: "Strawberry apron", mint: "Mint apron", gingham: "Gingham apron", cocoa: "Cocoa apron", berry: "Berry chef hat", "mint-toque": "Mint chef hat", baker: "Baker cap", bandana: "Kitchen bandana" };
+// The first legendaries have new art. One of them also gained a hat.
+const redrawn = new Map(LEGENDS.map((piece) => [piece.name, piece]));
+const today = [...CLASSIC_DESIGNS.filter(({ slug }) => FIRST[slug]).map((piece) => ({ ...piece, name: FIRST[piece.slug] })), ...PIECES];
 /** Every hat and apron in the game today but the two starters, with `was` (rarity now) and `rarity` (planned). */
-export const EXISTING = [...CLASSIC_DESIGNS.filter(({ slug }) => FIRST[slug]).map((piece) => ({ ...piece, name: FIRST[piece.slug] })), ...PIECES]
-  .map((piece) => ({ ...piece, was: piece.rarity ?? "common", rarity: auditedRarity(piece) }));
-export const NEW = Object.entries(COSTUME_SETS).flatMap(([set, pieces]) => pieces.map((piece) => ({ ...piece, set })));
+export const EXISTING = today.map((piece) => ({ ...piece, ...redrawn.get(piece.name), slug: piece.slug, was: piece.rarity ?? "common", rarity: auditedRarity(piece) }));
+export const NEW = [
+  ...Object.entries(COSTUME_SETS).flatMap(([set, pieces]) => pieces.map((piece) => ({ ...piece, set }))),
+  ...LEGENDS.filter(({ name }) => !today.some((piece) => piece.name === name)).map((piece) => ({ ...piece, set: "Odd Jobs" })),
+];
+/** New pieces that finish a look the game already had half of: hat, then clothes. */
+export const PAIRS = {
+  "Spaghetti Colander": "Pasta Reactor Vest", "Gladiator Champion’s Helm": "Six-Pack Apron", "Snorkel Set": "Reef Explorer Wetsuit",
+  "Butter Pat Stockpot Helmet": "Buttered Toaster Suit", "Cupcake Cap": "Cupcake Wrapper Gown", "Pitmaster Smoker Hat": "Pitmaster Apron",
+  "Black Cat Hood": "Cat Paw Market Pocket Apron", "Bone Broth Bandana": "Bone Broth Cauldron Apron", "Catch of the Day Cap": "Fishmonger’s Ice Apron",
+};
 
 // ---- filling the boxes ----------------------------------------------------
 const find = (name) => {

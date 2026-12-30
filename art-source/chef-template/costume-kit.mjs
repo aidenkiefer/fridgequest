@@ -1,6 +1,6 @@
 // Shared tools for the costume sets in sets/: cloth colors, body shapes, and a pen
 // that draws in the chef's own rows. Drawn like gear.mjs, with no generation.
-import { makeCanvas, setPixel } from "../cosmetics/tools/lib/canvas.mjs";
+import { alphaAt, getPixel, makeCanvas, setPixel } from "../cosmetics/tools/lib/canvas.mjs";
 import { hexToRgb } from "../cosmetics/tools/lib/palettes.mjs";
 import { PALETTES, THEMES } from "../rd/tools/cosmetic-designs.mjs";
 import "./classics.mjs";
@@ -38,6 +38,15 @@ export const plain = (palette) => ({ palette });
 export const themed = (palette, theme) => ({ palette, theme });
 export const mod = (a, n) => ((a % n) + n) % n;
 
+// ---- movement -------------------------------------------------------------
+// A legendary may move a little. It is drawn once per frame, and anything that reads
+// `turn` or `sway` changes. Frame 0 is the still picture, so it has to look finished.
+export const clock = { frame: 0, frames: 16 };
+/** Progress through the loop, from 0 to 1. `speed` is whole loops, so the end meets the start. */
+export const turn = (speed = 1, offset = 0) => mod((clock.frame / clock.frames) * speed + offset, 1);
+/** A smooth back and forth, from -1 to 1. */
+export const sway = (speed = 1, offset = 0) => Math.sin(turn(speed, offset) * Math.PI * 2);
+
 // Hats are written in the chef's own rows here, so a hood can follow the face.
 const canvas = () => makeCanvas(W, H);
 const pen = (lift) => {
@@ -46,8 +55,12 @@ const pen = (lift) => {
     const [x, y] = [Math.floor(left), Math.floor(top) + lift];
     if (x >= 0 && y >= 0 && x < W && y < H) setPixel(c, x, y, hexToRgb(color));
   };
+  let above;
   const tools = {
     c, put,
+    /** A second pen for small loose things, such as sparks. They go on after the chef's bold outline, which would swallow them. */
+    get fx() { return (above ??= pen(lift)); },
+    done() { if (above) c.fx = above.c; return c; },
     /** Fills a shape with cloth, an outline and light from the upper left. */
     add(test, cloth, { cy = 40, ...light } = {}) {
       dye(c, lit(region((dx, y) => test(dx, y - lift)), { ...light, cy: cy + lift }), typeof cloth === "string" ? plain(cloth) : cloth);
@@ -92,9 +105,31 @@ const pen = (lift) => {
     },
     /** A thin curve or rod that keeps its color: `shape(grow)` tests it at any thickness. */
     rod(shape, cloth) {
-      tools.add(shape(0.3), cloth, { flat: true });
+      tools.add(shape(0.8), cloth, { flat: true });
       const palette = PALETTES[typeof cloth === "string" ? cloth : cloth.palette];
       if (typeof cloth === "string") tools.fill(shape(-0.9), palette.base, palette.shade);
+    },
+
+    /** Small stars that take turns to flash. */
+    twinkle(spots, color = "#ffffff") {
+      spots.forEach(([dx, y], i) => {
+        const size = [0, 1, 2, 1, 0][mod(clock.frame - Math.round((i * clock.frames) / spots.length), clock.frames)];
+        if (size === undefined) return;
+        tools.fx.dots([[dx, y]], color);
+        for (let d = 1; d <= size; d += 1) tools.fx.dots([[dx - d, y], [dx + d, y], [dx, y - d], [dx, y + d]], color);
+      });
+    },
+    /** A band of light that crosses everything drawn so far, then rests. */
+    sweep(strength = 0.45, width = 9) {
+      if (clock.frame < 1 || clock.frame > 11) return;
+      const at = clock.frame * 12 - 14;
+      for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) {
+        const d = x + y * 0.5 - at;
+        if (d < 0 || d >= width || !alphaAt(c, x, y)) continue;
+        const [r, g, b] = getPixel(c, x, y);
+        if (r === 68 && g === 35 && b === 54) continue; // leave the ink outline alone
+        setPixel(c, x, y, [r, g, b].map((v) => Math.round(v + (255 - v) * strength)));
+      }
     },
 
     // Clothes. The chin hides everything above row 62.
@@ -126,8 +161,8 @@ const pen = (lift) => {
   };
   return tools;
 };
-export const hat = (draw) => (design) => { const p = pen(HAT_LIFT); draw(p, design); return p.c; };
-export const outfit = (draw) => (design) => { const p = pen(0); draw(p, design); return p.c; };
+export const hat = (draw) => (design) => { const p = pen(HAT_LIFT); draw(p, design); return p.done(); };
+export const outfit = (draw) => (design) => { const p = pen(0); draw(p, design); return p.done(); };
 
 // ---- shared shapes --------------------------------------------------------
 export const wide = (y) => Math.min(16.6, 13 + Math.max(0, y - 63) * 0.55); // the body between the arms

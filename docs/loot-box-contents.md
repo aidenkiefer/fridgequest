@@ -24,8 +24,8 @@ Every piece in each planned box. `node art-source/chef-template/build-boxes.mjs`
 
 ![Laboratory Box, worn](../art-source/chef-template/out/boxes/laboratory.png)
 
-- **Legendary** (2, each 1 in 27): Glowing Brew Flask, Glowing Brew Coat
-- **Rare** (3, each 1 in 24): Stitched Monster Mask, Stitched Monster Jacket, Spaghetti Colander*
+- **Legendary** (4, each 1 in 53): Glowing Brew Flask, Glowing Brew Coat, Plasma Globe Helmet, Storm Coil Suit
+- **Rare** (4, each 1 in 32): Stitched Monster Mask, Stitched Monster Jacket, Pasta Reactor Vest, Spaghetti Colander*
 - **Uncommon** (13, each 1 in 24): Lab Goggles, Lab Coat, Night Shift Cap, Night Shift Coveralls, Hazmat Hood, Hazmat Suit, Beaker Hat, Test Tube Bandolier, Lightning Coil Hat, Lightning Coil Vest, Hazard Bandana*, Hazard Grill Apron*, Copper Colander*
 - **Common** (14, each 1 in 56): Cream Plain Stitch Pocket Apron*, Cream Plain Market Pocket Apron*, Cream Plain Apple Hat*, Cream Plain Little Lemon Beret*, Mint Dots Stitch Pocket Apron*, Mint Dots Market Pocket Apron*, Mint Dots Apple Hat*, Mint Dots Little Lemon Beret*, Teal Diagonal Bucket Hat*, Teal Diagonal Ribbon Picnic Boater*, Teal Diagonal Wrap Apron*, Bone Houndstooth Chef Coat*, Mint Picnic Wrap Apron*, Teal Sweater Vest*
 
@@ -34,7 +34,7 @@ Every piece in each planned box. `node art-source/chef-template/build-boxes.mjs`
 ![Ancient Kingdoms Box, worn](../art-source/chef-template/out/boxes/ancient.png)
 
 - **Legendary** (4, each 1 in 53): Golden Pharaoh’s Nemes, Golden Pharaoh’s Regalia, Lava Horned Helmet*, Lava Forge Apron*
-- **Rare** (3, each 1 in 24): Samurai’s Kabuto, Samurai’s Armor, Six-Pack Apron*
+- **Rare** (4, each 1 in 32): Samurai’s Kabuto, Samurai’s Armor, Gladiator Champion’s Helm, Six-Pack Apron*
 - **Uncommon** (12, each 1 in 22): Beggar’s Cap, Beggar’s Robes, Laurel Wreath, Toga, Centurion’s Helm, Centurion’s Armor, Steppe Rider’s Hat, Steppe Rider’s Armor, Viking Raider’s Helm and Beard, Viking Raider’s Furs, Iron Horned Helmet*, Blacksmith Apron*
 - **Common** (15, each 1 in 60): Berry Dots Stitch Pocket Apron*, Berry Dots Market Pocket Apron*, Berry Dots Apple Hat*, Berry Dots Little Lemon Beret*, Cocoa Picnic Stitch Pocket Apron*, Cocoa Picnic Market Pocket Apron*, Cocoa Picnic Apple Hat*, Cocoa Picnic Little Lemon Beret*, Cocoa apron*, Blueberry Picnic Bucket Hat*, Tangerine Stripes Cat Ear Cap*, Cocoa Dots Cat Ear Cap*, Rust Wrap Apron*, Mustard Sweater Vest*, Cocoa Houndstooth Sweater Vest*
 
@@ -42,7 +42,7 @@ Every piece in each planned box. `node art-source/chef-template/build-boxes.mjs`
 
 ![Odd Jobs Box, worn](../art-source/chef-template/out/boxes/odd-jobs.png)
 
-- **Legendary** (3, each 1 in 40): Commander in Chef’s Top Hat, Commander in Chef’s Suit, Pitmaster Apron*
+- **Legendary** (4, each 1 in 53): Commander in Chef’s Top Hat, Commander in Chef’s Suit, Pitmaster Smoker Hat, Pitmaster Apron*
 - **Rare** (5, each 1 in 40): Firefighter’s Helmet, Firefighter’s Coat, Rib Rack Apron*, Race Day Overalls*, Road Hog Vest*
 - **Uncommon** (16, each 1 in 29): Construction Hard Hat, Construction Vest, Plumber’s Cap, Plumber’s Overalls, Teacher’s Book Stack, Teacher’s Cardigan, Doctor’s Head Mirror, Doctor’s Coat, Miner’s Lamp Helmet, Miner’s Overalls, Finance Bro’s Shades, Finance Bro’s Fleece Vest, Lumberjack Beanie*, Lumberjack Vest*, Smokehouse Cap*, Leather Rodeo Hat*
 - **Common** (15, each 1 in 60): Tangerine Big dots Stitch Pocket Apron*, Tangerine Big dots Market Pocket Apron*, Tangerine Big dots Apple Hat*, Tangerine Big dots Little Lemon Beret*, Mint apron*, Mint chef hat*, Mint Chef Coat*, Tangerine Ruffle Cafe Apron*, Tangerine Ribbon Picnic Boater*, Tangerine Cat Ear Cap*, Tangerine Breton Bucket Hat*, Tangerine Breton Sweater Vest*, Charcoal Cat Ear Cap*, Charcoal Chef Coat*, Denim Kitchen Overalls*
@@ -70,16 +70,16 @@ Every piece in each planned box. `node art-source/chef-template/build-boxes.mjs`
 ![Haunted Kitchen Box, worn](../art-source/chef-template/out/boxes/haunted.png)
 
 - **Legendary** (4, each 1 in 53): Midnight Reaper’s Hood, Midnight Reaper’s Robe, Vampire Count’s Collar, Vampire Count’s Cape
-- **Rare** (2, each 1 in 16): Candlelit Skull, Skeleton Butler’s Tailcoat
-- **Uncommon** (7, each 1 in 13): Patchwork Witch’s Hat, Patchwork Witch’s Dress, Jack-o’-Lantern Head, Pumpkin Vine Vest, Button Mushroom Cap*, Cat Paw Market Pocket Apron*, Bone Broth Bandana*
+- **Rare** (4, each 1 in 32): Candlelit Skull, Skeleton Butler’s Tailcoat, Moonlit Werewolf Hood, Moonlit Werewolf Flannel
+- **Uncommon** (11, each 1 in 20): Patchwork Witch’s Hat, Patchwork Witch’s Dress, Jack-o’-Lantern Head, Pumpkin Vine Vest, Mummy Wraps, Mummy Bandages, Black Cat Hood, Bone Broth Cauldron Apron, Button Mushroom Cap*, Cat Paw Market Pocket Apron*, Bone Broth Bandana*
 - **Common** (13, each 1 in 52): Cream Stripes Stitch Pocket Apron*, Cream Stripes Market Pocket Apron*, Cream Stripes Apple Hat*, Cream Stripes Little Lemon Beret*, Cream Stripes Picnic Boater*, Cream Stripes Wrap Apron*, Strawberry apron*, Kitchen bandana*, Lemon Bucket Hat*, Cream Big Dots Bucket Hat*, Cream Cat Ear Cap*, Slate Cat Ear Cap*, Charcoal Breton Wrap Apron*
 
 ## Beach Day Box
 
 ![Beach Day Box, worn](../art-source/chef-template/out/boxes/beach.png)
 
-- **Legendary** (2, each 1 in 27): Sandcastle Crown, Tidemark Armor
-- **Rare** (3, each 1 in 24): King Crab Hood, King Crab Suit, Snorkel Set*
+- **Legendary** (4, each 1 in 53): Sandcastle Crown, Tidemark Armor, Endless Wave Crown, Endless Summer Wetsuit
+- **Rare** (4, each 1 in 32): King Crab Hood, King Crab Suit, Reef Explorer Wetsuit, Snorkel Set*
 - **Uncommon** (10, each 1 in 18): Boardwalk Umbrella Hat, Boardwalk Snack Tray, Hibiscus Tropical Shirt*, Pineapple Tropical Shirt*, Palm Tropical Shirt*, Flamingo Tropical Shirt*, Duck Ring*, Coconut Top*, Watermelon Mushroom Cap*, Watermelon Ruffle Cafe Apron*
 - **Common** (12, each 1 in 48): Sky Plain Stitch Pocket Apron*, Sky Plain Market Pocket Apron*, Sky Plain Apple Hat*, Sky Plain Little Lemon Beret*, Cream Sky trim Stitch Pocket Apron*, Cream Sky trim Market Pocket Apron*, Cream Sky trim Apple Hat*, Cream Sky trim Little Lemon Beret*, Melon Bucket Hat*, Melon Sweater Vest*, Mint Breton Cat Ear Cap*, Blueberry Dots Wrap Apron*
 
@@ -89,15 +89,15 @@ Every piece in each planned box. `node art-source/chef-template/build-boxes.mjs`
 
 - **Legendary** (4, each 1 in 53): Coral Throne Crown, Coral Throne Regalia, Shark Bite Hood*, Kraken Overalls*
 - **Rare** (4, each 1 in 32): Octopus Chef Hat, Octopus Chef Suit, Mimic Chest Hat, Mimic Hoard Suit
-- **Uncommon** (7, each 1 in 13): Pirate Captain’s Tricorn, Pirate Captain’s Coat, Sunken Diver’s Helmet, Sunken Diver’s Suit, Fisher’s Sou’wester, Fisher’s Slicker, Catch of the Day Cap*
+- **Uncommon** (10, each 1 in 18): Pirate Captain’s Tricorn, Pirate Captain’s Coat, Sunken Diver’s Helmet, Sunken Diver’s Suit, Pufferfish Hood, Pufferfish Suit, Fishmonger’s Ice Apron, Fisher’s Sou’wester, Fisher’s Slicker, Catch of the Day Cap*
 - **Common** (15, each 1 in 60): Sky Stripes Stitch Pocket Apron*, Sky Stripes Market Pocket Apron*, Sky Stripes Apple Hat*, Sky Stripes Little Lemon Beret*, Sky Stripes Chef Coat*, Sky Gingham Stitch Pocket Apron*, Sky Gingham Market Pocket Apron*, Sky Gingham Apple Hat*, Sky Gingham Little Lemon Beret*, Sky Dots Stitch Pocket Apron*, Sky Dots Market Pocket Apron*, Sky Dots Apple Hat*, Sky Dots Little Lemon Beret*, Sky Breton Picnic Boater*, Sky Big Dots Sweater Vest*
 
 ## Breakfast Box
 
 ![Breakfast Box, worn](../art-source/chef-template/out/boxes/breakfast.png)
 
-- **Legendary** (2, each 1 in 27): Honey Drip Sunny-Side Beret*, Honey Drip Ruffle Cafe Apron*
-- **Rare** (3, each 1 in 24): Pancake Stack Hat, Syrup Stack Suit, Butter Pat Stockpot Helmet*
+- **Legendary** (4, each 1 in 53): Golden Rooster Crest, Sunrise Rooster Coat, Honey Drip Sunny-Side Beret*, Honey Drip Ruffle Cafe Apron*
+- **Rare** (4, each 1 in 32): Pancake Stack Hat, Syrup Stack Suit, Buttered Toaster Suit, Butter Pat Stockpot Helmet*
 - **Uncommon** (12, each 1 in 22): Cereal Bowl Hat, Cereal Box Apron, Hatching Chick Hat, Sizzling Skillet Suit, Avocado Hood, Avocado Toast Suit, Fry Cook’s Paper Hat, Fry Cook’s Uniform, Sunny-Side Beret*, Steel Stockpot Helmet*, Retro Diner Cap*, Retro Diner Apron*
 - **Common** (15, each 1 in 60): Cream Gingham Stitch Pocket Apron*, Cream Gingham Market Pocket Apron*, Cream Gingham Apple Hat*, Cream Gingham Little Lemon Beret*, Lemon Plain Stitch Pocket Apron*, Lemon Plain Market Pocket Apron*, Lemon Plain Apple Hat*, Lemon Plain Little Lemon Beret*, Lemon Picnic Stitch Pocket Apron*, Lemon Picnic Market Pocket Apron*, Lemon Picnic Apple Hat*, Lemon Picnic Little Lemon Beret*, Gingham apron*, Gingham Knotted Kerchief*, Baker cap*
 
@@ -105,7 +105,7 @@ Every piece in each planned box. `node art-source/chef-template/build-boxes.mjs`
 
 ![Sweet Tooth Box, worn](../art-source/chef-template/out/boxes/sweets.png)
 
-- **Legendary** (2, each 1 in 27): Candy Castle Crown, Candy Castle Regalia
-- **Rare** (3, each 1 in 24): Gingerbread House Hat, Gingerbread Baker’s Suit, Cupcake Cap*
+- **Legendary** (4, each 1 in 53): Candy Castle Crown, Candy Castle Regalia, Chocolate Fountain Hat, Chocolatier’s Coat
+- **Rare** (4, each 1 in 32): Gingerbread House Hat, Gingerbread Baker’s Suit, Cupcake Wrapper Gown, Cupcake Cap*
 - **Uncommon** (10, each 1 in 18): Gumball Machine Hat, Gumball Machine Suit, Triple Scoop Hat, Waffle Cone Suit, Strawberry Patch Hat*, Strawberry Patch Market Pocket Apron*, Citrus Slice Beret*, Citrus Slice Stitch Pocket Apron*, Heart Patch Stitch Pocket Apron*, Bunting Stitch Pocket Apron*
 - **Common** (15, each 1 in 60): Berry Gingham Stitch Pocket Apron*, Berry Gingham Market Pocket Apron*, Berry Gingham Apple Hat*, Berry Gingham Little Lemon Beret*, Berry Gingham Cat Ear Cap*, Berry Gingham Chef Coat*, Berry Stripes Stitch Pocket Apron*, Berry Stripes Market Pocket Apron*, Berry Stripes Apple Hat*, Berry Stripes Little Lemon Beret*, Berry Stripes Ribbon Picnic Boater*, Berry Plain Stitch Pocket Apron*, Berry Plain Market Pocket Apron*, Berry Plain Apple Hat*, Berry Plain Little Lemon Beret*

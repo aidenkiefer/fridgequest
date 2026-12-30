@@ -1,5 +1,6 @@
 // Deep Sea: joins the Shark Bite Hood, Kraken Overalls and Catch of the Day Cap.
 import { COLORS, costume, horn, INK, mod, oval, themed, THEMES, torso } from "../costume-kit.mjs";
+import { bubbles } from "./motion.mjs";
 
 Object.assign(THEMES, {
   merScale: { label: "Merfolk Scale", cell(x, y) { const [u, v] = [Math.abs(mod(x + (mod(Math.floor(y / 4), 2) ? 3 : 0), 6) - 2.5), mod(y, 4)]; return Math.hypot(u, v) > 3.1 ? ["#1d6f88", "#154f68"] : v === 0 && u < 1 ? ["#c8fff0", "#8fe0d0"] : null; } },
@@ -138,6 +139,8 @@ export default [
       p.add((dx, y) => oval(dx, y, 0, 19, 9, 9.6) && y < 24, "glow", { cy: 15, rx: 10, ry: 10, shine: false, lines: (dx, y) => [0, 3.4, 6.4].some((d) => Math.abs(Math.abs(dx) - d * ((26 - y) / 14)) < 0.5) });
       p.ball(0, 23, 3.4, 3.4, "ermine");
       for (const [x, y] of [[-19, 28], [-14, 30], [-9, 30], [-5, 28], [5, 28], [9, 30], [14, 30], [19, 28]]) p.art(["ww", "wW"], 40 + x, y, COLORS, true);
+      bubbles(p, [[-33, 30], [34, 34], [-20, 2], [20, 4]], 20);
+      p.twinkle([[0, 18], [-14, 20], [14, 20]]);
     }, { open: true }],
     clothes: ["Coral Throne Regalia", (p) => {
       // A trident, a seafoam cape and a fish tail.
@@ -153,6 +156,39 @@ export default [
       p.ball(0, 69.6, 4, 4, "gold"); p.ball(0, 69.6, 2.2, 2.2, "ermine", { flat: true });
       p.belt("gold", 75);
       for (const x of [-11, -5.5, 0, 5.5, 11]) p.ball(x, 77, 2.4, 2.4, x % 2 ? "ermine" : "ember", { flat: true });
+      p.sweep(0.4);
+      p.twinkle([[0, 66], [32, 46], [-20, 78]]);
     }, { wear: { sleeves: "glow", legs: "blueberry", gloves: "candy" } }],
+  }),
+  ...costume("uncommon", {
+    hat: ["Pufferfish Hood", (p) => {
+      for (let i = 0; i < 13; i += 1) { const a = Math.PI * (0.86 + (i / 12) * 1.28); const [cx, cy] = [Math.cos(a), Math.sin(a)]; p.add((dx, y) => { const r = Math.hypot(dx, y - 35); const off = Math.abs(dx * -cy + (y - 35) * cx); return r > 27 && r < 39 && dx * cx + (y - 35) * cy > 0 && off < (39 - r) * 0.34; }, "mustard", { flat: true }); }
+      p.hood("lemon", { rx: 31, top: 4 });
+      p.pair((dx, y) => oval(dx, y, 14, 15, 5.6, 5.6), "linen", { flat: true });
+      p.pair((dx, y) => oval(dx, y, 14, 15.6, 2.8, 3), "coal", { flat: true });
+      p.dots([[-6, 9], [-3, 13], [3, 9], [6, 13], [0, 7], [-24, 24], [23, 24], [-26, 32], [25, 32]], "#b88420");
+    }],
+    clothes: ["Pufferfish Suit", (p) => {
+      p.pair((dx, y) => { const t = (dx - 15) / 12; return t > 0 && t < 1 && Math.abs(y - 72) < 3 + t * 5 - (mod(Math.floor(y), 4) < 2 ? 1 : 0); }, "tangerine", { flat: true });
+      p.body("lemon", 86.5);
+      p.add((dx, y) => oval(dx, y, 0, 71, 11.5, 12) && y > 58, "linen", { cy: 69, rx: 13, ry: 14, shine: false });
+      p.dots([[-5, 68], [0, 71], [5, 68], [-4, 75], [4, 75], [0, 79]], "#d9cdb8");
+    }, { wear: { sleeves: "lemon", legs: "lemon", gloves: "tangerine" } }],
+  }),
+  ...costume("uncommon", {
+    clothes: ["Fishmonger’s Ice Apron", (p) => {
+      // Goes with the Catch of the Day Cap.
+      p.body("olive", 84);
+      p.add((dx, y) => y > 60 && y < 86.5 && Math.abs(dx) < (y < 69 ? 10.4 : 15.8), "sky", { cy: 70, rx: 17, ry: 22 });
+      p.pair((dx, y) => Math.abs(dx - 9) < 1.9 && y > 57 && y < 64, "navy", { flat: true });
+      // A crate of ice with three fish that have not given up.
+      for (const [x, cloth, lean] of [[-9, "iron", -0.12], [0, "melon", 0], [9, "chrome", 0.12]]) {
+        p.add((dx, y) => oval(dx - (72 - y) * lean, y, x, 70, 3.8, 6.4), cloth, { cx: x, cy: 68, rx: 5, ry: 7, shine: false });
+        p.dots([[x - 2, 67], [x - 1, 67], [x - 2, 68], [x - 1, 68]], "#fffdf2"); p.dots([[x - 1, 68]], INK); p.dots([[x, 71], [x + 1, 70]], INK);
+      }
+      p.add((dx, y) => Math.abs(dx) < 16.8 && y > 74 && y < 85, "toast", { flat: true, lines: (dx, y) => Math.floor(y) === 80 });
+      for (const x of [-13, -8, -3, 2, 7, 12]) p.block(x - 2.4, 71.4 + (mod(x, 3) ? 1 : 0), x + 2.4, 76.4, "ice");
+      p.block(-5, 78, 5, 84, "lemon"); p.art(["r.r", ".r.", "r.r"], 40, 80, COLORS);
+    }, { wear: { sleeves: "olive", legs: "olive", gloves: "leather" } }],
   }),
 ];

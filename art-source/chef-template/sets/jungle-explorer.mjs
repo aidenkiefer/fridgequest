@@ -1,5 +1,6 @@
 // Jungle Explorer: the expedition, the locals and what they found in the temple.
 import { COLORS, costume, eyes, face, horn, INK, mod, oval, themed, THEMES, torso } from "../costume-kit.mjs";
+import { motes } from "./motion.mjs";
 
 Object.assign(THEMES, {
   tigerStripe: { label: "Tiger Stripe", cell(x, y) { const d = Math.abs(x + 0.5 - 40); return mod(y + d * 0.35 + 1.5 * Math.sin(d * 0.5), 9) < 2.4 && d > 7 ? [INK, INK] : null; } },
@@ -146,6 +147,8 @@ export default [
       p.block(-3.4, 42, 3.4, 51, "stone");
       p.add((dx, y) => Math.abs(dx) < 14 && y > 52.5 && y < 60, "bone", { flat: true, lines: (dx) => mod(Math.floor(dx + 40), 4) === 0 });
       p.pair((dx, y) => oval(dx, y, 31, 46, 4.6, 7), "gold", { cx: 31, cy: 45, rx: 5, ry: 8 });
+      p.twinkle([[0, 22], [-18, 22], [18, 22]], "#d8fff0");
+      motes(p, [[-34, 20], [35, 26], [-36, 44], [33, 10]], ["#d8ff7a", "#ffe48a"], 12);
     }],
     clothes: ["Temple Guardian’s Armor", (p) => {
       p.body("forest", 86.5);
@@ -162,6 +165,7 @@ export default [
       p.add((dx, y) => oval(dx, y, -31, 74, 8, 12), themed("stone", "moss"), { cx: -31, cy: 71, rx: 9, ry: 13, shine: false });
       p.add((dx, y) => { const r = Math.hypot(dx + 31, (y - 74) * 0.9); return r < 5.6 && r > 2.8; }, "gold", { flat: true });
       p.dots([[-32, 73], [-31, 73], [-32, 74], [-31, 74]], "#5ff0c0");
+      p.twinkle([[33, 55], [0, 70], [-31, 75]], "#e8ffd0");
     }, { wear: { sleeves: "stone", legs: "forest", gloves: "gold" } }],
   }),
 ];

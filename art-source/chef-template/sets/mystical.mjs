@@ -1,5 +1,6 @@
 // Mystical: schools of magic and the creatures they study.
-import { COLORS, costume, face, horn, INK, mod, oval, robe, themed, THEMES } from "../costume-kit.mjs";
+import { COLORS, costume, face, horn, INK, mod, oval, robe, sway, themed, THEMES, turn } from "../costume-kit.mjs";
+import { motes } from "./motion.mjs";
 import "./space-explorer.mjs"; // registers the star and nebula cloth
 
 const FLAKE = ["..w..", "w.w.w", ".www.", "w.w.w", "..w.."];
@@ -143,6 +144,7 @@ export default [
       p.wizard(themed("space", "nebula"), { lean: 13, brim: themed("space", "stars"), sash: "gold" });
       p.art(["...y...", "..yyy..", "yylwlyy", ".yylyy.", ".yy.yy."], 40, 16, COLORS, true);
       p.add((dx, y) => oval(dx, y, 17, -1, 5, 5) && !oval(dx, y, 19.4, -2.4, 4, 4), "comb", { flat: true });
+      p.twinkle([[0, 19], [17, 1], [-24, 25], [22, 26], [4, 8]], "#fff6cf");
     }],
     clothes: ["Starry Wizard’s Robe", (p) => {
       p.cape(themed("space", "stars"));
@@ -155,10 +157,11 @@ export default [
       p.pole([26, 87], [31, 62], "leather", 2.1);
       p.rod((grow) => (dx, y) => Math.abs(Math.hypot(dx - 32, y - 54) - 6.4) < 1.6 + grow && !(y < 50 && Math.abs(dx - 32) < 3), "gold");
       p.art(["..y..", ".yly.", "ylwly", ".yly.", "..y.."], 72, 51, COLORS);
-      p.dots([[25, 46], [38, 45], [24, 58], [36, 63]], "#ffe48a");
       p.add((dx, y) => dx > -39 && dx < -23 && y > 70 && y < 86, "violet", { flat: true });
       p.fill((dx, y) => dx > -37.4 && dx < -36 && y > 71 && y < 85, "#fff6da");
       p.art([".yy.", "yy..", "yy..", ".yy."], 10, 76, COLORS);
+      p.fx.dots([[32 + Math.round(Math.cos(turn() * Math.PI * 2) * 9), 54 + Math.round(Math.sin(turn() * Math.PI * 2) * 9)], [32 - Math.round(Math.cos(turn() * Math.PI * 2) * 9), 54 - Math.round(Math.sin(turn() * Math.PI * 2) * 9)]], "#ffe48a");
+      p.twinkle([[32, 53], [-9, 80], [-32, 77], [10, 66]], "#fff6cf");
     }, { wear: { sleeves: "space", legs: "space" } }],
   }),
   ...costume("legendary", {
@@ -166,9 +169,10 @@ export default [
       p.wizard("coal", { lean: -14, brim: "coal", sash: "slime" });
       // A watching eye, and magic leaking through the cracks.
       p.add((dx, y) => (dx / 9) ** 2 + ((y - 18.5) / 5.6) ** 2 < 1, "slime", { flat: true });
-      p.fill((dx, y) => (dx / 1.8) ** 2 + ((y - 18.5) / 4.4) ** 2 < 1, INK);
+      p.fill((dx, y) => ((dx - Math.round(sway() * 3)) / 1.8) ** 2 + ((y - 18.5) / 4.4) ** 2 < 1, INK);
       for (const crack of [[[-10, 12], [-9, 11], [-9, 10], [-8, 9], [-8, 8], [-9, 7]], [[6, 10], [5, 9], [5, 8], [4, 7], [5, 6]], [[-26, 24], [-25, 25], [-24, 25], [-23, 24], [-22, 25]], [[22, 25], [23, 24], [24, 25], [25, 25], [26, 24]]]) p.dots(crack, "#b8ff70");
       p.pair(horn([24, 27], [34, 30], [32, 38], 3, 1.4), "slime", { flat: true });
+      motes(p, [[-34, 34], [34, 36], [-20, 4], [22, 8]], ["#7fe04a", "#d18cf0"], 14);
     }],
     clothes: ["Corrupted Wizard’s Robe", (p) => {
       p.cape("purple");
@@ -182,10 +186,11 @@ export default [
       for (const side of [-1, 1]) p.rod((grow) => horn([31, 63], [32 + side * 8, 56], [32 + side * 3.4, 46], 2 + grow, 1.6 + grow), "coal");
       p.add((dx, y) => Math.abs(dx - 32) * 1.5 + Math.abs(y - 53) < 8, "slime", { flat: true });
       p.fill((dx, y) => Math.abs(dx - 31) < 0.8 && y > 49 && y < 55, "#e8ffc0");
-      p.dots([[25, 48], [38, 60], [27, 43], [24, 63]], "#7fe04a");
       p.add((dx, y) => dx > -39 && dx < -23 && y > 70 && y < 86, "coal", { flat: true });
       p.add((dx, y) => (dx + 31) ** 2 / 30 + (y - 78) ** 2 / 11 < 1, "slime", { flat: true });
-      p.fill((dx, y) => Math.abs(dx + 31) < 1 && Math.abs(y - 78) < 2.2, INK);
+      p.fill((dx, y) => Math.abs(dx + 31 - Math.round(sway() * 2)) < 1 && Math.abs(y - 78) < 2.2, INK);
+      motes(p, [[27, 52], [37, 54], [32, 48], [-34, 70], [-27, 70]], ["#7fe04a", "#d18cf0"], 13);
+      p.twinkle([[32, 53], [0, 68]], "#e8ffc0");
     }, { wear: { sleeves: "coal", legs: "coal", gloves: "slime" } }],
   }),
 ];

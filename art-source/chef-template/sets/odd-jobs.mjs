@@ -1,5 +1,6 @@
 // Odd Jobs: everyone who eats lunch between shifts.
 import { COLORS, costume, mod, oval, themed, THEMES, torso, wide } from "../costume-kit.mjs";
+import { burst } from "./motion.mjs";
 
 Object.assign(THEMES, {
   redStripe: { label: "Red Stripe", cell: (x) => (mod(x, 6) < 3 ? ["#d8412f", "#9c2a2a"] : null) },
@@ -159,6 +160,8 @@ export default [
       p.add((dx, y) => y > 12.5 && y < 23 && Math.abs(dx) < 21.4, themed("navy", "spangled"), { flat: true });
       p.add((dx, y) => oval(dx, y, 0, 24.5, 33, 4.6, 2.4), "navy", { cy: 23.5, rx: 34, ry: 5 });
       p.art(["....y....", "....y....", "...yly...", "yyyylyyyy", ".yyllyyo.", "..yyyyo..", "..yyoyo..", ".yyo.oyo.", ".y.....o."], 40, 3, COLORS, true);
+      burst(p, -31, 4, 0.4, "#e2472b"); burst(p, 31, 1, 0.9, "#4f8fe0"); burst(p, 33, 14, 0.15, "#ffd44f");
+      p.twinkle([[0, 6], [-13, 14], [13, 14]]);
     }],
     clothes: ["Commander in Chef’s Suit", (p) => {
       p.body("linen", 82);
@@ -178,6 +181,8 @@ export default [
       p.pole([27, 87], [31, 62], "gold", 2);
       p.add((dx, y) => y > 52 && y < 61.4 && oval(dx, y, 32, 53.4, 7, 8.4), "gold", { cx: 32, cy: 54, rx: 8, ry: 9 });
       p.fill((dx, y) => oval(dx, y, 32, 53.8, 5.4, 1.6), "#c17a22");
+      p.sweep(0.3);
+      p.twinkle([[33, 57], [12, 69]]);
     }, { wear: { sleeves: "navy", legs: "navy", gloves: "linen" } }],
   }),
 ];

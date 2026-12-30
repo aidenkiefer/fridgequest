@@ -116,6 +116,8 @@ export default [
       p.dots([[-3, 6], [2, 6]], INK);
       p.dots([[-1, 11], [0, 11]], COLORS.r);
       p.ball(0, 22.5, 3, 3, "glow");
+      p.sweep(0.5, 12);
+      p.twinkle([[0, 21], [-5, 5], [6, 8]]);
     }],
     clothes: ["Golden Pharaoh’s Regalia", (p) => {
       p.robe("linen", { lines: (dx, y) => y > 78 && mod(Math.floor(dx + 40), 5) === 0 });
@@ -129,6 +131,22 @@ export default [
       for (const y of [60, 66, 72, 78, 84]) p.fill((dx, v) => Math.abs(dx - 28) < 1.2 && Math.abs(v - y) < 1.4, "#2f5aa0");
       p.pole([-27, 87], [-31, 58], "gold", 2.1);
       for (const [x, y] of [[-37.4, 72], [-33.6, 74]]) { p.pole([-31, 58], [x, y - 3], "blueberry", 1.6); p.ball(x, y, 2.3, 3.2, "ember", { flat: true }); }
+      p.sweep(0.4);
+      p.twinkle([[0, 77], [-32, 62], [10, 66]]);
     }, { wear: { legs: "gold" } }],
+  }),
+  ...costume("rare", {
+    hat: ["Gladiator Champion’s Helm", (p) => {
+      // Goes with the Six-Pack Apron. A tall crest, a winged brow and laurels.
+      p.add((dx, y) => oval(dx, y, 0, 17, 13 - Math.max(0, y) * 0.1, 23) && y < 12, "ember", { cy: 4, rx: 14, ry: 18, lines: (dx, y) => mod(Math.floor(dx + 40), 4) === 0 && y < 6 });
+      p.add((dx, y) => oval(dx, y, 0, 27, 29.5, 23, 2.3) && y < 63 && y > 3 && !(face(1.6)(dx, y) && y > 27) && !(y > 60 - Math.abs(dx) * 0.3 && Math.abs(dx) < 14) && (y < 32 || Math.abs(dx) > 16), "gold", { cy: 22, rx: 31, ry: 30 });
+      p.pair((dx, y) => dx > 17 && dx < 28 - Math.max(0, y - 50) * 0.7 && y > 30 && y < 61 && !(oval(dx, y, 0, 42, 20.5, 16)), "gold", { cx: 24, cy: 40, rx: 8, ry: 18 });
+      p.pair((dx, y) => Math.abs(dx - 24) < 1.4 && y > 36 && y < 50, "ember", { flat: true });
+      p.add((dx, y) => Math.abs(dx) < 34 && Math.abs(y - 25 + Math.abs(dx) * 0.08) < 3.8 - Math.abs(dx) * 0.03, "gold", { cy: 24, rx: 36, ry: 6 });
+      p.add((dx, y) => Math.abs(dx) < 3.4 && y > 1 && y < 24, "gold", { flat: true });
+      for (const side of [-1, 1]) for (let i = 0; i < 4; i += 1) p.add((dx, y) => { const [u, v] = [dx * side - 9 - i * 4.6, y - 17.4 + i * 1.6]; return (u * 0.8 + v * 0.6) ** 2 / 14 + (v * 0.8 - u * 0.6) ** 2 / 3.4 < 1; }, "basil", { flat: true });
+      p.ball(0, 17, 4, 4, "ember"); p.dots([[-2, 15], [-1, 15]], "#ffb0a0");
+      p.studs([[30, 23]], "#fff0a0", "#c17a22");
+    }],
   }),
 ];

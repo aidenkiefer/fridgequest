@@ -346,7 +346,8 @@ export function drawChef(look, outfit = {}, { line = 2 } = {}) {
   const out = makeCanvas(W, tall);
   const add = (layer, lift) => { for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) if (alphaAt(layer, x, y)) setPixel(out, x, y + lift, getPixel(layer, x, y).slice(0, 3)); };
   for (const layer of layers) if (layer) add(layer, HAT_LIFT);
-  if (outfit.hat) add(drawHat(outfit.hat), 0);
+  const hat = outfit.hat && drawHat(outfit.hat);
+  if (hat) add(hat, 0);
   const clear = (x, y) => x < 0 || y < 0 || x >= W || y >= tall || !alphaAt(out, x, y);
   const ink = (test) => {
     const found = [];
@@ -358,5 +359,8 @@ export function drawChef(look, outfit = {}, { line = 2 } = {}) {
   ink((x, y) => clear(x, y) && sides.every(([a, b]) => !clear(x + a, y + b)));
   // Aiden chose the bold outline: one extra pixel of ink inside the whole silhouette.
   if (line === 2) ink((x, y) => !clear(x, y) && sides.some(([a, b]) => clear(x + a, y + b) || clear(x + 2 * a, y + 2 * b)));
+  // Sparks, smoke and other loose effects sit on top of the outline.
+  if (layers[2]?.fx) add(layers[2].fx, HAT_LIFT);
+  if (hat?.fx) add(hat.fx, 0);
   return out;
 }

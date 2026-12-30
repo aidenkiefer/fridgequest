@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { blit, fill, makeCanvas, scaleNearest } from "../cosmetics/tools/lib/canvas.mjs";
 import { hexToRgb } from "../cosmetics/tools/lib/palettes.mjs";
 import { encodePng } from "../cosmetics/tools/lib/png.mjs";
-import { BOXES, EXISTING, RARITIES, oneIn, tier } from "./boxes.mjs";
+import { BOXES, EXISTING, PAIRS, RARITIES, oneIn, tier } from "./boxes.mjs";
 import { drawChef } from "./heads.mjs";
 
 const out = new URL("out/boxes/", import.meta.url);
@@ -20,7 +20,7 @@ const outfits = (pieces) => {
   const left = pieces.filter(({ slot }) => slot === "apron");
   const looks = pieces.filter(({ slot }) => slot === "hat").map((hat) => {
     const next = pieces[pieces.indexOf(hat) + 1];
-    const mate = hat.set
+    const mate = PAIRS[hat.name] ? left.find(({ name }) => name === PAIRS[hat.name]) : hat.set
       ? (next?.set === hat.set && next)
       : left.find((piece) => !piece.set && (start(piece.name) === start(hat.name) || (hat.rarity !== "common" && piece.name.split(" ")[0] === hat.name.split(" ")[0])));
     const apron = mate && left.includes(mate) ? left.splice(left.indexOf(mate), 1)[0] : null;

@@ -1,5 +1,6 @@
 // Mad Scientist: the lab, its staff and its accidents.
-import { COLORS, costume, eyes, INK, mod, oval, themed, THEMES, torso, wide } from "../costume-kit.mjs";
+import { clock, COLORS, costume, eyes, INK, mod, oval, sway, themed, THEMES, torso, wide } from "../costume-kit.mjs";
+import { bubbles, motes } from "./motion.mjs";
 
 Object.assign(THEMES, {
   bubbles: { label: "Bubbles", cell(x, y) {
@@ -131,6 +132,8 @@ export default [
       p.band("gold", 26, 31, 28.5);
       for (const x of [-20, -10, 0, 10, 20]) p.ball(x, 28.5, 1.9, 1.9, "glow", { flat: true });
       p.dots([[-20, 13], [-21, 14], [-22, 15], [-23, 16], [-19, 12], [-20, 14], [-21, 15]], "#ffffff");
+      bubbles(p, [[-18, 25], [6, 26], [-6, 25], [17, 25], [0, 26]], 11);
+      motes(p, [[-4, -1], [4, -1]], ["#b9f27a"], 5);
     }],
     clothes: ["Glowing Brew Coat", (p) => {
       p.cape("violet");
@@ -146,9 +149,73 @@ export default [
       p.fill((dx, y) => oval(dx, y, 31, 78, 6.6, 6.6) && y > 75 + Math.sin(dx * 0.9) * 0.8, "#7fe04a", "#4fb03a");
       p.dots([[29, 79], [33, 81], [31, 77], [31, 72], [30, 68]], "#d8ff9a");
       p.block(26.6, 59, 35.4, 62.6, "coal");
-      for (const [x, y, r] of [[29, 56, 2.6], [34, 53, 3], [30, 49, 2.2]]) p.ball(x, y, r, r, "slime", { flat: true });
       for (const [x, cloth] of [[-35, "candy"], [-30.4, "glow"], [-25.8, "lemon"]]) p.add((dx, y) => Math.abs(dx - x) < 2.4 && y > 68 && y < 84, cloth, { flat: true });
       p.block(-39, 74, -23, 78, "leather");
+      motes(p, [[30, 58], [33, 58], [31, 58], [34, 58]], ["#b9f27a", "#7fe04a"], 16);
+      p.twinkle([[33, 78], [-30, 72]], "#e8ffc0");
     }, { wear: { sleeves: "coal", legs: "coal", gloves: "slime" } }],
+  }),
+  ...costume("rare", {
+    clothes: ["Pasta Reactor Vest", (p) => {
+      // Goes with the Spaghetti Colander. The core is a meatball.
+      p.pole([26, 87], [31, 62], "chrome", 2);
+      p.add((dx, y) => oval(dx, y, 32, 56, 6.6, 7), "butter", { cx: 32, cy: 54, rx: 8, ry: 8, lines: (dx, y) => mod(Math.floor(y - (dx - 32) * 0.4), 3) === 0 });
+      for (const x of [29, 32, 35]) p.block(x - 1.4, 44, x + 1.4, 51, "chrome");
+      p.add((dx, y) => { const r = Math.hypot((dx + 26) / 10, (y - 72) / 10); return r < 1.12 && r > 0.7; }, "copper", { cx: -26, cy: 70, rx: 12, ry: 12, shine: false });
+      p.body("linen", 86);
+      p.coat("iron", () => 9, 84);
+      p.add((dx, y) => oval(dx, y, 0, 72, 13, 12.6, 2.6), "ice", { cy: 70, rx: 14, ry: 14 });
+      p.fill((dx, y) => oval(dx, y, 0, 72, 11.4, 11, 2.6) && Math.abs(mod(y + Math.sin(dx * 0.6) * 2.4, 5) - 2.5) > 1.2, "#ffe48a", "#e8bf55");
+      p.ball(0, 72, 5, 4.8, "rust"); p.dots([[-2, 70], [1, 73], [2, 71]], "#6d3c22"); p.dots([[-2, 68], [-1, 68]], "#ffb08a");
+      for (const x of [-11, 11]) p.dots([[x, 62], [x, 82]], "#f2b632");
+      p.block(-6, 58, 6, 62.6, "ember"); p.block(-7, 82.4, 7, 86.4, "copper");
+      p.ball(-13.6, 82, 3, 3, "gold"); p.dots([[-14, 81], [-13, 80]], INK);
+    }, { wear: { sleeves: "linen", legs: "charcoal", gloves: "ember" } }],
+  }),
+  ...costume("legendary", {
+    hat: ["Plasma Globe Helmet", (p) => {
+      // Lightning hunts around the glass, between two copper coils.
+      p.pair((dx, y) => Math.abs(dx - 34) < 2 && y > 10 && y < 38, "iron", { flat: true });
+      for (const y of [21, 25.4, 29.8, 34.2]) p.pair((dx, v) => oval(dx, v, 34, y, 5.6, 2.8), "copper", { flat: true });
+      p.pair((dx, y) => oval(dx, y, 34, 13, 5, 5), "chrome", { cx: 33, cy: 12, rx: 6, ry: 6 });
+      const glass = (dx, y) => oval(dx, y, 0, 9, 26, 15, 2.2) && y < 22;
+      p.add(glass, "violet", { cy: 7, rx: 27, ry: 16, shine: false });
+      p.fill((dx, y) => oval(dx, y, 0, 11, 17, 9.6), "#7a45a8"); p.fill((dx, y) => oval(dx, y, 0, 12, 10, 6.4), "#b45fd0");
+      const step = Math.floor(clock.frame / 2);
+      for (let i = 0; i < 5; i += 1) {
+        const a = Math.PI * (1.04 + ((i + Math.sin(step * 2.4 + i * 1.9) * 0.34) / 4) * 0.92);
+        let [x, y] = [0, 13];
+        for (let k = 1; k <= 22; k += 1) {
+          const t = k / 22; const jag = Math.sin(k * 1.7 + step * 3.1 + i * 2.3) * 2.2 * Math.sin(t * Math.PI);
+          const [nx, ny] = [Math.cos(a) * 23.4 * t - Math.sin(a) * jag, 13 + Math.sin(a) * 16 * t + Math.cos(a) * jag];
+          for (let m = 0; m < 3; m += 1) { const [px, py] = [x + ((nx - x) * m) / 3, y + ((ny - y) * m) / 3]; if (glass(px * 1.06, py)) p.dots([[px, py]], t > 0.6 ? "#ff9af0" : "#ffffff"); }
+          [x, y] = [nx, ny];
+        }
+      }
+      p.fill((dx, y) => glass(dx, y) && !oval(dx, y, 2.6, 10.4, 24.6, 14.6, 2.2) && dx < -6 && y > -4 && y < 14, "#e4d8ff");
+      p.ball(0, 15, 5, 4.4, "gold");
+      p.band("coal", 19, 29, 28.5); p.fill((dx, y) => Math.abs(y - 21.4) < 0.8 && Math.abs(dx) < 27, "#f2b632", "#c17a22");
+      p.ball(0, 25, 3.4, 3, "ember"); for (const [x, cloth] of [[-18, "glow"], [-10, "lemon"], [10, "lemon"], [18, "glow"]]) p.ball(x, 25, 2.4, 2.2, cloth, { flat: true });
+      if (clock.frame % 5 < 2) p.fx.dots([[-29, 9], [-28, 10], [-28, 11], [-27, 10], [28, 10], [27, 9], [27, 11], [26, 10]], "#ffffff");
+      p.twinkle([[-34, 10], [33, 10]], "#ffd0fa");
+    }],
+    clothes: ["Storm Coil Suit", (p) => {
+      // A bottled storm in one hand and a live rod in the other.
+      p.pole([26, 87], [32, 64], "copper", 2.2);
+      for (const y of [68, 73]) p.add((dx, v) => oval(dx, v, 30.6 - (y - 68) * 0.2, y, 4.4, 2.2), "gold", { flat: true });
+      p.ball(32.6, 57, 6.4, 6.4, "chrome");
+      p.add((dx, y) => oval(dx, y, -31, 78, 8, 8.4) || (Math.abs(dx + 31) < 4.6 && y > 65 && y < 74), "ice", { cx: -31, cy: 74, rx: 9, ry: 12 }); p.block(-36.6, 62.6, -25.4, 67, "leather");
+      p.fill((dx, y) => oval(dx, y, -33, 75, 3.4, 2.4) || oval(dx, y, -29, 74.4, 3.6, 3), "#657080", "#4c5564");
+      if (clock.frame % 8 < 5) p.dots([[-31, 78], [-32, 79], [-32, 80], [-31, 80], [-30, 80], [-31, 81], [-32, 82], [-32, 83]], "#ffd44f");
+      p.cape("violet");
+      p.body("coal", 86.5);
+      p.pair((dx, y) => torso(86)(dx, y) && Math.abs(dx - 11.4) < 2, "copper", { flat: true, lines: (dx, y) => mod(Math.floor(y), 4) === 0 });
+      p.pair((dx, y) => oval(dx, y, 15, 60.6, 6.6, 5.4), "copper", { cx: 15, cy: 60, rx: 7, ry: 6 });
+      p.ball(0, 69, 8, 7.6, "gold"); p.ball(0, 69, 5.8, 5.4, "purple", { flat: true });
+      const pulse = 2.6 + sway(2) * 1.2; p.fill((dx, y) => Math.hypot(dx, y - 69) < pulse + 1.4, "#ff9af0"); p.fill((dx, y) => Math.hypot(dx, y - 69) < pulse, "#ffffff");
+      p.belt("copper", 78); p.ball(0, 80, 2.8, 2.8, "glow", { flat: true });
+      const bolt = [[0, -9], [1, -8], [1, -7], [2, -6], [0, -6], [1, -5], [0, -4]];
+      const spin = Math.floor(clock.frame / 2) % 4; for (const i of [0, 1, 2]) { const a = ((i + spin * 0.37) / 3) * Math.PI * 2; for (const [u, v] of bolt) p.fx.dots([[32.4 + Math.cos(a) * v - Math.sin(a) * u, 56.6 + Math.sin(a) * v + Math.cos(a) * u]], v < -6 ? "#ff9af0" : "#ffffff"); }
+    }, { wear: { sleeves: "coal", legs: "coal", gloves: "copper" } }],
   }),
 ];

@@ -1,5 +1,5 @@
 // Breakfast Club: joins the Butter Pat Helmet and the Honey Drip pair.
-import { COLORS, costume, face, mod, oval, themed, THEMES, torso } from "../costume-kit.mjs";
+import { clock, COLORS, costume, face, horn, INK, mod, oval, robe, sway, themed, THEMES, torso } from "../costume-kit.mjs";
 
 Object.assign(THEMES, {
   waffle: { label: "Waffle", cell: (x, y) => (mod(x, 6) < 2 || mod(y, 6) < 2 ? null : ["#c17f3c", "#935a2a"]) },
@@ -7,6 +7,10 @@ Object.assign(THEMES, {
 });
 const drip = (base, amp = 3) => (dx) => base + Math.sin(dx * 0.42) * amp + Math.sin(dx * 0.19 + 1) * amp * 0.6;
 const ring = (p, x, y, color, r = 4.6) => p.add((dx, v) => { const d = Math.hypot(dx - x, v - y); return d < r && d > 1.2; }, color, { flat: true });
+
+Object.assign(THEMES, {
+  feathers: { label: "Feathers", cell(x, y) { const row = Math.floor(y / 5); const [u, v] = [Math.abs(mod(x + (mod(row, 2) ? 3 : 0), 6) - 2.5), mod(y, 5)]; return Math.hypot(u, v) > 3.9 ? ["#b8641a", "#8a4418"] : u < 1 && v < 2 ? ["#ffe9a0", "#ffd070"] : null; } },
+});
 
 export default [
   ...costume("uncommon", {
@@ -110,5 +114,56 @@ export default [
       p.block(-5, 66, 5, 73.6, "butter");
       p.ball(-10, 67, 2.8, 2.8, "blueberry"); p.ball(10, 69, 2.8, 2.8, "ember");
     }, { wear: { sleeves: "toast", legs: "cocoa", gloves: "linen" } }],
+  }),
+  ...costume("rare", {
+    clothes: ["Buttered Toaster Suit", (p) => {
+      // Goes with the Butter Pat Stockpot Helmet.
+      p.pole([-26, 87], [-31, 70], "leather", 2.1); p.add((dx, y) => y > 50 && y < 71 && dx > -36 && dx < -28 + (y > 56 ? 0 : (y - 56) * 0.6), "chrome", { cx: -32, cy: 58, rx: 5, ry: 10 });
+      p.add((dx, y) => dx > -37 && dx < -27 && y > 52 && y < 57, "butter", { flat: true });
+      p.body("linen", 80);
+      p.pair((dx, y) => (dx > 1.6 && dx < 13.6 && y > 58 && y < 68) || oval(dx, y, 7.6, 60, 7, 4), "toast", { cx: 7, cy: 62, rx: 8, ry: 8, shine: false });
+      p.add((dx, y) => oval(dx, y, 0, 76, 18.4, 11.4, 4) && y > 65, "chrome", { cy: 73, rx: 19, ry: 13 });
+      p.fill((dx, y) => oval(dx, y, 0, 76, 15.6, 9, 4) && Math.abs(dx + 5 + (y - 74) * 0.5) < 2, "#ffffff"); 
+      p.block(-14, 64, 14, 68, "coal");
+      p.add((dx, y) => Math.abs(dx) < 9 && y > 64.4 && y < 69 + Math.max(0, Math.sin(dx * 0.7 + 1)) * 5, "butter", { flat: true });
+      p.block(14, 70, 21, 74.4, "ember"); p.ball(-9, 79, 3.4, 3.4, "coal"); p.dots([[-9, 77], [-9, 78]], "#fffdf2");
+      p.art(["r..r", "rrrr", ".rr."], 46, 78, COLORS);
+      p.pair((dx, y) => dx > 9 && dx < 15 && y > 84.4, "coal", { flat: true });
+    }, { wear: { sleeves: "linen", legs: "coal", gloves: "ember" } }],
+  }),
+  ...costume("legendary", {
+    hat: ["Golden Rooster Crest", (p) => {
+      // Sunrise behind a crowing rooster. The rays take turns.
+      for (let i = 0; i < 9; i += 1) {
+        const a = Math.PI * (1.02 + (i / 8) * 0.96); const [ux, uy] = [Math.cos(a), Math.sin(a)]; const reach = 39 + (i % 2 ? 1 : -1) * sway(1) * 2.4;
+        p.add((dx, y) => { const along = dx * ux + (y - 34) * uy; return along > 24 && along < reach && Math.abs(dx * -uy + (y - 34) * ux) < 1.6 + (along - 24) * 0.2; }, i % 2 ? "tangerine" : "lemon", { flat: true });
+      }
+      p.hood(themed("gold", "feathers"), { rx: 29.5, top: 9, bottom: 63 });
+      for (const [x, y, rx, ry] of [[-11, 6, 4.6, 6], [-4.6, 1.4, 4.8, 7], [3, -0.4, 5, 7.4], [10.4, 3.4, 4.6, 6.6]]) p.add((dx, v) => oval(dx, v, x, y, rx, ry), "ember", { cx: x, cy: y - 1, rx: rx + 1, ry: ry + 1 });
+      p.add((dx, y) => Math.abs(dx) < 14 && y > 6 && y < 12, "ember", { flat: true });
+      p.pair((dx, y) => oval(dx, y, 12, 17, 4.4, 4.6), "ermine", { flat: true }); p.fill((dx, y) => oval(Math.abs(dx), y, 11.4, 17.4, 2.2, 2.6), INK); p.dots([[-12, 15], [10, 15]], "#ffffff");
+      p.add((dx, y) => y > 15 && y < 25 && Math.abs(dx) < 6 - Math.abs(y - 18) * 0.7, "tangerine", { cy: 17, rx: 7, ry: 6, lines: (dx, y) => Math.floor(y) === 19 });
+      p.pair((dx, y) => oval(dx, y, 3, 26, 2.8, 4), "ember", { flat: true });
+      p.pair((dx, y) => { const wave = Math.sin(y * 0.9) * 1.6; return dx > 25 + wave && dx < 32 + wave && y > 44 && y < 66; }, "tangerine", { cx: 28, cy: 50, rx: 5, ry: 14, shine: false });
+      p.sweep(0.4);
+    }],
+    clothes: ["Sunrise Rooster Coat", (p) => {
+      // A fan of tail feathers, and an alarm clock that is no longer needed.
+      const tail = [["teal", [12, 80], [40, 80], [34, 50], 5], ["ember", [12, 82], [44, 88], [38, 62], 4.6], ["gold", [12, 84], [40, 96], [39, 74], 4.2]];
+      for (const [cloth, a, b, c, r] of tail) p.add(horn(a, b, [c[0] + sway(1, 0.1) * 0.8, c[1]], r, 2), cloth, { cx: 28, cy: 70, rx: 14, ry: 18, shine: false });
+      const shake = clock.frame % 8 < 4 ? (clock.frame % 2 ? 0.8 : -0.8) : 0;
+      p.pair((dx, y) => false, "gold");
+      for (const d of [-5, 5]) p.ball(-31 + d + shake, 68, 3.8, 3.2, "gold");
+      p.ball(-31 + shake, 77, 8, 8, "ember"); p.ball(-31 + shake, 77, 5.6, 5.6, "ermine", { flat: true });
+      p.dots([[-31 + shake, 77], [-31 + shake, 76], [-31 + shake, 75], [-31 + shake, 74], [-30 + shake, 77], [-29 + shake, 78]], INK);
+      p.robe(themed("gold", "feathers"));
+      p.pair((dx, y) => robe(dx, y) && dx > 7 + Math.max(0, y - 70) * 0.22, themed("ember", "feathers"), { cx: 12, cy: 70, rx: 10, ry: 26, shine: false });
+      p.pair((dx, y) => robe(dx, y) && dx > 11 + Math.max(0, y - 74) * 0.2 && y > 70, themed("teal", "feathers"), { flat: true });
+      p.add((dx, y) => y > 57 && y < 68 + (mod(Math.floor(dx + 40), 6) < 3 ? 2 : 0) - Math.abs(dx) * 0.2 && Math.abs(dx) < 16, "ermine", { cy: 62, rx: 18, ry: 11, shine: false });
+      p.add((dx, y) => oval(dx, y, 0, 77, 7, 7) && y < 77, "tangerine", { flat: true });
+      p.fill((dx, y) => { const a = Math.atan2(y - 77, dx); const r = Math.hypot(dx, y - 77); return y < 76 && r > 8 && r < 11 + sway(2) && mod(Math.floor((a / Math.PI) * 9 + 20), 2) === 0; }, "#fffdf2");
+      p.belt("ember", 77);
+      if (shake) p.fx.dots([[-41 + 1, 66], [-40, 65], [-22, 66], [-21, 65], [-31, 62], [-31, 61]], "#ffd44f");
+    }, { wear: { sleeves: "gold", legs: "tangerine", gloves: "tangerine" } }],
   }),
 ];

@@ -165,6 +165,8 @@ export default [
     for (const [x, cloth] of [[-21, "ember"], [-14, "ermine"], [-7.5, "sky"], [7.5, "sky"], [14, "ermine"], [21, "ember"]]) p.ball(x, 21.6, Math.abs(x) === 14 ? 2 : 2.7, Math.abs(x) === 14 ? 2 : 2.7, cloth, { flat: true });
     p.add((dx, y) => Math.abs(dx) + Math.abs(y - 21.6) < 5.4, "ember", { flat: true }); p.dots([[-1, 20], [0, 20], [-1, 21]], "#ffb0a0");
     p.band(themed("ermine", "ermine"), 25, 31.4, 30);
+      p.sweep();
+      p.twinkle([[-25, 14], [0, 22], [13, 13], [-13, 13], [25, 14], [0, -3]]);
   }],
   clothes: ["Ermine Mantle", (p) => {
     const train = (dx, y) => y > 60 && Math.abs(dx) < 23 + (y - 62) * 0.5 && y < 87.5;
@@ -182,6 +184,8 @@ export default [
     // The chain of office.
     for (const [x, y] of [[-12, 64.6], [-8.4, 68], [8.4, 68], [12, 64.6]]) p.ball(x, y, 2.2, 2.2, "gold", { flat: true });
     p.ball(0, 71, 4.8, 4.8, "gold"); p.add((dx, y) => Math.abs(dx) + Math.abs(y - 71) < 3.6, "sky", { flat: true });
+      p.sweep(0.35);
+      p.twinkle([[0, 71], [33, 54], [-31, 74]]);
   }, { wear: { sleeves: "velvet", legs: "bone", gloves: "ermine" } }],
 }), costume("legendary", {
   hat: ["Royal Tiara", (p) => {
@@ -195,6 +199,8 @@ export default [
     }
     p.add((dx, y) => Math.abs(dx) < 28 && y > line(dx) - 2.4 && y < line(dx) + 3.2, "gold", { cy: 22, rx: 30, ry: 12, shine: false });
     for (const x of [-24, -16, -8, 0, 8, 16, 24]) p.ball(x, line(x) + 0.6, 2.1, 2.1, x % 16 ? "ember" : "ermine", { flat: true });
+      p.sweep();
+      p.twinkle([[0, 8], [-11, 14], [21, 19], [11, 14], [-22, 19]]);
   }, { open: true }],
   clothes: ["Jeweled Court Gown", (p) => {
     // A lace collar stands behind the chin, over a wide brocade skirt.
@@ -210,5 +216,7 @@ export default [
     for (const y of [66, 71]) p.ball(0, y, 2.4, 2.4, y > 70 ? "glow" : "candy", { flat: true });
     p.ball(0, 76.4, 3.2, 3, "sky", { flat: true });
     for (const [x, y] of [[-13, 62], [-10, 64], [-7, 65], [7, 65], [10, 64], [13, 62]]) p.art(["ww", "wW"], 40 + x, y - 1, COLORS, true);
+      p.sweep(0.3);
+      p.twinkle([[-24, 80], [0, 76], [20, 82], [-10, 84], [1, 66], [27, 84], [12, 80]]);
   }, { wear: { sleeves: "purple", legs: "purple", gloves: "ermine" } }],
 }));

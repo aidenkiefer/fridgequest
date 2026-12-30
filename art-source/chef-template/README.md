@@ -80,5 +80,8 @@ The full costumes in `sets/` are drawn with the shared tools in `costume-kit.mjs
 
 - `node art-source/chef-template/build-costumes.mjs [set-name]` draws one sheet per set in `out/costumes/`.
 - `node art-source/chef-template/build-boxes.mjs` draws one sheet per planned loot box in `out/boxes/` and writes `docs/loot-box-contents.md`.
+- `node art-source/chef-template/build-motion.mjs` draws the moving Legendaries, 16 frames across, in `out/motion/legendaries.png`. It takes about half a minute.
 
 `boxes.mjs` holds the plan: which set and older pieces go in each box, and the rarity each piece should have.
+
+`sets/legends.mjs` redraws the first Legendaries. A drawing moves when it reads `turn()` or `sway()` from the kit's `clock`. Frame 0 is always the still picture. Small loose things, such as sparks, go on `p.fx`, which is drawn above the chef's bold outline.

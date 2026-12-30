@@ -1,5 +1,5 @@
 // Space Explorer: mission control, the crew, and whoever they meet.
-import { COLORS, costume, mod, oval, themed, THEMES, torso } from "../costume-kit.mjs";
+import { COLORS, costume, mod, oval, themed, THEMES, torso, turn } from "../costume-kit.mjs";
 
 const jitter = (i, j) => mod(Math.sin(i * 127.1 + j * 311.7) * 43758.5, 1);
 Object.assign(THEMES, {
@@ -7,7 +7,7 @@ Object.assign(THEMES, {
   nebula: { label: "Nebula", cell(x, y) {
     const star = THEMES.stars.cell(x, y);
     if (star) return star;
-    const n = Math.sin(x * 0.16 + 1.7 * Math.sin(y * 0.13)) + Math.sin(y * 0.21 - x * 0.09 + 1);
+    const n = Math.sin(x * 0.16 + 1.7 * Math.sin(y * 0.13) - turn() * Math.PI * 2) + Math.sin(y * 0.21 - x * 0.09 + 1);
     return n > 1.05 ? ["#ff8fd0", "#c85aa8"] : n > 0.5 ? ["#a45ad8", "#7a3cae"] : n > 0 ? ["#5a3cb0", "#43298a"] : n < -1.15 ? ["#2f8fc8", "#23689a"] : null;
   } },
 });
@@ -140,6 +140,7 @@ export default [
         p.ball(side * 32, 38, 6, 6, side < 0 ? "tangerine" : "glow");
         p.add((dx, y) => Math.abs(y - 38 + (dx - side * 32) * 0.35) < 1.6 && Math.abs(dx - side * 32) < 7.8, "gold", { flat: true });
       }
+      p.twinkle([[-24, 8], [14, 3], [27, 20], [0, 8], [-14, 4]]);
     }],
     clothes: ["Nebula Voyager Suit", (p) => {
       p.cape(themed("violet", "stars"));
@@ -155,6 +156,7 @@ export default [
       p.add((dx, y) => dx > -39 && dx < -24 && y > 70 + Math.sin(dx) * 0.5 && y < 85, "glow", { flat: true });
       p.fill((dx, y) => dx > -37 && dx < -26 && y > 72 && y < 83 && (Math.floor(dx) % 4 === 0 || Math.floor(y) % 4 === 0), "#1d6f68");
       p.dots([[-35, 74], [-31, 79], [-28, 75]], "#ffffff");
+      p.twinkle([[-8, 80], [9, 64], [33, 57]]);
     }, { wear: { sleeves: "space", legs: "space", gloves: "gold" } }],
   }),
 ];
