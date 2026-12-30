@@ -19,4 +19,15 @@ Aiden selected these native-size PNGs for FridgeQuest’s first Retro Diffusion 
 | Home kitchen | `public/art/scenes/home-kitchen.png` | `rd_core__default` | 164×94, opaque | core-3 |
 | Empty shelf | `public/art/scenes/empty-shelf.png` | `rd_core__default` | 54×34 | core-2 |
 
-None of these is wired into the app yet. `leftovers` and `ready-meal` wait for the item types coming in a separate PR.
+Batch 1 is integrated across navigation, Home, freshness, ingredients, and dishes. Leftover and ready-meal art appears for the new pantry kinds. The three logo concepts await selection. See [runtime usage](../../docs/art-provenance.md#where-batch-1-shows).
+
+# Batch 2 source picks approved
+
+[PR #120](https://github.com/aidenkiefer/fridgequest/pull/120) added the candidates and Aiden’s 28 picks. `batch-2.json` maps the source pictures to the 48 remaining catalog ingredients. The source picks have merged. Runtime grids and look mappings are the next step.
+
+1. Find each approved pick in `manifest.json`. Convert the selected PNG with `node art-source/rd/tools/png-to-grid.mjs <file.png>`.
+2. Review edges and preserve the dark outline. The steak and shrimp bases use red in several fill areas. Fish, chilli, and long squash need both orange and red mapped to the right fill or shade slots.
+3. Add each `sprite` to `src/components/art/ingredient-sprites.ts`. Add each reusable `base` to `sprite-templates.ts` and record its per-food variants in `ingredient-families.ts`. Fit the hand-recolored eggplant to the approved long-squash base if it reads well alongside the other variants.
+4. Update the outstanding plan and art provenance as runtime mappings land. Verify the fallbacks and review the pantry and grocery list at actual size.
+
+For the separate wardrobe and room-art lane, see the [cosmetic art production plan](../../docs/cosmetic-art-production.md).

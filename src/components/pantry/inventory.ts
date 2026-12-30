@@ -9,14 +9,54 @@ export const categories = {
   other: "Other",
 };
 
+export type PantryKind = Enums<"pantry_kind">;
+export type RecipeUsage = Enums<"recipe_usage">;
+
+export const kindLabels: Record<PantryKind, string> = {
+  regular: "Regular",
+  staple: "Staple",
+  leftover: "Leftover",
+  ready_meal: "Quick meal",
+};
+export const kindViews: Record<PantryKind, string> = {
+  regular: "Regular",
+  staple: "Staples",
+  leftover: "Leftovers",
+  ready_meal: "Quick Meals",
+};
+
+export function isQuickKind(kind: PantryKind) {
+  return kind === "leftover" || kind === "ready_meal";
+}
+
+/** What a new item of this kind does in recipe matching unless the cook says otherwise. */
+export function defaultUsage(kind: PantryKind): RecipeUsage {
+  return isQuickKind(kind) ? "excluded" : "ingredient";
+}
+
+/** Changing kind applies that kind's default. Changing back restores the saved choice. */
+export function usageForKind(
+  saved: Pick<PantryItem, "pantry_kind" | "recipe_usage"> | null,
+  kind: PantryKind,
+): RecipeUsage {
+  return saved && saved.pantry_kind === kind ? saved.recipe_usage : defaultUsage(kind);
+}
+
+/** Three calendar days after the cook's local date (YYYY-MM-DD). */
+export function suggestedLeftoverDate(today: string) {
+  return new Date(Date.parse(today) + 3 * 86_400_000).toISOString().slice(0, 10);
+}
+
 export type Ingredient = Tables<"ingredients">;
 
 export type PantryDraft = (
-  | { ingredient_id: string; custom_name: null; custom_category: null }
+  | { ingredient_id: string; custom_name: null; custom_category: null; custom_look?: null }
   | {
       ingredient_id: null;
       custom_name: string;
       custom_category: keyof typeof categories | null;
+      /** A chosen picture, from formatLook(). Null follows the name. */
+      custom_look?: string | null;
     }
 ) & {
   quantity: number;
@@ -36,13 +76,17 @@ export type PantryItem = Pick<
   | "unit"
   | "expires_on"
   | "use_count"
->;
+  | "pantry_kind"
+  | "recipe_usage"
+> & { custom_look?: string | null };
 
 export type PantryProps = {
   catalog: readonly Ingredient[];
   items: readonly PantryItem[];
   links?: readonly { ingredient_id: string; related_id: string; kind: string }[];
   temporary?: boolean;
+  /** Offer the picture picker for custom items. Saving needs pantry_items.custom_look. */
+  customLooks?: boolean;
   onAdd: (draft: PantryDraft) => Promise<void>;
   onEdit: (id: string, draft: PantryDraft) => Promise<void>;
   onRemove: (id: string) => Promise<void>;
@@ -76,6 +120,7 @@ export function visibleItems(
   today: string | null,
   filter: string,
   sort: string,
+  kind: PantryKind | "" = "",
 ) {
   const ingredients = new Map(catalog.map((entry) => [entry.id, entry]));
   return items
@@ -91,6 +136,7 @@ export function visibleItems(
         status: freshness(item.expires_on, today),
       };
     })
+    .filter(({ item }) => !kind || item.pantry_kind === kind)
     .filter(({ category, status }) => !filter || filter === category || filter === status)
     .sort((a, b) => {
       if (sort === "used") return b.item.use_count - a.item.use_count;

@@ -95,7 +95,7 @@ export function GroceryList({
           </Link>
         </div>
       ) : (
-        <ul className="grid gap-3">
+        <ul className="tablet-grocery-items grid gap-3">
           {items.map((item) => (
             <li key={item.id} className={`${panel} flex items-center gap-3 p-3`}>
               <label className="flex min-h-12 min-w-12 items-center justify-center">
@@ -114,7 +114,7 @@ export function GroceryList({
                   }}
                 />
               </label>
-              <IngredientIcon id={item.iconKey} />
+              <IngredientIcon id={item.iconKey} name={item.name} />
               <div className="min-w-0 flex-1">
                 <p className="font-bold wrap-anywhere">{item.name}</p>
                 <p className="text-sm font-semibold text-muted">

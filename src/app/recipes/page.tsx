@@ -3,19 +3,20 @@ import { io } from "next/cache";
 import { KitchenLoader } from "@/components/kitchen-loader";
 import { RecipeKitchenView } from "@/components/recipes/recipe-kitchen";
 import { loadRecipeSnapshot } from "@/lib/recipes/snapshot";
+import { toBrowseRecipes } from "@/lib/recipes/snapshot-map";
 
 async function RecipesKitchen() {
   // Auth cookies and the Supabase session clock are request-time work.
   await io();
 
   if (process.env.NODE_ENV === "development" && process.env.RECIPE_TEST_FIXTURES === "1") {
-    const { snapshot } = await import("./_test/fixture");
+    const { snapshot, quickMealRows } = await import("./_test/fixture");
     return (
       <RecipeKitchenView
         kitchen={{
-          recipes: [...snapshot.recipes],
+          recipes: toBrowseRecipes(snapshot.recipes),
           lots: [...snapshot.lots],
-          names: { ...(snapshot.names ?? {}) },
+          quickMeals: [...quickMealRows],
         }}
         fixtureToday={snapshot.today}
       />

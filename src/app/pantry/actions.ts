@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import type { PantryDraft } from "@/components/pantry/inventory";
 import { isPantryItemId, parsePantryDraft } from "@/lib/pantry/draft";
-import type { Tables, TablesInsert } from "@/lib/supabase/database.types";
+import type { Tables, TablesInsert, TablesUpdate } from "@/lib/supabase/database.types";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 type PantryWriteResult = Pick<Tables<"pantry_items">, "id" | "pantry_kind" | "recipe_usage">;
@@ -83,7 +83,7 @@ export async function editPantryItem(id: string, input: PantryDraft): Promise<Pa
 
   const { data, error } = await account.supabase
     .from("pantry_items")
-    .update(draft)
+    .update<TablesUpdate<"pantry_items">>(draft)
     .eq("id", id)
     .select(writeResultColumns)
     .maybeSingle();

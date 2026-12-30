@@ -15,6 +15,28 @@ async function RecipeDetail({ params }: PageProps<"/recipes/[id]">) {
   await io();
   const { id } = await params;
 
+  if (process.env.NODE_ENV === "development" && process.env.RECIPE_TEST_FIXTURES === "1") {
+    const { names, snapshot } = await import("../_test/fixture");
+    const recipe = snapshot.recipes.find((item) => item.id === id);
+    if (recipe) {
+      const mine = recipe.source === "personal";
+      return (
+        <div className="tablet-recipe-detail">
+          <RecipePantryView
+            recipe={recipe}
+            lots={snapshot.lots}
+            names={names}
+            ownerName={null}
+            mine={mine}
+            shared={false}
+            canClone={!mine}
+            fixtureToday={snapshot.today}
+          />
+        </div>
+      );
+    }
+  }
+
   if (!isSupabaseConfigured()) {
     return (
       <section className="mx-auto max-w-md rounded-2xl border-[3px] border-border bg-card px-6 py-10 text-center">
@@ -78,14 +100,17 @@ async function RecipeDetail({ params }: PageProps<"/recipes/[id]">) {
   );
 
   return (
-    <RecipePantryView
-      recipe={recipeResult.recipe}
-      lots={toPantryLots(pantryResult.data ?? [])}
-      ownerName={ownerName}
-      mine={mine}
-      shared={Boolean(recipeMeta.data?.shared_at)}
-      canClone={canClone}
-    />
+    <div className="tablet-recipe-detail">
+      <RecipePantryView
+        recipe={recipeResult.recipe}
+        lots={toPantryLots(pantryResult.data ?? [])}
+        names={recipeResult.names}
+        ownerName={ownerName}
+        mine={mine}
+        shared={Boolean(recipeMeta.data?.shared_at)}
+        canClone={canClone}
+      />
+    </div>
   );
 }
 

@@ -1,0 +1,129 @@
+/* CSS viewport widths used by iPad mini through iPad Pro, in either orientation. */
+@media (46rem <= width <= 86rem) and (min-height: 36rem) {
+  :root {
+    --kitchen-gutter: clamp(1.25rem, 3vw, 2.5rem);
+    scroll-padding-block: 1rem 5.5rem;
+  }
+
+  .kitchen-header {
+    padding-block-start: env(safe-area-inset-top);
+  }
+
+  main.kitchen-width,
+  .kitchen-header .kitchen-width {
+    max-width: 78rem;
+  }
+
+  main.kitchen-width {
+    padding-block: clamp(1.25rem, 3vh, 2rem);
+  }
+
+  .kitchen-nav ul {
+    max-width: 64rem;
+    gap: 0.375rem;
+  }
+
+  .kitchen-nav a {
+    min-height: 3.25rem;
+    gap: 0.375rem;
+  }
+
+  .kitchen-shortcuts ul {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-columns: auto;
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .recipe-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tablet-recipe-detail > article {
+    max-width: 68rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .tablet-recipe-detail > article > * {
+    grid-column: 1 / -1;
+  }
+
+  /* The first two sections in this view are Ingredients and Steps. */
+  .tablet-recipe-detail > article > section:nth-of-type(-n + 2) {
+    grid-column: auto;
+  }
+
+  .tablet-cooking > section {
+    max-width: 60rem;
+  }
+
+  .tablet-cooking > section > article > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .tablet-cooking > section > article > div > * {
+    grid-column: 1 / -1;
+  }
+
+  .tablet-cooking > section > article > div:has(> div [role="timer"]) > p:first-child,
+  .tablet-cooking > section > article > div > button[aria-pressed] {
+    grid-column: 1;
+  }
+
+  .tablet-cooking > section > article > div > div:has([role="timer"]),
+  .tablet-cooking > section > article > div > button[aria-pressed] + div {
+    grid-column: 2;
+  }
+
+  .tablet-grocery-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tablet-friends {
+    max-width: 68rem;
+  }
+
+  .tablet-friends-columns {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  #main dialog:has(input, select, textarea),
+  .kitchen-settings-dialog {
+    width: min(32rem, calc(100% - 2rem));
+    max-height: calc(100dvh - max(1rem, env(safe-area-inset-top)) - max(1rem, env(safe-area-inset-bottom)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (46rem <= width <= 86rem) and (min-height: 36rem) and (pointer: coarse) {
+  /* iPad Safari zooms the page when a small control receives focus. */
+  #main :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+    font-size: 1rem;
+  }
+}
+
+@media (64rem <= width <= 86rem) and (min-height: 36rem) {
+  .kitchen-shortcuts ul {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .recipe-results {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (46rem <= width <= 86rem) and (min-height: 36rem) and (orientation: landscape) and (max-height: 49rem) {
+  .kitchen-header .kitchen-width {
+    min-height: 3.75rem;
+  }
+
+  .kitchen-nav {
+    padding-block: 0.25rem max(0.375rem, env(safe-area-inset-bottom));
+  }
+}

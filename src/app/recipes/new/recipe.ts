@@ -1,3 +1,4 @@
+import { isMeasureUnit, parseAmount, toStored } from "../../../lib/recipes/measures.ts";
 import type { Tables } from "@/lib/supabase/database.types";
 
 export type CatalogItem = Pick<
@@ -18,13 +19,30 @@ export type CatalogItem = Pick<
 type Ingredient = Pick<Tables<"recipe_ingredients">, "ingredient_id" | "quantity" | "unit">;
 type Step = Pick<Tables<"recipe_steps">, "instruction" | "timer_seconds">;
 export type PersonalRecipe = {
-  id: string;
+  /** Null for a new version that has not been saved. */
+  id: string | null;
   title: string;
   recipe_ingredients: Ingredient[];
   recipe_steps: Step[];
 };
 
 export const maxRows = 100;
+
+/** Start a new version from any recipe the cook can open. */
+export function versionOf(recipe: PersonalRecipe): PersonalRecipe {
+  return { ...recipe, id: null, title: `${recipe.title} (my version)` };
+}
+
+/** Timers are typed in minutes and saved in whole seconds. */
+function timerSeconds(minutes: FormDataEntryValue) {
+  if (typeof minutes !== "string" || !/^(\d{1,7}(\.\d*)?|\.\d+)$/.test(minutes)) return null;
+  const seconds = Math.round(Number(minutes) * 60);
+  return seconds >= 1 ? seconds : null;
+}
+
+export function timerMinutes(seconds: number | null | undefined) {
+  return seconds ? String(Number((seconds / 60).toFixed(3))) : "";
+}
 
 export function parseRecipe(form: FormData) {
   const title = form.get("title");
@@ -47,24 +65,19 @@ export function parseRecipe(form: FormData) {
   for (const [index, id] of ids.entries()) {
     const quantity = quantities[index];
     const unit = units[index];
-    if (typeof id !== "string" || !id || (unit !== "count" && unit !== "g" && unit !== "ml")) {
+    if (typeof id !== "string" || !id || !isMeasureUnit(unit)) {
       return { error: `Choose an ingredient and unit for row ${index + 1}.` };
     }
-    // Match numeric(14,4) without silently rounding a cook-now requirement.
-    if (
-      typeof quantity !== "string" ||
-      !/^\d{0,10}(\.\d{1,4})?$/.test(quantity) ||
-      !(Number(quantity) > 0)
-    ) {
-      return {
-        error: `Use a positive amount with up to 4 decimal places for ingredient ${index + 1}.`,
-      };
+    const amount = typeof quantity === "string" ? parseAmount(quantity) : null;
+    const stored = amount === null ? null : toStored(id, amount, unit);
+    if (!stored) {
+      return { error: `Use an amount like 2, 0.5 or 1 1/2 for ingredient ${index + 1}.` };
     }
-    ingredients.push({ ingredient_id: id, quantity: Number(quantity), unit });
+    ingredients.push({ ingredient_id: id, ...stored });
   }
 
   const instructions = form.getAll("instruction");
-  const timers = form.getAll("timer");
+  const timers = form.getAll("minutes");
   if (
     !instructions.length ||
     instructions.length > maxRows ||
@@ -78,13 +91,13 @@ export function parseRecipe(form: FormData) {
     if (typeof instruction !== "string" || !instruction.trim()) {
       return { error: `Write an instruction for step ${index + 1}.` };
     }
-    if (
-      typeof timer !== "string" ||
-      (timer && (!/^\d+$/.test(timer) || Number(timer) < 1 || Number(timer) > 2147483647))
-    ) {
-      return { error: `Enter whole seconds for step ${index + 1} or leave its timer blank.` };
+    const seconds = timer ? timerSeconds(timer) : null;
+    if (typeof timer !== "string" || (timer && seconds === null)) {
+      return {
+        error: `Enter minutes for step ${index + 1}, like 5 or 1.5, or leave its timer blank.`,
+      };
     }
-    steps.push({ instruction: instruction.trim(), timer_seconds: timer ? Number(timer) : null });
+    steps.push({ instruction: instruction.trim(), timer_seconds: seconds });
   }
   return { title: title.trim(), ingredients, steps };
 }

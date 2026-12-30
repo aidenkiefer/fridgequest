@@ -147,6 +147,45 @@
   background: var(--mint);
 }
 
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.views button {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+  background: var(--card);
+  border: var(--edge);
+  border-radius: 0.875rem;
+  box-shadow: var(--shadow);
+  font-weight: 800;
+}
+
+.views button[aria-pressed="true"] {
+  background: var(--mint);
+  text-decoration: underline 3px;
+  text-underline-offset: 4px;
+}
+
+.art {
+  image-rendering: pixelated;
+}
+
+.dialog .check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+}
+
+.dialog .check input {
+  width: 1.5rem;
+  min-height: 1.5rem;
+  accent-color: var(--accent);
+}
+
 .button[data-tone="danger"] {
   background: #ff9c8e;
 }
@@ -295,4 +334,80 @@
 
 .remove {
   text-decoration: underline;
+}
+
+.looks {
+  display: grid;
+  gap: 1rem;
+}
+
+.pantry .looks fieldset {
+  gap: 0.375rem;
+}
+
+.looks legend {
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  gap: 0.375rem;
+}
+
+.patterns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.patterns .choice {
+  flex-direction: column;
+}
+
+.pantry .choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  padding: 0.25rem;
+  background: #fffdf5;
+  border: 2px solid var(--border);
+  border-radius: 0.625rem;
+}
+
+.choice[data-wide] {
+  grid-column: span 2;
+}
+
+/* The radio covers its tile, so the whole tile is the native control. */
+.pantry .choice input {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pantry .choice:has(:checked) {
+  background: var(--mint);
+  box-shadow: 0 0 0 2px var(--border);
+}
+
+.choice:has(:focus-visible) {
+  outline: 3px solid #275e92;
+  outline-offset: 3px;
+}
+
+.swatch {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--border);
+  border-radius: 0.375rem;
 }

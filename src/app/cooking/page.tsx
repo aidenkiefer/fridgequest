@@ -41,13 +41,15 @@ async function CookingSession({
         ])
       : [null, []];
     return (
-      <CookingGuide
-        key={recipe.id}
-        recipe={recipe}
-        completeMealAction={account ? completeMeal : undefined}
-        chef={account ? readChef(profile?.data ?? null) : undefined}
-        friends={friends.map((friend) => ({ id: friend.id, name: friend.name }))}
-      />
+      <div className="tablet-cooking">
+        <CookingGuide
+          key={recipe.id}
+          recipe={recipe}
+          completeMealAction={account ? completeMeal : undefined}
+          chef={account ? readChef(profile?.data ?? null) : undefined}
+          friends={friends.map((friend) => ({ id: friend.id, name: friend.name }))}
+        />
+      </div>
     );
   }
 

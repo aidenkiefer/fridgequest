@@ -21,6 +21,8 @@ test("skips meals whose publisher source is a third-party URL", () => {
   assert.equal(rightsAreClear({ strSource: "https://www.bbcgoodfood.com/recipes/123" }), false);
   assert.equal(rightsAreClear({ strSource: "https://www.allrecipes.com/recipe/123" }), false);
   assert.equal(rightsAreClear({ strSource: "https://cookpad.com/recipe/123" }), false);
+  // A trailing dot names the same host.
+  assert.equal(rightsAreClear({ strSource: "https://www.bbcgoodfood.com./recipes/123" }), false);
 });
 
 test("drops numbered and heading-only instruction lines", () => {

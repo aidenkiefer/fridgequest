@@ -1,7 +1,14 @@
 // node --experimental-strip-types --test src/components/pantry/inventory.test.mjs
 import assert from "node:assert/strict";
 import test from "node:test";
-import { freshness, visibleItems } from "./inventory.ts";
+import {
+  defaultUsage,
+  freshness,
+  isQuickKind,
+  suggestedLeftoverDate,
+  usageForKind,
+  visibleItems,
+} from "./inventory.ts";
 
 test("freshness uses calendar days, including across daylight saving", () => {
   const today = "2026-03-08";
@@ -49,4 +56,41 @@ test("category and date filters cover both catalog and custom items", () => {
   assert.deepEqual(ids("fresh"), ["b"]);
   assert.deepEqual(ids("undated"), ["a"]);
   assert.deepEqual(ids("expired"), []);
+});
+
+test("leftovers and quick meals start outside recipe matching", () => {
+  assert.equal(defaultUsage("regular"), "ingredient");
+  assert.equal(defaultUsage("staple"), "ingredient");
+  assert.equal(defaultUsage("leftover"), "excluded");
+  assert.equal(defaultUsage("ready_meal"), "excluded");
+});
+
+test("changing kind applies its default and changing back restores the saved usage", () => {
+  const saved = { pantry_kind: "ready_meal", recipe_usage: "addon_only" };
+  assert.equal(usageForKind(saved, "regular"), "ingredient");
+  assert.equal(usageForKind(saved, "leftover"), "excluded");
+  assert.equal(usageForKind(saved, "ready_meal"), "addon_only");
+  assert.equal(usageForKind(null, "ready_meal"), "excluded");
+});
+
+test("the suggested leftover date is three calendar days ahead", () => {
+  assert.equal(suggestedLeftoverDate("2026-12-30"), "2027-01-02");
+  assert.equal(suggestedLeftoverDate("2026-03-07"), "2026-03-10");
+  assert.equal(suggestedLeftoverDate("2028-02-27"), "2028-03-01");
+});
+
+test("a pantry group narrows the list and combines with the other filters", () => {
+  const items = [
+    { id: "a", custom_name: "Chili", pantry_kind: "leftover", expires_on: "2026-12-30" },
+    { id: "b", custom_name: "Ramen", pantry_kind: "ready_meal", expires_on: null },
+    { id: "c", custom_name: "Mint", pantry_kind: "regular", expires_on: null },
+  ];
+  const names = (filter, kind) =>
+    visibleItems({ items, catalog: [] }, "2026-12-29", filter, "expiry", kind).map((v) => v.name);
+  assert.deepEqual(names("", "leftover"), ["Chili"]);
+  assert.deepEqual(names("undated", "ready_meal"), ["Ramen"]);
+  assert.deepEqual(names("undated", "leftover"), []);
+  assert.equal(names("", "").length, 3);
+  assert.equal(isQuickKind("leftover"), true);
+  assert.equal(isQuickKind("regular"), false);
 });

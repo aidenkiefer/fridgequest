@@ -238,6 +238,308 @@
       "size": "64x64",
       "request_id": "00527a25-b3f0-4eb6-a8c3-ac98f2603614",
       "prompt": "a cute red cooking pot mascot with a lid and two side handles, a cream heart on its front, and curls of brown steam rising from the lid, + same key-art suffix as tomato"
+    },
+    {
+      "key": "ingredients/steak",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "213bc47c-16e3-4b83-aa76-4d6e6df1cc64",
+      "prompt": "a single raw steak slab seen from slightly above, solid flat bright orange meat with a cream fat edge, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/ground-meat",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "cded36fb-9ea4-4996-9d0e-6db78e319078",
+      "prompt": "a small white tray heaped with ground meat, solid flat bright orange meat, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/fish-fillet",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "139128ed-5d25-4955-8998-ce0185cb43c6",
+      "prompt": "a single raw fish fillet with three curved lines, solid flat bright orange flesh, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/shrimp",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "f742d69e-d25b-4c6e-b4c8-51c01c41fbab",
+      "prompt": "a single curled shrimp with a tail fan, solid flat bright orange body, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/long-onion",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "c6e74049-438d-4957-90f6-121ce760657f",
+      "prompt": "a small bunch of green onions tied with string, white bulbs and long green tops, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/chilli",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "ad583a6e-3463-4f8b-bf72-399db9e5107f",
+      "prompt": "a single long curved chili pepper with a green stem, solid flat bright orange body, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/long-squash",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "47e892ef-31c1-4a54-ba1b-d968d96c3e69",
+      "prompt": "a single whole zucchini lying diagonally with a short stem, solid flat bright orange skin, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/tortillas",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "43996757-3d2b-46eb-81a4-e25f90b466a2",
+      "prompt": "a short stack of round flour tortillas with toasted brown spots, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/mushrooms",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "b6fe14e9-2bc6-4b33-91da-939c5aa84bae",
+      "prompt": "a single plump brown mushroom with a cream stem, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/broccoli",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "e98b9fb5-2283-47d3-b8ea-bc1488843980",
+      "prompt": "a single broccoli floret with a thick pale stem, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/cabbage",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "f45dd466-f785-4349-87c7-74502f0b5be9",
+      "prompt": "a single round green cabbage with curled outer leaves, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/apple",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "d85a3ca6-c2b1-4250-bd17-1cec73d7f3cc",
+      "prompt": "a single red apple with a stem and one green leaf, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/bacon",
+      "files": "lite-0, lite-1",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "64cfa011-cc65-462b-8379-caa57a48f688",
+      "prompt": "two wavy strips of raw bacon with cream fat stripes, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/avocado",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "5ef37799-3b64-4077-8b17-61ea3acbe854",
+      "prompt": "half an avocado with a round brown pit, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/banana",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "ce475577-529f-4251-83f9-bad1742766f1",
+      "prompt": "a small bunch of two yellow bananas, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/ginger",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "67d4afde-5249-47ae-9b0b-4e7d54f765aa",
+      "prompt": "a single knobbly piece of ginger root, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/celery",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "1d643f96-e6c5-4dcc-b101-4ba031ac52e3",
+      "prompt": "a bunch of pale green celery stalks with leaves on top, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/sausages",
+      "files": "lite-0, lite-1",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "f168c211-7594-491a-9904-5594f6a5ab62",
+      "prompt": "two linked plump sausages, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/lamb-leg",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "9ae9fce2-9fea-4358-aef6-ea3af20d9db5",
+      "prompt": "a single roasted lamb leg with a white bone end, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/egg-plants",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "2da98832-e2d7-475c-94fc-2479b79706ff",
+      "prompt": "a single purple eggplant with a green cap, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/blueberries",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "076a4d27-5a5a-4284-a7d8-f1f07b4ca1b3",
+      "prompt": "a small pile of blue blueberries with one green leaf, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/beets",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "cdb77387-9f62-43a8-b38e-bf25834df3de",
+      "prompt": "a single round dark pink beet with green leaves on top, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/coconut",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "b532140d-d2d5-4660-8e26-2c597ef85904",
+      "prompt": "half a coconut showing white flesh inside a brown shell, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/fries",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "c0d50709-67e5-406f-ad8e-1cc755df43d5",
+      "prompt": "a small red paper box of french fries, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/shortening",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "adbe26c9-67ac-421e-8b0f-2349dffc0be0",
+      "prompt": "a round white tub of shortening with a blue lid, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/bean-sprouts",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "f6e7fca7-295c-4e40-b023-89ecc0d2ee6c",
+      "prompt": "a small pile of white bean sprouts with yellow tips, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/pine-nuts",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "00d8b293-8bbb-4db1-a3dd-dfd87e1b7036",
+      "prompt": "a small pile of cream teardrop pine nuts, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/stir-fry-vegetables",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "ae426725-995f-4b4b-8b6d-e076efb1c8b5",
+      "prompt": "a clear bag of mixed chopped vegetables, green, orange and red, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background"
+    },
+    {
+      "key": "ingredients/sausages",
+      "files": "lite-2, lite-3",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "c8600e86-5b5c-4518-afd6-4c788fd3fc31",
+      "prompt": "a single plump curved sausage lying diagonally, reddish brown with rounded ends, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
+      "note": "reroll Aiden asked for, reworded prompt"
+    },
+    {
+      "key": "ingredients/bacon",
+      "files": "lite-2, lite-3",
+      "style": "rd_lite__default",
+      "size": "16x16",
+      "batch": "ingredients-batch-2",
+      "date": "2026-12-29",
+      "request_id": "a1b2be15-46bb-424e-8d1b-a41cc2452fdd",
+      "prompt": "a single wide wavy strip of raw bacon lying diagonally, red meat with two cream fat stripes, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
+      "note": "reroll Aiden asked for, reworded prompt"
     }
   ],
   "picks": {
@@ -269,6 +571,37 @@
     "dishes/sandwich": "lite-2",
     "dishes/soup": "lite-1",
     "scenes/empty-shelf": "core-2",
-    "scenes/home-kitchen": "core-3"
+    "scenes/home-kitchen": "core-3",
+    "ingredients/steak": "lite-1",
+    "ingredients/ground-meat": "lite-0",
+    "ingredients/fish-fillet": "lite-0",
+    "ingredients/shrimp": "lite-1",
+    "ingredients/long-onion": "lite-0",
+    "ingredients/chilli": "lite-0",
+    "ingredients/long-squash": "lite-0",
+    "ingredients/tortillas": "lite-0",
+    "ingredients/mushrooms": "lite-0",
+    "ingredients/broccoli": "lite-1",
+    "ingredients/cabbage": "lite-0",
+    "ingredients/apple": "lite-0",
+    "ingredients/bacon": "lite-2",
+    "ingredients/avocado": "lite-1",
+    "ingredients/banana": "lite-0",
+    "ingredients/ginger": "lite-1",
+    "ingredients/celery": "lite-1",
+    "ingredients/sausages": "lite-2",
+    "ingredients/lamb-leg": "lite-0",
+    "ingredients/egg-plants": "recolor-0",
+    "ingredients/blueberries": "lite-1",
+    "ingredients/beets": "lite-0",
+    "ingredients/coconut": "lite-0",
+    "ingredients/fries": "lite-0",
+    "ingredients/shortening": "lite-0",
+    "ingredients/bean-sprouts": "lite-0",
+    "ingredients/pine-nuts": "lite-0",
+    "ingredients/stir-fry-vegetables": "lite-0"
+  },
+  "pick_notes": {
+    "ingredients/egg-plants": "Aiden chose to reuse the long-squash pick (ingredients/long-squash/lite-0) in purple instead of either generated eggplant. recolor-0.png is that file recolored by hand-written color mapping, no generation: body and shade #70407a, highlight #a866a8, stem green. In the app this can be a purple look on the long-squash template with a green stem."
   }
 }

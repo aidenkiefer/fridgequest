@@ -22,25 +22,45 @@ Covers the first replacement slice for issue #49 and the source notes asked for 
 | `recipe-pot` | `art/dish-sprites.ts`, drawn by `recipes/recipe-art.tsx` `RecipePot` (also through `cooking/pixel-dish.tsx`) | Recipes, cooking, meal photo and celebration, friend profile | 24×24 | 48, 64, 88, 112, 128px boxes |
 | `meal-bowl` | `art/dish-sprites.ts`, drawn by `profile/dish-art.tsx` `DishPlaceholder` | Cooking log, friends feed, friend profile | 24×24 | 72, 88, 96, 112px boxes |
 
-The crate inside the empty-shelf art (`EmptyShelf`, `pantry/pixel-art.tsx`) is now the new `unknown` crate without its produce. The leaves, sparkles and shelf around it are the old drawing, so `EmptyShelf` as a whole is still **unknown**.
-
 Ingredient keys, with the number of seeded recipes (of 124 in `supabase/seed.sql` and `themealdb-seed.sql`) that use each:
 
 salt 76, oil 57, garlic 45, onion 39, black-pepper 28, eggs 26, butter 26, sugar 22, flour 21, milk 19, broth 16, cumin 15, crushed-tomatoes 15, soy-sauce 15, potato 15, bell-pepper 14, rice 13, pasta 13, carrot 13, bread 12, yogurt 12, tomato 10, lemon 10, chicken 10.
 
 That is every catalog ingredient used by 10 or more recipes, and it includes all six setup staples.
 
-Six other catalog ids reuse a drawing: `whole-milk` (milk), `melted-butter` (butter), `new-potatoes` (potato), `baby-plum-tomatoes` (tomato), `granulated-sugar` (sugar), `extra-virgin-olive-oil` (oil). The other 181 of 211 seeded catalog ids, custom items and unrecognized keys draw `unknown`.
+Six other catalog ids reuse a drawing: `whole-milk` (milk), `melted-butter` (butter), `new-potatoes` (potato), `baby-plum-tomatoes` (tomato), `granulated-sugar` (sugar), `extra-virgin-olive-oil` (oil). `spinach`, `cheddar` and `tofu` use batch 1 images. The other 178 of 211 seeded catalog ids used to draw `unknown`. 130 of them now share a picture (next section). The remaining 48, plus unrecognized names, still draw it.
 
 `chicken` is drawn as a drumstick because it reads at 48px. The catalog names it "Boneless chicken breast".
+
+### Shared ingredient pictures
+
+`art/ingredient-families.ts` picks a picture in this order: the ingredient's own sprite, the same food's sprite, a shared base in the ingredient's own colors, a guess from the last words of the name (for custom items), then `unknown`. A cook can also choose the base, color and pattern for a custom item, which wins over the rest.
+
+No image generator was used for this step. The 19 bases in `art/sprite-templates.ts` are existing FridgeQuest sprites with some colors turned into slots, and `art/sprite-tint.ts` fills the slots from the same palette:
+
+| Base | Made from |
+| --- | --- |
+| `jar`, `bottle`, `can`, `bag`, `carton` | Typed grids for cumin, soy sauce, crushed tomatoes, flour and milk |
+| `citrus`, `tuber` | Typed grids for lemon and potato |
+| `block`, `bowl`, `bulb`, `loaf`, `meat`, `pepper`, `root`, `round` (only for chosen pictures) | Typed grids for butter, rice, onion, bread, chicken, bell pepper, carrot and tomato |
+| `tub`, `tray` | Redrawn by Claude Code after the Retro Diffusion batch 1 leftovers container and ready meal |
+| `cheese`, `greens` | Retro Diffusion batch 1 cheddar and spinach, converted to grids and edited by hand |
+
+Each base has the same record and limits as the sprite it came from. `art-source/rd/batch-2.json` lists the images still wanted for the 48.
+
+### Shared dish pictures
+
+`art/dish-art.ts` reads the meal title. It shows a batch 1 dish image, a recolored bowl, an ingredient base on a plate, or the plain `meal-bowl`. A custom leftover or ready meal shows the container in its dish's color. 94 of the 124 starter titles now get a fitting picture, with no new images.
+
+The bowls and plate in `art/dish-templates.ts` are batch 1 soup, pasta, rice bowl, salad and breakfast, converted to grids. The plate is the breakfast plate with its food removed. They have the same record and limits as those images.
+
+The app shows copies with redrawn outlines. `art-source/rd/tools/clean-dishes.mjs` closes gaps in each outline and replaces the bowls and the plate with even shapes. It writes `public/art/dishes/clean/` and `art/dish-templates-clean.ts`. The originals stay in `public/art/dishes/` and `art/dish-templates.ts`.
 
 ### Still unknown provenance
 
 | Asset | File | Screens | Keys or variants |
 | --- | --- | --- | --- |
 | Season marks | `pantry/season-mark.tsx` | Pantry heading | winter, spring, summer, autumn |
-| Empty-shelf surroundings | `pantry/pixel-art.tsx` | Empty and signed-out pantry | one |
-| Status glyph | `recipes/recipe-art.tsx` `StatusIcon` | Recipe rows | ready, not ready |
 | Chef avatar | `profile/chef-avatar.tsx` | Profile, log, friends, shop, pantry nudge, celebration, sign-in notices | hairstyles, expressions, hats, aprons |
 | Header tomato, nav icons, header staples, help glyph | `app-shell.tsx` | Every screen | logo, home, pantry, recipes, cooking, friends, profile, four staples |
 | Settings gear | `settings-gear.tsx` | Header when signed in | one |
@@ -49,7 +69,7 @@ Six other catalog ids reuse a drawing: `whole-milk` (milk), `melted-butter` (but
 | Food stickers, pixel heart | `friends/food-stickers.tsx`, `friends/pixel-heart.tsx` | Friends feed | 6 stickers, heart filled or empty |
 | Presentation slider thumb | `profile/pixel-tomato.svg` | Chef editor | one |
 | Chef editor marks, stat icons | `profile/chef-editor.tsx`, `profile/kitchen-stats.tsx` | Profile | sparkles, presentation marks, flame, coin |
-| Small inline glyphs | `app/page.tsx`, `app/help/page.tsx`, `app/login/page.tsx`, `app/recipes/new/page.tsx`, `recipes/recipe-browser.tsx`, `pantry/pantry.tsx`, `cooking/cooking-guide.tsx` | Various | arrows, chevron, freshness, checkbox, page art |
+| Small inline glyphs | `app/page.tsx`, `app/help/page.tsx`, `app/login/page.tsx`, `app/recipes/new/page.tsx`, `recipes/recipe-browser.tsx`, `pantry/pantry.tsx`, `cooking/cooking-guide.tsx` | Various | arrows, chevron, expired and no-date marks, checkbox, page art |
 | Pixel frame | `public/pixel-frame.svg` | Framed buttons and boxes | one |
 | App icons | `public/icon-*.png`, `public/apple-touch-icon.png`, `src/app/{icon.png,apple-icon.png,favicon.ico}` | Browser tab, home screen, push notifications | tomato |
 | Scaffold files | `public/{file,globe,window,next,vercel}.svg` | No reference found in `src/` or `public/sw.js` | unused |
@@ -141,15 +161,13 @@ From the code, not measured: stickers at 28px and the heart at 28px are 1.75×, 
 3. Run `npm test`. It checks grid bounds, palette keys, fallback behavior, seeded keys and placeholder scaling.
 4. Look at it at actual size before calling it done.
 
-## Remaining batches for #49
+## Remaining work for #49
 
-1. **Ingredients used by 5 to 9 recipes:** vinegar, spinach, cheddar, baking-powder, tortillas, black-beans, beef, cinnamon, mushrooms, salsa, bay-leaf, parsley, broccoli, red-lentils, paprika. Then the rest of the first-party catalog (apple, banana, tofu and others).
-2. **Small UI icons on whole-number grids:** season marks, status and freshness glyphs, checkbox, chevrons, stickers, heart, gear, help.
-3. **Shell and brand:** nav icons, header tomato and staples, then the app icons made from the final tomato.
-4. **Chef avatar:** needs the construction decision (design guide note 41) before redrawing hair, faces and cosmetics.
-5. **Scenes and chrome:** kitchen scene, loader, pixel frame, slider thumb, empty-shelf surroundings, page art.
-6. **Utensils and badges:** no utensil art exists yet; draw it when a screen needs it.
-7. **Cleanup:** delete the unused scaffold SVGs.
+1. **Batch 2 runtime integration.** Convert the selected 16×16 images to native grids and map shared shapes and colors. Batch 1 reuse left 48 of 211 catalog ingredients on the plain fallback. Verify the resulting pantry and grocery icons at actual size and update the manifest and fallback checks.
+2. **Saved custom pictures.** The manual picker is available with fixture data. Signed-in persistence needs the pantry schema follow-up. [Saved pictures #123](https://github.com/aidenkiefer/fridgequest/issues/123)
+3. **Small icons, brand, and chrome.** Review older season marks, stickers, hearts, gear, utensils, badges, the loader, and other remaining legacy art. Select and review the final app mark.
+4. **Avatar and cosmetics.** Fit the new wearable masks to the existing chef before expanding wardrobe, avatar, and decor coverage. [Cosmetic art production plan](cosmetic-art-production.md)
+5. **Cleanup and evidence.** Record each runtime import and derivation here, and verify unused or unknown legacy files before removal.
 
 ## Revision, 2026-12-28
 
@@ -178,7 +196,19 @@ Generated images, unlike the typed grids above. Aiden chose the picks from four 
 | Home kitchen | `public/art/scenes/home-kitchen.png` | `rd_core__default` | 164×94, opaque | core-3 |
 | Empty shelf | `public/art/scenes/empty-shelf.png` | `rd_core__default` | 54×34 | core-2 |
 
-None of these is wired into the app yet. `leftovers` and `ready-meal` wait for the item types coming in a separate PR.
+Batch 1 runtime integration landed across navigation, Home, freshness states, ingredients, and dishes. The quick-meal UI uses the leftover and ready-meal icons. The three logo concepts await selection.
+
+### Where batch 1 shows
+
+- **Dishes:** meals without a photo, in the cooking log, friends feed, friend profiles, cooking and the celebration. The app has no dish type, so `src/components/art/dish-art.ts` picks one from the title. A title with no match keeps `meal-bowl` or `recipe-pot`.
+- **Status:** pantry freshness tags and recipe rows. Expired and no-date tags keep their small inline marks.
+- **Ingredients:** pantry slots, item editor and grocery list.
+- **Scenes:** home, and the empty and signed-out pantry.
+- **Not shown yet:** the three logo concepts, until one is chosen.
+
+## Retro Diffusion batch 2, 2026-12-29
+
+PR #120 added 60 generated 16×16 candidates, one hand-recolored eggplant, the selected source image for each of 28 items, and two review sheets. The inputs and generation runs are recorded in [the manifest](../art-source/rd/manifest.json). These are approved source assets waiting for runtime integration. The [batch workflow](../art-source/rd/README.md#batch-2-source-picks-approved) describes the remaining import work. [Batch 2 PR](https://github.com/aidenkiefer/fridgequest/pull/120)
 
 ## For Aiden
 

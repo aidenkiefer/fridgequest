@@ -95,7 +95,18 @@ export function KitchenNavTransition({ children }: { children: ReactNode }) {
       if (anchor.target && anchor.target !== "_self") return;
       if (anchor.hasAttribute("download")) return;
       const href = anchor.getAttribute("href");
-      if (!href || href.startsWith("#")) return;
+      if (!href) return;
+      if (href === "#main" && anchor.classList.contains("kitchen-skip")) {
+        const main = document.getElementById("main");
+        if (!main) return;
+        event.preventDefault();
+        // Preserve the router state for Back and keep the fragment available.
+        window.history.replaceState(window.history.state, "", href);
+        main.focus();
+        main.scrollIntoView({ block: "start" });
+        return;
+      }
+      if (href.startsWith("#")) return;
       let url: URL;
       try {
         url = new URL(anchor.href, window.location.href);

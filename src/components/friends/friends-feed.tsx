@@ -66,7 +66,7 @@ export function FriendsFeed({ meals }: { meals: FeedEntry[] }) {
                     className="max-h-56 w-full rounded-[0.55rem] object-cover"
                   />
                 ) : (
-                  <DishPlaceholder size={96} />
+                  <DishPlaceholder size={96} title={meal.title} />
                 )}
               </div>
               <h2 className={`${pixel.className} text-3xl leading-none`}>

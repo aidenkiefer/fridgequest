@@ -6,12 +6,14 @@ type QuickMealKind = Extract<Enums<"pantry_kind">, "leftover" | "ready_meal">;
 export type QuickMealRow = Pick<
   Tables<"pantry_items">,
   "id" | "custom_name" | "pantry_kind" | "quantity" | "unit" | "expires_on"
-> & { ingredients: Pick<Tables<"ingredients">, "name"> | null };
+> & { custom_look?: string | null; ingredients: Pick<Tables<"ingredients">, "name"> | null };
 
 export type QuickMealOption = {
   id: string;
   name: string;
   pantryKind: QuickMealKind;
+  /** The picture the cook chose, if any. */
+  look?: string | null;
   quantity: number;
   unit: Enums<"quantity_unit">;
   expiresOn: string | null;
@@ -37,6 +39,7 @@ export function quickMealOptions(
       id: row.id,
       name,
       pantryKind: row.pantry_kind,
+      look: row.custom_look ?? null,
       quantity: row.quantity,
       unit: row.unit,
       expiresOn: row.expires_on,

@@ -1,4 +1,5 @@
 import type { PantryDraft } from "@/components/pantry/inventory";
+import { formatLook, parseLook } from "../../components/art/ingredient-families.ts";
 import { Constants, type Enums } from "../supabase/database.types.ts";
 
 const categories = {
@@ -105,10 +106,14 @@ export function parsePantryDraft(input: unknown): PantryDraft | { error: string 
     if (category !== null && !isCategory(category)) {
       return { error: "Choose a pantry category." };
     }
+    const { custom_look: customLook } = draft;
+    const look = parseLook(customLook);
+    if (customLook != null && !look) return { error: "Choose a picture from the list." };
     return {
       ingredient_id: null,
       custom_name: name,
       custom_category: category,
+      ...(customLook === undefined ? {} : { custom_look: look && formatLook(look) }),
       ...fields,
     };
   }
@@ -116,7 +121,7 @@ export function parsePantryDraft(input: unknown): PantryDraft | { error: string 
   if (typeof draft.ingredient_id !== "string" || !slug.test(draft.ingredient_id)) {
     return { error: "Choose an ingredient from the catalog." };
   }
-  if (draft.custom_name != null || draft.custom_category != null) {
+  if (draft.custom_name != null || draft.custom_category != null || draft.custom_look != null) {
     return { error: "Catalog items keep the catalog name." };
   }
 
@@ -124,6 +129,7 @@ export function parsePantryDraft(input: unknown): PantryDraft | { error: string 
     ingredient_id: draft.ingredient_id,
     custom_name: null,
     custom_category: null,
+    ...(draft.custom_look === undefined ? {} : { custom_look: null }),
     ...fields,
   };
 }

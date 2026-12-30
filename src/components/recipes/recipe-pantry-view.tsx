@@ -1,16 +1,20 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
 import { KitchenLoader } from "@/components/kitchen-loader";
-import { splitOwnedAndNeeded } from "@/lib/recipes/matching";
+import { ingredientChecklist } from "@/lib/recipes/matching";
 import { localCalendarDate, watchLocalCalendarDate } from "@/lib/pantry/local-date";
+import { AddMissingButton } from "@/components/grocery/add-missing";
+import { DishTagChips } from "@/components/tags/tag-chips";
 import type { PantryLot } from "@/lib/recipes/matching";
 import type { BrowserRecipe } from "./recipe-browser";
 import { CloneRecipeButton } from "./clone-recipe-button";
+import { IngredientChecklist, type AddedLots } from "./ingredient-checklist";
 import { ShareRecipeButton } from "./share-recipe-button";
 import { RecipePot } from "./recipe-art";
+import { rememberedRecipesHref } from "./recipe-view-memory";
 
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
 const panel =
@@ -21,31 +25,49 @@ function emptyLocalDate() {
   return "";
 }
 
+const noChanges = () => () => {};
+const plainRecipesHref = () => "/recipes";
+
 export function RecipePantryView({
   recipe,
   lots,
+  names,
   ownerName,
   mine,
   shared,
   canClone,
+  fixtureToday,
 }: {
   recipe: BrowserRecipe;
   lots: readonly PantryLot[];
+  /** Catalog names for the pairings and swaps. */
+  names: Readonly<Record<string, string>>;
   ownerName: string | null;
   mine: boolean;
   shared: boolean;
   canClone: boolean;
+  fixtureToday?: string;
 }) {
-  const today = useSyncExternalStore(
+  const localToday = useSyncExternalStore(
     watchLocalCalendarDate,
     localCalendarDate,
     emptyLocalDate,
   );
+  const today = fixtureToday ?? localToday;
+  const recipesHref = useSyncExternalStore(noChanges, rememberedRecipesHref, plainRecipesHref);
+  const [added, setAdded] = useState<AddedLots>({});
   if (!today) return <KitchenLoader label="Checking today’s kitchen date…" />;
 
-  const { owned, needed } = splitOwnedAndNeeded(recipe.ingredients, lots, today);
-  const canCook = needed.length === 0 && recipe.ingredients.length > 0;
+  // Saved lots come back from the server. The fixture page has only these.
+  const stock = fixtureToday ? [...lots, ...Object.values(added).map(({ lot }) => lot)] : lots;
+  const lines = ingredientChecklist(recipe.ingredients, stock, today);
+  const missing = lines.some((line) => line.missing > 0);
+  const canCook = lines.length > 0 && !missing;
+  // Only starters and the cook's own recipes can be cooked or shopped for.
+  const usable = mine || recipe.source !== "personal";
 
+  const sourceUrl =
+    recipe.source_url && /^https?:\/\//i.test(recipe.source_url) ? recipe.source_url : null;
   return (
     <article className="mx-auto grid w-full max-w-3xl gap-4 pb-2">
       <header className={`${panel} bg-[#ffe9a0] p-4 sm:p-5`}>
@@ -53,55 +75,36 @@ export function RecipePantryView({
           <RecipePot />
           <div className="min-w-0">
             <p className="text-sm font-semibold text-muted">
-              {mine ? "Your recipe" : ownerName ? `${ownerName}’s recipe` : "Recipe"}
+              {mine
+                ? "Your recipe"
+                : ownerName
+                  ? `${ownerName}’s recipe`
+                  : recipe.source === "themealdb"
+                    ? "Starter recipe from TheMealDB"
+                    : "Starter recipe"}
             </p>
             <h1 className={`${pixel.className} text-4xl leading-none sm:text-5xl`}>
               {recipe.title}
             </h1>
           </div>
         </div>
+        {recipe.tags && (
+          <div className="mt-3 grid gap-2">
+            <DishTagChips tags={recipe.tags} />
+            <p className="text-sm font-semibold text-muted">About {recipe.tags.minutes} min</p>
+          </div>
+        )}
       </header>
 
       <section className={`${panel} grid gap-3 p-4`}>
-        <h2 className={`${pixel.className} text-2xl`}>Owned</h2>
-        {owned.length === 0 ? (
-          <p className="font-semibold text-muted">None yet</p>
-        ) : (
-          <ul className="grid gap-2">
-            {owned.map((line) => (
-              <li
-                key={`${line.unit}:${line.ingredientId}`}
-                className="flex justify-between gap-4 rounded-lg bg-[#d9f6e6] px-3 py-2"
-              >
-                <span>{line.name}</span>
-                <strong>
-                  {line.quantity} {line.unit}
-                </strong>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className={`${panel} grid gap-3 p-4`}>
-        <h2 className={`${pixel.className} text-2xl`}>Needed</h2>
-        {needed.length === 0 ? (
-          <p className="font-semibold text-muted">Nothing missing</p>
-        ) : (
-          <ul className="grid gap-2">
-            {needed.map((line) => (
-              <li
-                key={`${line.unit}:${line.ingredientId}`}
-                className="flex justify-between gap-4 rounded-lg bg-[#ffe2bb] px-3 py-2"
-              >
-                <span>{line.name}</span>
-                <strong>
-                  {line.missing} {line.unit}
-                </strong>
-              </li>
-            ))}
-          </ul>
-        )}
+        <h2 className={`${pixel.className} text-2xl`}>Ingredients</h2>
+        <IngredientChecklist
+          lines={lines}
+          names={names}
+          added={added}
+          onAdded={setAdded}
+          fixture={Boolean(fixtureToday)}
+        />
       </section>
 
       <section className={`${panel} grid gap-3 p-4`}>
@@ -113,26 +116,13 @@ export function RecipePantryView({
         </ol>
       </section>
 
-      {(recipe.attribution || recipe.source_url) && (
+      {(recipe.attribution || sourceUrl) && (
         <p className="text-sm text-muted">
           {recipe.attribution}{" "}
-          {recipe.source_url && (
-            <a className="underline" href={recipe.source_url}>Recipe source</a>
-          )}
+          {sourceUrl && <a className="underline" href={sourceUrl}>Recipe source</a>}
         </p>
       )}
-      {canClone && (
-        <CloneRecipeButton recipeId={recipe.id} starter={recipe.source !== "personal"} />
-      )}
-      {mine && recipe.source === "personal" && (
-        <ShareRecipeButton recipeId={recipe.id} shared={shared} />
-      )}
-      {mine && (
-        <Link className={`${button} bg-[#ffd476]`} href={`/recipes/new?edit=${recipe.id}`}>
-          Edit recipe
-        </Link>
-      )}
-      {mine && canCook && (
+      {usable && canCook && (
         <Link
           className={`${button} bg-[#abebc8]`}
           href={{ pathname: "/cooking", query: { recipe: recipe.id } }}
@@ -140,11 +130,23 @@ export function RecipePantryView({
           Start cooking
         </Link>
       )}
-      <Link
-        href={mine || recipe.source !== "personal" ? "/recipes" : "/friends"}
-        className={`${button} bg-card`}
-      >
-        {mine || recipe.source !== "personal" ? "Back to recipes" : "Back to friends"}
+      {!fixtureToday && usable && missing && <AddMissingButton recipeId={recipe.id} />}
+      {mine && (
+        <Link className={`${button} bg-[#ffd476]`} href={`/recipes/new?edit=${recipe.id}`}>
+          Edit recipe
+        </Link>
+      )}
+      <Link className={`${button} bg-[#ffd476]`} href={`/recipes/new?from=${recipe.id}`}>
+        Make my own version
+      </Link>
+      {canClone && (
+        <CloneRecipeButton recipeId={recipe.id} starter={recipe.source !== "personal"} />
+      )}
+      {mine && recipe.source === "personal" && (
+        <ShareRecipeButton recipeId={recipe.id} shared={shared} />
+      )}
+      <Link href={usable ? recipesHref : "/friends"} className={`${button} bg-card`}>
+        {usable ? "Back to recipes" : "Back to friends"}
       </Link>
     </article>
   );

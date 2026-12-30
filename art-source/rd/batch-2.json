@@ -1,0 +1,255 @@
+{
+  "batch": "ingredients-batch-2",
+  "status": "planned, nothing generated",
+  "style": "rd_lite__default",
+  "size": "16x16",
+  "num_images": 2,
+  "settings": "Same palette, reference sheet, remove_bg and suffix_A as batch 1 in manifest.json. Add suffix_A to each prompt.",
+  "estimate": "28 jobs x 2 images = 56 images, about $2.80 at the $0.05 list price, or roughly 12-14% of a Starter month. Check estimate_inference_cost and get_balance first.",
+  "items": [
+    {
+      "key": "steak",
+      "kind": "base",
+      "covers": [
+        "beef",
+        "flank-steak",
+        "skirty-steak",
+        "beef-brisket",
+        "pork",
+        "lamb"
+      ],
+      "prompt": "a single raw steak slab seen from slightly above, solid flat bright orange meat with a cream fat edge"
+    },
+    {
+      "key": "ground-meat",
+      "kind": "base",
+      "covers": [
+        "ground-beef",
+        "lean-minced-beef",
+        "ground-pork",
+        "minced-pork",
+        "doner-meat"
+      ],
+      "prompt": "a small white tray heaped with ground meat, solid flat bright orange meat"
+    },
+    {
+      "key": "fish-fillet",
+      "kind": "base",
+      "covers": [
+        "fish-fillet",
+        "white-fish-fillets",
+        "salmon",
+        "tuna"
+      ],
+      "prompt": "a single raw fish fillet with three curved lines, solid flat bright orange flesh"
+    },
+    {
+      "key": "shrimp",
+      "kind": "base",
+      "covers": [
+        "shrimp",
+        "prawns",
+        "raw-king-prawns"
+      ],
+      "prompt": "a single curled shrimp with a tail fan, solid flat bright orange body"
+    },
+    {
+      "key": "long-onion",
+      "kind": "base",
+      "covers": [
+        "scallions",
+        "spring-onions",
+        "leek",
+        "chives"
+      ],
+      "prompt": "a small bunch of green onions tied with string, white bulbs and long green tops"
+    },
+    {
+      "key": "chilli",
+      "kind": "base",
+      "covers": [
+        "red-chilli",
+        "green-chilli"
+      ],
+      "prompt": "a single long curved chili pepper with a green stem, solid flat bright orange body"
+    },
+    {
+      "key": "long-squash",
+      "kind": "base",
+      "covers": [
+        "zucchini",
+        "cucumber",
+        "squash"
+      ],
+      "prompt": "a single whole zucchini lying diagonally with a short stem, solid flat bright orange skin"
+    },
+    {
+      "key": "tortillas",
+      "kind": "sprite",
+      "covers": [
+        "tortillas"
+      ],
+      "prompt": "a short stack of round flour tortillas with toasted brown spots"
+    },
+    {
+      "key": "mushrooms",
+      "kind": "sprite",
+      "covers": [
+        "mushrooms"
+      ],
+      "prompt": "a single plump brown mushroom with a cream stem"
+    },
+    {
+      "key": "broccoli",
+      "kind": "sprite",
+      "covers": [
+        "broccoli"
+      ],
+      "prompt": "a single broccoli floret with a thick pale stem"
+    },
+    {
+      "key": "cabbage",
+      "kind": "sprite",
+      "covers": [
+        "cabbage"
+      ],
+      "prompt": "a single round green cabbage with curled outer leaves"
+    },
+    {
+      "key": "apple",
+      "kind": "sprite",
+      "covers": [
+        "apple"
+      ],
+      "prompt": "a single red apple with a stem and one green leaf"
+    },
+    {
+      "key": "bacon",
+      "kind": "sprite",
+      "covers": [
+        "bacon"
+      ],
+      "prompt": "two wavy strips of raw bacon with cream fat stripes"
+    },
+    {
+      "key": "avocado",
+      "kind": "sprite",
+      "covers": [
+        "avocado"
+      ],
+      "prompt": "half an avocado with a round brown pit"
+    },
+    {
+      "key": "banana",
+      "kind": "sprite",
+      "covers": [
+        "banana"
+      ],
+      "prompt": "a small bunch of two yellow bananas"
+    },
+    {
+      "key": "ginger",
+      "kind": "sprite",
+      "covers": [
+        "ginger"
+      ],
+      "prompt": "a single knobbly piece of ginger root"
+    },
+    {
+      "key": "celery",
+      "kind": "sprite",
+      "covers": [
+        "celery"
+      ],
+      "prompt": "a bunch of pale green celery stalks with leaves on top"
+    },
+    {
+      "key": "sausages",
+      "kind": "sprite",
+      "covers": [
+        "sausages"
+      ],
+      "prompt": "two linked plump sausages"
+    },
+    {
+      "key": "lamb-leg",
+      "kind": "sprite",
+      "covers": [
+        "lamb-leg"
+      ],
+      "prompt": "a single roasted lamb leg with a white bone end"
+    },
+    {
+      "key": "egg-plants",
+      "kind": "sprite",
+      "covers": [
+        "egg-plants"
+      ],
+      "prompt": "a single purple eggplant with a green cap"
+    },
+    {
+      "key": "blueberries",
+      "kind": "sprite",
+      "covers": [
+        "blueberries"
+      ],
+      "prompt": "a small pile of blue blueberries with one green leaf"
+    },
+    {
+      "key": "beets",
+      "kind": "sprite",
+      "covers": [
+        "beets"
+      ],
+      "prompt": "a single round dark pink beet with green leaves on top"
+    },
+    {
+      "key": "coconut",
+      "kind": "sprite",
+      "covers": [
+        "coconut"
+      ],
+      "prompt": "half a coconut showing white flesh inside a brown shell"
+    },
+    {
+      "key": "fries",
+      "kind": "sprite",
+      "covers": [
+        "fries"
+      ],
+      "prompt": "a small red paper box of french fries"
+    },
+    {
+      "key": "shortening",
+      "kind": "sprite",
+      "covers": [
+        "shortening"
+      ],
+      "prompt": "a round white tub of shortening with a blue lid"
+    },
+    {
+      "key": "bean-sprouts",
+      "kind": "sprite",
+      "covers": [
+        "bean-sprouts"
+      ],
+      "prompt": "a small pile of white bean sprouts with yellow tips"
+    },
+    {
+      "key": "pine-nuts",
+      "kind": "sprite",
+      "covers": [
+        "pine-nuts"
+      ],
+      "prompt": "a small pile of cream teardrop pine nuts"
+    },
+    {
+      "key": "stir-fry-vegetables",
+      "kind": "sprite",
+      "covers": [
+        "stir-fry-vegetables"
+      ],
+      "prompt": "a clear bag of mixed chopped vegetables, green, orange and red"
+    }
+  ]
+}

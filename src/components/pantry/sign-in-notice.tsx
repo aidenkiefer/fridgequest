@@ -12,7 +12,7 @@ export function PantrySignInNotice() {
     <section
       className={`${panel} flex flex-col items-center gap-3 px-6 py-10 text-center`}
     >
-      <EmptyShelf className="h-auto w-40" />
+      <EmptyShelf className="h-auto w-[162px]" />
       <h1 className={`${pixel.className} text-4xl`}>Sign in to save your pantry</h1>
       <p className="max-w-sm">
         Pantry items stay with your account. Sign in before adding what you have.

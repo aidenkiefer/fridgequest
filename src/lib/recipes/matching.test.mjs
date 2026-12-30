@@ -1,7 +1,7 @@
 // node --experimental-strip-types --test src/lib/recipes/matching.test.mjs
 import assert from "node:assert/strict";
 import test from "node:test";
-import { matchRecipe, suggestRecipes } from "./matching.ts";
+import { ingredientChecklist, matchRecipe, suggestRecipes } from "./matching.ts";
 
 const today = "2026-12-31";
 const tomorrow = "2027-01-01";
@@ -149,4 +149,30 @@ test("add-ons count for an exact recipe line and never substitute for a differen
   assert.equal(matchRecipe([noodles], [addon], today).missing[0].available, 0);
   assert.equal(matchRecipe([{ ...ramen, unit: "g" }], [addon], today).missing[0].available, 0);
   assert.equal(matchRecipe([ramen], [addon], tomorrow).canCook, false);
+});
+
+test("the checklist keeps recipe order, adds repeats and shows what is missing", () => {
+  const line = (ingredientId, quantity, unit = "count") => ({ ingredientId, name: ingredientId, quantity, unit });
+  const today = "2026-12-28";
+  const lots = [
+    { ingredientId: "eggs", quantity: 1, unit: "count", expiresOn: null },
+    { ingredientId: "eggs", quantity: 4, unit: "count", expiresOn: "2026-12-27" },
+    { ingredientId: "salt", quantity: 1, unit: "g", expiresOn: today },
+    { ingredientId: "milk", quantity: 1, unit: "count" },
+  ];
+  const summary = (stock) =>
+    ingredientChecklist(
+      [line("tomato", 1), line("eggs", 2), line("salt", 1, "g"), line("eggs", 1), line("milk", 5, "ml")],
+      stock,
+      today,
+    ).map(({ name, quantity, missing, available }) => [name, quantity, missing, available]);
+  assert.deepEqual(summary(lots), [
+    ["tomato", 1, 1, 0],
+    ["eggs", 3, 2, 1],
+    ["salt", 1, 0, 1],
+    ["milk", 5, 5, 0],
+  ]);
+  // Adding exactly the missing amount covers the line.
+  const eggs = { ingredientId: "eggs", quantity: 2, unit: "count" };
+  assert.deepEqual(summary([...lots, eggs])[1], ["eggs", 3, 0, 3]);
 });

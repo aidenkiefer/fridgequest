@@ -6,6 +6,7 @@ import { Pixelify_Sans } from "next/font/google";
 import { KitchenLoader } from "@/components/kitchen-loader";
 import { RecipeBrowser, type RecipeSnapshot } from "./recipe-browser";
 import { RecipePot } from "./recipe-art";
+import { quickMealOptions } from "@/lib/recipes/quick-meals";
 import { localCalendarDate, watchLocalCalendarDate } from "@/lib/pantry/local-date";
 import type { RecipeKitchen, RecipeLoadFailure } from "@/lib/recipes/snapshot";
 
@@ -36,7 +37,11 @@ export function RecipeKitchenView({
     return <KitchenLoader label="Checking today’s kitchen date…" />;
   }
 
-  const snapshot: RecipeSnapshot = { ...kitchen, today };
+  const snapshot: RecipeSnapshot = {
+    ...kitchen,
+    today,
+    quickMeals: quickMealOptions(kitchen.quickMeals, today),
+  };
   return <RecipeBrowser snapshot={snapshot} groceryEnabled={!fixtureToday} />;
 }
 

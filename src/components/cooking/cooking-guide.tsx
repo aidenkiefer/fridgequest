@@ -157,6 +157,11 @@ export function CookingGuide({
           !recipe.attribution?.toLowerCase().includes("themealdb") && (
             <p>Recipe data: TheMealDB</p>
           )}
+        {recipe.source_url && /^https?:\/\//i.test(recipe.source_url) && (
+          <p>
+            <a className="underline" href={recipe.source_url}>Recipe source</a>
+          </p>
+        )}
       </footer>
     </section>
   );
