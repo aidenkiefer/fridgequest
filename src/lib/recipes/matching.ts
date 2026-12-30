@@ -50,6 +50,13 @@ function amount(value: number) {
   return Number.isInteger(value) ? value : Number(value.toPrecision(15));
 }
 
+// Subtracting close amounts leaves noise that 15 digits still shows (453.59 -
+// 453.58). Amounts are stored to 4 places, so a real shortfall is never finer.
+function shortfall(required: number, available: number) {
+  const gap = required - available;
+  return Number(gap.toFixed(4)) || gap;
+}
+
 function indexPantry(lots: readonly PantryLot[], today: string) {
   if (!isLocalCalendarDay(today)) throw new RangeError("Expected a local date (YYYY-MM-DD)");
   const stock = new Map<string, { quantity: number; expiry: string | null }>();
@@ -99,7 +106,7 @@ function compareStock(
         unit,
         required: quantity,
         available,
-        missing: amount(quantity - available),
+        missing: shortfall(quantity, available),
       });
     }
   }

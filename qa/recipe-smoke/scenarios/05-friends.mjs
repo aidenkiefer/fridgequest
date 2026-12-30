@@ -11,6 +11,7 @@ export const name = "5. Friends: shared recipe reaches the friend only, private 
 
 const SHARED = "a0000000-0000-4000-8000-0000000000b1";
 const PRIVATE = "a0000000-0000-4000-8000-0000000000b2";
+const TOAST = "a0000000-0000-4000-8000-0000000000b3";
 
 const recipeRow = (id) =>
   sql(`select id, user_id, title, source::text as source, cloned_from, shared_at is not null as shared from public.recipes where id = ${lit(id)}`);
@@ -24,11 +25,14 @@ export async function run(ctx) {
     insert into public.recipes (id, user_id, title, source) values
       (${lit(SHARED)}, ${lit(a.id)}, 'QA Shared Salad', 'personal'),
       (${lit(PRIVATE)}, ${lit(a.id)}, 'QA Private Soup', 'personal');
+    insert into public.recipes (id, user_id, title, source, attribution, shared_at) values
+      (${lit(TOAST)}, ${lit(a.id)}, 'QA Shared Toast', 'personal', 'QA Toast Book', now());
     insert into public.recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit) values
       (${lit(SHARED)}, 1, 'tomato', 2, 'count'), (${lit(SHARED)}, 2, 'cucumber', 1, 'count'),
-      (${lit(PRIVATE)}, 1, 'onion', 3, 'count');
+      (${lit(PRIVATE)}, 1, 'onion', 3, 'count'), (${lit(TOAST)}, 1, 'bread', 2, 'count');
     insert into public.recipe_steps (recipe_id, position, instruction, timer_seconds) values
-      (${lit(SHARED)}, 1, 'Chop and toss.', null), (${lit(PRIVATE)}, 1, 'Simmer slowly.', 300);
+      (${lit(SHARED)}, 1, 'Chop and toss.', null), (${lit(PRIVATE)}, 1, 'Simmer slowly.', 300),
+      (${lit(TOAST)}, 1, 'Toast it.', 120);
   `);
   const sharedBody = recipeBody(SHARED);
 
@@ -110,25 +114,34 @@ export async function run(ctx) {
   assert.deepEqual(recipeBody(SHARED), sharedBody, "the original is unchanged");
   assert.deepEqual((await readAs(ctx, a.email, "recipes", `user_id=eq.${b.id}&select=id`)), [], "A cannot see B's copy");
 
-  // B's own version, made from A's recipe, should also remember where it came from.
-  await open(pb, base, `/recipes/new?from=${SHARED}`);
-  await pb.getByRole("heading", { level: 1, name: "My version" }).waitFor();
-  assert.equal(await pb.getByLabel("Recipe name").inputValue(), "QA Shared Salad (my version)");
-  await pb.getByRole("button", { name: "Save my version" }).click();
-  await pb.waitForURL(/\/recipes\/[0-9a-f-]{36}$/);
-  await pb.getByText("Your recipe", { exact: true }).waitFor();
-  const version = personalRecipes(b.id).find((r) => r.title === "QA Shared Salad (my version)");
-  assert.ok(version, "B has the version");
-  assert.equal(version.shared, false);
-  assert.deepEqual(recipeBody(version.id), sharedBody);
-  assert.equal(recipeRow(version.id)[0].user_id, b.id, "the version is owned by B");
+  // B's own version of another shared recipe remembers where it came from.
+  const saveVersion = async (id, title) => {
+    await open(pb, base, `/recipes/new?from=${id}`);
+    await pb.getByRole("heading", { level: 1, name: "My version" }).waitFor();
+    assert.equal(await pb.getByLabel("Recipe name").inputValue(), `${title} (my version)`);
+    await pb.getByRole("button", { name: "Save my version" }).click();
+    await pb.waitForURL(/\/recipes\/[0-9a-f-]{36}$/);
+    await pb.getByText("Your recipe", { exact: true }).waitFor();
+    const saved = personalRecipes(b.id).filter((r) => r.title === `${title} (my version)`);
+    assert.equal(saved.length, 1, "one version, and no half-made copy");
+    assert.equal(saved[0].shared, false);
+    assert.equal(recipeRow(saved[0].id)[0].user_id, b.id, "the version is owned by B");
+    assert.deepEqual(recipeBody(saved[0].id), recipeBody(id));
+    return saved[0];
+  };
+  const toast = await saveVersion(TOAST, "QA Shared Toast");
+  assert.equal(toast.cloned_from, TOAST, "the version points back at the original");
+  assert.equal(toast.attribution, "QA Toast Book", "and keeps the credit it had");
+
+  // B already has a linked copy of the salad. A version still saves and leaves that
+  // copy alone, but the database allows one link per recipe, so it has none.
+  const salad = await saveVersion(SHARED, "QA Shared Salad");
+  assert.deepEqual(personalRecipes(b.id).find((r) => r.id === copies[0].id), copies[0]);
+  assert.deepEqual(recipeBody(copies[0].id), sharedBody);
   await known.check(
-    "version-of-friend-recipe-loses-credit",
-    "A version of a friend's recipe records neither cloned_from nor any credit (src/app/recipes/new/actions.ts, Recipe lane)",
-    () => {
-      const row = recipeRow(version.id)[0];
-      assert.equal(row.cloned_from, SHARED);
-    },
+    "second-copy-of-friend-recipe-has-no-link",
+    "A version saved when the cook already has a linked copy records no cloned_from (unique index recipes_cloned_from, Supabase lane)",
+    () => assert.equal(salad.cloned_from, SHARED),
   );
 
   // Ending the friendship closes the door; B keeps the copies already made.
@@ -138,7 +151,7 @@ export async function run(ctx) {
   await open(pb, base, `/recipes/${SHARED}`);
   await pb.getByRole("heading", { name: "Recipe unavailable" }).waitFor();
   assert.deepEqual(await readAs(ctx, b.email, "recipes", `id=eq.${SHARED}&select=id`), []);
-  assert.equal(personalRecipes(b.id).length, 2, "B keeps both copies");
+  assert.equal(personalRecipes(b.id).length, 3, "B keeps the copies");
   await ready(pb);
   await Promise.all([pa.close(), pb.close(), pc.close()]);
   sql(`delete from public.friendships`);

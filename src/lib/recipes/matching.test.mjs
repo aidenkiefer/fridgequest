@@ -151,6 +151,20 @@ test("add-ons count for an exact recipe line and never substitute for a differen
   assert.equal(matchRecipe([ramen], [addon], tomorrow).canCook, false);
 });
 
+test("a tiny shortfall is exact, with no floating-point noise", () => {
+  const short = (quantity, stocked, unit = "g") =>
+    matchRecipe(
+      [{ ingredientId: "chicken", quantity, unit }],
+      [{ ingredientId: "chicken", quantity: stocked, unit }],
+      "2026-12-28",
+    ).missing[0]?.missing;
+  assert.equal(short(453.59, 453.58), 0.01);
+  assert.equal(short(0.3, 0.1), 0.2);
+  assert.equal(short(1000.0001, 1000), 0.0001);
+  assert.equal(short(3, 1, "count"), 2);
+  assert.equal(short(453.59, 453.59), undefined);
+});
+
 test("the checklist keeps recipe order, adds repeats and shows what is missing", () => {
   const line = (ingredientId, quantity, unit = "count") => ({ ingredientId, name: ingredientId, quantity, unit });
   const today = "2026-12-28";
