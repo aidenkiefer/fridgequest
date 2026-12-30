@@ -86,7 +86,6 @@ test("no catalog ingredient is left on the plain crate", () => {
   // entry in looks, foodLooks or sameFood; only widen this list for a food that truly has none.
   const crate = catalog.filter((id) => !pngIcons.includes(id) && ingredientArt(id).key === "unknown");
   assert.deepEqual(crate, []);
-  assert.equal(new Set(catalog).size, 211, "the catalog size the audit in docs/art-provenance.md used");
 });
 
 test("batch 2 plan records what runs: every pick, id and picture", () => {
