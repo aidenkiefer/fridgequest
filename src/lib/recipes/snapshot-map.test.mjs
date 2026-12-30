@@ -15,7 +15,7 @@ test("kitchenLocalDate uses the local calendar, not UTC", () => {
   assert.equal(kitchenLocalDate(local), "2026-12-28");
 });
 
-test("maps numeric strings and drops custom or invalid pantry lots", () => {
+test("maps numeric strings and drops unnamed or invalid pantry lots", () => {
   assert.deepEqual(
     toPantryLots([
       { ingredient_id: "milk", quantity: "180.5", unit: "ml", expires_on: "2026-12-31" },
@@ -230,5 +230,60 @@ test("the recipe list gets no steps or credits, and no recipe that cannot be coo
   assert.deepEqual(
     toBrowseRecipes([oats, { ...oats, id: "b", steps: [] }, { ...oats, id: "c", ingredients: [] }]),
     [{ id: "a", title: "Oats", source: "original", tags: null, ingredients: [line] }],
+  );
+});
+
+test("custom ingredients keep their name and database key, from recipe to list to pantry", () => {
+  const recipe = toBrowserRecipe({
+    id: "00000000-0000-4000-8000-000000000004",
+    title: "Jam toast",
+    source: "personal",
+    source_url: null,
+    attribution: null,
+    image_url: null,
+    recipe_ingredients: [
+      {
+        position: 1,
+        ingredient_id: null,
+        custom_name: "Dragonfruit Jam",
+        custom_name_key: "dragonfruit jam",
+        quantity: "30",
+        unit: "g",
+        ingredients: null,
+      },
+    ],
+    recipe_steps: [{ position: 1, instruction: "Spread.", timer_seconds: null }],
+  });
+  const line = {
+    ingredientId: null,
+    customKey: "dragonfruit jam",
+    name: "Dragonfruit Jam",
+    quantity: 30,
+    unit: "g",
+  };
+  assert.deepEqual(recipe.ingredients, [{ ...line, tags: null }]);
+  assert.ok(recipe.tags.minutes > 0);
+  assert.ok(!recipe.tags.tags.some((tag) => tag === "vegetarian" || tag === "vegan"));
+  assert.deepEqual(toBrowseRecipes([recipe])[0].ingredients, [line]);
+  assert.deepEqual(
+    toPantryLots([
+      {
+        ingredient_id: null,
+        custom_name_key: "dragonfruit jam",
+        quantity: 50,
+        unit: "g",
+        expires_on: null,
+      },
+    ]),
+    [
+      {
+        ingredientId: null,
+        customKey: "dragonfruit jam",
+        quantity: 50,
+        unit: "g",
+        expiresOn: null,
+        recipeUsage: "ingredient",
+      },
+    ],
   );
 });

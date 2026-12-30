@@ -190,3 +190,37 @@ test("the checklist keeps recipe order, adds repeats and shows what is missing",
   const eggs = { ingredientId: "eggs", quantity: 2, unit: "count" };
   assert.deepEqual(summary([...lots, eggs])[1], ["eggs", 3, 0, 3]);
 });
+
+test("a custom ingredient matches only the same key and unit, never a catalog item", () => {
+  const jam = { ingredientId: null, customKey: "jam", unit: "g", quantity: 30 };
+  const lots = [
+    { ...jam, quantity: 20, expiresOn: tomorrow },
+    { ...jam, quantity: 10, expiresOn: today },
+  ];
+  assert.deepEqual(matchRecipe([jam, egg], [...lots, egg], today), {
+    canCook: true,
+    missing: [],
+    earliestExpiry: today,
+  });
+  const others = [
+    { ...jam, ingredientId: "jam", customKey: undefined },
+    { ...jam, customKey: "plum jam" },
+    { ...jam, unit: "ml" },
+    { ...jam, recipeUsage: "excluded" },
+  ];
+  assert.deepEqual(matchRecipe([jam], others, today).missing, [
+    { ingredientId: null, customKey: "jam", unit: "g", required: 30, available: 0, missing: 30 },
+  ]);
+  assert.equal(
+    matchRecipe([{ ...jam, ingredientId: "jam", customKey: undefined }], lots, today).canCook,
+    false,
+  );
+});
+
+test("the checklist adds up different spellings of one custom ingredient", () => {
+  const jam = { ingredientId: null, customKey: "jam", name: "Jam", unit: "g", quantity: 30 };
+  assert.deepEqual(
+    ingredientChecklist([jam, { ...jam, name: "JAM", quantity: 5 }], [{ ...jam, quantity: 20 }], today),
+    [{ ...jam, quantity: 35, available: 20, missing: 15 }],
+  );
+});

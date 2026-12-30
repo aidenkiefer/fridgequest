@@ -5,7 +5,7 @@ import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { isRecipeId } from "@/lib/recipes/snapshot-map";
 import { KitchenLoader } from "@/components/kitchen-loader";
 import { ShareRecipeButton } from "@/components/recipes/share-recipe-button";
-import { versionOf } from "./recipe";
+import { ownIngredients, versionOf } from "./recipe";
 import { RecipeForm } from "./recipe-form";
 import styles from "./recipe.module.css";
 
@@ -17,7 +17,7 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
   await io();
   if (process.env.NODE_ENV === "development" && process.env.RECIPE_TEST_FIXTURES === "1") {
     const { from } = await searchParams;
-    const { catalog, editable } = await import("../_test/fixture");
+    const { catalog, editable, own } = await import("../_test/fixture");
     const source = editable(from);
     return (
       <>
@@ -27,6 +27,7 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
         <RecipeForm
           owner="fixture"
           catalog={catalog}
+          own={own}
           recipe={source && versionOf(source)}
           from={source?.id ?? undefined}
         />
@@ -90,7 +91,7 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
   }
 
   const start = edit ?? from;
-  const [catalog, recipe] = await Promise.all([
+  const [catalog, recipe, own] = await Promise.all([
     supabase
       .from("ingredients")
       .select(
@@ -101,7 +102,7 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
       ? supabase
           .from("recipes")
           .select(
-            "id, title, recipe_ingredients(ingredient_id, quantity, unit), recipe_steps(instruction, timer_seconds)",
+            "id, title, recipe_ingredients(ingredient_id, custom_name, quantity, unit), recipe_steps(instruction, timer_seconds)",
           )
           .eq("id", start)
           // Edit only the cook's own. Row security decides what a version can start from.
@@ -110,6 +111,11 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
           .order("position", { referencedTable: "recipe_steps" })
           .maybeSingle()
       : null,
+    supabase
+      .from("pantry_items")
+      .select("custom_name, custom_name_key, unit")
+      .is("ingredient_id", null)
+      .neq("recipe_usage", "excluded"),
   ]);
   return (
     <>
@@ -130,6 +136,7 @@ async function RecipeBook({ searchParams }: PageProps<"/recipes/new">) {
           key={`${user.id}:${edit ? "edit" : "from"}:${start ?? "new"}`}
           owner={user.id}
           catalog={catalog.data}
+          own={ownIngredients(own.data ?? [])}
           recipe={recipe?.data ? (edit === undefined ? versionOf(recipe.data) : recipe.data) : null}
           from={edit === undefined ? recipe?.data?.id : undefined}
         />

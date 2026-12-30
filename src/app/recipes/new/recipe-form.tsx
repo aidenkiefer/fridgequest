@@ -5,8 +5,15 @@ import { IngredientTagChips } from "@/components/tags/tag-chips";
 import { measureGroups, parseAmount, toStored, type MeasureUnit } from "@/lib/recipes/measures";
 import { resolveIngredientTags } from "@/lib/tags/resolve";
 import { saveRecipe } from "./actions";
-import { IngredientPicker } from "./ingredient-picker";
-import { maxRows, timerMinutes, type CatalogItem, type PersonalRecipe } from "./recipe";
+import { IngredientPicker, type Choice } from "./ingredient-picker";
+import {
+  cleanName,
+  maxRows,
+  timerMinutes,
+  type CatalogItem,
+  type OwnIngredient,
+  type PersonalRecipe,
+} from "./recipe";
 import styles from "./recipe.module.css";
 
 const unitNames = { count: "pieces", g: "grams", ml: "milliliters" } as const;
@@ -14,10 +21,16 @@ const unitNames = { count: "pieces", g: "grams", ml: "milliliters" } as const;
 type Props = {
   owner: string;
   catalog: CatalogItem[];
+  own: OwnIngredient[];
   recipe: PersonalRecipe | null;
   /** The recipe a new version starts from, so its credit carries over. */
   from?: string;
 };
+
+function ownItem(own: readonly OwnIngredient[], name: string | undefined) {
+  const key = name && cleanName(name).toLowerCase();
+  return key ? own.find((item) => item.key === key) : undefined;
+}
 
 function useRows<T>(initial?: T[]) {
   const [rows, setRows] = useState<{ key: number; value: T | null }[]>(() =>
@@ -50,33 +63,42 @@ function useRows<T>(initial?: T[]) {
 
 function IngredientFields({
   catalog,
+  own,
   initial,
   index,
   inputRef,
 }: {
   catalog: CatalogItem[];
+  own: OwnIngredient[];
   initial: PersonalRecipe["recipe_ingredients"][number] | null;
   index: number;
   inputRef: (element: HTMLInputElement | null) => void;
 }) {
-  const [chosen, setChosen] = useState(() =>
-    catalog.find(({ id }) => id === initial?.ingredient_id),
-  );
+  const [chosen, setChosen] = useState<Choice | undefined>(() => {
+    if (initial?.custom_name) return { custom: initial.custom_name };
+    const item = catalog.find(({ id }) => id === initial?.ingredient_id);
+    return item && { item };
+  });
   const [amount, setAmount] = useState(initial ? String(initial.quantity) : "");
   const [unit, setUnit] = useState<MeasureUnit>(initial?.unit ?? "count");
-  const tags = chosen ? resolveIngredientTags(chosen) : null;
+  const item = chosen?.item;
+  const tags = item ? resolveIngredientTags(item) : null;
   const typed = parseAmount(amount);
-  const stored = chosen && typed ? toStored(chosen.id, typed, unit) : null;
+  const stored = chosen && typed ? toStored(item?.id ?? "", typed, unit) : null;
+  // Units the pantry is likely to have it in. Empty for a brand new ingredient.
+  const kept = item ? [item.default_unit] : (ownItem(own, chosen?.custom)?.units ?? []);
   return (
     <div className={styles.measure}>
       <IngredientPicker
         catalog={catalog}
+        own={own}
         label={`Ingredient ${index + 1}`}
         chosen={chosen}
         inputRef={inputRef}
-        onChoose={(item) => {
-          setChosen(item);
-          if (item) setUnit(item.default_unit);
+        onChoose={(choice) => {
+          setChosen(choice);
+          const usual = choice?.item?.default_unit ?? ownItem(own, choice?.custom)?.units[0];
+          if (usual) setUnit(usual);
         }}
       />
       <label>
@@ -117,10 +139,18 @@ function IngredientFields({
               Saves as {stored.quantity} {stored.unit}.
             </p>
           )}
-          {stored && stored.unit !== chosen.default_unit && (
+          {stored && kept.length > 0 && !kept.includes(stored.unit) && (
             <p className={styles.hint}>
-              {chosen.name} is usually kept in {unitNames[chosen.default_unit]}. This only matches
-              pantry items kept in {unitNames[stored.unit]}.
+              {item
+                ? `${item.name} is usually kept in`
+                : `Your pantry has ${chosen.custom} in`}{" "}
+              {kept.map((value) => unitNames[value]).join(" and ")}. This only matches pantry items
+              kept in {unitNames[stored.unit]}.
+            </p>
+          )}
+          {!item && !kept.length && (
+            <p className={styles.hint}>
+              Your own ingredient. It matches a pantry item with the same name and unit.
             </p>
           )}
         </div>
@@ -129,7 +159,7 @@ function IngredientFields({
   );
 }
 
-export function RecipeForm({ owner, catalog, recipe, from }: Props) {
+export function RecipeForm({ owner, catalog, own, recipe, from }: Props) {
   const ingredients = useRows(recipe?.recipe_ingredients);
   const steps = useRows(recipe?.recipe_steps);
   const [error, setError] = useState("");
@@ -160,6 +190,7 @@ export function RecipeForm({ owner, catalog, recipe, from }: Props) {
               <legend className="sr-only">Ingredient {index + 1}</legend>
               <IngredientFields
                 catalog={catalog}
+                own={own}
                 initial={value}
                 index={index}
                 inputRef={(element) => ingredients.focusRow(key, element)}

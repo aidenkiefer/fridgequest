@@ -39,6 +39,29 @@ test("estimate takeout saved from logged home meals", () => {
   assert.equal(formatTakeoutSaved(54), "$54");
 });
 
+test("the graveyard counts custom ingredients by their key, apart from catalog ones", () => {
+  const jam = { ingredientId: null, customName: "Jam", customKey: "jam" };
+  const recap = graveyardRecap({
+    today: "2026-12-28",
+    catalog: [{ id: "jam", name: "Jam (catalog)" }],
+    meals: [{ cookedAt: "2026-12-28T10:00:00.000Z", recipeId: "r1" }],
+    recipeUses: [
+      { recipeId: "r1", ...jam },
+      { recipeId: "r1", ...jam, customName: "JAM" },
+      { recipeId: "r1", ingredientId: "jam" },
+    ],
+    pantry: [
+      { ...jam, useCount: 0, expiresOn: null },
+      { ...jam, customName: "JAM", useCount: 0, expiresOn: null },
+    ],
+  });
+  assert.deepEqual(
+    recap.mostUsed.map(({ name, count }) => [name, count]),
+    [["Jam", 1], ["Jam (catalog)", 1]],
+  );
+  assert.deepEqual(recap.unused.map(({ name, count }) => [name, count]), [["Jam", 2]]);
+});
+
 test("build a monthly graveyard from meals and unused pantry lots", () => {
   const recap = graveyardRecap({
     today: "2026-12-28",
