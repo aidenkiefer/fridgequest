@@ -69,11 +69,12 @@ const handColor = (chef) => renderElements(chef, { apron: null, hat: null })[2].
 // Outer edge per row, outline included. This is the B1 silhouette.
 const BODY = { 58: 13, 59: 15, 60: 17, 61: 18, 62: 19, 63: 20, 64: 21, 65: 22, 66: 22, 67: 23, 68: 23, 69: 24, 70: 24, 71: 24, 72: 24, 73: 24, 74: 24, 75: 24, 76: 24, 77: 23, 78: 22, 79: 19, 80: 17, 81: 16 };
 const ARM = 16; // where the sleeve meets the side
-export function drawBody() {
+// `line` is the outline width: 2 matches the doubled heads, 1 the redrawn ones.
+export function drawBody(line = 2) {
   const c = canvas();
-  for (let y = 58; y <= 81; y += 1) {
+  for (let y = 58; y <= (line === 1 ? 79 : 81); y += 1) {
     for (let d = 0; d <= Math.min(BODY[y], ARM + 1); d += 1) {
-      const edge = d >= BODY[y] - 1;
+      const edge = d > BODY[y] - line || (line === 1 && y === 79 && d > 15);
       both(c, d, y, edge ? INK : JACKET.base);
       if (!edge && (d > 10 || y > 77)) put(c, 40 + d, y, JACKET.shade);
     }
@@ -82,7 +83,7 @@ export function drawBody() {
   for (let y = 79; y < H; y += 1) {
     for (let d = 0; d <= 15; d += 1) {
       if (d === 0 && y > 83) continue;
-      const edge = d === 15 || (d === 14 && y < H) || (d <= 1 && y > 82) || y >= H - 2 || (d === 0 && y === 83);
+      const edge = d > 15 - line || (d <= 1 && d < 1 + line - (y > 83 ? 0 : 1) && y > 82 && (d > 0 || y === 83)) || y >= H - line;
       put(c, 39 - d, y, edge ? INK : PANTS.base);
       put(c, 40 + d, y, edge ? INK : d > 9 ? PANTS.shade : PANTS.base);
     }
@@ -90,15 +91,17 @@ export function drawBody() {
   return c;
 }
 
-export function drawArms(chef) {
+export function drawArms(chef, line = 2, skinColor = null) {
   const c = canvas();
-  const skin = handColor(chef);
+  const skin = skinColor ?? handColor(chef);
   for (let y = 60; y <= 79; y += 1) {
     const outer = BODY[y];
     const inner = y < 65 ? Math.max(ARM - 2, outer - 4) : ARM;
     for (let d = inner; d <= outer; d += 1) {
       const hand = y >= 72 && y <= 77;
-      const edge = d >= outer - 1 || (d === inner && y >= 65) || y >= 78;
+      const above = BODY[y - 1] ?? 0;
+      const below = BODY[y + 1] ?? 0;
+      const edge = d > outer - line || (d === inner && y >= 65) || y >= (line === 1 ? 79 : 78) || d > below || d > above;
       if (y >= 78 && d < outer - 4) continue;
       const cuff = y === 71;
       both(c, d, y, edge ? INK : hand ? skin : cuff ? JACKET.shade : JACKET.base);

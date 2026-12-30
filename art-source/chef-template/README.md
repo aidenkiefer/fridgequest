@@ -26,3 +26,7 @@ This writes the layers, three finished outfits, and two review sheets to `out/`,
 - Aprons show from row 62 down, below the chin. Put the main motif near the pocket center, around row 73.
 - Hats should end by row 32 so the eyes and hairline stay visible. Side pieces such as kerchief tails can hang lower.
 - Check every piece on all 18 hairstyles with `out/sheet-hairstyles.png`.
+
+## Redrawn heads (mockup, awaiting review)
+
+`heads.mjs` redraws nine hairstyles and nine expressions with one-pixel lines, three of each per presentation, using names the app already has. Hair has a back layer (behind the body) and a front layer. Under a hat, hair above row 21 is hidden so tall styles fit. `drawChef(look, outfit)` returns the finished picture. The other nine hairstyles and nine expressions still use the doubled heads.
