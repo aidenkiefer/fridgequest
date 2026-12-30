@@ -11,8 +11,8 @@ const allowedOrigins = (base) => new Set([new URL(base).origin, new URL(API_URL)
  * A browser context that may talk only to the app and to our own stack. Any
  * other request is aborted and recorded, so a stray hosted URL fails the run.
  */
-export async function newContext(browser, base, violations, viewport = { width: 390, height: 844 }) {
-  const context = await browser.newContext({ viewport, serviceWorkers: "block" });
+export async function newContext(browser, base, violations, viewport = { width: 390, height: 844 }, options = {}) {
+  const context = await browser.newContext({ viewport, serviceWorkers: "block", ...options });
   const allowed = allowedOrigins(base);
   await context.route("**/*", (route) => {
     const url = route.request().url();

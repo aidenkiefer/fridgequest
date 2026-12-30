@@ -78,6 +78,9 @@ dir) and `FQ_EVIDENCE_DIR` (screenshots and `app.log`, default `qa/recipe-smoke/
 9. A recipe with the cook's own ingredients: offered from the pantry or added by
    name, matched, ticked, shopped for, cooked, paid in Crumbs and counted on the
    profile. Runs after scenario 3.
+12. Home: quests signed out, on a first visit (which must save the browser's time zone)
+   and with progress; shortcut counts; food to use soon and ready recipes in expiry
+   order; 320, 390, 820 and 1180 px.
 
 ## Known product issues (reported, not asserted as correct)
 

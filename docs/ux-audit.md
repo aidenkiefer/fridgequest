@@ -5,7 +5,7 @@ The bottom tabs are Home, Pantry, Recipes, Shop, Feed, and Profile, and each ope
 | Surface | Focus and secondary actions |
 | --- | --- |
 | Feed | Friend meals, reactions, and comments. Post options hold recipe copying and moderation. An empty feed offers the invite action when the cook has no friends. |
-| Home | Find a recipe or return to the current cooking session. Grocery, quests, and Add a friend are compact shortcuts. Upcoming expiration appears when pantry items need using soon. |
+| Home | Find a recipe or return to the current cooking session. Icon buttons open the grocery list, a new recipe, Add friend, and the gift inbox, with counts of things to buy and gifts to claim. The full quest list and Crumb balance follow. Below it are pantry items to use soon and up to three recipes the pantry covers, using the soonest to expire first. |
 | Profile | Streak and takeout saved sit side by side above the chef card. Edit chef, Friends, and Add friend are buttons on one row, and requests show as a count on Friends. The gift inbox opens from the same card, with a count of gifts to claim. An inventory grid holds unopened loot boxes and owned cosmetics, folded to 12 slots. Recent meals follow. |
 | Settings | The header gear opens settings over the current screen. Privacy opens the blocked-cook list and unblock actions. The direct Settings URL stays available. |
 | Pantry and Recipes | Add item or search stays up front. Secondary sorting and filters open in labeled dialogs. Recipe detail places Start cooking near the title and grocery shortages next to ingredients. |

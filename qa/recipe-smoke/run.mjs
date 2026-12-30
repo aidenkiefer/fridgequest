@@ -33,6 +33,7 @@ const scenarioFiles = [
   "08-loot-box",
   "10-profile",
   "11-gifts",
+  "12-home",
 ];
 
 function log(message) {
