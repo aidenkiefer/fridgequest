@@ -29,7 +29,7 @@ async function GraveyardScreen() {
     return (
       <GraveyardNotice
         title="Sign in to see the Graveyard"
-        href="/login"
+        href="/login?next=/profile/graveyard"
         action="Sign in"
       />
     );

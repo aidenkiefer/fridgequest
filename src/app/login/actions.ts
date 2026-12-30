@@ -1,7 +1,12 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import {
+  confirmationDestinationCookie,
+  confirmationPath,
+  loginDestination,
+} from "@/lib/login-destination";
 import { createClient } from "@/lib/supabase/server";
 
 type Feedback = { error: string } | { confirmation: true } | null;
@@ -28,6 +33,7 @@ export async function authenticate(
   const supabase = await createClient();
   if (!supabase) return { error: unavailable };
 
+  const destination = loginDestination(form.get("next"));
   const credentials = { email: email.trim(), password };
   if (intent === "signup") {
     if (password.length < 8) {
@@ -36,9 +42,11 @@ export async function authenticate(
     const origin = (await headers()).get("origin");
     if (!origin || !URL.canParse(origin)) return { error: unavailable };
 
+    const confirm = new URL(confirmationPath, origin);
+
     const { data, error } = await supabase.auth.signUp({
       ...credentials,
-      options: { emailRedirectTo: new URL("/auth/confirm", origin).href },
+      options: { emailRedirectTo: confirm.href },
     });
     if (error) {
       return {
@@ -48,7 +56,17 @@ export async function authenticate(
             : "Couldn’t create your account. Check your details or try signing in.",
       };
     }
-    if (!data.session) return { confirmation: true };
+    if (!data.session) {
+      const store = await cookies();
+      store.set(confirmationDestinationCookie, destination, {
+        path: confirmationPath,
+        maxAge: 60 * 60,
+        httpOnly: true,
+        sameSite: "lax",
+        secure: confirm.protocol === "https:",
+      });
+      return { confirmation: true };
+    }
   } else {
     const { error } = await supabase.auth.signInWithPassword(credentials);
     if (error) {
@@ -61,7 +79,7 @@ export async function authenticate(
     }
   }
 
-  redirect("/login");
+  redirect(destination);
 }
 
 export async function signOut() {
