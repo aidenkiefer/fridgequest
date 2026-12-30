@@ -6,13 +6,14 @@ import { parseQuestBoard } from "../../../src/lib/quests/board.ts";
 import { wearableLayer, wearables } from "../../../src/lib/quests/wearables.ts";
 import { baseChef, combos, paintedChef } from "./helpers.mjs";
 
-const approved = JSON.parse(
-  readFileSync(new URL("../../rd/cosmetics/variations/catalog.json", import.meta.url), "utf8"),
-).items;
+const approved = ["variations", "designs"].flatMap(
+  (batch) =>
+    JSON.parse(readFileSync(new URL(`../../rd/cosmetics/${batch}/catalog.json`, import.meta.url), "utf8")).items,
+);
 const ids = Object.keys(wearables);
 
-test("the app carries every approved variation under its approved name and rarity", () => {
-  assert.equal(approved.length, 96);
+test("the app carries every approved piece under its approved name and rarity", () => {
+  assert.equal(approved.length, 96 + 28);
   assert.deepEqual(
     ids.map((id) => ({ slug: id, name: wearables[id].name, slot: wearables[id].slot, rarity: wearables[id].rarity })),
     approved.map(({ slug, name, slot, rarity }) => ({ slug, name, slot, rarity })),
@@ -45,7 +46,7 @@ test("every piece stays on the chef's canvas and looks different from the rest",
 test("a saved piece is drawn on every hairstyle and named in the label", () => {
   for (const { presentation, hairstyle } of combos()) {
     const plain = paintedChef(baseChef(presentation, hairstyle)).pixels;
-    for (const [slot, id] of [["apron", "stitch-pocket-apron-mint-dots"], ["apron", "market-pocket-apron-plum-diagonal-berry-trim"], ["hat", "apple-hat-berry-plain"], ["hat", "little-lemon-beret-sky-stripes"]]) {
+    for (const [slot, id] of [["apron", "stitch-pocket-apron-mint-dots"], ["apron", "market-pocket-apron-plum-diagonal-berry-trim"], ["hat", "apple-hat-berry-plain"], ["hat", "little-lemon-beret-sky-stripes"], ["hat", "gingham-knotted-kerchief"], ["hat", "koi-pond-stockpot-helmet"], ["apron", "midnight-snack-overalls"]]) {
       const { pixels, markup } = paintedChef(baseChef(presentation, hairstyle, { [slot]: id }));
       assert.notDeepEqual(pixels, plain);
       assert.ok(markup.includes(wearables[id].name));

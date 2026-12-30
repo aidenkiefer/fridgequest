@@ -1,9 +1,12 @@
-// Cosmetics batch 1: four pieces of chef clothing in 24 color and pattern
-// variations each. The approved designs are in art-source/rd/cosmetics/variations;
-// these grids redraw them to fit the chef's 40×44 canvas.
+// Layered chef clothing. Batch 1, here, is four pieces in 24 color and pattern
+// variations each. Batch 2's named designs are in wearable-designs.ts. The approved
+// art is in art-source/rd/cosmetics; these grids redraw it to fit the chef's
+// 40×44 canvas.
 //
 // Each piece is stored once as a grid, and a variation is that grid plus a cloth
 // palette, a cloth pattern and a trim (pocket, straps or hat band).
+
+import { arts, designs, newTemplates, swatch, type ClothBox, type Design } from "./wearable-designs.ts";
 
 /** Pixel art on the chef's own 40×44 grid, painted in order. */
 export type WearableLayer = readonly { fill: string; d: string }[];
@@ -40,6 +43,12 @@ const palettes = {
   plum: ramp("Plum", "#a866a8", "#d3a2d3", "#70407a", "#ffc0a8", "#c98a9a"),
   cocoa: ramp("Cocoa", "#b56f3d", "#e6a457", "#7d4a37", "#fff1bf", "#d9b98a"),
   blueberry: ramp("Blueberry", "#4a8fbd", "#8fd0f0", "#2f5f8c", "#ffd44f", "#d9a43c"),
+  steel: ramp("Steel", "#a9bfca", "#e8f1f4", "#7690a0", "#fffdf5", "#d5e3e8"),
+  strawberry: ramp("Strawberry", "#ff695b", "#ffc0a8", "#bd3648", "#fff1bf", "#e4c590"),
+  melon: ramp("Melon", "#ff8b89", "#ffc0bc", "#d64555"),
+  comb: ramp("Honeycomb", "#ffe48a", "#fff6cf", "#efc04e"),
+  night: ramp("Night", "#434c8c", "#6f7bc0", "#2d3263", "#fff1bf", "#d9b98a"),
+  pond: ramp("Pond", "#2f7fa8", "#6fc0dc", "#1f5a80", "#8fd0f0", "#5a9cc4"),
 };
 
 // Repeating tiles: "1" takes the accent color. Picnic and big dots are tighter
@@ -55,12 +64,12 @@ const patterns = {
   bigdots: { label: "Big dots", tile: ["000000", "011000", "011000", "000000", "000011", "000011"] },
 };
 
-type Palette = keyof typeof palettes;
-type Pattern = keyof typeof patterns;
+export type Palette = keyof typeof palettes;
+export type Pattern = keyof typeof patterns;
 
 // Grid keys: "." clear, k outline; cloth c with light l and shade s;
 // trim t with shade T; leaf e, g, d from light to dark.
-const templates = {
+const firstTemplates = {
   "stitch-pocket-apron": {
     slot: "apron",
     name: "Stitch Pocket Apron",
@@ -153,6 +162,8 @@ const templates = {
   { slot: "apron" | "hat"; name: string; x: number; y: number; rows: readonly string[] }
 >;
 
+const templates = { ...firstTemplates, ...newTemplates };
+
 type Variant = {
   palette: Palette;
   pattern: Pattern;
@@ -180,7 +191,8 @@ const variants: Variant[] = [
   { palette: "cream", pattern: "plain", trim: "sky", trimPattern: "gingham", mixed: true },
 ];
 
-type Template = keyof typeof templates;
+type FirstTemplate = keyof typeof firstTemplates;
+export type Template = keyof typeof templates;
 type BasicSlug = `${"cream" | "berry" | "mint" | "sky"}-${"plain" | "gingham" | "dots" | "stripes"}`;
 type MixedSlug =
   | "lemon-plain-basil-trim"
@@ -192,17 +204,19 @@ type MixedSlug =
   | "blueberry-bigdots-lemon-trim"
   | "cream-plain-sky-trim";
 
-export type WearableId = `${Template}-${BasicSlug | MixedSlug}`;
+export type WearableId = `${FirstTemplate}-${BasicSlug | MixedSlug}` | keyof typeof designs;
 
 export type Wearable = {
   slot: "apron" | "hat";
   name: string;
   starter: false;
-  /** Solid cloth is common; anything with a pattern is rare. */
-  rarity: "common" | "rare";
+  /** Solid cloth is common and simple patterns are uncommon. See docs/cosmetic-shop.md. */
+  rarity: "common" | "uncommon" | "rare" | "legendary";
 };
 
-const pieces = new Map<string, { template: Template; variant: Variant }>();
+type Piece = Pick<Design, "template" | "cloth" | "trim" | "stamps">;
+
+const pieces = new Map<string, Piece>();
 
 function variantName({ palette, pattern, trim, trimPattern }: Variant) {
   return trimPattern
@@ -210,24 +224,41 @@ function variantName({ palette, pattern, trim, trimPattern }: Variant) {
     : `${palettes[palette].label} ${patterns[pattern].label}`;
 }
 
-export const wearables = Object.fromEntries(
-  (Object.keys(templates) as Template[]).flatMap((template) =>
+function firstBatch(): [string, Wearable][] {
+  return (Object.keys(firstTemplates) as FirstTemplate[]).flatMap((template) =>
     variants.map((variant): [string, Wearable] => {
       const { palette, pattern, trim, trimPattern, mixed } = variant;
       const id = `${template}-${palette}-${pattern}${mixed ? `-${trim}-trim` : ""}`;
-      pieces.set(id, { template, variant });
+      pieces.set(id, {
+        template,
+        cloth: { palette, pattern },
+        trim: { palette: trim, pattern: trimPattern },
+      });
       return [
         id,
         {
           slot: templates[template].slot,
           name: `${variantName(variant)} ${templates[template].name}`,
           starter: false,
-          rarity: pattern === "plain" && !trimPattern ? "common" : "rare",
+          rarity: pattern === "plain" && !trimPattern ? "common" : "uncommon",
         },
       ];
     }),
-  ),
-) as Record<WearableId, Wearable>;
+  );
+}
+
+function namedDesigns(): [string, Wearable][] {
+  return Object.entries<Design>(designs).map(([id, design]) => {
+    pieces.set(id, design);
+    const { name, rarity, template } = design;
+    return [id, { slot: templates[template].slot, name, starter: false, rarity }];
+  });
+}
+
+export const wearables = Object.fromEntries([...firstBatch(), ...namedDesigns()]) as Record<
+  WearableId,
+  Wearable
+>;
 
 const accented = (pattern: Pattern, x: number, y: number) => {
   const { tile } = patterns[pattern];
@@ -235,33 +266,67 @@ const accented = (pattern: Pattern, x: number, y: number) => {
   return row[x % row.length] === "1";
 };
 
-function pixelFill(key: string, x: number, y: number, variant: Variant) {
-  const main = palettes[variant.palette];
-  const trim = palettes[variant.trim];
-  const onMain = accented(variant.pattern, x, y);
-  const onTrim = accented(variant.trimPattern ?? "plain", x, y);
-  switch (key) {
-    case "k":
-      return ink;
-    case "l":
-      return main.light;
-    case "c":
-      return onMain ? main.accent : main.base;
-    case "s":
-      return onMain ? main.accentShade : main.shade;
-    case "t":
-      return onTrim ? trim.accent : trim.base;
-    case "T":
-      return onTrim ? trim.accentShade : trim.shade;
-    case "e":
-      return "#c5e88a";
-    case "g":
-      return "#7dbe62";
-    case "d":
-      return "#43804a";
-    default:
-      return null;
+const fixed: Record<string, string> = {
+  k: ink,
+  e: "#c5e88a",
+  g: "#7dbe62",
+  d: "#43804a",
+  Y: "#ffd44f",
+};
+
+function clothBox(rows: readonly string[], left: number, top: number): ClothBox {
+  const isCloth = (x: number, y: number) => "cls".includes(rows[y - top]?.[x - left] ?? "-");
+  const ys = rows.map((_, dy) => top + dy);
+  const xs = Array.from(rows[0], (_, dx) => left + dx);
+  const usedX = xs.filter((x) => ys.some((y) => isCloth(x, y)));
+  const usedY = ys.filter((y) => xs.some((x) => isCloth(x, y)));
+  const l = usedX[0];
+  const [t, b] = [usedY[0], usedY[usedY.length - 1]];
+  return {
+    left: l,
+    top: t,
+    topAt: (x) => ys.find((y) => isCloth(x, y)) ?? t,
+    bottomAt: (x) => ys.findLast((y) => isCloth(x, y)) ?? b,
+  };
+}
+
+function clothFill(key: string, x: number, y: number, piece: Piece, box: ClothBox) {
+  const onTrim = "tuT".includes(key);
+  const { palette, pattern = "plain", art } = onTrim ? piece.trim : piece.cloth;
+  const shaded = key === "s" || key === "T";
+  const drawing = art && arts[art](x, y, box);
+  if (drawing) return swatch(drawing, shaded);
+  const colors = palettes[palette];
+  if (key === "l" || key === "u") return colors.light;
+  if (accented(pattern, x, y)) return shaded ? colors.accentShade : colors.accent;
+  return shaded ? colors.shade : colors.base;
+}
+
+function paint(piece: Piece) {
+  const { x: left, y: top, rows } = templates[piece.template];
+  const box = clothBox(rows, left, top);
+  const pixels = new Map<string, string>();
+  rows.forEach((row, dy) => {
+    for (let dx = 0; dx < row.length; dx += 1) {
+      const key = row[dx];
+      if (key === ".") continue;
+      const [x, y] = [left + dx, top + dy];
+      pixels.set(`${x},${y}`, fixed[key] ?? clothFill(key, x, y, piece, box));
+    }
+  });
+  for (const stamp of piece.stamps ?? []) {
+    const filled = (dx: number, dy: number) => (stamp.rows[dy]?.[dx] ?? ".") !== ".";
+    for (let dy = -1; dy <= stamp.rows.length; dy += 1) {
+      for (let dx = -1; dx <= stamp.rows[0].length; dx += 1) {
+        const [x, y] = [stamp.x + dx, stamp.y + dy];
+        if (y < 0) continue;
+        const near = filled(dx - 1, dy) || filled(dx + 1, dy) || filled(dx, dy - 1) || filled(dx, dy + 1);
+        if (filled(dx, dy)) pixels.set(`${x},${y}`, swatch(stamp.rows[dy][dx], false));
+        else if (stamp.raised && near) pixels.set(`${x},${y}`, ink);
+      }
+    }
   }
+  return pixels;
 }
 
 const drawn = new Map<string, WearableLayer>();
@@ -273,22 +338,19 @@ export function wearableLayer(id: string): WearableLayer | undefined {
   const saved = drawn.get(id);
   if (saved) return saved;
 
-  const { x: left, y: top, rows } = templates[piece.template];
+  const pixels = paint(piece);
   const paths = new Map<string, string>();
-  rows.forEach((row, dy) => {
-    const y = top + dy;
-    let dx = 0;
-    while (dx < row.length) {
-      const fill = pixelFill(row[dx], left + dx, y, piece.variant);
-      let end = dx + 1;
-      while (end < row.length && pixelFill(row[end], left + end, y, piece.variant) === fill) end += 1;
+  for (let y = 0; y < 44; y += 1) {
+    for (let x = 0; x < 40; ) {
+      const fill = pixels.get(`${x},${y}`);
+      let end = x + 1;
       if (fill) {
-        const run = end - dx;
-        paths.set(fill, `${paths.get(fill) ?? ""}M${left + dx} ${y}h${run}v1h-${run}z`);
+        while (pixels.get(`${end},${y}`) === fill) end += 1;
+        paths.set(fill, `${paths.get(fill) ?? ""}M${x} ${y}h${end - x}v1h-${end - x}z`);
       }
-      dx = end;
+      x = end;
     }
-  });
+  }
   const layer = [...paths].map(([fill, d]) => ({ fill, d }));
   drawn.set(id, layer);
   return layer;

@@ -4,6 +4,7 @@
 import { writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { designs } from "../../../src/lib/quests/wearable-designs.ts";
 import { wearables } from "../../../src/lib/quests/wearables.ts";
 import { blit, fill, makeCanvas, resizeNearest, scaleNearest } from "./lib/canvas.mjs";
 import { baseChef, renderFull } from "./lib/chef.mjs";
@@ -54,10 +55,27 @@ for (const [template, slot] of Object.entries(names)) {
   );
 }
 
+save(
+  "designs-batch-2",
+  grid(
+    "Batch 2 designs fitted to the chef",
+    Object.keys(designs).map((id) => ({
+      label: id.replaceAll("-", " ").slice(0, 38),
+      chef: baseChef(...FRIEND, { [wearables[id].slot]: id }),
+    })),
+    7,
+    5,
+  ),
+);
+
 // Every hairstyle under both hats, each hat with one of the aprons.
 for (const [hat, apron] of [
   ["apple-hat", "stitch-pocket-apron"],
   ["little-lemon-beret", "market-pocket-apron"],
+  ["button-mushroom-cap", "tangerine-ruffle-cafe-apron"],
+  ["sunny-side-beret", "denim-kitchen-overalls"],
+  ["steel-stockpot-helmet", "carrot-patch-overalls"],
+  ["berry-knotted-kerchief", "watermelon-ruffle-cafe-apron"],
 ]) {
   save(
     `hairstyles-${hat}`,
@@ -66,8 +84,8 @@ for (const [hat, apron] of [
       combos().map(({ presentation, hairstyle }) => ({
         label: `${presentation.slice(0, 5)} ${hairstyle}`,
         chef: baseChef(presentation, hairstyle, {
-          hat: `${hat}-berry-plain`,
-          apron: `${apron}-cream-plain`,
+          hat: wearables[hat] ? hat : `${hat}-berry-plain`,
+          apron: wearables[apron] ? apron : `${apron}-cream-plain`,
         }),
       })),
       6,
