@@ -21,6 +21,11 @@ const cases = [
   ["Beef Lo Mein", "pasta:brown:plain:red"],
   ["Potato Salad (Olivier Salad)", "salad:yellow:plain:cream"],
   ["Sheet Pan Lemon Chicken", "plate-meat:tan:plain:cream"],
+  ["Honey Teriyaki Salmon", "plate-fillet:orange:plain:cream"],
+  ["Garides Saganaki", "plate-prawn:orange:plain:cream"],
+  ["Cabbage with Ground Beef", "plate-mince:brown:plain:cream"],
+  ["Bistek", "plate-steak:brown:plain:cream"],
+  ["Eggplant Adobo", "plate-gourd:plum:plain:cream"],
   ["Danish Rye Bread", "plate-loaf:brown:plain:cream"],
 ];
 
@@ -49,7 +54,7 @@ test("every dish base is a full 32px grid, before and after its outline was redr
 });
 
 test("a title with no match, a misleading one, or part of a word keeps the plain bowl", () => {
-  for (const title of ["", "Bistek", "Licorice", "Eggplant Adobo", "Chicken Enchilada Casserole", "Fish pie"]) {
+  for (const title of ["", "Koulenje", "Licorice", "Tuna and Cucumber Wraps", "Chicken Enchilada Casserole", "Fish pie"]) {
     assert.equal(dishArt(title), null, title);
   }
 });

@@ -14,6 +14,7 @@ test("search, filter, sort, open a recipe and come back to the same list", async
   for (const width of [320, 1080]) {
     const page = await browser.newPage({ viewport: { width, height: 800 } });
     await page.goto(`${base}/recipes`);
+    await page.getByRole("button", { name: /^All recipes/ }).click();
     const rows = page.locator(".recipe-results li");
     const titles = () => rows.locator("a > span > span:first-child").allTextContents();
     const count = (text) => page.getByRole("status").filter({ hasText: text }).waitFor();
@@ -44,10 +45,8 @@ test("search, filter, sort, open a recipe and come back to the same list", async
     await count(/^4 recipes$/);
     assert.equal(await search.inputValue(), "");
 
-    await openFilters();
-    await page.getByLabel("Sort").selectOption("title");
-    await closeDialog();
-    await page.waitForFunction(() => location.search === "?sort=title");
+    await page.getByLabel("Sort by").selectOption("title");
+    await page.waitForFunction(() => location.search === "?meal=all&sort=title");
     assert.equal((await titles())[0], "Banana oat shake");
     assert.equal((await titles())[1], "Creamy porridge");
 
@@ -59,7 +58,7 @@ test("search, filter, sort, open a recipe and come back to the same list", async
     assert.equal(await filter("My recipes").getAttribute("aria-pressed"), "false");
     await closeDialog();
     await count("1 of 4 recipes");
-    await page.waitForFunction(() => location.search === "?pantry=ready&from=starters&sort=title");
+    await page.waitForFunction(() => location.search === "?meal=all&pantry=ready&from=starters&sort=title");
 
     // The recipe page, then both ways back to the same view.
     await rows.first().getByRole("link").press("Enter");

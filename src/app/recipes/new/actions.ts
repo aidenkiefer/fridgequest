@@ -89,5 +89,5 @@ export async function saveRecipe(
   revalidatePath("/recipes");
   revalidatePath("/recipes/new");
   if (from) redirect(`/recipes/${data}`, RedirectType.replace);
-  redirect(id ? "/recipes" : `/recipes/new?library=1&saved=${data}`, RedirectType.replace);
+  redirect(id ? `/recipes/${id}` : `/recipes/new?library=1&saved=${data}`, RedirectType.replace);
 }

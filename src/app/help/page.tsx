@@ -42,11 +42,11 @@ const extras = [
 const guides: Record<(typeof destinations)[number]["href"], { tone: string; guide: string }> = {
   "/pantry": {
     tone: "pantry",
-    guide: "Add what you have, with quantity and expiration. Sort by date, category, or most used.",
+    guide: "Add what you have, with quantity and expiration. Borders show how long food has left. Tap an item for its details.",
   },
   "/recipes": {
     tone: "recipes",
-    guide: "Browse starter and personal recipes. Cook now lists meals your pantry can already make. Start cooking to follow each step with timers. Share a personal recipe so friends can clone it.",
+    guide: "Pick a meal, then search or filter, even by what is in your pantry. Ready now lists recipes your pantry already covers. Start cooking to follow each step with timers. Share a personal recipe so friends can clone it.",
   },
   "/shop": {
     tone: "shop",
