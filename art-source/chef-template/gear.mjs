@@ -4,7 +4,7 @@ import { getPixel, makeCanvas, setPixel } from "../cosmetics/tools/lib/canvas.mj
 import { hexToRgb } from "../cosmetics/tools/lib/palettes.mjs";
 import { PALETTES, THEMES } from "../rd/tools/cosmetic-designs.mjs";
 import { inCap, oval, region } from "./heads.mjs";
-import { BIB, CUSTOM, GARMENTS, H, INK, W, boxOf, mark, paintCloth, part, pocketPart, rowsOf, shape } from "./template.mjs";
+import { BIB, CUSTOM, GARMENTS, H, HAT_SCALE, INK, W, boxOf, fromHat, hatCol, hatRow, mark, paintCloth, part, pocketPart, rowsOf, shape } from "./template.mjs";
 
 // ---- colors ---------------------------------------------------------------
 // Deliberately outside the cream, berry, mint and sky families of the first batches.
@@ -176,7 +176,7 @@ const TOOLS = {
 };
 const canvas = () => makeCanvas(W, H);
 const put = (c, x, y, color) => { if (x >= 0 && y >= 0 && x < W && y < H) setPixel(c, x, y, hexToRgb(color)); };
-function art(c, rows, cx, top, outline = false) {
+export function art(c, rows, cx, top, outline = false) {
   const left = Math.round(cx - rows[0].length / 2);
   for (let y = -1; y <= rows.length; y += 1) for (let x = -1; x <= rows[0].length; x += 1) {
     const hit = pick(rows, x, y);
@@ -186,13 +186,24 @@ function art(c, rows, cx, top, outline = false) {
   }
 }
 
+// Hats are written in their first coordinates and drawn larger. See HAT_SCALE.
+let onHat = false;
+export const asHat = (draw) => (design) => {
+  onHat = true;
+  try { return draw(design); } finally { onHat = false; }
+};
+export const area = (test) => region(onHat ? (dx, y) => test(...fromHat(dx, y)) : test);
+const dot = (c, dx, y, color, down = 0) => put(c, Math.floor(hatCol(dx)), Math.round(hatRow(y)) + down, color);
+// Badges keep their own size; only their place moves.
+const badgeOn = (c, name, cx, top) => art(c, ART[name], hatCol(cx - 40), Math.round(hatRow(top + ART[name].length / 2) - ART[name].length / 2));
+
 // Turn a region into a shaded part. The light comes from the upper left.
-function lit(cells, { cx = 0, cy = 20, rx = 28, ry = 22, flat = false, lines = () => false, shine = true } = {}) {
+export function lit(cells, { cx = 0, cy = 20, rx = 28, ry = 22, flat = false, lines = () => false, shine = true } = {}) {
   const p = part();
   for (const k of [...cells]) if ([1, -1, W, -W].filter((step) => cells.has(k + step)).length < 2) cells.delete(k);
   for (const k of cells) {
     const [x, y] = [k % W, Math.floor(k / W)];
-    const [dx, v] = [x + 0.5 - 40, y + 0.5];
+    const [dx, v] = onHat ? fromHat(x + 0.5 - 40, y + 0.5) : [x + 0.5 - 40, y + 0.5];
     const rim = [1, -1, W, -W].some((step) => !cells.has(k + step));
     const dark = !flat && !oval(dx, v, cx - rx * 0.16, cy - ry * 0.14, rx, ry, 2.3);
     const glow = !flat && shine && oval(dx, v, cx - rx * 0.42, cy - ry * 0.52, rx * 0.24, ry * 0.12);
@@ -200,68 +211,68 @@ function lit(cells, { cx = 0, cy = 20, rx = 28, ry = 22, flat = false, lines = (
   }
   return p;
 }
-const dye = (c, p, cloth) => paintCloth(c, p, cloth, boxOf(p));
+export const dye = (c, p, cloth) => paintCloth(c, p, cloth, boxOf(p));
 
 // ---- hats -----------------------------------------------------------------
 const dome = (rx = 28.5, ry = 24, base = 31, top = 7) => (dx, y) => oval(dx, y, 0, top + ry, rx, ry, 2.3) && y < base;
 const HATS = {
   "trucker-cap"({ cloth, trim, badge, brim }) {
     const c = canvas();
-    const crown = region(dome(28.5, 24, 28, 7));
+    const crown = area(dome(28.5, 24, 28, 7));
     dye(c, lit(crown, { cy: 27, lines: () => false }), cloth);
     // Mesh on the sides.
     for (const k of crown) {
       const [x, y] = [k % W, Math.floor(k / W)];
-      if (Math.abs(x + 0.5 - 40) > 17 && (x + y) % 2 === 0 && x % 2 === 0 && getPixel(c, x, y).slice(0, 3).join() !== hexToRgb(INK).join()) put(c, x, y, PALETTES[cloth.palette].shade);
+      if (Math.abs(x + 0.5 - 40) > 17 * HAT_SCALE && (x + y) % 2 === 0 && x % 2 === 0 && getPixel(c, x, y).slice(0, 3).join() !== hexToRgb(INK).join()) put(c, x, y, PALETTES[cloth.palette].shade);
     }
-    const front = region((dx, y) => dome(28.5, 24, 28, 7)(dx, y) && Math.abs(dx) < 15.5 - Math.max(0, 14 - y) * 0.7);
+    const front = area((dx, y) => dome(28.5, 24, 28, 7)(dx, y) && Math.abs(dx) < 15.5 - Math.max(0, 14 - y) * 0.7);
     dye(c, lit(front, { rx: 18, ry: 19, cy: 24, shine: false }), trim ?? cloth);
-    if (badge) art(c, ART[badge], 40, 13);
-    dye(c, lit(region((dx, y) => oval(dx, y, 0, 28.5, 25, 4.6, 2.4)), { rx: 26, ry: 5, cy: 28.4 }), brim ?? cloth);
-    dye(c, lit(region((dx, y) => Math.abs(dx) < 2.6 && y > 5 && y < 9), { flat: true }), brim ?? cloth);
+    if (badge) badgeOn(c, badge, 40, 13);
+    dye(c, lit(area((dx, y) => oval(dx, y, 0, 28.5, 25, 4.6, 2.4)), { rx: 26, ry: 5, cy: 28.4 }), brim ?? cloth);
+    dye(c, lit(area((dx, y) => Math.abs(dx) < 2.6 && y > 5 && y < 9), { flat: true }), brim ?? cloth);
     return c;
   },
   "horned-helmet"({ cloth, trim, topper }) {
     const c = canvas();
     for (const side of [-1, 1]) {
-      const cells = region((dx, y) => {
-        for (let t = 0; t <= 1; t += 0.05) if (Math.hypot(dx * side - (25 + 10.5 * Math.sin(t * 1.9)), y - (23.5 - 19 * t * t - 2 * t)) < 5.4 - 4.2 * t) return true;
+      const cells = area((dx, y) => {
+        for (let t = 0; t <= 1; t += 0.05) if (Math.hypot(dx * side - (24 + 8.2 * Math.sin(t * 1.9)), y - (23.5 - 19 * t * t - 2 * t)) < 5.4 - 4.2 * t) return true;
         return false;
       });
-      dye(c, lit(cells, { cx: side * 30, cy: 16, rx: 8, ry: 14, lines: (dx, y) => dx * side > 30 && Math.abs(mod(y + dx * side * 0.4, 6) - 1) < 0.5 }), { palette: "bone" });
+      dye(c, lit(cells, { cx: side * 30, cy: 16, rx: 8, ry: 14, lines: (dx, y) => dx * side > 29 && Math.abs(mod(y + dx * side * 0.4, 6) - 1) < 0.5 }), { palette: "bone" });
     }
-    dye(c, lit(region(dome(28, 23, 30, 7)), { cy: 27 }), cloth);
-    dye(c, lit(region((dx, y) => Math.abs(dx) < 3.4 && y > 6 && y < 28), { flat: true }), trim);
-    dye(c, lit(region((dx, y) => Math.abs(dx) < 28.5 - Math.max(0, 25 - y) * 0.4 && y > 24 && y < 32), { rx: 28, ry: 40, cy: 28, shine: false }), trim);
-    for (const d of [7, 14, 21]) for (const x of [39 - d, 40 + d]) { put(c, x, 27, "#ffe9a8"); put(c, x, 28, PALETTES[trim.palette].shade); }
-    if (topper) art(c, ART[topper], 40, 0, true);
+    dye(c, lit(area(dome(28, 23, 30, 7)), { cy: 27 }), cloth);
+    dye(c, lit(area((dx, y) => Math.abs(dx) < 3.4 && y > 6 && y < 28), { flat: true }), trim);
+    dye(c, lit(area((dx, y) => Math.abs(dx) < 28.5 - Math.max(0, 25 - y) * 0.4 && y > 24 && y < 32), { rx: 28, ry: 40, cy: 28, shine: false }), trim);
+    for (const d of [7.5, 14.5, 21.5]) for (const dx of [-d, d]) { dot(c, dx, 27.5, "#ffe9a8"); dot(c, dx, 27.5, PALETTES[trim.palette].shade, 1); }
+    if (topper) art(c, ART[topper], 40, Math.round(hatRow(9)) - 9, true);
     return c;
   },
   colander({ cloth, trim, topper }) {
     const c = canvas();
-    dye(c, lit(region((dx, y) => Math.abs(dx) < 10 && y > 5 && y < 12), { flat: true }), trim ?? cloth);
-    for (const side of [-1, 1]) dye(c, lit(region((dx, y) => { const d = Math.hypot((dx - side * 32) / 1.05, y - 27); return d < 7 && d > 2.3; }), { flat: true }), trim ?? cloth);
-    dye(c, lit(region(dome(28, 22, 28, 9)), { cy: 27 }), cloth);
+    dye(c, lit(area((dx, y) => Math.abs(dx) < 10 && y > 5 && y < 12), { flat: true }), trim ?? cloth);
+    for (const side of [-1, 1]) dye(c, lit(area((dx, y) => { const d = Math.hypot(dx - side * 29.5, y - 27); return d < 6.2 && d > 2.2; }), { flat: true }), trim ?? cloth);
+    dye(c, lit(area(dome(28, 22, 28, 9)), { cy: 27 }), cloth);
     for (let row = 0; row < 4; row += 1) for (let i = -5; i <= 5; i += 1) {
       const dx = (i + (row % 2 ? 0.5 : 0)) * 5.4;
       const y = 13 + row * 4;
-      if (dome(24, 18, 27, 11)(dx, y)) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) put(c, Math.floor(40 + dx) - 1 + a, y + b, INK);
+      if (dome(24, 18, 27, 11)(dx, y)) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) put(c, Math.floor(hatCol(dx)) - 1 + a, Math.round(hatRow(y)) + b, INK);
     }
-    dye(c, lit(region((dx, y) => Math.abs(dx) < 30.5 && y > 25.5 && y < 31.5), { rx: 30, ry: 60, cy: 28, shine: false }), trim ?? cloth);
+    dye(c, lit(area((dx, y) => Math.abs(dx) < 30.5 && y > 25.5 && y < 31.5), { rx: 30, ry: 60, cy: 28, shine: false }), trim ?? cloth);
     if (topper === "spaghetti") {
-      const nest = region((dx, y) => oval(dx, y, 0, 8.5, 15, 6.5) || [[-13, 17], [-6, 20], [5, 16], [12, 21]].some(([cx, end]) => Math.abs(dx - cx - Math.sin(y * 0.8)) < 2 && y > 8 && y < end));
+      const nest = area((dx, y) => oval(dx, y, 0, 8.5, 15, 6.5) || [[-13, 17], [-6, 20], [5, 16], [12, 21]].some(([cx, end]) => Math.abs(dx - cx - Math.sin(y * 0.8)) < 2 && y > 8 && y < end));
       dye(c, lit(nest, { cy: 9, rx: 15, ry: 9, shine: false }), { palette: "lemon" });
-      for (const k of nest) { const [x, y] = [k % W, Math.floor(k / W)]; if (y < 14 && nest.has(k + W) && nest.has(k - W) && nest.has(k - 1) && nest.has(k + 1) && Math.abs(Math.sin(x * 0.55 + Math.sin(y * 0.9) * 2)) < 0.3) put(c, x, y, "#c98a2c"); }
-      for (const [cx, cy] of [[-6, 6], [5, 5], [0, 9]]) dye(c, lit(region((dx, y) => oval(dx, y, cx, cy, 4, 3.6)), { cx, cy, rx: 4, ry: 4 }), { palette: "leather" });
-      for (const [x, y] of [[36, 3], [47, 8], [30, 9]]) { put(c, x, y, "#5c9a4a"); put(c, x + 1, y, "#5c9a4a"); }
+      for (const k of nest) { const [x, y] = [k % W, Math.floor(k / W)]; if (y < hatRow(14) && nest.has(k + W) && nest.has(k - W) && nest.has(k - 1) && nest.has(k + 1) && Math.abs(Math.sin(x * 0.55 + Math.sin(y * 0.9) * 2)) < 0.3) put(c, x, y, "#c98a2c"); }
+      for (const [cx, cy] of [[-6, 6], [5, 5], [0, 9]]) dye(c, lit(area((dx, y) => oval(dx, y, cx, cy, 4, 3.6)), { cx, cy, rx: 4, ry: 4 }), { palette: "leather" });
+      for (const [dx, y] of [[-4, 3], [7, 8], [-10, 9]]) { dot(c, dx, y, "#5c9a4a"); dot(c, dx + 1, y, "#5c9a4a"); }
     }
     return c;
   },
   beanie({ cloth, trim, topper }) {
     const c = canvas();
-    if (topper === "pom") dye(c, lit(region((dx, y) => oval(dx, y, 0, 6, 6.6, 5.6) ), { cy: 6, rx: 6.6, ry: 5.6 }), trim);
-    dye(c, lit(region(dome(28, 24, 26, 8)), { cy: 28 }), cloth);
-    const cuff = region((dx, y) => Math.abs(dx) < 29.4 && y > 21 && y < 32 && (Math.abs(dx) < 28 || (y > 22 && y < 31)));
+    if (topper === "pom") dye(c, lit(area((dx, y) => oval(dx, y, 0, 6, 6.4, 6)), { cy: 6, rx: 6.6, ry: 5.6 }), trim);
+    dye(c, lit(area(dome(28, 24, 26, 8)), { cy: 28 }), cloth);
+    const cuff = area((dx, y) => Math.abs(dx) < 29.4 && y > 21 && y < 32 && (Math.abs(dx) < 28 || (y > 22 && y < 31)));
     const p = lit(cuff, { flat: true });
     for (const [k, role] of p.cells) if (role !== "ink" && mod(k % W, 4) === 1) p.cells.set(k, "shade");
     dye(c, p, trim);
@@ -269,42 +280,44 @@ const HATS = {
   },
   "shark-hood"({ cloth }) {
     const c = canvas();
-    dye(c, lit(region((dx, y) => y > 0 && y < 12 && dx > -5 + (12 - y) * 0.75 && dx < 7 + (12 - y) * 0.12), { flat: true }), { ...cloth });
-    dye(c, lit(region((dx, y) => oval(dx, y, 0, 31, 30.5, 24, 2.4) && y < 33 - Math.max(0, 22 - Math.abs(dx)) * 0.12), { cy: 28, rx: 30 }), cloth);
+    dye(c, lit(area((dx, y) => y > 0 && y < 12 && dx > -5 + (12 - y) * 0.75 && dx < 7 + (12 - y) * 0.12), { flat: true }), { ...cloth });
+    dye(c, lit(area((dx, y) => oval(dx, y, 0, 31, 30.5, 24, 2.4) && y < 33 - Math.max(0, 22 - Math.abs(dx)) * 0.12), { cy: 28, rx: 30 }), cloth);
     // Gums and a row of teeth along the bite.
-    for (let x = 12; x < 68; x += 1) {
-      const dx = x + 0.5 - 40;
-      const lip = Math.round(29 - Math.max(0, 22 - Math.abs(dx)) * 0.12);
+    for (let x = 0; x < W; x += 1) {
+      const [dx] = fromHat(x + 0.5 - 40, 0);
       if (Math.abs(dx) > 27) continue;
+      const lip = Math.round(hatRow(29 - Math.max(0, 22 - Math.abs(dx)) * 0.12));
       put(c, x, lip - 2, INK); put(c, x, lip - 1, "#d85a6a"); put(c, x, lip, "#a83a52");
       const reach = [1, 3, 5, 3, 1, 0][mod(x - 10, 6)];
       for (let j = 0; j <= reach; j += 1) put(c, x, lip + 1 + j, j === reach ? INK : "#fffdf2");
       if (reach === 0) put(c, x, lip + 1, INK);
     }
     for (const side of [-1, 1]) {
-      for (const k of region((dx, y) => oval(dx, y, side * 17, 18.5, 3.6, 3.9))) put(c, k % W, Math.floor(k / W), INK);
-      put(c, 40 + side * 17 - 2, 16, "#fffdf2"); put(c, 40 + side * 17 - 1, 16, "#fffdf2"); put(c, 40 + side * 17 - 2, 17, "#fffdf2");
-      for (let i = 0; i < 8; i += 1) put(c, 40 + side * (13 + i) - (side < 0 ? 1 : 0), 13 - Math.floor(i / 3) + 1, INK);
-      put(c, 40 + side * 4 - (side < 0 ? 1 : 0), 21, INK);
+      const eye = Math.floor(hatCol(side * 17));
+      const top = Math.round(hatRow(16));
+      for (const k of area((dx, y) => oval(dx, y, side * 17, 18.5, 3.6, 3.9))) put(c, k % W, Math.floor(k / W), INK);
+      put(c, eye - 2, top, "#fffdf2"); put(c, eye - 1, top, "#fffdf2"); put(c, eye - 2, top + 1, "#fffdf2");
+      for (let i = 0; i < 9; i += 1) put(c, Math.floor(hatCol(side * 13)) + side * i, top - 2 - Math.floor(i / 3), INK);
+      dot(c, side * 4, 21, INK);
     }
     return c;
   },
   "biker-bandana"({ cloth, trim, badge }) {
     const c = canvas();
     const knot = trim ?? cloth;
-    for (const [bend, end] of [[0.32, 50], [0.75, 46]]) dye(c, lit(region((dx, y) => y > 27 && y < end && Math.abs(dx - 29.5 - (y - 27) * bend * 0.6) < 3.4 - (end - y < 3 ? 1.4 : 0)), { flat: true }), knot);
-    dye(c, lit(region((dx, y) => inCap(dx, y, 2) && y > 13 && y < 31 - (dx * dx) / 260), { cy: 30, rx: 30 }), cloth);
-    dye(c, lit(region((dx, y) => oval(dx, y, 29.5, 27, 4.6, 4.2)), { cx: 29.5, cy: 27, rx: 5, ry: 5 }), knot);
-    if (badge) art(c, ART[badge], 40.5, 18);
+    for (const [bend, end] of [[0.12, 49], [0.38, 45]]) dye(c, lit(area((dx, y) => y > 27 && y < end && Math.abs(dx - 27.5 - (y - 27) * bend * 0.6) < 3.4 - (end - y < 3 ? 1.4 : 0)), { flat: true }), knot);
+    dye(c, lit(area((dx, y) => inCap(dx, y, 2) && y > 13 && y < 31 - (dx * dx) / 260), { cy: 30, rx: 30 }), cloth);
+    dye(c, lit(area((dx, y) => oval(dx, y, 28.5, 27, 4.6, 4.2)), { cx: 28.5, cy: 27, rx: 5, ry: 5 }), knot);
+    if (badge) badgeOn(c, badge, 40.5, 18);
     return c;
   },
   "rodeo-hat"({ cloth, trim, badge }) {
     const c = canvas();
     const crown = (dx, y) => y > 4 + Math.max(0, 7 - Math.abs(dx)) * 0.45 && y < 27 && Math.abs(dx) < 17 + (y - 5) * 0.24 - Math.max(0, 8 - y) * 1.6;
-    dye(c, lit(region(crown), { cy: 20, rx: 23, ry: 19, lines: (dx, y) => Math.abs(dx) < 0.6 && y > 8 && y < 15 }), cloth);
-    dye(c, lit(region((dx, y) => crown(dx, y) && y > 19.5), { flat: true }), trim);
-    if (badge) art(c, ART[badge], 40, 18);
-    dye(c, lit(region((dx, y) => Math.abs(dx) < 38 && y < 31.5 - (dx * dx) / 190 && y > 25.5 - (dx * dx) / 150 + Math.max(0, Math.abs(dx) - 32) * 0.9), { cy: 24, rx: 36, ry: 9, shine: false }), cloth);
+    dye(c, lit(area(crown), { cy: 20, rx: 23, ry: 19, lines: (dx, y) => Math.abs(dx) < 0.6 && y > 8 && y < 15 }), cloth);
+    dye(c, lit(area((dx, y) => crown(dx, y) && y > 19.5), { flat: true }), trim);
+    if (badge) badgeOn(c, badge, 40, 18);
+    dye(c, lit(area((dx, y) => Math.abs(dx) < 35.5 && y < 31.5 - (dx * dx) / 190 && y > 25.5 - (dx * dx) / 150 + Math.max(0, Math.abs(dx) - 30) * 0.9), { cy: 24, rx: 36, ry: 9, shine: false }), cloth);
     return c;
   },
 };
@@ -354,7 +367,7 @@ const GEAR = {
     return c;
   },
 };
-Object.assign(CUSTOM, HATS, GEAR);
+Object.assign(CUSTOM, Object.fromEntries(Object.entries(HATS).map(([name, draw]) => [name, asHat(draw)])), GEAR);
 
 // Overalls keep their cut. A badge replaces the pocket ornament.
 CUSTOM["badge-overalls"] = ({ cloth, trim, badge }) => {

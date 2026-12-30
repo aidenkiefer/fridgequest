@@ -10,6 +10,16 @@ import { PATTERNS, masksFrom } from "../rd/tools/cosmetic-variations.mjs";
 export const W = 80;
 export const H = 88;
 export const INK = "#442336";
+// Aiden asked for bigger hats on 2026-12-30. Hats are drawn 12.5% larger than their
+// first shapes, growing up and out from the brim. Their canvas starts HAT_LIFT rows
+// above the chef's, so tall ones have room.
+export const HAT_SCALE = 1.125;
+export const HAT_LIFT = 6;
+const BRIM = 31;
+// Between a hat's first coordinates and its own canvas. dx counts from the center line.
+export const hatRow = (y) => (y - BRIM) * HAT_SCALE + BRIM + HAT_LIFT;
+export const hatCol = (dx) => 40 + dx * HAT_SCALE;
+export const fromHat = (dx, y) => [dx / HAT_SCALE, (y - HAT_LIFT - BRIM) / HAT_SCALE + BRIM];
 const JACKET = { base: "#fffdf5", shade: "#e4d3b0" };
 const PANTS = { base: "#6b4560", shade: "#573350" };
 
@@ -189,7 +199,7 @@ export function boxOf(p, focus) {
   let [l, t, r, b] = [W, H, -1, -1];
   const [tops, bottoms] = [new Map(), new Map()];
   for (const [k, role] of p.cells) {
-    if (role === "ink") continue;
+    if (role === "ink" || role[0] === "#") continue;
     const [x, y] = [k % W, Math.floor(k / W)];
     [l, t, r, b] = [Math.min(l, x), Math.min(t, y), Math.max(r, x), Math.max(b, y)];
     tops.set(x, Math.min(tops.get(x) ?? H, y));
@@ -199,12 +209,20 @@ export function boxOf(p, focus) {
   return { l, t, r, b, cx, cy, big: true, pocket: Boolean(focus), focusX: focus?.[0] ?? cx, focusY: focus?.[1] ?? cy, top: (x) => tops.get(x) ?? 0, bottom: (x) => bottoms.get(x) ?? 0 };
 }
 
+// Edges that hang from the top of an apron start where the chin stops hiding it.
+export function apronBox(p, cloth, focus) {
+  const box = boxOf(p, focus);
+  if (cloth.edge === "bunting") box.t = ANCHORS.apron.chinLine - 9;
+  if (cloth.theme !== "strawberry" && cloth.theme !== "honey") return box;
+  return { ...box, top: (x) => Math.max(ANCHORS.apron.chinLine, box.top(x)) };
+}
+
 export function paintCloth(c, p, { palette, pattern, theme, edge }, box) {
   const ramp = PALETTES[palette];
   for (const [k, role] of p.cells) {
     const [x, y] = [k % W, Math.floor(k / W)];
     const shade = role === "shade";
-    if (role === "ink") { put(c, x, y, INK); continue; }
+    if (role === "ink" || role[0] === "#") { put(c, x, y, role === "ink" ? INK : role); continue; }
     const art = (edge && EDGES[edge].cell(x, y, box)) || (theme && THEMES[theme].cell(x, y, box));
     const accent = pattern && patternCell(PATTERNS[pattern], x, y);
     put(c, x, y, art ? art[shade ? 1 : 0] : role === "light" && !accent ? ramp.light : accent ? (shade ? ramp.accentShade : ramp.accent) : shade ? ramp.shade : ramp.base);
@@ -230,7 +248,7 @@ export function drawApron(design) {
   const c = canvas();
   const { main, trims = [], buttons = [], pocket } = GARMENTS[name]();
   const middle = [(pocket.left + pocket.right + 1) >> 1, (pocket.top + pocket.bottom + 2) >> 1];
-  const box = boxOf(main, middle);
+  const box = apronBox(main, cloth, middle);
   paintCloth(c, main, cloth, box);
   for (const p of trims) paintCloth(c, p, trim ?? cloth, trim ? boxOf(p) : box);
   const art = ornament && POCKET_ORNAMENTS[ornament];
@@ -252,8 +270,12 @@ const HATS = {
   "button-mushroom-cap": [56, 29, 3, 4],
   "stockpot-helmet": [60, 29, 3, 4],
   "knotted-kerchief": [60, 37, 2, 2],
+  "apple-hat": [58, 34, 0, 2],
+  "little-lemon-beret": [64, 31, 1, 3],
+  "sunny-side-beret": [60, 26, 6, 7],
 };
-function hatParts(name) {
+const LEAF = ["#c5e88a", "#7dbe62", "#43804a"]; // stems and leaves keep their own colors
+function hatParts(name, leafy) {
   const masks = masksFrom(TEMPLATES[name]);
   const code = makeCanvas(40, 44);
   // One flat color per part and role, so the enlarger can treat it as a picture.
@@ -261,9 +283,15 @@ function hatParts(name) {
   ["main", "trim"].forEach((which, i) => roles.forEach((role, j) => {
     for (let y = 0; y < 44; y += 1) for (let x = 0; x < 40; x += 1) if (alphaAt(masks[which][role], x, y)) setPixel(code, x, y, [i * 40 + 40, j * 40 + 40, 0]);
   }));
+  if (leafy) for (let y = 0; y < 44; y += 1) for (let x = 0; x < 40; x += 1) if (alphaAt(masks.main.details, x, y)) {
+    const leaf = LEAF.findIndex((color) => hexToRgb(color).join() === getPixel(masks.main.details, x, y).slice(0, 3).join());
+    setPixel(code, x, y, [(leaf + 2) * 40 + 40, 40, 0]);
+  }
   const [l, t, r, b] = bounds(code);
   const large = double(double(code));
-  const [w, h, plainTop, topperTop] = HATS[name];
+  const [width, height, ...tops] = HATS[name];
+  const [w, h] = [2 * Math.round((width * HAT_SCALE) / 2), Math.round(height * HAT_SCALE)];
+  const [plainTop, topperTop] = tops.map((top) => Math.round(hatRow(top)));
   return { read(top) {
     const main = part();
     const trim = part();
@@ -297,7 +325,7 @@ function hatParts(name) {
       let [w2, r2] = [which, role];
       if (rim) r2 = 3;
       else if (second) [w2, r2] = interiorRole(x, y) ?? [which, 3];
-      mark(w2 ? trim : main, x, y, ["cloth", "shade", "light", "ink"][r2]);
+      mark(w2 === 1 ? trim : main, x, y, w2 > 1 && r2 !== 3 ? LEAF[w2 - 2] : ["cloth", "shade", "light", "ink"][r2]);
     }
     return { main, trim };
   }, plainTop, topperTop };
@@ -307,9 +335,11 @@ export function drawHat(design) {
   const { shape: name, cloth, trim, topper } = design;
   if (CUSTOM[name]) return CUSTOM[name](design);
   const c = canvas();
-  const hat = hatParts(name);
+  const hat = hatParts(name, !topper); // an ornament replaces the leaf
   const { main, trim: band } = hat.read(topper ? hat.topperTop : hat.plainTop);
   const box = boxOf(main);
+  // An ornament replaces the leaf, so drop the leaf's outline too.
+  if (topper) for (const k of [...main.cells.keys()]) if (Math.floor(k / W) < box.t - 1) main.cells.delete(k);
   paintCloth(c, main, cloth, box);
   paintCloth(c, band, trim ?? cloth, trim ? boxOf(band) : box);
   if (topper) {
@@ -329,11 +359,12 @@ export function chefLayers(chef, { hat, apron } = {}) {
     hatFront: hat && drawHat(hat),
   };
 }
+// The finished chef starts HAT_LIFT rows above the template, like the hats.
 export function compose(layers) {
-  const out = canvas();
+  const out = makeCanvas(W, H + HAT_LIFT);
   for (const name of LAYERS) {
     const layer = layers[name];
-    if (layer) for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) if (alphaAt(layer, x, y)) put(out, x, y, getPixel(layer, x, y).slice(0, 3));
+    if (layer) for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) if (alphaAt(layer, x, y)) setPixel(out, x, y + (name === "hatFront" ? 0 : HAT_LIFT), getPixel(layer, x, y).slice(0, 3));
   }
   return out;
 }
