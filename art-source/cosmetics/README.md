@@ -78,10 +78,13 @@ the app uses: `h-14 w-12` in the friends feed and panel; scaled here with neares
 the browser scales 1.2x with crisp edges, so edge pixels may differ by one). The first chef in each
 strip is bare, to show the old apron and hat are really gone.
 
-How the chef is drawn: `tools/lib/chef.mjs` transpiles `src/components/profile/chef-avatar.tsx`
+These tools preview pieces on the first, 40x44 chef. The app now draws the
+[80x88 chef](../chef-template/README.md), and new pieces are drawn for that one.
+
+How the chef is drawn: `tools/lib/chef.mjs` transpiles `tools/lib/chef-40x44.tsx`
 and `src/lib/profile/chef.ts` in memory, renders the component with `react-dom/server`, and fills
 the SVG paths itself (pixel-center sampling; `M m L l H h V v Z`, `fill`, and the braids/locs
-mirror transform). Nothing is copied, so the sheet follows the renderer.
+mirror transform).
 
 **Registration:** every coordinate in the chef's paths is an integer and the viewBox is 40x44, so
 a 40x44 raster is pixel exact. The build reports a count of non-integer coordinates in
@@ -95,20 +98,7 @@ The apron goes over the body and hands and under the head. A hat has a `front`, 
 optional `rear` behind the hair. The sheets use those same layers through `layerPaths` in
 `tools/lib/chef.mjs`, so they stack as the app does. The SVG reader rejects unsupported path commands.
 
-## Batch 1 in the app
+## In the app
 
-`src/lib/quests/wearables.ts` holds the first approved batch: Stitch Pocket Apron, Market Pocket
-Apron, Apple Hat and Little Lemon Beret in 24 variations each. The approved designs in
-`art-source/rd/cosmetics/variations` fill the whole canvas, so each piece was redrawn by hand as one
-fitted grid. Ids, names, rarities, palettes and color pairings are the approved ones. Three things
-changed to suit the size: pockets use the trim's shade instead of a full dark outline, picnic, Breton
-and big-dot tiles are smaller, and the leaves are simpler. The aprons' bottom outline sits one row
-lower than the pipeline's hem range, which keeps one more row of pattern visible.
-
-Batch 2's 28 named designs are in `src/lib/quests/wearable-designs.ts`: six new shapes, themed cloth
-art and small ornaments, all redrawn at fitted size. Large motifs became one clear mark each. The
-citrus apron's pocket is an orange slice, and the koi apron's fish swims on its pocket.
-
-`node art-source/cosmetics/tools/fit-sheets.mjs` redraws the sheets in `fitted/` through the app's
-own `ChefAvatar`. `ChefAvatar` looks saved ids up by itself. A piece can be bought only once it also
-has a row in the database's `cosmetics` table, which sets its price.
+Batches 1 and 2 are redrawn for the 80x88 chef in `art-source/chef-template`, under the same ids,
+names and rarities. See [its README](../chef-template/README.md#in-the-app).
