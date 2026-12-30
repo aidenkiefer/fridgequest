@@ -79,7 +79,7 @@ export async function run(ctx) {
 
   // The friend hears about it on Home and claims both.
   await open(friend, ctx.base, "/");
-  await friend.getByRole("link", { name: "2 gifts from friends to claim" }).waitFor();
+  await friend.getByRole("link", { name: "Gift inbox 2 to claim" }).waitFor();
   await shot(friend, "11-home.png");
   await open(friend, ctx.base, "/profile");
   await shot(friend, "11-profile.png");
