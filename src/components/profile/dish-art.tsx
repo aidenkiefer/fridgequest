@@ -8,7 +8,21 @@ import { SpritePaths } from "@/components/art/sprite-paths";
 export function DishPlaceholder({ size = 88, title = "" }: { size?: number; title?: string }) {
   const art = dishArt(title);
   if (art) {
-    return <PixelImage src={`/art/dishes/${art}.png`} width={Math.max(1, Math.floor(size / 32)) * 32} />;
+    const width = Math.max(1, Math.floor(size / 32)) * 32;
+    if ("src" in art) return <PixelImage src={art.src} width={width} />;
+    return (
+      <svg
+        aria-hidden="true"
+        width={width}
+        height={width}
+        viewBox="0 0 32 32"
+        shapeRendering="crispEdges"
+        className="shrink-0"
+        data-sprite={art.key}
+      >
+        <SpritePaths sprite={art.sprite} />
+      </svg>
+    );
   }
   return (
     <svg

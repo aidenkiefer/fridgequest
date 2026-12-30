@@ -36,7 +36,7 @@ function isValid({ ingredientId, quantity, unit }: RecipeRequirement) {
 }
 
 // Never infer density, piece weight or serving size from an ingredient ID.
-function keyOf({ ingredientId, unit }: RecipeRequirement) {
+function keyOf({ ingredientId, unit }: Pick<RecipeRequirement, "ingredientId" | "unit">) {
   return `${unit}:${ingredientId}`;
 }
 
@@ -109,49 +109,30 @@ function compareStock(
 
 export type NamedRequirement = RecipeRequirement & { name: string };
 
-export type PantrySplit = {
-  owned: NamedRequirement[];
-  needed: (NamedRequirement & { missing: number; available: number })[];
-};
+/** A recipe ingredient against the pantry. Nothing is missing when it is covered. */
+export type ChecklistLine = NamedRequirement & { missing: number; available: number };
 
-/** Split recipe lines into pantry-covered ingredients and still-needed amounts. */
-export function splitOwnedAndNeeded(
-  ingredients: readonly NamedRequirement[],
+/** Each ingredient once, in recipe order, with repeated lines added together. */
+export function ingredientChecklist<T extends NamedRequirement>(
+  ingredients: readonly T[],
   lots: readonly PantryLot[],
   today: string,
-): PantrySplit {
-  const match = matchRecipe(ingredients, lots, today);
-  const missing = new Map(
-    match.missing.map((line) => [`${line.unit}:${line.ingredientId}`, line]),
-  );
-  const owned: NamedRequirement[] = [];
-  const needed: PantrySplit["needed"] = [];
-  const seen = new Set<string>();
-
+): (T & ChecklistLine)[] {
+  const { missing } = matchRecipe(ingredients, lots, today);
+  const gaps = new Map(missing.map((gap) => [keyOf(gap), gap]));
+  const lines = new Map<string, T & ChecklistLine>();
   for (const line of ingredients) {
-    const key = `${line.unit}:${line.ingredientId}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const gap = missing.get(key);
-    if (gap) {
-      needed.push({
-        ...line,
-        quantity: gap.required,
-        missing: gap.missing,
-        available: gap.available,
-      });
-    } else {
-      const quantity = ingredients
-        .filter(
-          (item) =>
-            item.ingredientId === line.ingredientId && item.unit === line.unit,
-        )
-        .reduce((sum, item) => sum + item.quantity, 0);
-      owned.push({ ...line, quantity });
-    }
+    const key = keyOf(line);
+    const quantity = amount((lines.get(key)?.quantity ?? 0) + line.quantity);
+    const gap = gaps.get(key);
+    lines.set(key, {
+      ...(lines.get(key) ?? line),
+      quantity,
+      missing: gap?.missing ?? 0,
+      available: gap?.available ?? quantity,
+    });
   }
-
-  return { owned, needed };
+  return [...lines.values()];
 }
 
 /** Pass the kitchen's local YYYY-MM-DD. Lots expiring today are still usable. */
@@ -161,6 +142,16 @@ export function matchRecipe(
   today: string,
 ): RecipeMatch {
   return compareStock(requirements, indexPantry(lots, today));
+}
+
+/** Match many recipes against one pantry, in the same order, indexing the pantry once. */
+export function matchRecipes(
+  recipes: readonly { ingredients: readonly RecipeRequirement[] }[],
+  lots: readonly PantryLot[],
+  today: string,
+): RecipeMatch[] {
+  const stock = indexPantry(lots, today);
+  return recipes.map((recipe) => compareStock(recipe.ingredients, stock));
 }
 
 /** Compare each option independently, earliest expiry first, retaining ties. */

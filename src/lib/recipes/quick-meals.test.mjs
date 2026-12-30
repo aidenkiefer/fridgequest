@@ -29,7 +29,7 @@ test("quick meals sort by expiry and show both kinds regardless of recipe usage"
   const options = quickMealOptions(rows, today);
   assert.deepEqual(options.map(({ id }) => id), ["tied-first", "tied-second", "ready", "undated"]);
   assert.deepEqual(options[2], {
-    id: "ready", name: "Instant ramen", pantryKind: "ready_meal",
+    id: "ready", name: "Instant ramen", pantryKind: "ready_meal", look: null,
     quantity: 2, unit: "count", expiresOn: "2027-01-01",
   });
 });

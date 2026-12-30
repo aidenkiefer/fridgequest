@@ -153,8 +153,55 @@
   gap: 0.5rem;
 }
 
-.measure label:first-child {
+.measure > .picker,
+.measure > .notes {
   grid-column: 1 / -1;
+}
+
+.notes {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.hint {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.hint:empty {
+  display: none;
+}
+
+.picker {
+  position: relative;
+  min-width: 0;
+}
+
+.picker ul:not([hidden]) {
+  position: absolute;
+  z-index: 10;
+  inset-inline: 0;
+  margin-top: 0.25rem;
+  padding: 0.25rem;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 0.5rem;
+  box-shadow: 0 3px var(--border);
+}
+
+.picker li {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.picker li[aria-selected="true"] {
+  background: #ffdb81;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .timer {
@@ -214,7 +261,7 @@
   .measure {
     grid-template-columns: 2fr 1fr 1.4fr;
   }
-  .measure label:first-child {
+  .measure > .picker {
     grid-column: auto;
   }
 }
@@ -226,15 +273,5 @@
 
   .measure {
     grid-template-columns: minmax(0, 2fr) minmax(6rem, 1fr) minmax(6rem, 1fr);
-  }
-
-  .measure > label {
-    grid-row: 1;
-    min-width: 0;
-  }
-
-  .measure > :not(label) {
-    grid-column: 1 / -1;
-    grid-row: 2;
   }
 }

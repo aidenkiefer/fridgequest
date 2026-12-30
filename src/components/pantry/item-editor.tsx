@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
-import Image from "next/image";
+import { formatLook, parseLook } from "@/components/art/ingredient-families";
 import { IngredientTagChips, PairingChips } from "@/components/tags/tag-chips";
 import { catalogIngredientLabel, matchesCatalogName } from "@/lib/pantry/catalog-names";
 import { resolveIngredientTags } from "@/lib/tags/resolve";
@@ -8,7 +8,6 @@ import {
   defaultUsage,
   isQuickKind,
   kindLabels,
-  quickArt,
   suggestedLeftoverDate,
   units,
   usageForKind,
@@ -16,7 +15,8 @@ import {
   type PantryKind,
   type PantryProps,
 } from "./inventory";
-import { IngredientIcon } from "./pixel-art";
+import { LookPicker } from "./look-picker";
+import { IngredientIcon, MealIcon } from "./pixel-art";
 import styles from "./pantry.module.css";
 
 type EditorProps = Omit<PantryProps, "items" | "temporary"> & {
@@ -32,6 +32,7 @@ export function ItemEditor({
   today,
   defaultKind = "regular",
   links = [],
+  customLooks,
   onAdd,
   onEdit,
   onRemove,
@@ -40,6 +41,8 @@ export function ItemEditor({
   const dialog = useRef<HTMLDialogElement>(null);
   const backButton = useRef<HTMLButtonElement>(null);
   const [custom, setCustom] = useState(item ? !item.ingredient_id : !catalog.length);
+  const [typedName, setTypedName] = useState(item?.custom_name ?? "");
+  const [look, setLook] = useState(() => parseLook(item?.custom_look));
   const [ingredientId, setIngredientId] = useState(item?.ingredient_id ?? "");
   const [search, setSearch] = useState("");
   const ingredient = catalog.find((entry) => entry.id === ingredientId);
@@ -58,7 +61,6 @@ export function ItemEditor({
       : kind === "leftover" && today
         ? suggestedLeftoverDate(today)
         : "");
-  const art = custom ? quickArt(kind) : null;
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -97,8 +99,18 @@ export function ItemEditor({
       }
       const draft = {
         ...(custom
-          ? { custom_name: name, ingredient_id: null, custom_category: category }
-          : { custom_name: null, ingredient_id: ingredientId, custom_category: null }),
+          ? {
+              custom_name: name,
+              ingredient_id: null,
+              custom_category: category,
+              ...(customLooks ? { custom_look: look && formatLook(look) } : {}),
+            }
+          : {
+              custom_name: null,
+              ingredient_id: ingredientId,
+              custom_category: null,
+              ...(customLooks ? { custom_look: null } : {}),
+            }),
         quantity,
         unit,
         expires_on: expires || null,
@@ -190,17 +202,14 @@ export function ItemEditor({
             />
           </label>
           <div className={styles.picker}>
-            {art ? (
-              <Image
-                src={art}
-                alt=""
-                width={48}
-                height={48}
-                unoptimized
-                className={styles.art}
-              />
+            {custom && isQuickKind(kind) ? (
+              <MealIcon kind={kind} name={typedName} look={look && formatLook(look)} />
             ) : (
-              <IngredientIcon id={custom ? undefined : ingredient?.icon_key} />
+              <IngredientIcon
+                id={custom ? undefined : ingredient?.icon_key}
+                name={custom ? typedName : ingredient?.name}
+                look={custom && look ? formatLook(look) : null}
+              />
             )}
             <label hidden={!custom}>
               Item name
@@ -210,6 +219,7 @@ export function ItemEditor({
                 disabled={!custom}
                 maxLength={100}
                 defaultValue={item?.custom_name ?? ""}
+                onChange={(event) => setTypedName(event.target.value)}
                 autoComplete="off"
               />
             </label>
@@ -246,6 +256,9 @@ export function ItemEditor({
               </select>
             </label>
           </div>
+          {custom && customLooks ? (
+            <LookPicker look={look} name={typedName} onChange={setLook} />
+          ) : null}
           {ingredientTags ? (
             <div className="grid gap-2">
               <IngredientTagChips tags={ingredientTags} />

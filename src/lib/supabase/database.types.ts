@@ -504,6 +504,7 @@ export type Database = {
       pantry_items: {
         Row: {
           custom_category: Database["public"]["Enums"]["ingredient_category"] | null;
+          custom_look: string | null;
           custom_name: string | null;
           expires_on: string | null;
           id: string;
@@ -518,6 +519,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           custom_category?: Database["public"]["Enums"]["ingredient_category"] | null;
+          custom_look?: string | null;
           custom_name?: string | null;
           expires_on?: string | null;
           id?: string;
@@ -531,6 +533,7 @@ export type Database = {
         };
         Update: {
           custom_category?: Database["public"]["Enums"]["ingredient_category"] | null;
+          custom_look?: string | null;
           custom_name?: string | null;
           expires_on?: string | null;
           id?: string;

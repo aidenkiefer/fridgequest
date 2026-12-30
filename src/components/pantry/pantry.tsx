@@ -1,13 +1,12 @@
 import { useRef, useState, useSyncExternalStore } from "react";
-import Image from "next/image";
 import type { Chef } from "@/lib/profile/chef";
 import { seasonFor } from "@/lib/pantry/season";
 import {
   categories,
   freshnessLabels,
+  isQuickKind,
   kindViews,
   localDate,
-  quickArt,
   visibleItems,
   type PantryItem,
   type PantryKind,
@@ -18,7 +17,7 @@ import { resolveIngredientTags } from "@/lib/tags/resolve";
 import { ChefNudge } from "./chef-nudge";
 import { ItemEditor } from "./item-editor";
 import { PixelImage } from "@/components/art/pixel-image";
-import { EmptyShelf, IngredientIcon } from "./pixel-art";
+import { EmptyShelf, IngredientIcon, MealIcon } from "./pixel-art";
 import { SeasonMark } from "./season-mark";
 import styles from "./pantry.module.css";
 
@@ -181,17 +180,18 @@ export function Pantry({
                 return (
                 <li key={item.id}>
                   <button className={styles.slot} onClick={() => open(item)}>
-                    {!item.ingredient_id && quickArt(item.pantry_kind) ? (
-                      <Image
-                        src={quickArt(item.pantry_kind)!}
-                        alt=""
-                        width={48}
-                        height={48}
-                        unoptimized
-                        className={styles.art}
+                    {!item.ingredient_id && isQuickKind(item.pantry_kind) ? (
+                      <MealIcon
+                        kind={item.pantry_kind}
+                        name={name ?? ""}
+                        look={item.custom_look}
                       />
                     ) : (
-                      <IngredientIcon id={icon} />
+                      <IngredientIcon
+                        id={icon}
+                        name={name ?? undefined}
+                        look={item.custom_look}
+                      />
                     )}
                     <strong>
                       <span className="sr-only">Edit </span>

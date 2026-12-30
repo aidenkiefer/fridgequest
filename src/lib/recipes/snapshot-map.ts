@@ -1,4 +1,4 @@
-import type { BrowserRecipe } from "../../components/recipes/recipe-browser";
+import type { BrowseRecipe, BrowserRecipe } from "../../components/recipes/recipe-browser";
 import {
   resolveDishTags,
   resolveIngredientTags,
@@ -118,6 +118,24 @@ export function toPantryLots(rows: readonly PantryRow[]): PantryLot[] {
     });
   }
   return lots;
+}
+
+/** Drop recipes nobody could cook, and everything the recipe list does not show. */
+export function toBrowseRecipes(recipes: readonly BrowserRecipe[]): BrowseRecipe[] {
+  return recipes
+    .filter(({ ingredients, steps }) => ingredients.length && steps.length)
+    .map(({ id, title, source, tags, ingredients }) => ({
+      id,
+      title,
+      source,
+      tags,
+      ingredients: ingredients.map(({ ingredientId, name, quantity, unit }) => ({
+        ingredientId,
+        name,
+        quantity,
+        unit,
+      })),
+    }));
 }
 
 export function toBrowserRecipe(

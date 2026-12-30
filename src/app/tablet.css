@@ -37,20 +37,8 @@
     padding-inline: 0;
   }
 
-  /* Recipes and Quick Meals can share this section without changing the card
-     markup. Only collapsed recipe cards share rows. */
-  .recipe-library-layout > section:has(> details) {
+  .recipe-results {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-
-  .recipe-library-layout > section:has(> details) > :not(details),
-  .recipe-library-layout > section > details[open] {
-    grid-column: 1 / -1;
-  }
-
-  .recipe-library-layout > section > details > summary {
-    min-block-size: 6.25rem;
   }
 
   .tablet-recipe-detail > article {
@@ -63,7 +51,7 @@
     grid-column: 1 / -1;
   }
 
-  /* The first two sections in this view are Owned and Needed. */
+  /* The first two sections in this view are Ingredients and Steps. */
   .tablet-recipe-detail > article > section:nth-of-type(-n + 2) {
     grid-column: auto;
   }
@@ -124,7 +112,7 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
-  .recipe-library-layout > section:has(> details) {
+  .recipe-results {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
