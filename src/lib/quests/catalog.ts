@@ -39,7 +39,6 @@ const classicCosmetics = {
   white: {
     slot: "apron",
     name: "White apron",
-    price: 0,
     starter: true,
     cloth: "#fffdf5",
     hem: "#e4d3b0",
@@ -47,7 +46,6 @@ const classicCosmetics = {
   strawberry: {
     slot: "apron",
     name: "Strawberry apron",
-    price: 12,
     starter: false,
     cloth: "#ff8b89",
     hem: "#d64555",
@@ -55,7 +53,6 @@ const classicCosmetics = {
   mint: {
     slot: "apron",
     name: "Mint apron",
-    price: 12,
     starter: false,
     cloth: "#9be4be",
     hem: "#3d9a72",
@@ -63,7 +60,6 @@ const classicCosmetics = {
   gingham: {
     slot: "apron",
     name: "Gingham apron",
-    price: 12,
     starter: false,
     cloth: "#ffe9a0",
     hem: "#e0b84a",
@@ -71,7 +67,6 @@ const classicCosmetics = {
   cocoa: {
     slot: "apron",
     name: "Cocoa apron",
-    price: 12,
     starter: false,
     cloth: "#c4844e",
     hem: "#8a4e32",
@@ -79,7 +74,6 @@ const classicCosmetics = {
   toque: {
     slot: "hat",
     name: "White chef hat",
-    price: 0,
     starter: true,
     cloth: "#fefcf1",
     band: "#efe4c8",
@@ -87,7 +81,6 @@ const classicCosmetics = {
   berry: {
     slot: "hat",
     name: "Berry chef hat",
-    price: 12,
     starter: false,
     cloth: "#ff8b89",
     band: "#d64555",
@@ -95,7 +88,6 @@ const classicCosmetics = {
   "mint-toque": {
     slot: "hat",
     name: "Mint chef hat",
-    price: 12,
     starter: false,
     cloth: "#9be4be",
     band: "#3d9a72",
@@ -103,7 +95,6 @@ const classicCosmetics = {
   baker: {
     slot: "hat",
     name: "Baker cap",
-    price: 12,
     starter: false,
     cloth: "#ffe9a0",
     band: "#e0b84a",
@@ -111,7 +102,6 @@ const classicCosmetics = {
   bandana: {
     slot: "hat",
     name: "Kitchen bandana",
-    price: 12,
     starter: false,
     cloth: "#6acaff",
     band: "#3a7ca5",
@@ -119,7 +109,6 @@ const classicCosmetics = {
   cream: {
     slot: "background",
     name: "Cream kitchen",
-    price: 0,
     starter: true,
     fill: "#bcf1df",
     check: "#ffffff40",
@@ -127,7 +116,6 @@ const classicCosmetics = {
   "butter-tile": {
     slot: "background",
     name: "Butter tile",
-    price: 16,
     starter: false,
     fill: "#ffe9a0",
     check: "#fff6d455",
@@ -135,7 +123,6 @@ const classicCosmetics = {
   "mint-check": {
     slot: "background",
     name: "Mint check",
-    price: 16,
     starter: false,
     fill: "#9be4be",
     check: "#eaffdc66",
@@ -143,7 +130,6 @@ const classicCosmetics = {
   "berry-kitchen": {
     slot: "background",
     name: "Berry kitchen",
-    price: 16,
     starter: false,
     fill: "#ffb4b0",
     check: "#ffe1df66",
@@ -151,7 +137,6 @@ const classicCosmetics = {
   "night-pantry": {
     slot: "background",
     name: "Night pantry",
-    price: 16,
     starter: false,
     fill: "#5c3d48",
     check: "#7a556044",
