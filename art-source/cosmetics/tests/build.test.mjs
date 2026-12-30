@@ -4,7 +4,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
-import { parseSvg } from "../tools/lib/chef.mjs";
+import { parseSvg, pathPolygons } from "../tools/lib/chef.mjs";
 import { fileURLToPath } from "node:url";
 import { buildOutputs, loadManifest } from "../tools/build.mjs";
 import { encodePng, decodePng } from "../tools/lib/png.mjs";
@@ -74,4 +74,28 @@ test("the CLI exits non-zero with a clear message on a bad fixture", () => {
 
 test("a chef shape the rasterizer cannot draw is an error, not a silent gap", () => {
   assert.throws(() => parseSvg('<svg viewBox="0 0 40 44"><rect width="4" height="4"/></svg>'), /<rect>/);
+});
+
+
+test("a rear hat layer sits behind Buzz, which uses fallback hair", () => {
+  const chef = baseChef("man", "buzz");
+  const rear = { width: 40, height: 44, data: new Uint8Array(40 * 44 * 4).fill(255) };
+  const bare = renderChef(chef);
+  const layered = renderChef(chef, { hatRear: rear });
+  const hairPixel = (14 * 40 + 20) * 4;
+  assert.deepEqual(layered.data.slice(hairPixel, hairPixel + 4), bare.data.slice(hairPixel, hairPixel + 4));
+  assert.deepEqual(layered.data.slice(0, 4), rear.data.slice(0, 4));
+});
+
+test("duplicate and unsafe outfit IDs are rejected before export", async () => {
+  const manifest = loadManifest();
+  const first = manifest.outfits[0];
+  manifest.outfits = [first, first, { ...first, id: "../escape" }];
+  const { errors } = await buildOutputs(manifest);
+  assert.match(errors.join("\n"), /duplicate id/);
+  assert.match(errors.join("\n"), /id must be lowercase/);
+});
+
+test("unsupported SVG path commands fail instead of being read as line coordinates", () => {
+  assert.throws(() => pathPolygons("M1 1 C2 2 3 3 4 4 Z", (point) => point), /Unsupported chef path/);
 });

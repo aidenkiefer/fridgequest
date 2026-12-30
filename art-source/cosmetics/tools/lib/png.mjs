@@ -66,6 +66,9 @@ export function decodePng(bytes) {
   }
   const raw = inflateSync(Buffer.concat(parts));
   const stride = width * 4;
+  if (!width || !height || raw.length !== (stride + 1) * height) {
+    throw new Error("PNG scanline length does not match its dimensions");
+  }
   const data = new Uint8Array(stride * height);
   for (let y = 0; y < height; y += 1) {
     const filter = raw[y * (stride + 1)];

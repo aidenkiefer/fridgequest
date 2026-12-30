@@ -51,13 +51,23 @@ so a pattern is anchored to the canvas, not to the piece.
 ## What fails the build (exit 1, one line per problem, prefixed with the slug)
 
 Wrong dimensions (item or layer), partial alpha, cloth/light/shade/details pixels outside the
-outline silhouette (an outline that is not closed encloses nothing, so everything fails), light or shade outside
+outline silhouette (the outline must enclose an interior), light or shade outside
 the cloth, light and shade overlapping, interior pixels covered by neither cloth nor details,
 anchors out of bounds, missing, extra, outside the slot's expected range (apron: `centerX 20,
 topY 30, hemY 38..40`; hat: `centerX 20, browY 13..17`) or not equal to what the front
 outline actually measures, unknown slot/palette/pattern/template, duplicate slugs, missing layer
-files or required roles, missing `source` or `provenance` fields, outfits that mix up slots.
+files or required roles, missing `source` or `provenance` fields, a rear apron layer, a non-integer
+pattern origin, an invalid or duplicate outfit ID, or an outfit that mixes up slots.
 `tests/validate.test.mjs` has a case for each.
+
+## Fit decisions
+
+- Hats may cover the tops of hairstyles. Visible edges must fit cleanly. Refine the bun overlap before approving a real cap.
+- Pale aprons are welcome with a stronger seam, edge or shade that separates them from the white jacket at 48 px.
+- Start design-defining details at two native pixels wide or with a 2×2 cluster, then review at 48 px. Fine decorative stitches can be smaller.
+- Keep the dark outline. Adjust the local backing on dark app surfaces where the chef silhouette is hard to read.
+
+Review these visually on the composed chef. The build continues to enforce measurable mask and registration rules.
 
 ## Contact sheet and the chef renderer
 
@@ -82,7 +92,9 @@ hairstyle and expression change. So "every presentation" is covered by its six h
 **Renderer requirement (not changed here):** `ChefAvatar` cannot omit the apron or hat, and the
 old pieces would show under a new layer. The tool cuts them out by diffing renders: the hat is the
 trailing elements that differ across hats, the apron is the three elements that change with the
-apron id (hem, cloth, and the knot `M17 33...`), and the hair start is where a render with a hairstyle
-that doesn't exist diverges. If the renderer changes shape these lookups throw with a clear message.
+apron id (hem, cloth, and the knot `M17 33...`), and the hair start is found by comparing three
+real hairstyles, including Buzz, which already uses the fallback hair. This is a temporary
+preview aid. The diff depends on path order, path counts, and a knot coordinate, so use explicit
+renderer slots before shipping any wearable. The SVG reader rejects unsupported path commands.
 To ship layered wearables the renderer needs `apron={null}` and `hat={null}` (draw nothing), and
 slots to draw the new apron after the hands and the hat's rear layer after the face but before hair.
