@@ -32,13 +32,13 @@ export function FriendsPanel({
 
   return (
     <div className="grid gap-4">
-      <section className={`${card} grid gap-3 p-4`}>
+      <section id="add-friend" className={`${card} @container grid scroll-mt-4 gap-3 p-4`}>
         <h2 className={`${pixel.className} text-3xl`}>Add a friend</h2>
-        <form action={submit} className="grid gap-3 sm:grid-cols-[1fr_auto]">
-          <label className="grid gap-1 font-semibold">
+        <form action={submit} className="grid gap-3 @md:grid-cols-[minmax(0,1fr)_auto]">
+          <label className="grid min-w-0 gap-1 font-semibold">
             Friend code
             <input
-              className="min-h-12 rounded-xl border-2 border-border bg-background px-3 font-normal uppercase tracking-widest"
+              className="min-h-12 min-w-0 w-full rounded-xl border-2 border-border bg-background px-3 font-normal uppercase tracking-widest"
               name="code"
               autoComplete="off"
               spellCheck={false}

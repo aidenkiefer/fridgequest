@@ -1,0 +1,181 @@
+{
+  "notice": "LOCAL TEST FIXTURES, NOT APPROVED ART. Everything in this manifest exists to exercise the pipeline.",
+  "items": {
+    "fixture-apron-bib-cream-plain": {
+      "slot": "apron",
+      "palette": "cream",
+      "pattern": "plain",
+      "anchors": {
+        "centerX": 20,
+        "topY": 30,
+        "hemY": 40
+      },
+      "files": {
+        "front": {
+          "path": "fixture-apron-bib-cream-plain.front.png",
+          "pixels": "b505071fb60b1b6b"
+        },
+        "preview": "fixture-apron-bib-cream-plain.preview-8x.png"
+      }
+    },
+    "fixture-apron-bib-berry-gingham": {
+      "slot": "apron",
+      "palette": "berry",
+      "pattern": "gingham",
+      "anchors": {
+        "centerX": 20,
+        "topY": 30,
+        "hemY": 40
+      },
+      "files": {
+        "front": {
+          "path": "fixture-apron-bib-berry-gingham.front.png",
+          "pixels": "9cf1c197eb4040bf"
+        },
+        "preview": "fixture-apron-bib-berry-gingham.preview-8x.png"
+      }
+    },
+    "fixture-apron-bib-mint-plain": {
+      "slot": "apron",
+      "palette": "mint",
+      "pattern": "plain",
+      "anchors": {
+        "centerX": 20,
+        "topY": 30,
+        "hemY": 40
+      },
+      "files": {
+        "front": {
+          "path": "fixture-apron-bib-mint-plain.front.png",
+          "pixels": "92347fb31ec5a5eb"
+        },
+        "preview": "fixture-apron-bib-mint-plain.preview-8x.png"
+      }
+    },
+    "fixture-apron-bib-mint-dots": {
+      "slot": "apron",
+      "palette": "mint",
+      "pattern": "dots",
+      "anchors": {
+        "centerX": 20,
+        "topY": 30,
+        "hemY": 40
+      },
+      "files": {
+        "front": {
+          "path": "fixture-apron-bib-mint-dots.front.png",
+          "pixels": "6f089b741c4a0b07"
+        },
+        "preview": "fixture-apron-bib-mint-dots.preview-8x.png"
+      }
+    },
+    "fixture-hat-puff-cream-plain": {
+      "slot": "hat",
+      "palette": "cream",
+      "pattern": "plain",
+      "anchors": {
+        "centerX": 20,
+        "browY": 14
+      },
+      "files": {
+        "front": {
+          "path": "fixture-hat-puff-cream-plain.front.png",
+          "pixels": "323c30c9a8cae72a"
+        },
+        "rear": {
+          "path": "fixture-hat-puff-cream-plain.rear.png",
+          "pixels": "78e382e82aabb254"
+        },
+        "preview": "fixture-hat-puff-cream-plain.preview-8x.png"
+      }
+    },
+    "fixture-hat-puff-berry-gingham": {
+      "slot": "hat",
+      "palette": "berry",
+      "pattern": "gingham",
+      "anchors": {
+        "centerX": 20,
+        "browY": 14
+      },
+      "files": {
+        "front": {
+          "path": "fixture-hat-puff-berry-gingham.front.png",
+          "pixels": "9dba1bf326c0779c"
+        },
+        "rear": {
+          "path": "fixture-hat-puff-berry-gingham.rear.png",
+          "pixels": "f56c75e988803d83"
+        },
+        "preview": "fixture-hat-puff-berry-gingham.preview-8x.png"
+      }
+    },
+    "fixture-hat-puff-sky-plain": {
+      "slot": "hat",
+      "palette": "sky",
+      "pattern": "plain",
+      "anchors": {
+        "centerX": 20,
+        "browY": 14
+      },
+      "files": {
+        "front": {
+          "path": "fixture-hat-puff-sky-plain.front.png",
+          "pixels": "7df412f1b779ab3b"
+        },
+        "rear": {
+          "path": "fixture-hat-puff-sky-plain.rear.png",
+          "pixels": "73370baac3dc6548"
+        },
+        "preview": "fixture-hat-puff-sky-plain.preview-8x.png"
+      }
+    },
+    "fixture-hat-puff-sky-stripes": {
+      "slot": "hat",
+      "palette": "sky",
+      "pattern": "stripes",
+      "anchors": {
+        "centerX": 20,
+        "browY": 14
+      },
+      "files": {
+        "front": {
+          "path": "fixture-hat-puff-sky-stripes.front.png",
+          "pixels": "9067f947a6fa44e7"
+        },
+        "rear": {
+          "path": "fixture-hat-puff-sky-stripes.rear.png",
+          "pixels": "b86fecb77763a4f1"
+        },
+        "preview": "fixture-hat-puff-sky-stripes.preview-8x.png"
+      }
+    }
+  },
+  "sheets": {
+    "cream-plain": {
+      "path": "contact-sheet-cream-plain.png",
+      "apron": "fixture-apron-bib-cream-plain",
+      "hat": "fixture-hat-puff-cream-plain",
+      "pixels": "39cb00aaa88baf6b"
+    },
+    "berry-gingham": {
+      "path": "contact-sheet-berry-gingham.png",
+      "apron": "fixture-apron-bib-berry-gingham",
+      "hat": "fixture-hat-puff-berry-gingham",
+      "pixels": "e5512756211d34ee"
+    },
+    "mint-dots-sky-stripes": {
+      "path": "contact-sheet-mint-dots-sky-stripes.png",
+      "apron": "fixture-apron-bib-mint-dots",
+      "hat": "fixture-hat-puff-sky-stripes",
+      "pixels": "0e8f5ae0ca889766"
+    }
+  },
+  "registration": {
+    "combos": 18,
+    "fractionalCoordinatesInChefPaths": 0,
+    "smallestAppSizePx": {
+      "width": 48,
+      "height": 53
+    }
+  }
+}

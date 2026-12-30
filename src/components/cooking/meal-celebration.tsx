@@ -32,19 +32,27 @@ export function MealCelebration({
   title: string;
   onContinue: () => void;
 }) {
+  const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
+    const modal = dialog.current!;
+    // showModal keeps Tab inside and makes the page behind inert.
+    modal.showModal();
     heading.current?.focus();
     playSound("chime");
+    return () => modal.close();
   }, []);
 
   return (
-    <section
+    <dialog
+      ref={dialog}
       className={styles.overlay}
-      role="dialog"
-      aria-modal="true"
       aria-labelledby="quest-complete"
+      onCancel={(event) => {
+        event.preventDefault();
+        onContinue();
+      }}
     >
       <div className={styles.stage}>
         <div className={styles.confetti} aria-hidden="true">
@@ -89,6 +97,6 @@ export function MealCelebration({
           See your meal
         </button>
       </div>
-    </section>
+    </dialog>
   );
 }

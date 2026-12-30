@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { KitchenLoader } from "@/components/kitchen-loader";
+import { popStateCancels } from "@/lib/navigation-transition";
 
 const TRANSITION_MS = 500;
 const NAV_TIMEOUT_MS = 8000;
@@ -49,9 +50,9 @@ export function KitchenNavTransition({ children }: { children: ReactNode }) {
   const [label, setLabel] = useState("Opening the kitchen…");
   const phaseRef = useRef<Phase>("idle");
   const startKeyRef = useRef("");
-  const lastIdleKeyRef = useRef("");
   const pendingHrefRef = useRef<string | null>(null);
   const reducedRef = useRef(false);
+  const focusPathRef = useRef(pathname);
 
   const updatePhase = useCallback((next: Phase) => {
     phaseRef.current = next;
@@ -68,21 +69,20 @@ export function KitchenNavTransition({ children }: { children: ReactNode }) {
     return () => media.removeEventListener("change", sync);
   }, []);
 
+  // A route change hides the old page. If focus went with it, put it on the new
+  // page's main region so the next Tab does not skip the new content.
   useEffect(() => {
-    if (phase === "idle") lastIdleKeyRef.current = currentRouteKey();
+    if (phase !== "idle" || focusPathRef.current === pathname) return;
+    const frame = requestAnimationFrame(() => {
+      focusPathRef.current = pathname;
+      const active = document.activeElement;
+      if (active && active !== document.body && active.checkVisibility()) return;
+      document.getElementById("main")?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
   }, [phase, pathname]);
 
   useEffect(() => {
-    function begin(nextPathname: string, alreadyChanged: boolean) {
-      if (reducedRef.current || prefersReducedMotion()) return;
-      if (phaseRef.current !== "idle") return;
-      startKeyRef.current = alreadyChanged
-        ? lastIdleKeyRef.current || currentRouteKey()
-        : currentRouteKey();
-      setLabel(loaderLabel(nextPathname));
-      updatePhase("enter");
-    }
-
     function onClick(event: MouseEvent) {
       if (event.defaultPrevented || event.button !== 0) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
@@ -95,7 +95,17 @@ export function KitchenNavTransition({ children }: { children: ReactNode }) {
       if (anchor.target && anchor.target !== "_self") return;
       if (anchor.hasAttribute("download")) return;
       const href = anchor.getAttribute("href");
-      if (!href || href.startsWith("#")) return;
+      if (!href) return;
+      if (href === "#main" && anchor.classList.contains("kitchen-skip")) {
+        const main = document.getElementById("main");
+        if (!main) return;
+        event.preventDefault();
+        // Move focus without adding a history entry for the skip link.
+        main.focus();
+        main.scrollIntoView({ block: "start" });
+        return;
+      }
+      if (href.startsWith("#")) return;
       let url: URL;
       try {
         url = new URL(anchor.href, window.location.href);
@@ -109,11 +119,19 @@ export function KitchenNavTransition({ children }: { children: ReactNode }) {
       if (phaseRef.current !== "idle") return;
       event.preventDefault();
       pendingHrefRef.current = `${url.pathname}${url.search}${url.hash}`;
-      begin(url.pathname, false);
+      startKeyRef.current = currentRouteKey();
+      setLabel(loaderLabel(url.pathname));
+      updatePhase("enter");
     }
 
+    // Back and forward restore a cached page at once, so they get no transition:
+    // by now the router may already have swapped pages. Fragment links such as
+    // "Skip to content" fire popstate too and must not cover the page.
     function onPopState() {
-      begin(window.location.pathname, true);
+      const phase = phaseRef.current;
+      if (!popStateCancels(phase, startKeyRef.current, currentRouteKey())) return;
+      pendingHrefRef.current = null;
+      updatePhase("exit");
     }
 
     document.addEventListener("click", onClick, true);

@@ -23,6 +23,16 @@ The 40×44 guide is for chef wearables only. Use the [existing RD art bible](ret
 3. **Kitchen decor pilot.** Generate one kettle, one plant, one wall clock, and one shelf in the current Home scene's projection. Fit and review them at scene scale. Only after testing placement should the catalog expand into full kitchen sets.
 4. **Crate-exclusive collection.** After the direct shop is established, make a distinct set and closed/open crate art. Give common drops a useful role in the set. Reserve unique visual silhouettes for standout drops. Keep exclusive item IDs out of the direct shop catalog.
 
+## Patterns, ornaments, and rarity
+
+The [rarity levels](cosmetic-shop.md#rarity) follow how a piece is built:
+
+- **Common and uncommon:** a palette, plus a simple two-color pattern for uncommon. `art-source/rd/tools/cosmetic-variations.mjs` builds these.
+- **Rare:** a themed multicolor pattern (Citrus Slice, Strawberry Patch, Watermelon) or an ornament. Ornaments are hat toppers, pocket details, and edges such as lace, icing, and bunting.
+- **Legendary:** artwork placed once on the garment (Honey Drip, Midnight Snack, Koi Pond) with a matching ornament.
+
+`art-source/rd/tools/cosmetic-designs.mjs` holds the themed patterns, ornaments, and curated list. Each small motif has a second, smaller drawing for the chef, because shrinking the large one loses it. Combining existing shapes, patterns, and ornaments costs no RD credits. Choose combinations by hand and leave weak ones out.
+
 ## Catalog and handoff
 
 - Use stable slugs across the catalog and asset filenames. Record slot, distribution, rarity, approved display name, base template, palette and pattern IDs, anchors, approved source, provenance, and thumbnail recipe. A recolor changes output metadata while keeping its source and template references. Changing how an owned piece looks should never change its ID silently.

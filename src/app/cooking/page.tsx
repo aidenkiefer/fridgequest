@@ -11,6 +11,8 @@ import { readChef } from "@/lib/profile/chef";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { completeMeal } from "./actions";
 
+export const metadata = { title: "Cooking | FridgeQuest" };
+
 export default function CookingPage({ searchParams }: PageProps<"/cooking">) {
   return (
     <Suspense fallback={<KitchenLoader label="Loading recipe…" />}>

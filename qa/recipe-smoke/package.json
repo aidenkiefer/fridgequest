@@ -1,0 +1,12 @@
+{
+  "name": "fridgequest-recipe-smoke",
+  "private": true,
+  "type": "module",
+  "description": "Signed-in browser smoke harness for recipes. Isolated from the app's package.json.",
+  "scripts": {
+    "smoke": "node run.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.65.1"
+  }
+}

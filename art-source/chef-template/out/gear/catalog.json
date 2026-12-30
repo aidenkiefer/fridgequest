@@ -1,0 +1,430 @@
+{
+  "status": "approved",
+  "canvas": [
+    80,
+    88
+  ],
+  "items": [
+    {
+      "slug": "iron-horned-helmet",
+      "name": "Iron Horned Helmet",
+      "rarity": "common",
+      "slot": "hat",
+      "shape": "horned-helmet",
+      "cloth": {
+        "palette": "iron"
+      },
+      "trim": {
+        "palette": "copper"
+      },
+      "file": "iron-horned-helmet.png"
+    },
+    {
+      "slug": "copper-colander",
+      "name": "Copper Colander",
+      "rarity": "common",
+      "slot": "hat",
+      "shape": "colander",
+      "cloth": {
+        "palette": "copper"
+      },
+      "trim": {
+        "palette": "patina"
+      },
+      "file": "copper-colander.png"
+    },
+    {
+      "slug": "leather-rodeo-hat",
+      "name": "Leather Rodeo Hat",
+      "rarity": "common",
+      "slot": "hat",
+      "shape": "rodeo-hat",
+      "cloth": {
+        "palette": "leather"
+      },
+      "trim": {
+        "palette": "teal"
+      },
+      "file": "leather-rodeo-hat.png"
+    },
+    {
+      "slug": "blacksmith-apron",
+      "name": "Blacksmith Apron",
+      "rarity": "common",
+      "slot": "apron",
+      "shape": "workshop-apron",
+      "cloth": {
+        "palette": "leather"
+      },
+      "trim": {
+        "palette": "charcoal"
+      },
+      "file": "blacksmith-apron.png"
+    },
+    {
+      "slug": "lumberjack-beanie",
+      "name": "Lumberjack Beanie",
+      "rarity": "uncommon",
+      "slot": "hat",
+      "shape": "beanie",
+      "cloth": {
+        "palette": "burgundy",
+        "theme": "lumberjack"
+      },
+      "trim": {
+        "palette": "charcoal"
+      },
+      "file": "lumberjack-beanie.png"
+    },
+    {
+      "slug": "lumberjack-vest",
+      "name": "Lumberjack Vest",
+      "rarity": "uncommon",
+      "slot": "apron",
+      "shape": "road-vest",
+      "cloth": {
+        "palette": "burgundy",
+        "theme": "lumberjack"
+      },
+      "trim": {
+        "palette": "bone"
+      },
+      "file": "lumberjack-vest.png"
+    },
+    {
+      "slug": "hazard-bandana",
+      "name": "Hazard Bandana",
+      "rarity": "uncommon",
+      "slot": "hat",
+      "shape": "biker-bandana",
+      "cloth": {
+        "palette": "mustard",
+        "theme": "hazard"
+      },
+      "trim": {
+        "palette": "mustard"
+      },
+      "file": "hazard-bandana.png"
+    },
+    {
+      "slug": "hazard-grill-apron",
+      "name": "Hazard Grill Apron",
+      "rarity": "uncommon",
+      "slot": "apron",
+      "shape": "grill-apron",
+      "cloth": {
+        "palette": "mustard",
+        "theme": "hazard"
+      },
+      "trim": {
+        "palette": "charcoal"
+      },
+      "file": "hazard-grill-apron.png"
+    },
+    {
+      "slug": "retro-diner-cap",
+      "name": "Retro Diner Cap",
+      "rarity": "uncommon",
+      "slot": "hat",
+      "shape": "trucker-cap",
+      "cloth": {
+        "palette": "teal"
+      },
+      "trim": {
+        "palette": "bone",
+        "theme": "retro"
+      },
+      "brim": {
+        "palette": "rust"
+      },
+      "file": "retro-diner-cap.png"
+    },
+    {
+      "slug": "retro-diner-apron",
+      "name": "Retro Diner Apron",
+      "rarity": "uncommon",
+      "slot": "apron",
+      "shape": "novelty-apron",
+      "cloth": {
+        "palette": "bone",
+        "theme": "retro"
+      },
+      "file": "retro-diner-apron.png"
+    },
+    {
+      "slug": "smokehouse-cap",
+      "name": "Smokehouse Cap",
+      "rarity": "rare",
+      "slot": "hat",
+      "shape": "trucker-cap",
+      "cloth": {
+        "palette": "charcoal"
+      },
+      "trim": {
+        "palette": "bone"
+      },
+      "brim": {
+        "palette": "rust"
+      },
+      "badge": "flame",
+      "file": "smokehouse-cap.png"
+    },
+    {
+      "slug": "catch-of-the-day-cap",
+      "name": "Catch of the Day Cap",
+      "rarity": "rare",
+      "slot": "hat",
+      "shape": "trucker-cap",
+      "cloth": {
+        "palette": "olive"
+      },
+      "trim": {
+        "palette": "bone"
+      },
+      "brim": {
+        "palette": "olive"
+      },
+      "badge": "fish",
+      "file": "catch-of-the-day-cap.png"
+    },
+    {
+      "slug": "spaghetti-colander",
+      "name": "Spaghetti Colander",
+      "rarity": "rare",
+      "slot": "hat",
+      "shape": "colander",
+      "cloth": {
+        "palette": "iron"
+      },
+      "trim": {
+        "palette": "rust"
+      },
+      "topper": "spaghetti",
+      "file": "spaghetti-colander.png"
+    },
+    {
+      "slug": "bone-broth-bandana",
+      "name": "Bone Broth Bandana",
+      "rarity": "rare",
+      "slot": "hat",
+      "shape": "biker-bandana",
+      "cloth": {
+        "palette": "charcoal"
+      },
+      "badge": "skull",
+      "file": "bone-broth-bandana.png"
+    },
+    {
+      "slug": "arcade-beanie",
+      "name": "Arcade Beanie",
+      "rarity": "rare",
+      "slot": "hat",
+      "shape": "beanie",
+      "cloth": {
+        "palette": "neon",
+        "theme": "arcade"
+      },
+      "trim": {
+        "palette": "teal"
+      },
+      "topper": "pom",
+      "file": "arcade-beanie.png"
+    },
+    {
+      "slug": "sunset-rodeo-hat",
+      "name": "Sunset Rodeo Hat",
+      "rarity": "rare",
+      "slot": "hat",
+      "shape": "rodeo-hat",
+      "cloth": {
+        "palette": "neon",
+        "theme": "sunset"
+      },
+      "trim": {
+        "palette": "navy"
+      },
+      "badge": "star",
+      "file": "sunset-rodeo-hat.png"
+    },
+    {
+      "slug": "rib-rack-apron",
+      "name": "Rib Rack Apron",
+      "rarity": "rare",
+      "slot": "apron",
+      "shape": "novelty-apron",
+      "cloth": {
+        "palette": "charcoal",
+        "theme": "ribs"
+      },
+      "file": "rib-rack-apron.png"
+    },
+    {
+      "slug": "tuxedo-apron",
+      "name": "Tuxedo Apron",
+      "rarity": "rare",
+      "slot": "apron",
+      "shape": "novelty-apron",
+      "cloth": {
+        "palette": "charcoal",
+        "theme": "tuxedo"
+      },
+      "file": "tuxedo-apron.png"
+    },
+    {
+      "slug": "arcade-apron",
+      "name": "Arcade Apron",
+      "rarity": "rare",
+      "slot": "apron",
+      "shape": "novelty-apron",
+      "cloth": {
+        "palette": "neon",
+        "theme": "arcade"
+      },
+      "file": "arcade-apron.png"
+    },
+    {
+      "slug": "sunset-drive-apron",
+      "name": "Sunset Drive Apron",
+      "rarity": "rare",
+      "slot": "apron",
+      "shape": "novelty-apron",
+      "cloth": {
+        "palette": "neon",
+        "theme": "sunset"
+      },
+      "file": "sunset-drive-apron.png"
+    },
+    {
+      "slug": "broccoli-camo-overalls",
+      "name": "Broccoli Camo Overalls",
+      "rarity": "rare",
+      "slot": "apron",
+      "shape": "badge-overalls",
+      "cloth": {
+        "palette": "olive",
+        "theme": "camo"
+      },
+      "trim": {
+        "palette": "leather"
+      },
+      "file": "broccoli-camo-overalls.png"
+    },
+    {
+      "slug": "road-hog-vest",
+      "name": "Road Hog Vest",
+      "rarity": "rare",
+      "slot": "apron",
+      "shape": "road-vest",
+      "cloth": {
+        "palette": "charcoal"
+      },
+      "trim": {
+        "palette": "leather"
+      },
+      "badge": "pig",
+      "patch": "flame",
+      "file": "road-hog-vest.png"
+    },
+    {
+      "slug": "race-day-overalls",
+      "name": "Race Day Overalls",
+      "rarity": "rare",
+      "slot": "apron",
+      "shape": "badge-overalls",
+      "cloth": {
+        "palette": "rust",
+        "theme": "racing"
+      },
+      "trim": {
+        "palette": "navy"
+      },
+      "badge": "seven",
+      "file": "race-day-overalls.png"
+    },
+    {
+      "slug": "lava-horned-helmet",
+      "name": "Lava Horned Helmet",
+      "rarity": "legendary",
+      "slot": "hat",
+      "shape": "horned-helmet",
+      "cloth": {
+        "palette": "charcoal",
+        "theme": "lava"
+      },
+      "trim": {
+        "palette": "rust"
+      },
+      "topper": "flame",
+      "file": "lava-horned-helmet.png"
+    },
+    {
+      "slug": "lava-forge-apron",
+      "name": "Lava Forge Apron",
+      "rarity": "legendary",
+      "slot": "apron",
+      "shape": "workshop-apron",
+      "cloth": {
+        "palette": "charcoal",
+        "theme": "lava"
+      },
+      "trim": {
+        "palette": "leather"
+      },
+      "tools": [
+        "hammer",
+        "spatula"
+      ],
+      "file": "lava-forge-apron.png"
+    },
+    {
+      "slug": "pitmaster-apron",
+      "name": "Pitmaster Apron",
+      "rarity": "legendary",
+      "slot": "apron",
+      "shape": "workshop-apron",
+      "cloth": {
+        "palette": "charcoal",
+        "theme": "flames"
+      },
+      "trim": {
+        "palette": "rust"
+      },
+      "pockets": {
+        "palette": "charcoal",
+        "theme": "flames"
+      },
+      "tools": [
+        "tongs",
+        "sauce"
+      ],
+      "file": "pitmaster-apron.png"
+    },
+    {
+      "slug": "shark-bite-hood",
+      "name": "Shark Bite Hood",
+      "rarity": "legendary",
+      "slot": "hat",
+      "shape": "shark-hood",
+      "cloth": {
+        "palette": "shark"
+      },
+      "file": "shark-bite-hood.png"
+    },
+    {
+      "slug": "kraken-overalls",
+      "name": "Kraken Overalls",
+      "rarity": "legendary",
+      "slot": "apron",
+      "shape": "badge-overalls",
+      "cloth": {
+        "palette": "teal",
+        "theme": "kraken"
+      },
+      "trim": {
+        "palette": "copper"
+      },
+      "badge": "anchor",
+      "file": "kraken-overalls.png"
+    }
+  ]
+}

@@ -30,19 +30,41 @@ export async function saveRecipe(
   const credit = from
     ? await account.supabase
         .from("recipes")
-        .select("source_url, attribution, image_url")
+        .select("user_id, source_url, attribution, image_url")
         .eq("id", from)
         .maybeSingle()
     : null;
   if (credit?.error) return "Couldn’t save your recipe. Check your connection and try again.";
 
+  // A version of a friend's recipe also points back at it, as a clone does. That
+  // link can only be set when the row is made, and a cook gets one per recipe
+  // (23505), so a later version is saved without it.
+  const { user_id: cook = null, ...credits } = credit?.data ?? {};
+  let linked: string | null = null;
+  if (from && cook && cook !== owner) {
+    const made = await account.supabase
+      .from("recipes")
+      .insert({ ...credits, title: recipe.title, cloned_from: from })
+      .select("id")
+      .single();
+    if (made.error && made.error.code !== "23505") {
+      return "Couldn’t save your recipe. Check your connection and try again.";
+    }
+    linked = made.data?.id ?? null;
+  }
+  // Never leave a half-made or uncredited copy behind. The form still holds the draft.
+  const discard = (copy: string) =>
+    account.supabase.from("recipes").delete().eq("id", copy).eq("user_id", owner);
+
+  const target = id ?? linked;
   const { data, error } = await account.supabase.rpc("save_personal_recipe", {
     p_title: recipe.title,
     p_ingredients: recipe.ingredients,
     p_steps: recipe.steps,
-    ...(id && { p_recipe_id: id }),
+    ...(target && { p_recipe_id: target }),
   });
   if (error || !data) {
+    if (linked) await discard(linked);
     if (error?.code === "23503") {
       return "One of those ingredients is no longer available. Choose another and try again.";
     }
@@ -51,17 +73,16 @@ export async function saveRecipe(
     }
     return "Couldn’t save your recipe. Check your connection and try again.";
   }
-  if (credit?.data && Object.values(credit.data).some(Boolean)) {
+  if (!linked && Object.values(credits).some(Boolean)) {
     const { data: credited } = await account.supabase
       .from("recipes")
-      .update(credit.data)
+      .update(credits)
       .eq("id", data)
       .eq("user_id", owner)
       .select("id")
       .maybeSingle();
     if (!credited) {
-      // Never leave an uncredited copy behind. The form still holds the draft.
-      await account.supabase.from("recipes").delete().eq("id", data).eq("user_id", owner);
+      await discard(data);
       return "Couldn’t save your recipe. Check your connection and try again.";
     }
   }

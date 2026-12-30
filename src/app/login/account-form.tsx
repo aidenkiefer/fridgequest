@@ -8,12 +8,13 @@ const button =
 const input =
   "mt-1 min-h-12 w-full rounded-xl border-2 border-border bg-background px-3 font-normal focus:outline-3 focus:outline-offset-2 focus:outline-border";
 
-export function AccountForm() {
+export function AccountForm({ destination }: { destination: string }) {
   const [signup, setSignup] = useState(false);
   return (
     <CredentialsForm
       key={signup ? "signup" : "login"}
       signup={signup}
+      destination={destination}
       switchMode={() => setSignup(!signup)}
     />
   );
@@ -21,9 +22,11 @@ export function AccountForm() {
 
 function CredentialsForm({
   signup,
+  destination,
   switchMode,
 }: {
   signup: boolean;
+  destination: string;
   switchMode: () => void;
 }) {
   const [feedback, submit, pending] = useActionState(authenticate, null);
@@ -54,6 +57,7 @@ function CredentialsForm({
           {signup ? "Create an account" : "Sign in"}
         </h1>
       </div>
+      <input type="hidden" name="next" value={destination} />
       <input type="hidden" name="intent" value={signup ? "signup" : "login"} />
       <label className="block font-semibold">
         Email

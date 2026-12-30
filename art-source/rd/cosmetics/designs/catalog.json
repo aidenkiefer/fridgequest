@@ -1,0 +1,430 @@
+{
+  "status": "approved designs at candidate size, not fitted to the chef",
+  "source": "art-source/rd/tools/cosmetic-designs.mjs",
+  "items": [
+    {
+      "slug": "button-mushroom-cap",
+      "name": "Button Mushroom Cap",
+      "slot": "hat",
+      "rarity": "common",
+      "shape": "button-mushroom-cap",
+      "cloth": {
+        "palette": "cocoa"
+      },
+      "trim": {
+        "palette": "cream"
+      },
+      "file": "button-mushroom-cap.png"
+    },
+    {
+      "slug": "sunny-side-beret",
+      "name": "Sunny-Side Beret",
+      "slot": "hat",
+      "rarity": "common",
+      "shape": "sunny-side-beret",
+      "cloth": {
+        "palette": "cream"
+      },
+      "trim": {
+        "palette": "lemon"
+      },
+      "file": "sunny-side-beret.png"
+    },
+    {
+      "slug": "steel-stockpot-helmet",
+      "name": "Steel Stockpot Helmet",
+      "slot": "hat",
+      "rarity": "common",
+      "shape": "stockpot-helmet",
+      "cloth": {
+        "palette": "steel"
+      },
+      "trim": {
+        "palette": "cocoa"
+      },
+      "file": "steel-stockpot-helmet.png"
+    },
+    {
+      "slug": "berry-knotted-kerchief",
+      "name": "Berry Knotted Kerchief",
+      "slot": "hat",
+      "rarity": "common",
+      "shape": "knotted-kerchief",
+      "cloth": {
+        "palette": "berry"
+      },
+      "trim": {
+        "palette": "berry"
+      },
+      "file": "berry-knotted-kerchief.png"
+    },
+    {
+      "slug": "tangerine-ruffle-cafe-apron",
+      "name": "Tangerine Ruffle Cafe Apron",
+      "slot": "apron",
+      "rarity": "common",
+      "shape": "ruffle-cafe-apron",
+      "cloth": {
+        "palette": "tangerine"
+      },
+      "trim": {
+        "palette": "cream"
+      },
+      "file": "tangerine-ruffle-cafe-apron.png"
+    },
+    {
+      "slug": "denim-kitchen-overalls",
+      "name": "Denim Kitchen Overalls",
+      "slot": "apron",
+      "rarity": "common",
+      "shape": "kitchen-overalls",
+      "cloth": {
+        "palette": "blueberry"
+      },
+      "trim": {
+        "palette": "sky"
+      },
+      "file": "denim-kitchen-overalls.png"
+    },
+    {
+      "slug": "gingham-knotted-kerchief",
+      "name": "Gingham Knotted Kerchief",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "knotted-kerchief",
+      "cloth": {
+        "palette": "berry",
+        "pattern": "gingham"
+      },
+      "trim": {
+        "palette": "berry",
+        "pattern": "gingham"
+      },
+      "file": "gingham-knotted-kerchief.png"
+    },
+    {
+      "slug": "picnic-ruffle-cafe-apron",
+      "name": "Picnic Ruffle Cafe Apron",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "ruffle-cafe-apron",
+      "cloth": {
+        "palette": "mint",
+        "pattern": "picnic"
+      },
+      "trim": {
+        "palette": "cream"
+      },
+      "file": "picnic-ruffle-cafe-apron.png"
+    },
+    {
+      "slug": "citrus-slice-beret",
+      "name": "Citrus Slice Beret",
+      "slot": "hat",
+      "rarity": "rare",
+      "shape": "little-lemon-beret",
+      "cloth": {
+        "palette": "mint",
+        "theme": "citrus"
+      },
+      "trim": {
+        "palette": "lemon"
+      },
+      "file": "citrus-slice-beret.png"
+    },
+    {
+      "slug": "citrus-slice-stitch-pocket-apron",
+      "name": "Citrus Slice Stitch Pocket Apron",
+      "slot": "apron",
+      "rarity": "rare",
+      "shape": "stitch-pocket-apron",
+      "cloth": {
+        "palette": "mint",
+        "theme": "citrus"
+      },
+      "trim": {
+        "palette": "tangerine"
+      },
+      "file": "citrus-slice-stitch-pocket-apron.png"
+    },
+    {
+      "slug": "strawberry-patch-hat",
+      "name": "Strawberry Patch Hat",
+      "slot": "hat",
+      "rarity": "rare",
+      "shape": "apple-hat",
+      "cloth": {
+        "palette": "strawberry",
+        "theme": "strawberry"
+      },
+      "trim": {
+        "palette": "cream"
+      },
+      "file": "strawberry-patch-hat.png"
+    },
+    {
+      "slug": "strawberry-patch-market-pocket-apron",
+      "name": "Strawberry Patch Market Pocket Apron",
+      "slot": "apron",
+      "rarity": "rare",
+      "shape": "market-pocket-apron",
+      "cloth": {
+        "palette": "strawberry",
+        "theme": "strawberry"
+      },
+      "trim": {
+        "palette": "cream"
+      },
+      "pocket": "spoon",
+      "file": "strawberry-patch-market-pocket-apron.png"
+    },
+    {
+      "slug": "watermelon-mushroom-cap",
+      "name": "Watermelon Mushroom Cap",
+      "slot": "hat",
+      "rarity": "rare",
+      "shape": "button-mushroom-cap",
+      "cloth": {
+        "palette": "melon",
+        "theme": "watermelon"
+      },
+      "trim": {
+        "palette": "cream"
+      },
+      "file": "watermelon-mushroom-cap.png"
+    },
+    {
+      "slug": "watermelon-ruffle-cafe-apron",
+      "name": "Watermelon Ruffle Cafe Apron",
+      "slot": "apron",
+      "rarity": "rare",
+      "shape": "ruffle-cafe-apron",
+      "cloth": {
+        "palette": "melon",
+        "theme": "watermelon"
+      },
+      "trim": {
+        "palette": "basil"
+      },
+      "file": "watermelon-ruffle-cafe-apron.png"
+    },
+    {
+      "slug": "cupcake-cap",
+      "name": "Cupcake Cap",
+      "slot": "hat",
+      "rarity": "rare",
+      "shape": "button-mushroom-cap",
+      "cloth": {
+        "palette": "melon",
+        "edge": "icing"
+      },
+      "trim": {
+        "palette": "cocoa",
+        "pattern": "stripes"
+      },
+      "topper": "cherry",
+      "file": "cupcake-cap.png"
+    },
+    {
+      "slug": "butter-pat-stockpot-helmet",
+      "name": "Butter Pat Stockpot Helmet",
+      "slot": "hat",
+      "rarity": "rare",
+      "shape": "stockpot-helmet",
+      "cloth": {
+        "palette": "tangerine"
+      },
+      "trim": {
+        "palette": "cocoa"
+      },
+      "topper": "butter",
+      "file": "butter-pat-stockpot-helmet.png"
+    },
+    {
+      "slug": "herb-garden-beret",
+      "name": "Herb Garden Beret",
+      "slot": "hat",
+      "rarity": "rare",
+      "shape": "little-lemon-beret",
+      "cloth": {
+        "palette": "cream",
+        "pattern": "dots"
+      },
+      "trim": {
+        "palette": "basil"
+      },
+      "topper": "sprig",
+      "file": "herb-garden-beret.png"
+    },
+    {
+      "slug": "carrot-patch-overalls",
+      "name": "Carrot Patch Overalls",
+      "slot": "apron",
+      "rarity": "rare",
+      "shape": "kitchen-overalls",
+      "cloth": {
+        "palette": "basil"
+      },
+      "trim": {
+        "palette": "cocoa"
+      },
+      "pocket": "carrot",
+      "file": "carrot-patch-overalls.png"
+    },
+    {
+      "slug": "heart-patch-stitch-pocket-apron",
+      "name": "Heart Patch Stitch Pocket Apron",
+      "slot": "apron",
+      "rarity": "rare",
+      "shape": "stitch-pocket-apron",
+      "cloth": {
+        "palette": "berry",
+        "pattern": "breton"
+      },
+      "trim": {
+        "palette": "cream"
+      },
+      "pocket": "heart",
+      "file": "heart-patch-stitch-pocket-apron.png"
+    },
+    {
+      "slug": "cat-paw-market-pocket-apron",
+      "name": "Cat Paw Market Pocket Apron",
+      "slot": "apron",
+      "rarity": "rare",
+      "shape": "market-pocket-apron",
+      "cloth": {
+        "palette": "plum",
+        "edge": "lace"
+      },
+      "trim": {
+        "palette": "cocoa"
+      },
+      "pocket": "paw",
+      "file": "cat-paw-market-pocket-apron.png"
+    },
+    {
+      "slug": "bunting-stitch-pocket-apron",
+      "name": "Bunting Stitch Pocket Apron",
+      "slot": "apron",
+      "rarity": "rare",
+      "shape": "stitch-pocket-apron",
+      "cloth": {
+        "palette": "cream",
+        "edge": "bunting"
+      },
+      "trim": {
+        "palette": "sky"
+      },
+      "file": "bunting-stitch-pocket-apron.png"
+    },
+    {
+      "slug": "lace-knotted-kerchief",
+      "name": "Lace Knotted Kerchief",
+      "slot": "hat",
+      "rarity": "rare",
+      "shape": "knotted-kerchief",
+      "cloth": {
+        "palette": "plum",
+        "edge": "lace"
+      },
+      "trim": {
+        "palette": "plum"
+      },
+      "file": "lace-knotted-kerchief.png"
+    },
+    {
+      "slug": "honey-drip-sunny-side-beret",
+      "name": "Honey Drip Sunny-Side Beret",
+      "slot": "hat",
+      "rarity": "legendary",
+      "shape": "sunny-side-beret",
+      "cloth": {
+        "palette": "cream",
+        "theme": "honey"
+      },
+      "trim": {
+        "palette": "lemon"
+      },
+      "topper": "butter",
+      "file": "honey-drip-sunny-side-beret.png"
+    },
+    {
+      "slug": "honey-drip-ruffle-cafe-apron",
+      "name": "Honey Drip Ruffle Cafe Apron",
+      "slot": "apron",
+      "rarity": "legendary",
+      "shape": "ruffle-cafe-apron",
+      "cloth": {
+        "palette": "comb",
+        "theme": "honey"
+      },
+      "trim": {
+        "palette": "cream",
+        "edge": "lace"
+      },
+      "file": "honey-drip-ruffle-cafe-apron.png"
+    },
+    {
+      "slug": "midnight-snack-mushroom-cap",
+      "name": "Midnight Snack Mushroom Cap",
+      "slot": "hat",
+      "rarity": "legendary",
+      "shape": "button-mushroom-cap",
+      "cloth": {
+        "palette": "night",
+        "theme": "midnight"
+      },
+      "trim": {
+        "palette": "lemon"
+      },
+      "topper": "star",
+      "file": "midnight-snack-mushroom-cap.png"
+    },
+    {
+      "slug": "midnight-snack-overalls",
+      "name": "Midnight Snack Overalls",
+      "slot": "apron",
+      "rarity": "legendary",
+      "shape": "kitchen-overalls",
+      "cloth": {
+        "palette": "night",
+        "theme": "midnight"
+      },
+      "trim": {
+        "palette": "plum"
+      },
+      "pocket": "star",
+      "file": "midnight-snack-overalls.png"
+    },
+    {
+      "slug": "koi-pond-stockpot-helmet",
+      "name": "Koi Pond Stockpot Helmet",
+      "slot": "hat",
+      "rarity": "legendary",
+      "shape": "stockpot-helmet",
+      "cloth": {
+        "palette": "pond",
+        "theme": "koi"
+      },
+      "trim": {
+        "palette": "tangerine"
+      },
+      "topper": "sprig",
+      "file": "koi-pond-stockpot-helmet.png"
+    },
+    {
+      "slug": "koi-pond-market-pocket-apron",
+      "name": "Koi Pond Market Pocket Apron",
+      "slot": "apron",
+      "rarity": "legendary",
+      "shape": "market-pocket-apron",
+      "cloth": {
+        "palette": "pond",
+        "theme": "koi"
+      },
+      "pocket": "lily",
+      "file": "koi-pond-market-pocket-apron.png"
+    }
+  ]
+}

@@ -26,7 +26,7 @@ async function QuestsKitchen() {
       <QuestNotice
         title="Sign in for quests"
         body="Daily and weekly quests stay with your account."
-        href="/login"
+        href="/login?next=/quests"
         action="Sign in"
       />
     );

@@ -1,6 +1,11 @@
 import { ingredientSprites, ingredientSpriteKey } from "./ingredient-sprites.ts";
 import type { Sprite } from "./pixel-grid.ts";
-import { spriteTemplates, type SpriteTemplate } from "./sprite-templates.ts";
+import {
+  foodTemplates,
+  spriteTemplates,
+  type FoodTemplate,
+  type SpriteTemplate,
+} from "./sprite-templates.ts";
 import { patterns, ramps, tint, type Pattern, type RampName } from "./sprite-tint.ts";
 
 export type Look = readonly [
@@ -136,9 +141,62 @@ export const looks: Readonly<Record<string, Look>> = {
   thyme: ["greens", "sage"],
 };
 
+/** Like Look, but on a shape only catalog foods use. Never saved, so parseLook ignores these. */
+export type FoodLook = readonly [
+  base: FoodTemplate,
+  fill: RampName,
+  pattern?: Pattern,
+  cap?: RampName,
+];
+
+/** Catalog foods drawn on a Retro Diffusion batch 2 shape (foodTemplates), one color per food. */
+export const foodLooks: Readonly<Record<string, FoodLook>> = {
+  // Steaks and chops
+  beef: ["steak", "crimson"],
+  "beef-brisket": ["steak", "crimson", "bands"],
+  lamb: ["steak", "red"],
+  pork: ["steak", "pink"],
+
+  // Mince on a tray
+  "doner-meat": ["mince", "brown", "bands"],
+  "ground-beef": ["mince", "crimson"],
+  "ground-pork": ["mince", "pink"],
+
+  // Fish fillets
+  "fish-fillet": ["fillet", "pink"],
+  salmon: ["fillet", "orange"],
+  tuna: ["fillet", "crimson"],
+  "white-fish-fillets": ["fillet", "white"],
+
+  // Shrimp and prawns
+  prawns: ["prawn", "orange"],
+  "raw-king-prawns": ["prawn", "steel"],
+  shrimp: ["prawn", "pink"],
+
+  // Long onions and their cousins
+  chives: ["scallion", "deep"],
+  leek: ["scallion", "lime"],
+  scallions: ["scallion", "green"],
+
+  // Chillies, with the stem as the cap
+  "green-chilli": ["chilli", "green", "plain", "forest"],
+  "red-chilli": ["chilli", "red", "plain", "green"],
+
+  // Long squashes, with the stem as the cap
+  cucumber: ["gourd", "lime", "plain", "green"],
+  "egg-plants": ["gourd", "plum", "plain", "green"],
+  squash: ["gourd", "gold", "plain", "green"],
+  zucchini: ["gourd", "green", "plain", "forest"],
+};
+
 /** The same food, or close enough to share its picture. */
 export const sameFood: Readonly<Record<string, string>> = {
   "bay-leaves": "bay-leaf",
+  "flank-steak": "beef",
+  "lean-minced-beef": "ground-beef",
+  "minced-pork": "ground-pork",
+  "skirty-steak": "beef",
+  "spring-onions": "scallions",
   "chicken-legs": "chicken",
   "chicken-thighs": "chicken",
   "chicken-wings": "chicken",
@@ -183,7 +241,7 @@ export type IngredientArt = {
 const drawn = new Map<string, IngredientArt>();
 
 /** The text saved for a chosen look, "base:fill:pattern:cap". */
-export function formatLook([base, fill, pattern = "plain", cap = "red"]: Look) {
+export function formatLook([base, fill, pattern = "plain", cap = "red"]: Look | FoodLook) {
   return [base, fill, pattern, cap].join(":");
 }
 
@@ -200,12 +258,15 @@ export function parseLook(value: unknown): Look | null {
   return known ? ([base, fill, pattern, cap] as unknown as Look) : null;
 }
 
-function draw(look: Look): IngredientArt {
+function draw(look: Look | FoodLook): IngredientArt {
   const [base, fill, pattern = "plain", cap = "red"] = look;
   const key = formatLook(look);
   let art = drawn.get(key);
   if (!art) {
-    art = { key, sprite: tint(spriteTemplates[base], fill, pattern, cap) };
+    const template = Object.hasOwn(foodTemplates, base)
+      ? foodTemplates[base as FoodTemplate]
+      : spriteTemplates[base as SpriteTemplate];
+    art = { key, sprite: tint(template, fill, pattern, cap) };
     drawn.set(key, art);
   }
   return art;
@@ -228,6 +289,7 @@ export function ingredientArt(id?: string, name = "", look?: string | null): Ing
   const own = ingredientSpriteKey(food);
   if (own !== "unknown") return { key: own, sprite: ingredientSprites[own] };
   if (food && Object.hasOwn(looks, food)) return draw(looks[food]);
+  if (food && Object.hasOwn(foodLooks, food)) return draw(foodLooks[food]);
   const guess = guessLook(name || id || "");
   return guess ? draw(guess) : { key: "unknown", sprite: ingredientSprites.unknown };
 }
