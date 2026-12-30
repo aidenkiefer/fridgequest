@@ -3,11 +3,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   defaultUsage,
+  emptyView,
   freshness,
   isQuickKind,
+  pantryEntries,
+  shelfOf,
+  shelfText,
   suggestedLeftoverDate,
   usageForKind,
-  visibleItems,
+  viewPantry,
 } from "./inventory.ts";
 
 test("freshness uses calendar days, including across daylight saving", () => {
@@ -35,27 +39,67 @@ const pantry = {
   ],
 };
 
-function ids(filter, sort = "expiry") {
-  return visibleItems(pantry, "2026-12-29", filter, sort).map(({ item }) => item.id);
-}
+const today = "2026-12-29";
+const ids = (view = {}, props = pantry) =>
+  viewPantry(pantryEntries(props, today), { ...emptyView, ...view }).map(({ item }) => item.id);
+
+test("borders step from expired to more than a week", () => {
+  const steps = { "2026-12-28": "expired", "2026-12-29": "today", "2026-12-30": "soon", "2027-01-01": "soon", "2027-01-02": "week", "2027-01-05": "week", "2027-01-06": "fresh" };
+  for (const [date, shelf] of Object.entries(steps)) assert.equal(shelfOf(date, today), shelf, date);
+  assert.equal(shelfOf(null, today), "undated");
+  assert.equal(shelfOf("2027-01-06", null), null);
+  assert.deepEqual([null, 0, 1, 5, -1, -4].map(shelfText), [
+    "No date", "Expires today", "Expires tomorrow", "5 days left", "Expired yesterday", "Expired 4 days ago",
+  ]);
+});
 
 test("keep separate lots, sort undated last, and leave source order intact", () => {
-  assert.deepEqual(ids(""), ["c", "b", "a"]);
-  assert.deepEqual(ids("", "used"), ["b", "a", "c"]);
-  assert.deepEqual(ids("", "category"), ["a", "c", "b"]);
+  assert.deepEqual(ids(), ["c", "b", "a"]);
+  assert.deepEqual(ids({ sort: "used" }), ["b", "a", "c"]);
+  assert.deepEqual(ids({ sort: "category" }), ["b", "c", "a"]);
+  assert.deepEqual(ids({ sort: "name" }), ["c", "a", "b"]);
   assert.deepEqual(
     pantry.items.map((item) => item.id),
     ["a", "b", "c"],
   );
 });
 
-test("category and date filters cover both catalog and custom items", () => {
-  assert.deepEqual(ids("dairy"), ["c", "a"]);
-  assert.deepEqual(ids("produce"), ["b"]);
-  assert.deepEqual(ids("soon"), ["c"]);
-  assert.deepEqual(ids("fresh"), ["b"]);
-  assert.deepEqual(ids("undated"), ["a"]);
-  assert.deepEqual(ids("expired"), []);
+test("filters cover both catalog and custom items", () => {
+  assert.deepEqual(ids({ categories: ["dairy"] }), ["c", "a"]);
+  assert.deepEqual(ids({ categories: ["produce"] }), ["b"]);
+  assert.deepEqual(ids({ shelves: ["soon"] }), ["c"]);
+  assert.deepEqual(ids({ shelves: ["week"] }), ["b"]);
+  assert.deepEqual(ids({ shelves: ["undated"] }), ["a"]);
+  assert.deepEqual(ids({ shelves: ["expired"] }), []);
+});
+
+test("choices in one group widen the list, and groups narrow each other", () => {
+  assert.deepEqual(ids({ shelves: ["soon", "week"] }), ["c", "b"]);
+  assert.deepEqual(ids({ shelves: ["soon", "week"], categories: ["dairy"] }), ["c"]);
+  assert.deepEqual(ids({ shelves: ["week"], query: "milk" }), []);
+});
+
+test("search ignores case and spaces, and knows green onions", () => {
+  const props = {
+    catalog: [...pantry.catalog, { id: "scallions", name: "Scallions", category: "produce" }],
+    items: [...pantry.items, { id: "d", ingredient_id: "scallions", use_count: 0, expires_on: null }],
+  };
+  assert.deepEqual(ids({ query: " MIL " }, props), ["c", "a"]);
+  assert.deepEqual(ids({ query: "min" }, props), ["b"]);
+  assert.deepEqual(ids({ query: "green onions" }, props), ["d"]);
+});
+
+test("a tag needs a catalog ingredient that has it", () => {
+  const props = {
+    catalog: [
+      { id: "tofu", name: "Tofu", category: "protein", kitchen_tags: ["vegan", "high-protein"] },
+      { id: "beef", name: "Beef", category: "protein", kitchen_tags: ["high-protein"] },
+    ],
+    items: ["tofu", "beef"].map((id) => ({ id, ingredient_id: id, use_count: 0, expires_on: null }))
+      .concat({ id: "x", custom_name: "Mystery", use_count: 0, expires_on: null }),
+  };
+  assert.deepEqual(ids({ tags: ["high-protein"] }, props), ["beef", "tofu"]);
+  assert.deepEqual(ids({ tags: ["high-protein", "vegan"] }, props), ["tofu"]);
 });
 
 test("leftovers and quick meals start outside recipe matching", () => {
@@ -85,12 +129,11 @@ test("a pantry group narrows the list and combines with the other filters", () =
     { id: "b", custom_name: "Ramen", pantry_kind: "ready_meal", expires_on: null },
     { id: "c", custom_name: "Mint", pantry_kind: "regular", expires_on: null },
   ];
-  const names = (filter, kind) =>
-    visibleItems({ items, catalog: [] }, "2026-12-29", filter, "expiry", kind).map((v) => v.name);
-  assert.deepEqual(names("", "leftover"), ["Chili"]);
-  assert.deepEqual(names("undated", "ready_meal"), ["Ramen"]);
-  assert.deepEqual(names("undated", "leftover"), []);
-  assert.equal(names("", "").length, 3);
+  const props = { items, catalog: [] };
+  assert.deepEqual(ids({ kinds: ["leftover"] }, props), ["a"]);
+  assert.deepEqual(ids({ kinds: ["ready_meal"], shelves: ["undated"] }, props), ["b"]);
+  assert.deepEqual(ids({ kinds: ["leftover"], shelves: ["undated"] }, props), []);
+  assert.equal(ids({}, props).length, 3);
   assert.equal(isQuickKind("leftover"), true);
   assert.equal(isQuickKind("regular"), false);
 });

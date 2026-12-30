@@ -23,6 +23,8 @@ type EditorProps = Omit<PantryProps, "items" | "temporary"> & {
   item: PantryItem | null;
   today: string | null;
   defaultKind?: PantryKind;
+  /** Edit the item, or answer one question about it. */
+  start?: "edit" | "eat" | "remove";
   onDismiss: (message?: string) => void;
 };
 
@@ -31,6 +33,7 @@ export function ItemEditor({
   item,
   today,
   defaultKind = "regular",
+  start = "edit",
   links = [],
   customLooks,
   onAdd,
@@ -62,8 +65,8 @@ export function ItemEditor({
       : kind === "leftover" && today
         ? suggestedLeftoverDate(today)
         : "");
-  const [confirming, setConfirming] = useState(false);
-  const [loggingMeal, setLoggingMeal] = useState(false);
+  const confirming = start === "remove";
+  const loggingMeal = start === "eat";
   const mealAttempt = useRef<{ quantity: number; id: string } | null>(null);
   const mealInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -154,18 +157,6 @@ export function ItemEditor({
     }
   }
 
-  function toggleConfirmation(next: boolean) {
-    setError("");
-    setConfirming(next);
-    backButton.current?.focus();
-  }
-
-  function toggleMealLog(next: boolean) {
-    setError("");
-    setLoggingMeal(next);
-    if (!next) backButton.current?.focus();
-  }
-
   return (
     <dialog
       ref={dialog}
@@ -173,10 +164,7 @@ export function ItemEditor({
       className={styles.dialog}
       onCancel={(event) => {
         event.preventDefault();
-        if (busy) return;
-        if (confirming) toggleConfirmation(false);
-        else if (loggingMeal) toggleMealLog(false);
-        else onDismiss();
+        if (!busy) onDismiss();
       }}
     >
       <form onSubmit={submit}>
@@ -405,7 +393,7 @@ export function ItemEditor({
             type="button"
             className={styles.button}
             disabled={busy}
-            onClick={() => (confirming ? toggleConfirmation(false) : loggingMeal ? toggleMealLog(false) : onDismiss())}
+            onClick={() => onDismiss()}
           >
             {confirming || loggingMeal ? "Go back" : "Cancel"}
           </button>
@@ -418,23 +406,6 @@ export function ItemEditor({
             {busy ? "Working…" : loggingMeal ? "Log meal" : confirming ? "Remove" : item ? "Save changes" : "Add item"}
           </button>
         </div>
-        {item && onLogMeal && isQuickKind(item.pantry_kind) && today &&
-          (!item.expires_on || item.expires_on >= today) && !confirming && !loggingMeal && (
-          <button type="button" className={styles.button} disabled={busy}
-            onClick={() => toggleMealLog(true)}>
-            Log as eaten
-          </button>
-        )}
-        {item && !confirming && !loggingMeal && (
-          <button
-            type="button"
-            disabled={busy}
-            className={styles.remove}
-            onClick={() => toggleConfirmation(true)}
-          >
-            Remove item
-          </button>
-        )}
       </form>
     </dialog>
   );
