@@ -80,12 +80,10 @@ dir) and `FQ_EVIDENCE_DIR` (screenshots and `app.log`, default `qa/recipe-smoke/
 `KNOWN` lines in the output are checks of reported bugs. They do not fail the run;
 when one starts passing it prints `FIXED?` and the check can be removed.
 
-- `short-label-float-noise` (Recipe lane, `src/lib/recipes/matching.ts`): a pantry
-  short by 0.01 g is labelled "0.00999999999999091 g short". The shortfall maths
-  works; only the label shows float noise.
-- `version-of-friend-recipe-loses-credit` (Recipe lane,
-  `src/app/recipes/new/actions.ts`): "Make my own version" of a friend's recipe
-  stores neither `cloned_from` nor any credit, while "Clone recipe" does.
+- `second-copy-of-friend-recipe-has-no-link` (Supabase lane, unique index
+  `recipes_cloned_from`): the database allows one linked copy per cook and original.
+  "Make my own version" of a friend's recipe is linked, unless the cook already has a
+  linked copy. Then it saves without `cloned_from`.
 
 ## Proving the checks can fail
 

@@ -28,7 +28,7 @@ export const STEW = {
   ],
 };
 
-export async function run({ cooks, base, known }) {
+export async function run({ cooks, base }) {
   const { id: uid, context } = cooks.a;
   sql(`delete from public.recipes where user_id = ${lit(uid)}`);
   clearPantry(uid);
@@ -101,14 +101,7 @@ export async function run({ cooks, base, known }) {
   assert.equal(await page.getByRole("checkbox").count(), 1);
   const shortRow = await page.locator("li", { has: short }).innerText();
   assert.match(shortRow, /453\.59 g/);
-  const shortBy = Number(/I have it · ([\d.]+) g short/.exec(shortRow)?.[1]);
-  assert.ok(Math.abs(shortBy - 0.01) < 1e-9, `short by about 0.01 g, saw ${shortBy}`);
-  // Reported product bug: the label shows floating-point noise instead of 0.01.
-  await known.check(
-    "short-label-float-noise",
-    "A 0.01 g shortfall is labelled with float noise (src/lib/recipes/matching.ts, Recipe lane)",
-    () => assert.match(shortRow, /I have it · 0\.01 g short$/m),
-  );
+  assert.match(shortRow, /I have it · 0\.01 g short$/m);
   sql(`update public.pantry_items set quantity = 453.59 where user_id = ${lit(uid)} and ingredient_id = 'chicken'`);
 
   // The cooking timer shows the same minutes the cook typed.
