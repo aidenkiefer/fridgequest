@@ -163,7 +163,7 @@ From the code, not measured: stickers at 28px and the heart at 28px are 1.75×, 
 
 ## Remaining work for #49
 
-1. **Batch 2 runtime integration.** Convert the selected 16×16 images to native grids and map shared shapes and colors. Batch 1 reuse left 48 of 211 catalog ingredients on the plain fallback. Verify the resulting pantry and grocery icons at actual size and update the manifest and fallback checks.
+1. **Batch 2 runtime integration.** Done 2026-12-30; see the batch 2 section below. Before it, 48 of 211 catalog ingredients showed the plain crate (measured with a script against the catalog and code at 0d2365a). Now none do.
 2. **Saved custom pictures.** The manual picker is available with fixture data. Signed-in persistence needs the pantry schema follow-up. [Saved pictures #123](https://github.com/aidenkiefer/fridgequest/issues/123)
 3. **Small icons, brand, and chrome.** Review older season marks, stickers, hearts, gear, utensils, badges, the loader, and other remaining legacy art. Select and review the final app mark.
 4. **Avatar and cosmetics.** Fit the new wearable masks to the existing chef before expanding wardrobe, avatar, and decor coverage. [Cosmetic art production plan](cosmetic-art-production.md)
@@ -208,7 +208,23 @@ Batch 1 runtime integration landed across navigation, Home, freshness states, in
 
 ## Retro Diffusion batch 2, 2026-12-29
 
-PR #120 added 60 generated 16×16 candidates, one hand-recolored eggplant, the selected source image for each of 28 items, and two review sheets. The inputs and generation runs are recorded in [the manifest](../art-source/rd/manifest.json). These are approved source assets waiting for runtime integration. The [batch workflow](../art-source/rd/README.md#batch-2-source-picks-approved) describes the remaining import work. [Batch 2 PR](https://github.com/aidenkiefer/fridgequest/pull/120)
+PR #120 added 60 generated 16×16 candidates, one hand-recolored eggplant, the selected source image for each of 28 items, and two review sheets. The inputs and generation runs are recorded in [the manifest](../art-source/rd/manifest.json); `picks` there is the approved file per item, and [batch-2.json](../art-source/rd/batch-2.json) now links each pick to the runtime art and to every catalog id it draws. [Batch 2 PR](https://github.com/aidenkiefer/fridgequest/pull/120)
+
+### Runtime integration, 2026-12-30
+
+All 28 picks are in the app and all 48 remaining catalog ids have art. Each pick was converted with `art-source/rd/tools/png-to-grid.mjs` (nearest palette color). The source PNGs were not edited.
+
+- **Outline.** Every edge pixel that was not the dark plum outline became outline, so the outline is continuous. A test checks that each silhouette equals the source PNG's opaque pixels. The one exception is the chilli stem, a one-pixel green line with nothing to its left, kept green.
+- **Apple.** The pick came out burnt orange. Its oranges and browns were recolored to the palette's red and red shade so it reads as an apple.
+- **Seven shared bases** (`foodTemplates` in `sprite-templates.ts`), with color slots: steak (beef, flank and skirty steak, brisket, pork, lamb), mince tray (ground beef, ground pork, lean minced beef, minced pork, doner meat), fish fillet (fish fillet, white fish, salmon, tuna), shrimp (shrimp, prawns, raw king prawns), long onion (scallions, spring onions, leek, chives), chilli (red, green; the stem takes the cap color) and long squash (zucchini, cucumber, squash, eggplant; stem is the cap).
+- **Reds and oranges.** Steak, shrimp, fish and chilli picks mixed red and orange. Each color was assigned to a light, main or shade slot, or to a fixed part (fat, tray, string), so a pork or white fish is no longer red. A test lists every letter a base keeps fixed.
+- **Eggplant.** Aiden chose the long-squash shape in purple. It is the shared base in the plum ramp with a green stem, not the pixels of `recolor-0.png` (its highlight is peach, not lilac); the outline matches.
+- **Same food, one picture.** Flank steak and skirty steak use beef; lean minced beef uses ground beef; minced pork uses ground pork; spring onions use scallions. The ramps (crimson beef, pink pork, red lamb; pink, orange, dark red and white fish; pink, orange and steel-grey prawns; green, light green and dark green onions) are listed in `ingredient-families.ts` and tested to produce different pictures.
+- **Twenty sprites** have their own keys in `ingredient-sprites.ts`: tortillas, mushrooms, broccoli, cabbage, apple, bacon, avocado, banana, ginger, celery, sausages, lamb leg, blueberries, beets, coconut, fries, shortening, bean sprouts, pine nuts and stir-fry vegetables.
+- **Custom pictures.** The seven new bases are not in `spriteTemplates`, which feeds the custom-item picker, so the picker and saved `shape:color:pattern:cap` looks are unchanged.
+- **Reviewed at actual size** on the pantry and grocery components at 320, 390, 820 and 1180 px. Foods that look weakest: the doner and brisket variants of the tray and steak, and chives against scallions.
+
+Aiden has not yet reviewed the finished runtime art. The ownership and training-data limits listed for batch 1 apply here too.
 
 ## For Aiden
 
