@@ -4,16 +4,15 @@
 //    `typescript` package and run with React's server renderer. Nothing is copied.
 // 2. The resulting SVG is parsed with a small reader for the subset the chef uses
 //    (<path> with M/m/H/h/V/v/L/l/Z, fill, and <g transform="translate scale">).
-// 3. The renderer has no "no apron" or "no hat" option, so the old pieces are
-//    cut out of the element list. They are found by diffing renders, and the
-//    cut fails loudly if the renderer's structure changes. See README.
+// 3. New pieces go in through the renderer's own apron and hat layers, so the
+//    sheet stacks them exactly as the app does.
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { hexToRgb } from "./palettes.mjs";
 import { HEIGHT, WIDTH } from "./config.mjs";
-import { makeCanvas, setPixel } from "./canvas.mjs";
+import { getPixel, makeCanvas, setPixel } from "./canvas.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const repoRequire = createRequire(join(root, "package.json"));
@@ -199,76 +198,41 @@ export function paint(canvas, elements, stats) {
   }
 }
 
-export function renderElements(chef) {
+// One path per color, one run per row. Pixels never overlap, so order is free.
+export function layerPaths(canvas) {
+  const runs = new Map();
+  for (let y = 0; y < canvas.height; y += 1) {
+    for (let x = 0; x < canvas.width; ) {
+      const [r, g, b, a] = getPixel(canvas, x, y);
+      let end = x + 1;
+      if (a) {
+        while (end < canvas.width && getPixel(canvas, end, y).join() === [r, g, b, a].join()) end += 1;
+        const fill = `#${[r, g, b].map((part) => part.toString(16).padStart(2, "0")).join("")}`;
+        runs.set(fill, `${runs.get(fill) ?? ""}M${x} ${y}h${end - x}v1h-${end - x}z`);
+      }
+      x = end;
+    }
+  }
+  return [...runs].map(([fill, d]) => ({ fill, d }));
+}
+
+// `wear` is ChefAvatar's own { apron, hat }: a layer, null for nothing, or
+// undefined for the piece the chef has saved.
+export function renderElements(chef, wear = {}) {
   const { React, renderToStaticMarkup, ChefAvatar } = loadApp();
-  const { elements, viewBox } = parseSvg(renderToStaticMarkup(React.createElement(ChefAvatar, { chef })));
+  const { elements, viewBox } = parseSvg(renderToStaticMarkup(React.createElement(ChefAvatar, { chef, ...wear })));
   if (viewBox.join() !== `0,0,${WIDTH},${HEIGHT}`) throw new Error(`Chef viewBox changed: ${viewBox}`);
   return elements;
 }
 
-const same = (a, b) => a.d === b.d && a.fill === b.fill && a.transform === b.transform;
-const commonPrefix = (lists) => {
-  let n = 0;
-  while (lists.every((list) => list[n] && same(list[n], lists[0][n]))) n += 1;
-  return n;
-};
-
-// The chef cut into three runs so new layers can be spliced in render order:
-//   head   body, hands, face (with the old apron removed)
-//   hair   everything between the face and the old hat
-// plus the indexes where the apron goes and where a rear hat layer goes.
-export function chefParts(chef) {
-  const withApron = (apron) => renderElements({ ...chef, apron });
-  const withHat = (hat) => renderElements({ ...chef, hat });
-  const full = renderElements(chef);
-
-  const hatRuns = ["toque", "baker", "bandana"].map(withHat);
-  const hatStart = commonPrefix(hatRuns);
-  const hatTail = full.length - hatStart;
-  if (hatTail !== 3 || hatRuns.some((run) => run.length - hatStart !== 3)) {
-    throw new Error("Cannot locate the old hat in the renderer output");
-  }
-
-  const [white, berry] = [withApron("white"), withApron("strawberry")];
-  const apronAt = white.findIndex((element, i) => !same(element, berry[i]));
-  const knot = white[apronAt + 2];
-  if (apronAt < 0 || white[apronAt + 1].fill === berry[apronAt + 1].fill || !knot || !knot.d.startsWith("M17 33") || !same(knot, berry[apronAt + 2])) {
-    throw new Error("Cannot locate the old apron (hem, cloth, knot) in the renderer output");
-  }
-
-  // Buzz already uses the renderer's fallback hair, so an unknown hairstyle
-  // does not give a reliable boundary. Compare real, differing hairstyles.
-  const hairRuns = ["bob", "braids", "buzz"].map((hairstyle) => renderElements({ ...chef, hairstyle }));
-  const hairAt = commonPrefix([full, ...hairRuns]);
-  if (hairAt <= apronAt + 2 || hairAt >= hatStart) throw new Error("Cannot locate where the hair starts");
-
-  const body = full.filter((_, i) => i < hatStart && (i < apronAt || i > apronAt + 2));
-  return {
-    elements: body,
-    apronAt,
-    hairAt: hairAt - 3,
-    stripped: { hat: hatTail, apron: 3 },
-  };
-}
-
-// Rasterize the chef with the old apron and hat removed and optional layers
-// (colored 40x44 RGBA canvases) spliced in: apron over the body, hatRear behind
-// the hair, hatFront over everything.
+// Rasterize the chef wearing only the given layers (colored 40x44 RGBA canvases).
 export function renderChef(chef, { apron, hatRear, hatFront } = {}, stats) {
-  const { elements, apronAt, hairAt } = chefParts(chef);
   const canvas = makeCanvas(WIDTH, HEIGHT);
-  const stamp = (layer) => {
-    if (!layer) return;
-    for (let at = 0; at < layer.data.length; at += 4) {
-      if (layer.data[at + 3]) canvas.data.set(layer.data.subarray(at, at + 4), at);
-    }
+  const hat = (hatFront || hatRear) && {
+    front: hatFront ? layerPaths(hatFront) : [],
+    rear: hatRear && layerPaths(hatRear),
   };
-  paint(canvas, elements.slice(0, apronAt), stats);
-  stamp(apron);
-  paint(canvas, elements.slice(apronAt, hairAt), stats);
-  stamp(hatRear);
-  paint(canvas, elements.slice(hairAt), stats);
-  stamp(hatFront);
+  paint(canvas, renderElements(chef, { apron: apron ? layerPaths(apron) : null, hat: hat || null }), stats);
   return canvas;
 }
 

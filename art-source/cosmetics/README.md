@@ -89,12 +89,9 @@ a 40x44 raster is pixel exact. The build reports a count of non-integer coordina
 Note the renderer ignores `presentation`: body, apron and hat are identical for all three, only
 hairstyle and expression change. So "every presentation" is covered by its six hairstyles each.
 
-**Renderer requirement (not changed here):** `ChefAvatar` cannot omit the apron or hat, and the
-old pieces would show under a new layer. The tool cuts them out by diffing renders: the hat is the
-trailing elements that differ across hats, the apron is the three elements that change with the
-apron id (hem, cloth, and the knot `M17 33...`), and the hair start is found by comparing three
-real hairstyles, including Buzz, which already uses the fallback hair. This is a temporary
-preview aid. The diff depends on path order, path counts, and a knot coordinate, so use explicit
-renderer slots before shipping any wearable. The SVG reader rejects unsupported path commands.
-To ship layered wearables the renderer needs `apron={null}` and `hat={null}` (draw nothing), and
-slots to draw the new apron after the hands and the hat's rear layer after the face but before hair.
+**Wearing a piece:** `ChefAvatar` takes `apron` and `hat` layers. Leave one out for the piece the
+chef has saved, pass `null` for nothing, or pass a list of `{ fill, d }` paths to draw a new piece.
+The apron goes over the body and hands and under the head. A hat has a `front`, drawn last, and an
+optional `rear` behind the hair. The sheets use those same layers through `layerPaths` in
+`tools/lib/chef.mjs`, so they stack as the app does. The SVG reader rejects unsupported path commands.
+No saved piece uses a layer yet: approved art still needs an entry in the shop catalog.
