@@ -5,9 +5,9 @@ import { loadBoard } from "@/app/quests/actions";
 import { QuestNotice } from "@/components/quests/quest-board";
 import { kitchenTimeZone, type QuestBoard } from "@/lib/quests/board";
 import type { Chef } from "@/lib/profile/chef";
-import { CosmeticShop } from "./cosmetic-shop";
+import { CosmeticShop, type GiftFriend } from "./cosmetic-shop";
 
-export function ShopLoader({ chef }: { chef: Chef }) {
+export function ShopLoader({ chef, friends }: { chef: Chef; friends: GiftFriend[] }) {
   const [board, setBoard] = useState<QuestBoard | null | undefined>(undefined);
 
   useEffect(() => {
@@ -27,5 +27,5 @@ export function ShopLoader({ chef }: { chef: Chef }) {
       />
     );
   }
-  return <CosmeticShop board={board} chef={chef} onBoard={setBoard} />;
+  return <CosmeticShop board={board} chef={chef} friends={friends} onBoard={setBoard} />;
 }

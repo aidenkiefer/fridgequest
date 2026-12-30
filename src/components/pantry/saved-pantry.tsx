@@ -1,8 +1,9 @@
 "use client";
 
-import { addPantryItem, editPantryItem, removePantryItem } from "@/app/pantry/actions";
+import { addPantryItem, editPantryItem, logStandaloneMeal, removePantryItem } from "@/app/pantry/actions";
 import type { Chef } from "@/lib/profile/chef";
 import type { Ingredient, PantryDraft, PantryItem } from "./inventory";
+import { kitchenTimeZone } from "@/lib/quests/board";
 import type { LinkRow } from "@/lib/tags/resolve";
 import { Pantry } from "./pantry";
 
@@ -34,6 +35,9 @@ export function SavedPantry({
       }}
       onEdit={async (id, draft) => {
         await save(editPantryItem(id, draft));
+      }}
+      onLogMeal={async (id, quantity, requestId) => {
+        await save(logStandaloneMeal(id, quantity, requestId, kitchenTimeZone()));
       }}
       onRemove={async (id) => {
         await save(removePantryItem(id));

@@ -1,7 +1,8 @@
 import type { getAuthenticatedUser } from "@/lib/supabase/server";
 import {
   graveyardRecap,
-  homeCookStreak,
+  kitchenCalendarDay,
+  weightedKitchenStreak,
   takeoutSavedUsd,
   utcToday,
   type CatalogName,
@@ -24,10 +25,12 @@ export type KitchenInsights = {
 function toInsightMeal(row: {
   cooked_at: unknown;
   recipe_id: unknown;
+  meal_kind: unknown;
 }): InsightMeal | null {
   if (typeof row.cooked_at !== "string") return null;
   return {
     cookedAt: row.cooked_at,
+    mealKind: typeof row.meal_kind === "string" ? row.meal_kind : "homemade",
     recipeId: typeof row.recipe_id === "string" ? row.recipe_id : null,
   };
 }
@@ -36,11 +39,10 @@ export async function loadKitchenInsights(
   supabase: KitchenClient,
   userId: string,
 ): Promise<KitchenInsights | null> {
-  const today = utcToday();
-  const [mealsResult, tagsResult, pantryResult, catalogResult] = await Promise.all([
+  const [mealsResult, tagsResult, pantryResult, catalogResult, calendar] = await Promise.all([
     supabase
       .from("meals")
-      .select("id, cooked_at, recipe_id")
+      .select("id, cooked_at, recipe_id, meal_kind")
       .eq("user_id", userId)
       .order("cooked_at", { ascending: false }),
     supabase.from("cook_alongs").select("meal_id").eq("cook_id", userId),
@@ -49,6 +51,7 @@ export async function loadKitchenInsights(
       .select("ingredient_id, custom_name, use_count, expires_on")
       .eq("user_id", userId),
     supabase.from("ingredients").select("id, name"),
+    supabase.rpc("crumb_calendar"),
   ]);
 
   if (
@@ -81,7 +84,7 @@ export async function loadKitchenInsights(
   if (taggedIds.length) {
     const taggedResult = await supabase
       .from("meals")
-      .select("cooked_at, recipe_id")
+      .select("cooked_at, recipe_id, meal_kind")
       .in("id", taggedIds);
     if (taggedResult.error) return null;
     for (const row of taggedResult.data ?? []) {
@@ -123,11 +126,10 @@ export async function loadKitchenInsights(
       : [],
   );
 
+  const timeZone = calendar.data ?? "UTC";
+  const streakDay = kitchenCalendarDay(new Date(), timeZone) ?? utcToday();
   return {
-    streak: homeCookStreak(
-      meals.map((meal) => meal.cookedAt),
-      today,
-    ),
+    streak: weightedKitchenStreak(meals, streakDay, timeZone),
     mealCount: meals.length,
     takeoutUsd: takeoutSavedUsd(meals.length),
     graveyard: graveyardRecap({
@@ -135,7 +137,7 @@ export async function loadKitchenInsights(
       recipeUses,
       pantry,
       catalog,
-      today,
+      today: utcToday(),
     }),
   };
 }
