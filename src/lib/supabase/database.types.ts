@@ -913,15 +913,6 @@ export type Database = {
         };
         Returns: string;
       };
-      cosmetic_crate_odds: {
-        Args: { p_crate_id: string };
-        Returns: {
-          cosmetic_id: string;
-          rarity: string;
-          total_weight: number;
-          weight: number;
-        }[];
-      };
       create_grocery_share: { Args: Record<PropertyKey, never>; Returns: string };
       crumb_calendar: { Args: Record<PropertyKey, never>; Returns: string };
       decline_friend: { Args: { p_friendship_id: string }; Returns: undefined };
@@ -952,7 +943,7 @@ export type Database = {
           id: string;
         }[];
       };
-      open_cosmetic_crate: { Args: { p_crate_id: string; p_request_id: string }; Returns: string };
+      open_cosmetic_crate: { Args: { p_crate_id: string; p_request_id: string }; Returns: Json };
       quest_board: { Args: { p_time_zone?: string }; Returns: Json };
       read_shared_grocery_list: {
         Args: { p_token: string };
@@ -976,6 +967,8 @@ export type Database = {
       stock_grocery_item: { Args: { p_item_id: string }; Returns: string };
       tag_cook_along: { Args: { p_friend_id: string; p_meal_id: string }; Returns: undefined };
       unblock_cook: { Args: { p_cook_id: string }; Returns: undefined };
+      monthly_legendaries: { Args: Record<PropertyKey, never>; Returns: Json };
+      weekly_crate: { Args: Record<PropertyKey, never>; Returns: Json };
     };
     Enums: {
       friendship_status: "pending" | "accepted";

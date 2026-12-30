@@ -14,7 +14,7 @@ A handheld spatula is an idea for a future avatar creation pass. It is not part 
 
 ## Current app and pilot status
 
-The first live version pays for four recurring quests and offers four rotating cosmetics a week. The expanded design below is locally verified and is awaiting review and rollout. Crate pools stay empty and campaign rewards are future design. [First shop](https://github.com/aidenkiefer/fridgequest/pull/91) · [Economy pilot](https://github.com/aidenkiefer/fridgequest/issues/124)
+The first live version pays for four recurring quests and offers four rotating cosmetics a week. The expanded design below is locally verified and is awaiting review and rollout. Campaign rewards are future design. [First shop](https://github.com/aidenkiefer/fridgequest/pull/91) · [Economy pilot](https://github.com/aidenkiefer/fridgequest/issues/124)
 
 ## First economy balance
 
@@ -28,9 +28,9 @@ These are pilot values. Use the activity examples to tune the economy with beta 
 
 ## Five weekly offers
 
-Offer two common, two uncommon, and one rare piece each week. Each rarity has one price: common 30 Crumbs, uncommon 85, rare 170. A full week costs 400 Crumbs. Legendary pieces come from [loot boxes](#loot-boxes). Purchased cosmetics remain in the closet even when their offers rotate out.
+Offer two common, two uncommon, and one rare piece each week. Each rarity has one price: common 30 Crumbs, uncommon 85, rare 170. A full week costs 400 Crumbs. Legendary pieces cost 375 and are sold in the [monthly set](#monthly-legendary-set) or won from [loot boxes](#loot-boxes). Purchased cosmetics remain in the closet even when their offers rotate out.
 
-Within each rarity, the shop offers pieces it has never shown, then the ones it showed longest ago. Every piece gets a turn before any piece returns, and new art goes to the front of the line. With today's catalog, a full cycle takes 17 weeks for common, 41 for uncommon, and 14 for rare. The database records each week's offers, so adding a piece never changes the current shop.
+Within each rarity, the shop offers pieces it has never shown, then the ones it showed longest ago. Every piece gets a turn before any piece returns, and new art goes to the front of the line. With today's catalog, a full cycle takes 19 weeks for common, 44 for uncommon, and 27 for rare. The database records each week's offers, so adding a piece never changes the current shop.
 
 | Example week | Activity used for the model | Earns | Affordable items from zero |
 | --- | --- | ---: | --- |
@@ -53,11 +53,39 @@ Aiden set these four levels on 2026-12-30. Rarity describes how much design a pi
 
 A shape alone does not raise the rarity, so new shapes can also come in common and uncommon versions. Prices are set separately in the shop catalog.
 
-## Inventory, gifting, and crates
+## Monthly legendary set
+
+Aiden added this on 2026-12-30. Each calendar month the shop sells one matching legendary hat and apron at full price, 375 Crumbs each. The set changes at midnight on the first in America/Chicago. A regular week earns 161 Crumbs, so one piece takes a little over two weeks of saving.
+
+The sets take turns from January 2027: Lava Forge, Deep Sea, Midnight Snack, Koi Pond, Honey Drip, then back to the start. Honey Drip also covers the last days of December 2026. New sets go first. The Pitmaster Apron stays in loot boxes until it has a legendary hat to match. Add a set with a row in `private.legendary_sets`.
+
+## Loot boxes
+
+Aiden set the price and chances on 2026-12-30. The shop sells one box a week, and the boxes take turns.
+
+- A box costs 100 Crumbs and holds one piece: 25% common, 55% uncommon, 12.5% rare, 7.5% legendary. Every piece of the rolled rarity is equally likely. At shop prices, the average prize is worth about 104 Crumbs; keep it between 100 and 115.
+- The shop lists every chance and every piece before anyone pays. Keep boxes funded solely by earned Crumbs.
+- A duplicate becomes a spare that can be gifted to a friend.
+- The server rolls the prize and records each opening. Retrying a failed request returns the same prize without paying twice.
+- A pool that changes gets a new ID, such as `garden-2`, and the old one is retired. The shop skips a box whose chances do not add up or that is missing a rarity.
+
+| Box | Colors | Common | Uncommon | Rare | Legendary |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Strawberry Box | Reds and pinks | 7 | 16 | 7 | 2 |
+| Lemon Box | Yellows and oranges | 8 | 12 | 6 | 2 |
+| Garden Box | Greens and teals | 6 | 19 | 4 | 1 |
+| Blueberry Box | Blues, purples, and steel | 8 | 21 | 5 | 5 |
+| Cocoa and Cream Box | Browns, creams, and charcoal | 9 | 20 | 5 | 1 |
+| **All** | | **38** | **88** | **27** | **11** |
+
+Each piece is in exactly one box. The next art should add legendary pieces to Garden and Cocoa and Cream, and rare pieces to Garden.
+
+Ideas for later boxes: matching hat and apron sets, meals of the day (Breakfast, Picnic, Midnight Snack), seasons and holidays, hats only or aprons only, and a pricier Golden Box without commons.
+
+## Inventory and gifting
 
 - Cosmetics have stable IDs, slots, rarity, and a distribution channel. Ownership tracks quantity by item and player. Direct purchases grant an unlock once. Equipped items remain owned when a spare is gifted.
 - Gifting is a direct transfer of one surplus copy to a current mutual friend. Blocked players cannot gift each other. The database records the transfer and keeps one copy with the sender. Two-way trading can follow if beta players want it. Exchanges would need both players to confirm the same offer and the server to move both items together.
-- Mystery crates have server-side weighted pools and a recorded opening receipt. Launch starts with an empty pool and no purchase UI. Before enabling a crate, approve its price, exclusive art, item-level odds, duplicate treatment, and acquisition policy. A suggested first tier mix is 65% common, 25% uncommon, 8% rare, and 2% legendary; that is a design input, not a live configuration. Show individual odds and duplicate behavior before spending. Publish each changed pool as a new ID. Keep crates funded solely by earned Crumbs.
 - Crumbs can also buy items that show up in ordinary play. Start with wall or tile treatments, counter props such as a kettle or plant, and meal-log frames or stickers. Those have recurring value to players besides dressing their avatar. Kitchen tools purchased as cosmetics should have no effect on pantry stock, recipe access, timers, or rewards.
 
 ## Pilot verification and rollout

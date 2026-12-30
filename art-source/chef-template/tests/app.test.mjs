@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { eyeColors, hairColors, options, readChef, skins } from "../../../src/lib/profile/chef.ts";
 import { chefArt } from "../../../src/lib/profile/chef-art.ts";
 import { chefPaths, chefPixels } from "../../../src/lib/profile/chef-pixels.ts";
-import { parseQuestBoard } from "../../../src/lib/quests/board.ts";
+import { parseMonthlySet, parseQuestBoard } from "../../../src/lib/quests/board.ts";
 import { cosmetics, mapCosmetic } from "../../../src/lib/quests/catalog.ts";
 import { wearables } from "../../../src/lib/quests/wearables.ts";
 import { CLASSIC_DESIGNS } from "../classics.mjs";
@@ -27,12 +27,11 @@ test("the app carries every approved piece under its approved name and rarity", 
   for (const id of ids) assert.equal(mapCosmetic(wearables[id].slot, id), id);
 });
 
-test("the database only sells pieces the app can draw", () => {
+test("the database rows match the pieces the app can draw", () => {
   const folder = "../../../supabase/migrations";
   const sql = readdirSync(new URL(folder, import.meta.url)).map((file) => read(`${folder}/${file}`)).join("\n");
   const rows = [...sql.matchAll(/\('([^']+)', '(apron|hat)', '([^']+)', (\d+), false, '(?:shop|crate)', '(\w+)'\)/g)];
-  assert.ok(rows.length >= 124);
-  for (const [, id, slot, name, , rarity] of rows) assert.deepEqual({ slot, name, starter: false, rarity }, { ...wearables[id] }, id);
+  assert.deepEqual(Object.fromEntries(rows.map(([, id, slot, name, , rarity]) => [id, { slot, name, starter: false, rarity }])), wearables);
 });
 
 test("the exported art is up to date", () => {
@@ -103,4 +102,16 @@ test("the shop shows the price the database charges", () => {
     quests: [{ id: "cook-meal", cadence: "daily", title: "Cook", target: 1, reward: 4, progress: 0, period: "2026-12-30" }],
   });
   assert.deepEqual(board.shop.map(({ id, price }) => [id, price]), [["apple-hat-berry-plain", 41]]);
+});
+
+test("the monthly set lists its pieces, or hides when it has none", () => {
+  const set = { name: "Deep Sea", resets_at: "2027-01-01T06:00:00+00:00", items: [
+    { id: "shark-bite-hood", price: 375, rarity: "legendary", owned: true },
+    { id: "not-in-this-version", price: 375, rarity: "legendary", owned: false },
+  ] };
+  assert.deepEqual(parseMonthlySet(set), { name: "Deep Sea", resetsAt: set.resets_at, items: [
+    { id: "shark-bite-hood", slot: "hat", name: "Shark Bite Hood", price: 375, rarity: "legendary", owned: true },
+  ] });
+  assert.equal(parseMonthlySet({ ...set, items: [] }), null);
+  assert.equal(parseMonthlySet(null), null);
 });

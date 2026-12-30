@@ -12,7 +12,7 @@ export async function run(ctx) {
   const page = await cook.context.newPage();
   await open(page, ctx.base, "/shop");
   await page.getByRole("heading", { name: "Cosmetics" }).waitFor();
-  assert.equal(await page.locator("li article").count(), 5);
+  assert.equal(await page.locator("li article").count(), 5 + 2, "five weekly pieces and the monthly set");
 
   // This week's rare offer comes from the shuffled rotation. Older pieces can
   // land there too, so stop the week from deciding what the test covers.
@@ -35,6 +35,19 @@ export async function run(ctx) {
   await card.getByRole("button", { name: "Wear" }).click();
   await page.getByText("Look saved!").waitFor();
   assert.equal(sql(`select crumbs from public.wallets where user_id = ${lit(cook.id)}`)[0].crumbs, 200 - offer.price);
+
+  // The monthly set sells a legendary at full price.
+  const [legendary] = sql(`
+    select id, name, price from public.cosmetics
+    where slot = 'hat' and id = any(private.legendary_stock(private.shop_month_at(now())))`);
+  sqlMany(`update public.wallets set crumbs = ${legendary.price} where user_id = ${lit(cook.id)};`);
+  await open(page, ctx.base, "/shop");
+  const monthly = page.locator("article", { has: page.getByRole("heading", { name: legendary.name, exact: true }) });
+  await monthly.getByText(`legendary · ${legendary.price} Crumbs`).waitFor();
+  await monthly.getByRole("button", { name: "Unlock" }).click();
+  await page.getByText("Cosmetic unlocked!").waitFor();
+  await monthly.getByRole("button", { name: "Wear" }).waitFor();
+  assert.equal(sql(`select crumbs from public.wallets where user_id = ${lit(cook.id)}`)[0].crumbs, 0);
 
   const worn = (label) => page.getByRole("img", { name: label }).first().waitFor();
   const closet = (slot) => page.getByRole("combobox", { name: new RegExp(`^${slot}`, "i") });

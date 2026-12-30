@@ -91,7 +91,7 @@ function activityLabel(source: string, eventKey: string) {
     case "post": return "Meal shared";
     case "streak": return eventKey.endsWith("/7") ? "7-day cooking streak" : "3-day cooking streak";
     case "shop": return "Cosmetic purchase";
-    case "crate": return "Mystery crate";
+    case "crate": return "Loot box";
     default: return "Crumb activity";
   }
 }

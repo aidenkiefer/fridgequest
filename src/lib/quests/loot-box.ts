@@ -1,0 +1,52 @@
+import { isCosmeticId, type CosmeticId } from "./catalog.ts";
+
+export const rarities = ["common", "uncommon", "rare", "legendary"] as const;
+export type Rarity = (typeof rarities)[number];
+
+export type LootBox = {
+  id: string;
+  name: string;
+  price: number;
+  /** Every rarity in the box, with its chance out of 1,000 and its pieces. */
+  chances: { rarity: Rarity; perThousand: number; items: CosmeticId[] }[];
+};
+
+export type LootPrize = {
+  id: CosmeticId;
+  rarity: Rarity;
+  isNew: boolean;
+  crumbs: number;
+};
+
+const isRarity = (value: unknown): value is Rarity => rarities.includes(value as Rarity);
+const isCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
+
+/**
+ * This week's box, or null when there is none. A box with a piece this version
+ * can't draw is hidden, because its odds could not be shown in full.
+ */
+export function parseLootBox(value: unknown): LootBox | null {
+  const row = value as Record<string, unknown> | null;
+  if (!row || typeof row !== "object") return null;
+  if (typeof row.id !== "string" || typeof row.name !== "string") return null;
+  if (!isCount(row.price) || !row.price || !Array.isArray(row.chances)) return null;
+
+  const chances: LootBox["chances"] = [];
+  for (const chance of row.chances) {
+    if (!isRarity(chance?.rarity) || !isCount(chance.per_thousand)) return null;
+    if (!Array.isArray(chance.items) || !chance.items.length || !chance.items.every(isCosmeticId)) return null;
+    chances.push({ rarity: chance.rarity, perThousand: chance.per_thousand, items: chance.items });
+  }
+  if (chances.reduce((sum, chance) => sum + chance.perThousand, 0) !== 1000) return null;
+  return { id: row.id, name: row.name, price: row.price, chances };
+}
+
+export function parseLootPrize(value: unknown): LootPrize | null {
+  const row = value as Record<string, unknown> | null;
+  if (!row || typeof row !== "object") return null;
+  if (!isCosmeticId(row.id) || !isRarity(row.rarity) || !isCount(row.crumbs)) return null;
+  return { id: row.id, rarity: row.rarity, isNew: row.is_new === true, crumbs: row.crumbs };
+}
+
+/** "7.5%" from 75 in 1,000. */
+export const percent = (perThousand: number) => `${Number((perThousand / 10).toFixed(1))}%`;
