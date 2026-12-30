@@ -7,17 +7,25 @@ import { AddFriend } from "@/components/friends/add-friend";
 import { FriendsPanel } from "@/components/friends/friends-panel";
 import { FriendRecipes } from "@/components/friends/friend-recipes";
 import { KitchenDialog, KitchenOptions, quietAction } from "@/components/kitchen-dialog";
+import { PixelImage } from "@/components/art/pixel-image";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
 import { ChefEditor } from "@/components/profile/chef-editor";
+import { Inventory } from "@/components/profile/inventory";
 import { KitchenStats } from "@/components/profile/kitchen-stats";
 import { ProfileSignInNotice } from "@/components/profile/sign-in-notice";
 import { loadFriendDirectory } from "@/lib/friends/load-friends";
+import { inventoryItems } from "@/lib/profile/inventory";
 import { formatCookedAt } from "@/lib/profile/meals";
 import { readChef } from "@/lib/profile/chef";
 import { loadKitchenInsights } from "@/lib/profile/kitchen";
+import { cosmetics } from "@/lib/quests/catalog";
+import { parseSavedBoxes } from "@/lib/quests/loot-box";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "My chef | FridgeQuest" };
+
+const chefButton =
+  "relative inline-flex min-h-16 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border-[3px] border-border px-1 py-1.5 text-[clamp(0.75rem,3.6vw,0.875rem)] leading-tight font-bold shadow-[0_3px_var(--border)] hover:brightness-105 active:translate-y-[3px] active:shadow-none";
 
 async function ProfileContent() {
   // Auth cookies and the Supabase session clock are request-time work.
@@ -27,7 +35,7 @@ async function ProfileContent() {
     return <ProfileSignInNotice />;
   }
 
-  const [{ data, error }, insights, directory, recent] = await Promise.all([
+  const [{ data, error }, insights, directory, recent, owned, boxes] = await Promise.all([
     auth.supabase
       .from("profiles")
       .select(
@@ -39,6 +47,8 @@ async function ProfileContent() {
     loadFriendDirectory(auth.supabase, auth.user.id),
     auth.supabase.from("meals").select("id, title, cooked_at").eq("user_id", auth.user.id)
       .order("cooked_at", { ascending: false }).limit(3),
+    auth.supabase.from("owned_cosmetics").select("cosmetic_id, quantity, cosmetics(rarity)").eq("user_id", auth.user.id),
+    auth.supabase.rpc("saved_crates"),
   ]);
 
   if (error) {
@@ -59,44 +69,68 @@ async function ProfileContent() {
   }
 
   const chef = readChef(data);
+  const background = cosmetics[chef.background];
+  const name = data?.display_name;
+  const requests = directory?.incoming.length ?? 0;
+  const friendCount = directory ? `Friends (${directory.friends.length})` : "Friends";
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-4">
-      <header className="kitchen-card grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-3 sm:gap-5 sm:p-5">
-        <div className="grid size-20 place-items-center sm:size-28"><ChefAvatar chef={chef} /></div>
-        <div className="min-w-0">
-          <h1 className="font-[family-name:var(--font-display)] text-4xl sm:text-5xl">My chef</h1>
-          {data?.display_name && <p className="font-semibold wrap-anywhere">{data.display_name}</p>}
-          <div className="flex flex-wrap items-center">
-            <KitchenDialog title="Edit chef" buttonText="Edit chef">
-              <ChefEditor key={JSON.stringify([data?.display_name, chef])} initialName={data?.display_name ?? ""} initialChef={chef} />
-            </KitchenDialog>
-            <KitchenDialog title="Friends" buttonText={directory ? `Friends (${directory.friends.length})` : "Friends"}>
-              {directory ? (
-                <>
-                  <FriendsPanel incoming={directory.incoming} outgoing={directory.outgoing} friends={directory.friends} />
-                  {directory.recipes.length > 0 && (
-                    <details><summary className={quietAction}>Recipes from friends</summary>
-                      <FriendRecipes recipes={directory.recipes} />
-                    </details>
-                  )}
-                </>
-              ) : <p role="alert">Couldn’t load friends. Refresh to try again.</p>}
-            </KitchenDialog>
-            <AddFriend returnTo="/profile" />
+      {insights && <KitchenStats streak={insights.streak} takeoutUsd={insights.takeoutUsd} showGraveyard={false} />}
+      <header className="kitchen-card grid gap-3 p-3 sm:p-5">
+        <div className="flex items-center gap-3 sm:gap-5">
+          <div
+            className="flex h-24 w-20 shrink-0 items-end justify-center rounded-xl border-[3px] border-border sm:h-32 sm:w-28"
+            style={{ background: background.slot === "background" ? background.fill : undefined }}
+          >
+            <ChefAvatar chef={chef} className="h-[84%] w-auto" />
           </div>
-          {directory && directory.incoming.length > 0 && (
-            <p role="status" className="px-2 text-sm font-bold">{directory.incoming.length} pending {directory.incoming.length === 1 ? "request" : "requests"}</p>
-          )}
+          <div className="min-w-0">
+            {name && <p className="font-semibold text-muted">My chef</p>}
+            <h1 className="font-[family-name:var(--font-display)] text-[clamp(1.875rem,10vw,3rem)] leading-none wrap-anywhere">
+              {name || "My chef"}
+            </h1>
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <KitchenDialog title="Edit chef" buttonClass={`${chefButton} bg-[#ffe9a0]`}
+            buttonText={<><PixelImage src="/art/icons/pencil.png" width={32} /> Edit chef</>}>
+            <ChefEditor key={JSON.stringify([name, chef])} initialName={name ?? ""} initialChef={chef} />
+          </KitchenDialog>
+          <KitchenDialog title="Friends" buttonClass={`${chefButton} bg-[#cfeefa]`}
+            buttonLabel={requests ? `${friendCount}, ${requests} pending ${requests === 1 ? "request" : "requests"}` : undefined}
+            buttonText={<>
+              <PixelImage src="/art/icons/friends.png" width={32} /> {friendCount}
+              {requests > 0 && (
+                <span className="absolute -top-2 -right-1 min-w-6 rounded-full border-2 border-border bg-accent px-1 text-xs leading-5 text-card">
+                  {requests}
+                </span>
+              )}
+            </>}>
+            {directory ? (
+              <>
+                <FriendsPanel incoming={directory.incoming} outgoing={directory.outgoing} friends={directory.friends} />
+                {directory.recipes.length > 0 && (
+                  <details><summary className={quietAction}>Recipes from friends</summary>
+                    <FriendRecipes recipes={directory.recipes} />
+                  </details>
+                )}
+              </>
+            ) : <p role="alert">Couldn’t load friends. Refresh to try again.</p>}
+          </KitchenDialog>
+          <AddFriend returnTo="/profile" buttonClass={`${chefButton} bg-[#ffd3dc]`}
+            buttonText={<><PixelImage src="/art/icons/heart.png" width={32} /> Add friend</>} />
         </div>
       </header>
-      {insights && <KitchenStats streak={insights.streak} takeoutUsd={insights.takeoutUsd} showGraveyard={false} />}
+      {owned.error ? <p role="alert">Couldn’t load your inventory. Refresh to try again.</p> : (
+        <Inventory chef={chef} items={inventoryItems(owned.data)} boxes={parseSavedBoxes(boxes.data)} />
+      )}
+      {boxes.error && <p role="alert">Couldn’t load your loot boxes. Refresh to try again.</p>}
       <section className="grid gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-[family-name:var(--font-display)] text-3xl">Recent meals</h2>
           <KitchenOptions label="Profile options">
             <Link href="/profile/graveyard" className={quietAction}>Ingredient Graveyard</Link>
             <Link href="/quests" className={quietAction}>Quests</Link>
-            <Link href="/shop" className={quietAction}>Cosmetic shop</Link>
           </KitchenOptions>
         </div>
         {recent.error ? <p role="alert">Couldn’t load recent meals.</p> : recent.data.length > 0 ? (

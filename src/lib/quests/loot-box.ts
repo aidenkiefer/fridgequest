@@ -50,3 +50,15 @@ export function parseLootPrize(value: unknown): LootPrize | null {
 
 /** "7.5%" from 75 in 1,000. */
 export const percent = (perThousand: number) => `${Number((perThousand / 10).toFixed(1))}%`;
+
+/** A box the cook paid for and has not opened. */
+export type SavedBox = { id: string; boxId: string; name: string };
+
+export function parseSavedBoxes(value: unknown): SavedBox[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((row) =>
+    typeof row?.id === "string" && typeof row.crate_id === "string" && typeof row.name === "string"
+      ? [{ id: row.id, boxId: row.crate_id, name: row.name }]
+      : [],
+  );
+}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseLootBox, parseLootPrize, percent } from "./loot-box.ts";
+import { parseLootBox, parseLootPrize, parseSavedBoxes, percent } from "./loot-box.ts";
 
 const box = {
   id: "garden-1",
@@ -35,4 +35,11 @@ test("a prize must be a piece the app knows", () => {
     crumbs: 12,
   });
   assert.equal(parseLootPrize({ id: "future-hat", rarity: "common", is_new: true, crumbs: 12 }), null);
+});
+
+test("saved boxes keep their id, art and name", () => {
+  assert.deepEqual(parseSavedBoxes([{ id: "one", crate_id: "lemon-1", name: "Lemon Box" }, { id: 2 }, null]), [
+    { id: "one", boxId: "lemon-1", name: "Lemon Box" },
+  ]);
+  assert.deepEqual(parseSavedBoxes(null), []);
 });

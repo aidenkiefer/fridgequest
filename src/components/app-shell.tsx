@@ -20,7 +20,7 @@ const home = { href: "/", label: "Home", icon: <NavigationSprite name="home" /> 
 export const destinations = [
   { href: "/pantry", label: "Pantry", icon: <NavigationSprite name="pantry" /> },
   { href: "/recipes", label: "Recipes", icon: <NavigationSprite name="recipes" /> },
-  { href: "/cooking", label: "Cooking", icon: <NavigationSprite name="cooking" /> },
+  { href: "/shop", label: "Shop", icon: <NavigationSprite name="shop" /> },
   { href: "/friends", label: "Feed", icon: <NavigationSprite name="friends" /> },
   { href: "/profile", label: "Profile", icon: <NavigationSprite name="profile" /> },
 ] as const;

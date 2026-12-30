@@ -48,6 +48,8 @@ export type QuestBoard = {
   inventory: Partial<Record<CosmeticId, number>>;
   activity: CrumbActivity[];
   lootBox: LootBox | null;
+  /** Paid boxes the cook has not opened yet. */
+  savedBoxes: number;
   monthlySet: MonthlySet | null;
   owned: CosmeticId[];
   equipped: {
@@ -157,6 +159,7 @@ export function parseQuestBoard(value: unknown): QuestBoard | null {
     inventory,
     activity: [],
     lootBox: null,
+    savedBoxes: 0,
     monthlySet: null,
     owned: owned.length ? owned : [starterLook.apron, starterLook.hat, starterLook.background],
     equipped: {

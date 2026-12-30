@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { cosmetics, currencyName, type CosmeticId } from "@/lib/quests/catalog";
 import { percent, type LootBox } from "@/lib/quests/loot-box";
 import { LootBoxSplash } from "./loot-box-art";
@@ -6,19 +7,24 @@ import { LootBoxSplash } from "./loot-box-art";
 export function LootBoxCard({
   box,
   owned,
+  saved,
   disabled,
   headingClass,
   cardClass,
   buttonClass,
   onOpen,
+  onSave,
 }: {
   box: LootBox;
   owned: readonly CosmeticId[];
+  /** Paid boxes still waiting in the inventory. */
+  saved: number;
   disabled: boolean;
   headingClass: string;
   cardClass: string;
   buttonClass: string;
   onOpen: () => void;
+  onSave: () => void;
 }) {
   return (
     <section className={`${cardClass} grid gap-3 bg-[#ffe9a0] p-4 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-x-5`}>
@@ -32,6 +38,16 @@ export function LootBoxCard({
         <button type="button" className={`${buttonClass} bg-[#ffbf69]`} disabled={disabled} onClick={onOpen}>
           Open for {box.price} {currencyName}
         </button>
+        <button type="button" className={`${buttonClass} bg-card`} disabled={disabled} onClick={onSave}>
+          Buy and save for {box.price} {currencyName}
+        </button>
+        {saved > 0 && (
+          <p className="font-semibold">
+            <Link href="/profile#inventory" className="inline-flex min-h-11 items-center underline underline-offset-4">
+              {saved} unopened {saved === 1 ? "box" : "boxes"} in your inventory
+            </Link>
+          </p>
+        )}
       </div>
       <details className="sm:col-span-2">
         <summary className="min-h-11 cursor-pointer content-center font-bold underline underline-offset-4">

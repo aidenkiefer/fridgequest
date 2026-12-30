@@ -12,6 +12,8 @@ type Tab = {
 
 function tabIsActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
+  // Cooking always starts from a recipe and has no tab of its own.
+  if (href === "/recipes" && pathname === "/cooking") return true;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

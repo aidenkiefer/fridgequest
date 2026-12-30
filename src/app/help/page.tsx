@@ -46,11 +46,11 @@ const guides: Record<(typeof destinations)[number]["href"], { tone: string; guid
   },
   "/recipes": {
     tone: "recipes",
-    guide: "Browse starter and personal recipes. Cook now lists meals your pantry can already make. Share a personal recipe so friends can clone it.",
+    guide: "Browse starter and personal recipes. Cook now lists meals your pantry can already make. Start cooking to follow each step with timers. Share a personal recipe so friends can clone it.",
   },
-  "/cooking": {
-    tone: "cooking",
-    guide: "Follow each step, run timers, and check items off. Your timers keep counting as you move around FridgeQuest.",
+  "/shop": {
+    tone: "shop",
+    guide: "Spend Crumbs on aprons, hats, backgrounds, and loot boxes. Open a box now or save it in your inventory.",
   },
   "/friends": {
     tone: "friends",

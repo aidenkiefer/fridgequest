@@ -4,7 +4,7 @@ type NavigationIcon =
   | "home"
   | "pantry"
   | "recipes"
-  | "cooking"
+  | "shop"
   | "friends"
   | "profile"
   | "help"

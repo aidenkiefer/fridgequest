@@ -42,3 +42,17 @@ export function LootBoxArt({
     </div>
   );
 }
+
+/** The closed box, cropped to fill a square slot. */
+export function LootBoxTile({ id, className = "" }: { id: string; className?: string }) {
+  return (
+    <span className={`relative block aspect-square ${className}`}>
+      <PixelImage
+        src={`/art/loot/${lootBoxLook(id)}-closed.png`}
+        width={96}
+        height={116}
+        className="absolute top-[-43.6%] left-[-11.5%] h-auto w-[123%] max-w-none"
+      />
+    </span>
+  );
+}

@@ -27,6 +27,7 @@ function loaderLabel(pathname: string) {
   if (pathname.startsWith("/grocery")) return "Opening your grocery list…";
   if (pathname.startsWith("/pantry")) return "Opening your pantry…";
   if (pathname.startsWith("/cooking")) return "Loading recipe…";
+  if (pathname.startsWith("/shop")) return "Opening the shop…";
   if (pathname.startsWith("/profile")) return "Loading your chef…";
   if (pathname.startsWith("/login")) return "Checking your account…";
   return "Opening the kitchen…";

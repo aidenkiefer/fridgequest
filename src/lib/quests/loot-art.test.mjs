@@ -15,7 +15,7 @@ test("every loot box in the database has its own art", () => {
 
 test("the loot art in the app matches the drawings it was copied from", () => {
   const files = readdirSync(new URL("public/art/loot/", root)).sort();
-  const parts = ["base", "lid", "mouth", "open-base", "splash"];
+  const parts = ["base", "closed", "lid", "mouth", "open-base", "splash"];
   const expected = lootBoxLooks.flatMap((look) => parts.map((part) => `${look}-${part}.png`));
   assert.deepEqual(files, [...expected, "crumbs-16.png", "crumbs-32.png"].sort());
   for (const file of files) {
