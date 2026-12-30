@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import type { PantryDraft } from "@/components/pantry/inventory";
 import { isPantryItemId, parsePantryDraft } from "@/lib/pantry/draft";
 import type { Tables, TablesInsert, TablesUpdate } from "@/lib/supabase/database.types";
@@ -112,4 +112,33 @@ export async function removePantryItem(id: string): Promise<PantryRemoveResult> 
 
   refresh();
   return { ok: true };
+}
+
+export async function logStandaloneMeal(id: string, quantity: number, requestId: string, timeZone: string) {
+  if (
+    !isPantryItemId(id) || !isPantryItemId(requestId) ||
+    !Number.isFinite(quantity) || quantity <= 0 ||
+    typeof timeZone !== "string" || !/^[A-Za-z0-9_+\-/]{1,64}$/.test(timeZone)
+  ) {
+    return { error: "Check the amount you ate." } as const;
+  }
+  const account = await requireAccount();
+  if ("error" in account) return account;
+
+  const { error } = await account.supabase.rpc("log_standalone_meal", {
+    p_lot_id: id,
+    p_quantity: quantity,
+    p_request_id: requestId,
+    p_time_zone: timeZone,
+  });
+  if (error?.message.includes("portion_unavailable")) {
+    return { error: "That amount is no longer available to log." } as const;
+  }
+  if (error) return { error: "Couldn’t log the meal. Try again." } as const;
+
+  for (const path of ["/pantry", "/recipes", "/quests", "/shop", "/profile", "/profile/log", "/profile/graveyard"]) {
+    revalidatePath(path);
+  }
+  refresh();
+  return { ok: true } as const;
 }

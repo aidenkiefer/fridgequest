@@ -25,9 +25,11 @@ const scenarioFiles = [
   "01-pantry-tick",
   "02-version-of-starter",
   "03-measures",
+  "09-custom-ingredients",
   "04-cook-owned-copy",
   "05-friends",
   "06-viewports",
+  "07-cosmetics",
 ];
 
 function log(message) {

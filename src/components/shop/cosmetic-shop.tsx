@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
-import { buyCosmetic, equipCosmetics, loadBoard } from "@/app/quests/actions";
+import { buyCosmetic, equipCosmetics, giftCosmetic, loadBoard } from "@/app/quests/actions";
 import { kitchenTimeZone } from "@/lib/quests/board";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
 import type { QuestBoard } from "@/lib/quests/board";
@@ -15,18 +15,34 @@ const card =
   "rounded-2xl border-[3px] border-border bg-card shadow-[0_4px_var(--border)]";
 const button = `${pixel.className} inline-flex min-h-12 items-center justify-center rounded-xl border-[3px] border-border px-4 text-lg shadow-[0_3px_var(--border)] active:translate-y-[3px] active:shadow-none disabled:opacity-50`;
 
+export type GiftFriend = { id: string; name: string };
+
+const resetDate = new Intl.DateTimeFormat("en-US", {
+  weekday: "long",
+  month: "short",
+  day: "numeric",
+  timeZone: "America/Chicago",
+});
+
 export function CosmeticShop({
   board,
   chef,
+  friends,
   onBoard,
 }: {
   board: QuestBoard;
   chef: Chef;
+  friends: GiftFriend[];
   onBoard: (board: QuestBoard) => void;
 }) {
-  const [look, setLook] = useState(board.equipped);
+  const [tryOn, setTryOn] = useState<CosmeticId | null>(null);
+  const [giftItem, setGiftItem] = useState<CosmeticId | "">("");
+  const [recipient, setRecipient] = useState("");
+  const giftAttempt = useRef<{ friend: string; item: CosmeticId; id: string } | null>(null);
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
+  const look = tryOn ? { ...board.equipped, [cosmetics[tryOn].slot]: tryOn } : board.equipped;
+  const duplicates = board.owned.filter((id) => (board.inventory[id] ?? 1) > 1 && !cosmetics[id].starter);
   const preview = { ...chef, ...look };
   const background = cosmetics[look.background];
   const fill = background.slot === "background" ? background.fill : "#bcf1df";
@@ -41,12 +57,36 @@ export function CosmeticShop({
   }
 
   function wear(next: typeof look) {
-    setLook(next);
+    setTryOn(null);
     startTransition(async () => {
       const result = await equipCosmetics(next);
       setMessage(result.error ?? "Look saved!");
       const boardNow = await loadBoard(kitchenTimeZone());
       if (boardNow) onBoard(boardNow);
+    });
+  }
+
+  function sendGift() {
+    if (!giftItem || !duplicates.includes(giftItem) || !recipient) return;
+    const attempt = giftAttempt.current;
+    const request =
+      attempt?.friend === recipient && attempt.item === giftItem
+        ? attempt
+        : { friend: recipient, item: giftItem, id: crypto.randomUUID() };
+    giftAttempt.current = request;
+    startTransition(async () => {
+      try {
+        const result = await giftCosmetic(request.friend, request.item, request.id);
+        setMessage(result.error ?? "Gift sent!");
+        if (!result.error) {
+          giftAttempt.current = null;
+          setGiftItem("");
+          const next = await loadBoard(kitchenTimeZone());
+          if (next) onBoard(next);
+        }
+      } catch {
+        setMessage("Couldn’t confirm the gift. Retry to check the same gift.");
+      }
     });
   }
 
@@ -58,6 +98,11 @@ export function CosmeticShop({
             Weekly shop
           </p>
           <h1 className={`${pixel.className} text-4xl`}>Cosmetics</h1>
+          {board.shopResetsAt && (
+            <p className="mt-1 text-sm font-semibold text-muted">
+              Refreshes {resetDate.format(new Date(board.shopResetsAt))} at midnight Chicago time
+            </p>
+          )}
         </div>
         <p className={`${pixel.className} rounded-xl border-[3px] border-border bg-card px-3 py-2 text-2xl`}>
           {board.crumbs} {currencyName}
@@ -69,6 +114,7 @@ export function CosmeticShop({
         style={{ background: fill }}
       >
         <ChefAvatar chef={preview} className="h-40 w-auto" />
+        {tryOn && <p className="mt-2 rounded-lg bg-card px-2 py-1 font-bold">Previewing {cosmetics[tryOn].name}</p>}
       </div>
 
       <ul className="grid gap-3 sm:grid-cols-2">
@@ -76,16 +122,24 @@ export function CosmeticShop({
           <li key={item.id}>
             <article className={`${card} grid gap-3 p-4`}>
               <h2 className="text-lg font-bold">{item.name}</h2>
-              <p className="text-sm font-semibold text-muted">
-                {item.owned ? "Owned" : `${item.price} ${currencyName}`}
+              <p className="text-sm font-semibold capitalize text-muted">
+                {item.rarity} · {item.owned ? "Owned" : `${item.price} ${currencyName}`}
               </p>
+              <button
+                type="button"
+                aria-pressed={tryOn === item.id}
+                className="min-h-11 justify-self-start font-bold underline underline-offset-4"
+                onClick={() => setTryOn(tryOn === item.id ? null : item.id)}
+              >
+                {tryOn === item.id ? "Clear preview" : "Try on"}
+              </button>
               {item.owned ? (
                 <button
                   type="button"
                   className={`${button} bg-[#9be4be]`}
                   disabled={pending}
                   onClick={() =>
-                    wear({ ...look, [item.slot]: item.id })
+                    wear({ ...board.equipped, [item.slot]: item.id })
                   }
                 >
                   Wear
@@ -113,17 +167,17 @@ export function CosmeticShop({
               {slot}
               <select
                 className="min-h-11 rounded-lg border-2 border-border bg-[#fffdf5] px-2 font-normal"
-                value={look[slot]}
+                value={board.equipped[slot]}
                 disabled={pending}
                 onChange={(event) =>
-                  wear({ ...look, [slot]: event.target.value as CosmeticId })
+                  wear({ ...board.equipped, [slot]: event.target.value as CosmeticId })
                 }
               >
                 {board.owned
                   .filter((id) => cosmetics[id].slot === slot)
                   .map((id) => (
                     <option key={id} value={id}>
-                      {cosmetics[id].name}
+                      {cosmetics[id].name}{(board.inventory[id] ?? 1) > 1 ? ` (×${board.inventory[id]})` : ""}
                     </option>
                   ))}
               </select>
@@ -131,6 +185,36 @@ export function CosmeticShop({
           ))}
         </div>
       </section>
+
+      {duplicates.length > 0 && (
+        <section className={`${card} grid gap-3 p-4`}>
+          <h2 className={`${pixel.className} text-3xl`}>Gift a duplicate</h2>
+          {friends.length ? (
+            <div className="grid gap-2 sm:grid-cols-2">
+              <label className="grid gap-1 font-bold">
+                Cosmetic
+                <select className="min-h-11 rounded-lg border-2 border-border px-2" value={giftItem}
+                  disabled={pending} onChange={(event) => setGiftItem(event.target.value as CosmeticId | "")}>
+                  <option value="">Choose a spare</option>
+                  {duplicates.map((id) => <option key={id} value={id}>{cosmetics[id].name}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-1 font-bold">
+                Friend
+                <select className="min-h-11 rounded-lg border-2 border-border px-2" value={recipient}
+                  disabled={pending} onChange={(event) => setRecipient(event.target.value)}>
+                  <option value="">Choose a friend</option>
+                  {friends.map((friend) => <option key={friend.id} value={friend.id}>{friend.name}</option>)}
+                </select>
+              </label>
+              <button type="button" className={`${button} bg-[#9be4be] sm:col-span-2`}
+                disabled={pending || !giftItem || !duplicates.includes(giftItem) || !recipient} onClick={sendGift}>
+                Send gift
+              </button>
+            </div>
+          ) : <p>Add a friend to send them a spare cosmetic.</p>}
+        </section>
+      )}
 
       <p role="status" className="min-h-6 text-center font-semibold">
         {pending ? "Saving…" : message}

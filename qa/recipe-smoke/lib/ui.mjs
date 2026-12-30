@@ -46,8 +46,9 @@ export async function signUp(browser, base, violations, who) {
   await page.getByLabel("Email").fill(account.email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
-  await page.getByRole("heading", { name: "You’re signed in" }).waitFor();
-  assert.equal(await page.getByText(account.email).count(), 1);
+  await page.waitForURL((url) => url.pathname !== "/login");
+  await open(page, base, "/settings");
+  await page.getByText(account.email).waitFor();
   const id = nameCook(account.email, account.name);
   return { context, page, id, ...account };
 }

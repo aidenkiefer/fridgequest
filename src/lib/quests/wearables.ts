@@ -1,357 +1,157 @@
-// Layered chef clothing. Batch 1, here, is four pieces in 24 color and pattern
-// variations each. Batch 2's named designs are in wearable-designs.ts. The approved
-// art is in art-source/rd/cosmetics; these grids redraw it to fit the chef's
-// 40×44 canvas.
-//
-// Each piece is stored once as a grid, and a variation is that grid plus a cloth
-// palette, a cloth pattern and a trim (pocket, straps or hat band).
-
-import { arts, designs, newTemplates, swatch, type ClothBox, type Design } from "./wearable-designs.ts";
-
-/** Pixel art on the chef's own 40×44 grid, painted in order. */
-export type WearableLayer = readonly { fill: string; d: string }[];
-
-const ink = "#442336"; // the chef's own outline
-
-type Ramp = {
-  label: string;
-  base: string;
-  light: string;
-  shade: string;
-  /** The pattern's second color, in light and in shade. */
-  accent: string;
-  accentShade: string;
-};
-
-const ramp = (
-  label: string,
-  base: string,
-  light: string,
-  shade: string,
-  accent = "#fffdf5",
-  accentShade = "#e4d3b0",
-): Ramp => ({ label, base, light, shade, accent, accentShade });
-
-const palettes = {
-  cream: ramp("Cream", "#fffdf5", "#ffffff", "#e4d3b0", "#ffc9a8", "#d9a47c"),
-  berry: ramp("Berry", "#ff8b89", "#ffc0bc", "#d64555"),
-  mint: ramp("Mint", "#9be4be", "#d2f6e3", "#3d9a72", "#fffdf5", "#b9dccb"),
-  sky: ramp("Sky", "#6acaff", "#b4e6ff", "#3a7ca5", "#fffdf5", "#a9cde0"),
-  lemon: ramp("Lemon", "#ffd44f", "#fff1bf", "#e99a2c"),
-  tangerine: ramp("Tangerine", "#ff9638", "#ffc98a", "#d4622a"),
-  basil: ramp("Basil", "#7dbe62", "#c5e88a", "#43804a"),
-  plum: ramp("Plum", "#a866a8", "#d3a2d3", "#70407a", "#ffc0a8", "#c98a9a"),
-  cocoa: ramp("Cocoa", "#b56f3d", "#e6a457", "#7d4a37", "#fff1bf", "#d9b98a"),
-  blueberry: ramp("Blueberry", "#4a8fbd", "#8fd0f0", "#2f5f8c", "#ffd44f", "#d9a43c"),
-  steel: ramp("Steel", "#a9bfca", "#e8f1f4", "#7690a0", "#fffdf5", "#d5e3e8"),
-  strawberry: ramp("Strawberry", "#ff695b", "#ffc0a8", "#bd3648", "#fff1bf", "#e4c590"),
-  melon: ramp("Melon", "#ff8b89", "#ffc0bc", "#d64555"),
-  comb: ramp("Honeycomb", "#ffe48a", "#fff6cf", "#efc04e"),
-  night: ramp("Night", "#434c8c", "#6f7bc0", "#2d3263", "#fff1bf", "#d9b98a"),
-  pond: ramp("Pond", "#2f7fa8", "#6fc0dc", "#1f5a80", "#8fd0f0", "#5a9cc4"),
-};
-
-// Repeating tiles: "1" takes the accent color. Picnic and big dots are tighter
-// than in the approved sheets so that they still read on a fitted apron.
-const patterns = {
-  plain: { label: "Plain", tile: ["0"] },
-  gingham: { label: "Gingham", tile: ["1100", "1100", "0011", "0011"] },
-  dots: { label: "Dots", tile: ["0000", "0100", "0000", "0001"] },
-  stripes: { label: "Stripes", tile: ["0011"] },
-  picnic: { label: "Picnic", tile: ["111000", "111000", "111000", "000111", "000111", "000111"] },
-  breton: { label: "Breton", tile: ["0", "0", "1"] },
-  diagonal: { label: "Diagonal", tile: ["110000", "011000", "001100", "000110", "000011", "100001"] },
-  bigdots: { label: "Big dots", tile: ["000000", "011000", "011000", "000000", "000011", "000011"] },
-};
-
-export type Palette = keyof typeof palettes;
-export type Pattern = keyof typeof patterns;
-
-// Grid keys: "." clear, k outline; cloth c with light l and shade s;
-// trim t with shade T; leaf e, g, d from light to dark.
-const firstTemplates = {
-  "stitch-pocket-apron": {
-    slot: "apron",
-    name: "Stitch Pocket Apron",
-    x: 11,
-    y: 30,
-    rows: [
-      "..kttk......kttk..",
-      "..kttkkkkkkkkttk..",
-      "..klccccccccccsk..",
-      "..klccccccccccsk..",
-      "..kccTTTTTTTTcsk..",
-      "..kccTttTttTTcsk..",
-      "..kccTtttttTTcsk..",
-      ".kcccTTTTTTTTcssk.",
-      ".kcccccccccccsssk.",
-      "..kccccccccssssk..",
-      "...kkkkkkkkkkkk...",
-    ],
-  },
-  "market-pocket-apron": {
-    slot: "apron",
-    name: "Market Pocket Apron",
-    x: 11,
-    y: 30,
-    rows: [
-      "...ktk......ktk...",
-      "...ktkkkkkkkktk...",
-      "..klccccccccccsk..",
-      "kkklccccccccccskkk",
-      "kttkcccccccccckttk",
-      "..kcckkkkkkkkcsk..",
-      "..kccttttttTTcsk..",
-      "..kccttttttTTcsk..",
-      "..kcccTTTTTTccsk..",
-      "..kssssssssssssk..",
-      "..kkkkkkkkkkkkkk..",
-    ],
-  },
-  "apple-hat": {
-    slot: "hat",
-    name: "Apple Hat",
-    x: 6,
-    y: 0,
-    rows: [
-      "..............kkk...........",
-      "............kkgek...........",
-      ".......kkkkkkgegekkkk.......",
-      ".....kkccccckgeedkcsskk.....",
-      "...kkccllccccgddgcccssskk...",
-      "..kcclllcccccccccccccssssk..",
-      ".kccllccccccccccccccccssssk.",
-      "kcclcccccccccccccccccccssssk",
-      "kccccccccccccccccccccccssssk",
-      "kccccccccccccccccccccccssssk",
-      "kccccccccccccccccccccccssssk",
-      ".kccccccccccccccccccccssssk.",
-      ".ksccccccccccccccccccsssssk.",
-      "..ksscccccccccccccsssssssk..",
-      "...kkkkkkkkkkkkkkkkkkkkkk...",
-      "....kttttttttttttttTTTTk....",
-      "....kkkkkkkkkkkkkkkkkkkk....",
-    ],
-  },
-  "little-lemon-beret": {
-    slot: "hat",
-    name: "Little Lemon Beret",
-    x: 4,
-    y: 0,
-    rows: [
-      "................................",
-      "...........kkkk.kkkk............",
-      "...........kgeekeegk............",
-      "......kkkkkkkdgegdkkkkkkkk......",
-      "....kkcccccccckdkccccccccskk....",
-      "..kkccllllcccccccccccccccccskk..",
-      ".kccclllcccccccccccccccccccsssk.",
-      ".kcclccccccccccccccccccccccsssk.",
-      ".kcccccccccccccccccccccccccsssk.",
-      ".kccccccccccccccccccccccccssssk.",
-      ".ksscccssccccccsssccccsscsssssk.",
-      "..ksssskkkkkkkkkkkkkkkkkkssssk..",
-      "...kkkkttttttttttttttTTTTkkkk...",
-      "......kttttttttttttttTTTTk......",
-      "......kTTTTTTTTTTTTTTTTTTk......",
-      "......kkkkkkkkkkkkkkkkkkkk......",
-    ],
-  },
-} as const satisfies Record<
-  string,
-  { slot: "apron" | "hat"; name: string; x: number; y: number; rows: readonly string[] }
->;
-
-const templates = { ...firstTemplates, ...newTemplates };
-
-type Variant = {
-  palette: Palette;
-  pattern: Pattern;
-  trim: Palette;
-  trimPattern?: Pattern;
-  /** Mixed sets name their trim in the id. */
-  mixed?: true;
-};
-
-const basics = (["cream", "berry", "mint", "sky"] as const).flatMap((palette) =>
-  (["plain", "gingham", "dots", "stripes"] as const).map(
-    (pattern): Variant => ({ palette, pattern, trim: palette === "cream" ? "berry" : "cream" }),
-  ),
-);
-
-const variants: Variant[] = [
-  ...basics,
-  { palette: "lemon", pattern: "plain", trim: "basil", mixed: true },
-  { palette: "lemon", pattern: "picnic", trim: "cream", mixed: true },
-  { palette: "tangerine", pattern: "bigdots", trim: "cream", mixed: true },
-  { palette: "basil", pattern: "breton", trim: "lemon", mixed: true },
-  { palette: "plum", pattern: "diagonal", trim: "berry", mixed: true },
-  { palette: "cocoa", pattern: "picnic", trim: "cream", mixed: true },
-  { palette: "blueberry", pattern: "bigdots", trim: "lemon", mixed: true },
-  { palette: "cream", pattern: "plain", trim: "sky", trimPattern: "gingham", mixed: true },
-];
-
-type FirstTemplate = keyof typeof firstTemplates;
-export type Template = keyof typeof templates;
-type BasicSlug = `${"cream" | "berry" | "mint" | "sky"}-${"plain" | "gingham" | "dots" | "stripes"}`;
-type MixedSlug =
-  | "lemon-plain-basil-trim"
-  | "lemon-picnic-cream-trim"
-  | "tangerine-bigdots-cream-trim"
-  | "basil-breton-lemon-trim"
-  | "plum-diagonal-berry-trim"
-  | "cocoa-picnic-cream-trim"
-  | "blueberry-bigdots-lemon-trim"
-  | "cream-plain-sky-trim";
-
-export type WearableId = `${FirstTemplate}-${BasicSlug | MixedSlug}` | keyof typeof designs;
-
-export type Wearable = {
-  slot: "apron" | "hat";
-  name: string;
-  starter: false;
-  /** Solid cloth is common and simple patterns are uncommon. See docs/cosmetic-shop.md. */
-  rarity: "common" | "uncommon" | "rare" | "legendary";
-};
-
-type Piece = Pick<Design, "template" | "cloth" | "trim" | "stamps">;
-
-const pieces = new Map<string, Piece>();
-
-function variantName({ palette, pattern, trim, trimPattern }: Variant) {
-  return trimPattern
-    ? `${palettes[palette].label} ${palettes[trim].label} trim`
-    : `${palettes[palette].label} ${patterns[pattern].label}`;
-}
-
-function firstBatch(): [string, Wearable][] {
-  return (Object.keys(firstTemplates) as FirstTemplate[]).flatMap((template) =>
-    variants.map((variant): [string, Wearable] => {
-      const { palette, pattern, trim, trimPattern, mixed } = variant;
-      const id = `${template}-${palette}-${pattern}${mixed ? `-${trim}-trim` : ""}`;
-      pieces.set(id, {
-        template,
-        cloth: { palette, pattern },
-        trim: { palette: trim, pattern: trimPattern },
-      });
-      return [
-        id,
-        {
-          slot: templates[template].slot,
-          name: `${variantName(variant)} ${templates[template].name}`,
-          starter: false,
-          rarity: pattern === "plain" && !trimPattern ? "common" : "uncommon",
-        },
-      ];
-    }),
-  );
-}
-
-function namedDesigns(): [string, Wearable][] {
-  return Object.entries<Design>(designs).map(([id, design]) => {
-    pieces.set(id, design);
-    const { name, rarity, template } = design;
-    return [id, { slot: templates[template].slot, name, starter: false, rarity }];
-  });
-}
-
-export const wearables = Object.fromEntries([...firstBatch(), ...namedDesigns()]) as Record<
-  WearableId,
-  Wearable
->;
-
-const accented = (pattern: Pattern, x: number, y: number) => {
-  const { tile } = patterns[pattern];
-  const row = tile[y % tile.length];
-  return row[x % row.length] === "1";
-};
-
-const fixed: Record<string, string> = {
-  k: ink,
-  e: "#c5e88a",
-  g: "#7dbe62",
-  d: "#43804a",
-  Y: "#ffd44f",
-};
-
-function clothBox(rows: readonly string[], left: number, top: number): ClothBox {
-  const isCloth = (x: number, y: number) => "cls".includes(rows[y - top]?.[x - left] ?? "-");
-  const ys = rows.map((_, dy) => top + dy);
-  const xs = Array.from(rows[0], (_, dx) => left + dx);
-  const usedX = xs.filter((x) => ys.some((y) => isCloth(x, y)));
-  const usedY = ys.filter((y) => xs.some((x) => isCloth(x, y)));
-  const l = usedX[0];
-  const [t, b] = [usedY[0], usedY[usedY.length - 1]];
-  return {
-    left: l,
-    top: t,
-    topAt: (x) => ys.find((y) => isCloth(x, y)) ?? t,
-    bottomAt: (x) => ys.findLast((y) => isCloth(x, y)) ?? b,
-  };
-}
-
-function clothFill(key: string, x: number, y: number, piece: Piece, box: ClothBox) {
-  const onTrim = "tuT".includes(key);
-  const { palette, pattern = "plain", art } = onTrim ? piece.trim : piece.cloth;
-  const shaded = key === "s" || key === "T";
-  const drawing = art && arts[art](x, y, box);
-  if (drawing) return swatch(drawing, shaded);
-  const colors = palettes[palette];
-  if (key === "l" || key === "u") return colors.light;
-  if (accented(pattern, x, y)) return shaded ? colors.accentShade : colors.accent;
-  return shaded ? colors.shade : colors.base;
-}
-
-function paint(piece: Piece) {
-  const { x: left, y: top, rows } = templates[piece.template];
-  const box = clothBox(rows, left, top);
-  const pixels = new Map<string, string>();
-  rows.forEach((row, dy) => {
-    for (let dx = 0; dx < row.length; dx += 1) {
-      const key = row[dx];
-      if (key === ".") continue;
-      const [x, y] = [left + dx, top + dy];
-      pixels.set(`${x},${y}`, fixed[key] ?? clothFill(key, x, y, piece, box));
-    }
-  });
-  for (const stamp of piece.stamps ?? []) {
-    const filled = (dx: number, dy: number) => (stamp.rows[dy]?.[dx] ?? ".") !== ".";
-    for (let dy = -1; dy <= stamp.rows.length; dy += 1) {
-      for (let dx = -1; dx <= stamp.rows[0].length; dx += 1) {
-        const [x, y] = [stamp.x + dx, stamp.y + dy];
-        if (y < 0) continue;
-        const near = filled(dx - 1, dy) || filled(dx + 1, dy) || filled(dx, dy - 1) || filled(dx, dy + 1);
-        if (filled(dx, dy)) pixels.set(`${x},${y}`, swatch(stamp.rows[dy][dx], false));
-        else if (stamp.raised && near) pixels.set(`${x},${y}`, ink);
-      }
-    }
-  }
-  return pixels;
-}
-
-const drawn = new Map<string, WearableLayer>();
-
-/** A piece's pixels, one path per color, or undefined for older clothes. */
-export function wearableLayer(id: string): WearableLayer | undefined {
-  const piece = pieces.get(id);
-  if (!piece) return undefined;
-  const saved = drawn.get(id);
-  if (saved) return saved;
-
-  const pixels = paint(piece);
-  const paths = new Map<string, string>();
-  for (let y = 0; y < 44; y += 1) {
-    for (let x = 0; x < 40; ) {
-      const fill = pixels.get(`${x},${y}`);
-      let end = x + 1;
-      if (fill) {
-        while (pixels.get(`${end},${y}`) === fill) end += 1;
-        paths.set(fill, `${paths.get(fill) ?? ""}M${x} ${y}h${end - x}v1h-${end - x}z`);
-      }
-      x = end;
-    }
-  }
-  const layer = [...paths].map(([fill, d]) => ({ fill, d }));
-  drawn.set(id, layer);
-  return layer;
-}
+// Generated by art-source/chef-template/export-app.mjs. Do not edit by hand.
+// Every layered hat and apron. Its art is in src/lib/profile/chef-art.ts.
+// Rarities follow docs/cosmetic-shop.md.
+export const wearables = {
+  "stitch-pocket-apron-cream-plain": { slot: "apron", name: "Cream Plain Stitch Pocket Apron", starter: false, rarity: "common" },
+  "stitch-pocket-apron-cream-gingham": { slot: "apron", name: "Cream Gingham Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-cream-dots": { slot: "apron", name: "Cream Dots Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-cream-stripes": { slot: "apron", name: "Cream Stripes Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-berry-plain": { slot: "apron", name: "Berry Plain Stitch Pocket Apron", starter: false, rarity: "common" },
+  "stitch-pocket-apron-berry-gingham": { slot: "apron", name: "Berry Gingham Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-berry-dots": { slot: "apron", name: "Berry Dots Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-berry-stripes": { slot: "apron", name: "Berry Stripes Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-mint-plain": { slot: "apron", name: "Mint Plain Stitch Pocket Apron", starter: false, rarity: "common" },
+  "stitch-pocket-apron-mint-gingham": { slot: "apron", name: "Mint Gingham Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-mint-dots": { slot: "apron", name: "Mint Dots Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-mint-stripes": { slot: "apron", name: "Mint Stripes Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-sky-plain": { slot: "apron", name: "Sky Plain Stitch Pocket Apron", starter: false, rarity: "common" },
+  "stitch-pocket-apron-sky-gingham": { slot: "apron", name: "Sky Gingham Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-sky-dots": { slot: "apron", name: "Sky Dots Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-sky-stripes": { slot: "apron", name: "Sky Stripes Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-lemon-plain-basil-trim": { slot: "apron", name: "Lemon Plain Stitch Pocket Apron", starter: false, rarity: "common" },
+  "stitch-pocket-apron-lemon-picnic-cream-trim": { slot: "apron", name: "Lemon Picnic Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-tangerine-bigdots-cream-trim": { slot: "apron", name: "Tangerine Big dots Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-basil-breton-lemon-trim": { slot: "apron", name: "Basil Breton Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-plum-diagonal-berry-trim": { slot: "apron", name: "Plum Diagonal Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-cocoa-picnic-cream-trim": { slot: "apron", name: "Cocoa Picnic Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-blueberry-bigdots-lemon-trim": { slot: "apron", name: "Blueberry Big dots Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "stitch-pocket-apron-cream-plain-sky-trim": { slot: "apron", name: "Cream Sky trim Stitch Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-cream-plain": { slot: "apron", name: "Cream Plain Market Pocket Apron", starter: false, rarity: "common" },
+  "market-pocket-apron-cream-gingham": { slot: "apron", name: "Cream Gingham Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-cream-dots": { slot: "apron", name: "Cream Dots Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-cream-stripes": { slot: "apron", name: "Cream Stripes Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-berry-plain": { slot: "apron", name: "Berry Plain Market Pocket Apron", starter: false, rarity: "common" },
+  "market-pocket-apron-berry-gingham": { slot: "apron", name: "Berry Gingham Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-berry-dots": { slot: "apron", name: "Berry Dots Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-berry-stripes": { slot: "apron", name: "Berry Stripes Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-mint-plain": { slot: "apron", name: "Mint Plain Market Pocket Apron", starter: false, rarity: "common" },
+  "market-pocket-apron-mint-gingham": { slot: "apron", name: "Mint Gingham Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-mint-dots": { slot: "apron", name: "Mint Dots Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-mint-stripes": { slot: "apron", name: "Mint Stripes Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-sky-plain": { slot: "apron", name: "Sky Plain Market Pocket Apron", starter: false, rarity: "common" },
+  "market-pocket-apron-sky-gingham": { slot: "apron", name: "Sky Gingham Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-sky-dots": { slot: "apron", name: "Sky Dots Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-sky-stripes": { slot: "apron", name: "Sky Stripes Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-lemon-plain-basil-trim": { slot: "apron", name: "Lemon Plain Market Pocket Apron", starter: false, rarity: "common" },
+  "market-pocket-apron-lemon-picnic-cream-trim": { slot: "apron", name: "Lemon Picnic Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-tangerine-bigdots-cream-trim": { slot: "apron", name: "Tangerine Big dots Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-basil-breton-lemon-trim": { slot: "apron", name: "Basil Breton Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-plum-diagonal-berry-trim": { slot: "apron", name: "Plum Diagonal Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-cocoa-picnic-cream-trim": { slot: "apron", name: "Cocoa Picnic Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-blueberry-bigdots-lemon-trim": { slot: "apron", name: "Blueberry Big dots Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "market-pocket-apron-cream-plain-sky-trim": { slot: "apron", name: "Cream Sky trim Market Pocket Apron", starter: false, rarity: "uncommon" },
+  "apple-hat-cream-plain": { slot: "hat", name: "Cream Plain Apple Hat", starter: false, rarity: "common" },
+  "apple-hat-cream-gingham": { slot: "hat", name: "Cream Gingham Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-cream-dots": { slot: "hat", name: "Cream Dots Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-cream-stripes": { slot: "hat", name: "Cream Stripes Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-berry-plain": { slot: "hat", name: "Berry Plain Apple Hat", starter: false, rarity: "common" },
+  "apple-hat-berry-gingham": { slot: "hat", name: "Berry Gingham Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-berry-dots": { slot: "hat", name: "Berry Dots Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-berry-stripes": { slot: "hat", name: "Berry Stripes Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-mint-plain": { slot: "hat", name: "Mint Plain Apple Hat", starter: false, rarity: "common" },
+  "apple-hat-mint-gingham": { slot: "hat", name: "Mint Gingham Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-mint-dots": { slot: "hat", name: "Mint Dots Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-mint-stripes": { slot: "hat", name: "Mint Stripes Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-sky-plain": { slot: "hat", name: "Sky Plain Apple Hat", starter: false, rarity: "common" },
+  "apple-hat-sky-gingham": { slot: "hat", name: "Sky Gingham Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-sky-dots": { slot: "hat", name: "Sky Dots Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-sky-stripes": { slot: "hat", name: "Sky Stripes Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-lemon-plain-basil-trim": { slot: "hat", name: "Lemon Plain Apple Hat", starter: false, rarity: "common" },
+  "apple-hat-lemon-picnic-cream-trim": { slot: "hat", name: "Lemon Picnic Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-tangerine-bigdots-cream-trim": { slot: "hat", name: "Tangerine Big dots Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-basil-breton-lemon-trim": { slot: "hat", name: "Basil Breton Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-plum-diagonal-berry-trim": { slot: "hat", name: "Plum Diagonal Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-cocoa-picnic-cream-trim": { slot: "hat", name: "Cocoa Picnic Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-blueberry-bigdots-lemon-trim": { slot: "hat", name: "Blueberry Big dots Apple Hat", starter: false, rarity: "uncommon" },
+  "apple-hat-cream-plain-sky-trim": { slot: "hat", name: "Cream Sky trim Apple Hat", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-cream-plain": { slot: "hat", name: "Cream Plain Little Lemon Beret", starter: false, rarity: "common" },
+  "little-lemon-beret-cream-gingham": { slot: "hat", name: "Cream Gingham Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-cream-dots": { slot: "hat", name: "Cream Dots Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-cream-stripes": { slot: "hat", name: "Cream Stripes Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-berry-plain": { slot: "hat", name: "Berry Plain Little Lemon Beret", starter: false, rarity: "common" },
+  "little-lemon-beret-berry-gingham": { slot: "hat", name: "Berry Gingham Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-berry-dots": { slot: "hat", name: "Berry Dots Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-berry-stripes": { slot: "hat", name: "Berry Stripes Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-mint-plain": { slot: "hat", name: "Mint Plain Little Lemon Beret", starter: false, rarity: "common" },
+  "little-lemon-beret-mint-gingham": { slot: "hat", name: "Mint Gingham Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-mint-dots": { slot: "hat", name: "Mint Dots Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-mint-stripes": { slot: "hat", name: "Mint Stripes Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-sky-plain": { slot: "hat", name: "Sky Plain Little Lemon Beret", starter: false, rarity: "common" },
+  "little-lemon-beret-sky-gingham": { slot: "hat", name: "Sky Gingham Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-sky-dots": { slot: "hat", name: "Sky Dots Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-sky-stripes": { slot: "hat", name: "Sky Stripes Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-lemon-plain-basil-trim": { slot: "hat", name: "Lemon Plain Little Lemon Beret", starter: false, rarity: "common" },
+  "little-lemon-beret-lemon-picnic-cream-trim": { slot: "hat", name: "Lemon Picnic Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-tangerine-bigdots-cream-trim": { slot: "hat", name: "Tangerine Big dots Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-basil-breton-lemon-trim": { slot: "hat", name: "Basil Breton Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-plum-diagonal-berry-trim": { slot: "hat", name: "Plum Diagonal Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-cocoa-picnic-cream-trim": { slot: "hat", name: "Cocoa Picnic Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-blueberry-bigdots-lemon-trim": { slot: "hat", name: "Blueberry Big dots Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "little-lemon-beret-cream-plain-sky-trim": { slot: "hat", name: "Cream Sky trim Little Lemon Beret", starter: false, rarity: "uncommon" },
+  "button-mushroom-cap": { slot: "hat", name: "Button Mushroom Cap", starter: false, rarity: "common" },
+  "sunny-side-beret": { slot: "hat", name: "Sunny-Side Beret", starter: false, rarity: "common" },
+  "steel-stockpot-helmet": { slot: "hat", name: "Steel Stockpot Helmet", starter: false, rarity: "common" },
+  "berry-knotted-kerchief": { slot: "hat", name: "Berry Knotted Kerchief", starter: false, rarity: "common" },
+  "tangerine-ruffle-cafe-apron": { slot: "apron", name: "Tangerine Ruffle Cafe Apron", starter: false, rarity: "common" },
+  "denim-kitchen-overalls": { slot: "apron", name: "Denim Kitchen Overalls", starter: false, rarity: "common" },
+  "gingham-knotted-kerchief": { slot: "hat", name: "Gingham Knotted Kerchief", starter: false, rarity: "uncommon" },
+  "picnic-ruffle-cafe-apron": { slot: "apron", name: "Picnic Ruffle Cafe Apron", starter: false, rarity: "uncommon" },
+  "citrus-slice-beret": { slot: "hat", name: "Citrus Slice Beret", starter: false, rarity: "rare" },
+  "citrus-slice-stitch-pocket-apron": { slot: "apron", name: "Citrus Slice Stitch Pocket Apron", starter: false, rarity: "rare" },
+  "strawberry-patch-hat": { slot: "hat", name: "Strawberry Patch Hat", starter: false, rarity: "rare" },
+  "strawberry-patch-market-pocket-apron": { slot: "apron", name: "Strawberry Patch Market Pocket Apron", starter: false, rarity: "rare" },
+  "watermelon-mushroom-cap": { slot: "hat", name: "Watermelon Mushroom Cap", starter: false, rarity: "rare" },
+  "watermelon-ruffle-cafe-apron": { slot: "apron", name: "Watermelon Ruffle Cafe Apron", starter: false, rarity: "rare" },
+  "cupcake-cap": { slot: "hat", name: "Cupcake Cap", starter: false, rarity: "rare" },
+  "butter-pat-stockpot-helmet": { slot: "hat", name: "Butter Pat Stockpot Helmet", starter: false, rarity: "rare" },
+  "herb-garden-beret": { slot: "hat", name: "Herb Garden Beret", starter: false, rarity: "rare" },
+  "carrot-patch-overalls": { slot: "apron", name: "Carrot Patch Overalls", starter: false, rarity: "rare" },
+  "heart-patch-stitch-pocket-apron": { slot: "apron", name: "Heart Patch Stitch Pocket Apron", starter: false, rarity: "rare" },
+  "cat-paw-market-pocket-apron": { slot: "apron", name: "Cat Paw Market Pocket Apron", starter: false, rarity: "rare" },
+  "bunting-stitch-pocket-apron": { slot: "apron", name: "Bunting Stitch Pocket Apron", starter: false, rarity: "rare" },
+  "lace-knotted-kerchief": { slot: "hat", name: "Lace Knotted Kerchief", starter: false, rarity: "rare" },
+  "honey-drip-sunny-side-beret": { slot: "hat", name: "Honey Drip Sunny-Side Beret", starter: false, rarity: "legendary" },
+  "honey-drip-ruffle-cafe-apron": { slot: "apron", name: "Honey Drip Ruffle Cafe Apron", starter: false, rarity: "legendary" },
+  "midnight-snack-mushroom-cap": { slot: "hat", name: "Midnight Snack Mushroom Cap", starter: false, rarity: "legendary" },
+  "midnight-snack-overalls": { slot: "apron", name: "Midnight Snack Overalls", starter: false, rarity: "legendary" },
+  "koi-pond-stockpot-helmet": { slot: "hat", name: "Koi Pond Stockpot Helmet", starter: false, rarity: "legendary" },
+  "koi-pond-market-pocket-apron": { slot: "apron", name: "Koi Pond Market Pocket Apron", starter: false, rarity: "legendary" },
+  "iron-horned-helmet": { slot: "hat", name: "Iron Horned Helmet", starter: false, rarity: "common" },
+  "copper-colander": { slot: "hat", name: "Copper Colander", starter: false, rarity: "common" },
+  "leather-rodeo-hat": { slot: "hat", name: "Leather Rodeo Hat", starter: false, rarity: "common" },
+  "blacksmith-apron": { slot: "apron", name: "Blacksmith Apron", starter: false, rarity: "common" },
+  "lumberjack-beanie": { slot: "hat", name: "Lumberjack Beanie", starter: false, rarity: "uncommon" },
+  "lumberjack-vest": { slot: "apron", name: "Lumberjack Vest", starter: false, rarity: "uncommon" },
+  "hazard-bandana": { slot: "hat", name: "Hazard Bandana", starter: false, rarity: "uncommon" },
+  "hazard-grill-apron": { slot: "apron", name: "Hazard Grill Apron", starter: false, rarity: "uncommon" },
+  "retro-diner-cap": { slot: "hat", name: "Retro Diner Cap", starter: false, rarity: "uncommon" },
+  "retro-diner-apron": { slot: "apron", name: "Retro Diner Apron", starter: false, rarity: "uncommon" },
+  "smokehouse-cap": { slot: "hat", name: "Smokehouse Cap", starter: false, rarity: "rare" },
+  "catch-of-the-day-cap": { slot: "hat", name: "Catch of the Day Cap", starter: false, rarity: "rare" },
+  "spaghetti-colander": { slot: "hat", name: "Spaghetti Colander", starter: false, rarity: "rare" },
+  "bone-broth-bandana": { slot: "hat", name: "Bone Broth Bandana", starter: false, rarity: "rare" },
+  "arcade-beanie": { slot: "hat", name: "Arcade Beanie", starter: false, rarity: "rare" },
+  "sunset-rodeo-hat": { slot: "hat", name: "Sunset Rodeo Hat", starter: false, rarity: "rare" },
+  "rib-rack-apron": { slot: "apron", name: "Rib Rack Apron", starter: false, rarity: "rare" },
+  "tuxedo-apron": { slot: "apron", name: "Tuxedo Apron", starter: false, rarity: "rare" },
+  "arcade-apron": { slot: "apron", name: "Arcade Apron", starter: false, rarity: "rare" },
+  "sunset-drive-apron": { slot: "apron", name: "Sunset Drive Apron", starter: false, rarity: "rare" },
+  "broccoli-camo-overalls": { slot: "apron", name: "Broccoli Camo Overalls", starter: false, rarity: "rare" },
+  "road-hog-vest": { slot: "apron", name: "Road Hog Vest", starter: false, rarity: "rare" },
+  "race-day-overalls": { slot: "apron", name: "Race Day Overalls", starter: false, rarity: "rare" },
+  "lava-horned-helmet": { slot: "hat", name: "Lava Horned Helmet", starter: false, rarity: "legendary" },
+  "lava-forge-apron": { slot: "apron", name: "Lava Forge Apron", starter: false, rarity: "legendary" },
+  "pitmaster-apron": { slot: "apron", name: "Pitmaster Apron", starter: false, rarity: "legendary" },
+  "shark-bite-hood": { slot: "hat", name: "Shark Bite Hood", starter: false, rarity: "legendary" },
+  "kraken-overalls": { slot: "apron", name: "Kraken Overalls", starter: false, rarity: "legendary" },
+} as const;

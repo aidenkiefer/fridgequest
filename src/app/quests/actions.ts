@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isUuid } from "@/lib/friends/friends";
 import { isCosmeticId } from "@/lib/quests/catalog";
 import { parseQuestBoard } from "@/lib/quests/board";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
@@ -24,7 +25,18 @@ export async function loadBoard(timeZone: string) {
     p_time_zone: zone,
   });
   if (error) return null;
-  return parseQuestBoard(data);
+  const board = parseQuestBoard(data);
+  if (!board) return null;
+
+  const activity = await account.supabase
+    .from("crumb_activity")
+    .select("source, event_key, amount_hundredths, created_at")
+    .eq("user_id", account.user.id)
+    .order("created_at", { ascending: false })
+    .order("event_key")
+    .limit(12);
+
+  return { ...board, activity: activity.data ?? [] };
 }
 
 export async function buyCosmetic(cosmeticId: string) {
@@ -73,6 +85,30 @@ export async function equipCosmetics(look: {
     p_background: look.background,
   });
   if (error) return { error: "Couldn’t wear that look. Try again." };
+
+  refreshKitchen();
+  return { error: null };
+}
+
+export async function giftCosmetic(friendId: string, cosmeticId: string, requestId: string) {
+  if (!isUuid(friendId) || !isCosmeticId(cosmeticId) || !isUuid(requestId)) {
+    return { error: "Choose a duplicate and a friend." };
+  }
+  const account = await getAuthenticatedUser();
+  if (!account) return { error: "Sign in to give a cosmetic." };
+
+  const { error } = await account.supabase.rpc("gift_cosmetic", {
+    p_friend_id: friendId,
+    p_cosmetic_id: cosmeticId,
+    p_request_id: requestId,
+  });
+  if (error?.message.includes("gift_requires_duplicate")) {
+    return { error: "You need a spare copy to give this cosmetic." };
+  }
+  if (error?.message.includes("gift_requires_friend")) {
+    return { error: "You can only send gifts to current friends." };
+  }
+  if (error) return { error: "Couldn’t send that gift. Try again." };
 
   refreshKitchen();
   return { error: null };

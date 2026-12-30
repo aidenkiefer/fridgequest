@@ -1,11 +1,11 @@
-// Rasterize the REAL chef renderer (src/components/profile/chef-avatar.tsx) at 40x44.
+// Rasterize the first chef (chef-40x44.tsx), which the app drew before the 80x88 template.
 //
 // 1. The app's TypeScript sources are transpiled in memory with the repo's own
 //    `typescript` package and run with React's server renderer. Nothing is copied.
 // 2. The resulting SVG is parsed with a small reader for the subset the chef uses
 //    (<path> with M/m/H/h/V/v/L/l/Z, fill, and <g transform="translate scale">).
 // 3. New pieces go in through the renderer's own apron and hat layers, so the
-//    sheet stacks them exactly as the app does.
+//    sheet stacks them exactly as the app did.
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -55,7 +55,7 @@ function loadApp() {
   };
   const React = repoRequire("react");
   const { renderToStaticMarkup } = repoRequire("react-dom/server");
-  const { ChefAvatar } = load(join(root, "src/components/profile/chef-avatar.tsx"));
+  const { ChefAvatar } = load(join(root, "art-source/cosmetics/tools/lib/chef-40x44.tsx"));
   const { looks } = load(join(root, "src/lib/profile/chef.ts"));
   appModules = { React, renderToStaticMarkup, ChefAvatar, looks };
   return appModules;

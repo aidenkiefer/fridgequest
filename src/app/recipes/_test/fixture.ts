@@ -1,5 +1,5 @@
 import type { BrowserRecipe, RecipeSnapshot } from "@/components/recipes/recipe-browser";
-import type { CatalogItem, PersonalRecipe } from "@/app/recipes/new/recipe";
+import type { CatalogItem, OwnIngredient, PersonalRecipe } from "@/app/recipes/new/recipe";
 import type { QuickMealRow } from "@/lib/recipes/quick-meals";
 import { catalogIngredientTags } from "@/lib/tags/catalog";
 import { deriveDishTags } from "@/lib/tags/derive";
@@ -145,6 +145,10 @@ export const catalog: CatalogItem[] = [
   { id: "oats", name: "Oats", default_unit: "g", category: "pantry", ...plainTags },
   { id: "oil", name: "Cooking oil", default_unit: "ml", category: "pantry", ...plainTags },
   { id: "salt", name: "Salt", default_unit: "g", category: "pantry", ...plainTags },
+];
+
+export const own: OwnIngredient[] = [
+  { key: "dragonfruit jam", name: "Dragonfruit jam", units: ["g"] },
 ];
 
 /** A fixture recipe in the shape the recipe editor loads. */

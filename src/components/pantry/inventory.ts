@@ -90,6 +90,7 @@ export type PantryProps = {
   onAdd: (draft: PantryDraft) => Promise<void>;
   onEdit: (id: string, draft: PantryDraft) => Promise<void>;
   onRemove: (id: string) => Promise<void>;
+  onLogMeal?: (id: string, quantity: number, requestId: string) => Promise<void>;
 };
 
 export const freshnessLabels = {

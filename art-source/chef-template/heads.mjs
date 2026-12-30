@@ -2,15 +2,16 @@
 // Shapes are written as math on the pixel grid. dx is the distance from the center line.
 import { alphaAt, getPixel, makeCanvas, setPixel } from "../cosmetics/tools/lib/canvas.mjs";
 import { hexToRgb } from "../cosmetics/tools/lib/palettes.mjs";
-import { H, INK, W, drawApron, drawArms, drawBody, drawHat } from "./template.mjs";
+import { H, HAT_LIFT, INK, W, drawApron, drawArms, drawBody, drawHat } from "./template.mjs";
 
 export const SKINS = {
   milk: { face: "#fff4e4", shade: "#e6d0b6", hand: "#f7ead8", blush: "#f0b4aa" },
   almond: { face: "#f0c9a4", shade: "#d2a078", hand: "#e6bc94", blush: "#e09080" },
+  egg: { face: "#f3dc9a", shade: "#d2b56a", hand: "#ead08c", blush: "#e0a070" },
   latte: { face: "#e8c09a", shade: "#c49268", hand: "#dcb08a", blush: "#d88878" },
   caramel: { face: "#c4844e", shade: "#9a5c30", hand: "#b47440", blush: "#c46858" },
-  chocolate: { face: "#8a4e32", shade: "#5c301e", hand: "#7a4228", blush: "#a05048" },
-  darkChocolate: { face: "#4e2c20", shade: "#2e1812", hand: "#422418", blush: "#7a3c38" },
+  chocolate: { face: "#8a4e32", shade: "#5c301e", hand: "#7a4228", blush: "#a05048", tone: "deep" },
+  darkChocolate: { face: "#4e2c20", shade: "#2e1812", hand: "#422418", blush: "#7a3c38", tone: "deepest" },
 };
 export const HAIRS = {
   cocoa: { base: "#7e4241", light: "#c4704c", shade: "#5f2f35" },
@@ -227,7 +228,7 @@ export const HAIRSTYLES = {
     },
   },
 };
-function mix(a, b, t) {
+export function mix(a, b, t) {
   const [p, q] = [hexToRgb(a), hexToRgb(b)];
   return `#${[0, 1, 2].map((i) => Math.round(p[i] * (1 - t) + q[i] * t).toString(16).padStart(2, "0")).join("")}`;
 }
@@ -286,8 +287,8 @@ export const EXPRESSIONS = {
   surprised: { eyes: ["shock", "shock"], mouth: "shout", brow: [thick, thick], browLift: 3 },
   gentle: { eyes: ["down", "down"], mouth: "smile", brow: [thick, thick] },
 };
-function drawFace(c, expression, skin, eye) {
-  const deep = skin === SKINS.darkChocolate || skin === SKINS.chocolate;
+export function drawFace(c, expression, skin, eye) {
+  const deep = Boolean(skin.tone);
   const line = deep ? "#1d0c12" : INK;
   const colors = { "#": line, i: eye, w: "#fffdf5", r: "#8c2838", t: "#ff8b89", L: "#8f5240" };
   const stampAt = (rows, left, top) => rows.forEach((row, j) => [...row].forEach((v, i) => { if (v !== ".") put(c, left + i, top + j, colors[v]); }));
@@ -298,15 +299,20 @@ function drawFace(c, expression, skin, eye) {
     const left = i ? 46 : 26;
     const top = 46 - rows.length - (name === "up" ? 2 : name === "down" ? 1 : name.startsWith("squeeze") ? 0 : 0);
     // A soft lighter lid keeps dark eyes readable on deep skin.
-    if (skin === SKINS.darkChocolate) rows.forEach((row, j) => [...row].forEach((v, k) => { if (v !== ".") for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(c, left + k + a, top + j + b, "#7d4a37"); }));
+    if (skin.tone === "deepest") rows.forEach((row, j) => [...row].forEach((v, k) => { if (v !== ".") for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(c, left + k + a, top + j + b, "#7d4a37"); }));
     stampAt(rows, left, top);
     if (look.lash) for (const [d, y] of [[1, 0], [2, -1]]) put(c, i ? left + 7 + d : left - d, top + (name === "up" ? 3 : 2) + y, line);
     if (look.brow[i]) stampAt(look.brow[i], i ? 47 : 27, 33 - look.brow[i].length + 1 - (look.browLift ?? 0));
   });
   const mouth = MOUTH[look.mouth];
   const mouthTop = ["big", "shout"].includes(look.mouth) ? 48 : ["teeth", "oh"].includes(look.mouth) ? 49 : 50;
-  if (skin === SKINS.darkChocolate) stampAt(mouth.map((row) => row.replaceAll("#", "L")), 40 - (mouth[0].length >> 1) + (look.mouth === "smirk" ? 1 : 0), mouthTop + 1);
+  if (skin.tone === "deepest") stampAt(mouth.map((row) => row.replaceAll("#", "L")), 40 - (mouth[0].length >> 1) + (look.mouth === "smirk" ? 1 : 0), mouthTop + 1);
   stampAt(mouth, 40 - (mouth[0].length >> 1) + (look.mouth === "smirk" ? 1 : 0), mouthTop);
+}
+
+export function drawSkull(head, s) {
+  for (const side of [-1, 1]) paint(head, region((dx, y) => oval(dx, y, side * 26, 44, 4.6, 5.4)), (dx, y) => (oval(dx, y, side * 26.6, 44.4, 2, 2.6) ? s.shade : s.face));
+  paint(head, region(inFace), (dx, y) => (inFace(dx + 1.5, y + 2.2) ? s.face : s.shade));
 }
 
 export function drawNewHead({ skin, hair, eye, hairstyle, expression }, { hat = false } = {}) {
@@ -315,8 +321,7 @@ export function drawNewHead({ skin, hair, eye, hairstyle, expression }, { hat = 
   const head = makeCanvas(W, H);
   const front = makeCanvas(W, H);
   HAIRSTYLES[hairstyle].back?.(back, h);
-  for (const side of [-1, 1]) paint(head, region((dx, y) => oval(dx, y, side * 26, 44, 4.6, 5.4)), (dx, y) => (oval(dx, y, side * 26.6, 44.4, 2, 2.6) ? s.shade : s.face));
-  paint(head, region(inFace), (dx, y) => (inFace(dx + 1.5, y + 2.2) ? s.face : s.shade));
+  drawSkull(head, s);
   drawFace(head, expression, s, EYES[eye]);
   HAIRSTYLES[hairstyle].front(front, h, s);
   // Under a hat, hair above the crown is tucked in.
@@ -324,17 +329,25 @@ export function drawNewHead({ skin, hair, eye, hairstyle, expression }, { hat = 
   return { back, head, front };
 }
 
+// The picture starts HAT_LIFT rows above the template, so tall hats fit.
 export function drawChef(look, outfit = {}, { line = 2 } = {}) {
   const { back, head, front } = drawNewHead(look, { hat: Boolean(outfit.hat) });
-  const layers = [back, drawBody(1), outfit.apron && drawApron(outfit.apron), drawArms(null, 1, SKINS[look.skin].hand), head, front, outfit.hat && drawHat(outfit.hat)];
-  const out = makeCanvas(W, H);
-  for (const layer of layers) if (layer) for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) if (alphaAt(layer, x, y)) setPixel(out, x, y, getPixel(layer, x, y).slice(0, 3));
-  if (line === 2) {
-    // Aiden chose the bold outline: one extra pixel of ink inside the whole silhouette.
-    const clear = (x, y) => x < 0 || y < 0 || x >= W || y >= H || !alphaAt(out, x, y);
-    const extra = [];
-    for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) if (!clear(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => clear(x + a, y + b) || clear(x + 2 * a, y + 2 * b))) extra.push([x, y]);
-    for (const [x, y] of extra) put(out, x, y, INK);
-  }
+  const layers = [back, drawBody(1), outfit.apron && drawApron(outfit.apron), drawArms(null, 1, SKINS[look.skin].hand), head, front];
+  const tall = H + HAT_LIFT;
+  const out = makeCanvas(W, tall);
+  const add = (layer, lift) => { for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) if (alphaAt(layer, x, y)) setPixel(out, x, y + lift, getPixel(layer, x, y).slice(0, 3)); };
+  for (const layer of layers) if (layer) add(layer, HAT_LIFT);
+  if (outfit.hat) add(drawHat(outfit.hat), 0);
+  const clear = (x, y) => x < 0 || y < 0 || x >= W || y >= tall || !alphaAt(out, x, y);
+  const ink = (test) => {
+    const found = [];
+    for (let y = 0; y < tall; y += 1) for (let x = 0; x < W; x += 1) if (test(x, y)) found.push([x, y]);
+    for (const [x, y] of found) setPixel(out, x, y, hexToRgb(INK));
+  };
+  const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  // Close one-pixel gaps between hair and ears.
+  ink((x, y) => clear(x, y) && sides.every(([a, b]) => !clear(x + a, y + b)));
+  // Aiden chose the bold outline: one extra pixel of ink inside the whole silhouette.
+  if (line === 2) ink((x, y) => !clear(x, y) && sides.some(([a, b]) => clear(x + a, y + b) || clear(x + 2 * a, y + 2 * b)));
   return out;
 }

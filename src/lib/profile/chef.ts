@@ -163,19 +163,19 @@ export const skins = {
 } as const;
 
 export const hairColors = {
-  cocoa: { hair: "#7e4241", shine: "#c4704c" },
-  espresso: { hair: "#2b1a22", shine: "#5c3d48" },
-  paprika: { hair: "#a33a2a", shine: "#d46a4c" },
-  honey: { hair: "#d4a24a", shine: "#f0d48a" },
-  sesame: { hair: "#8f868c", shine: "#d2cbd0" },
+  cocoa: { hair: "#7e4241", shine: "#c4704c", shade: "#5f2f35" },
+  espresso: { hair: "#4a2f3b", shine: "#7a5564", shade: "#38222e" },
+  paprika: { hair: "#a33a2a", shine: "#d46a4c", shade: "#7c2a28" },
+  honey: { hair: "#d4a24a", shine: "#f0d48a", shade: "#ad7634" },
+  sesame: { hair: "#8f868c", shine: "#d2cbd0", shade: "#6d636c" },
 } as const;
 
 export const eyeColors = {
-  cocoa: "#5a3224",
-  honey: "#c4922a",
-  matcha: "#4f8a3c",
-  blueberry: "#3a5a9c",
-  tea: "#8a5a28",
+  cocoa: "#8a5038",
+  honey: "#d99a2c",
+  matcha: "#5f9e48",
+  blueberry: "#4a74c0",
+  tea: "#a8703a",
 } as const;
 
 export const lockedLook = starterLook;

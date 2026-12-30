@@ -41,12 +41,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 
   // Every hairstyle, bareheaded and in each outfit.
   const heads = Object.entries(chefLooks()).flatMap(([presentation, look]) => Object.keys(look.hairstyle).map((hair) => [presentation, hair]));
-  const sheet = makeCanvas(heads.length * 84 + 4, 4 * 98 + 4);
+  const sheet = makeCanvas(heads.length * 84 + 4, 4 * 98 + 12);
   fill(sheet, hexToRgb("#fff8e4"));
   heads.forEach(([presentation, hair], i) => {
     const wearer = baseChef(presentation, hair);
     [{}, ...OUTFITS].forEach((outfit, j) => blit(sheet, compose(chefLayers(wearer, outfit)), 4 + i * 84, 4 + j * 98));
-    drawText(sheet, hair, 6 + i * 84, 4 + 4 * 98 - 8, hexToRgb(INK), 1);
+    drawText(sheet, hair, 6 + i * 84, 4 + 4 * 98, hexToRgb(INK), 1);
   });
   save("sheet-hairstyles.png", scaleNearest(sheet, 2));
 

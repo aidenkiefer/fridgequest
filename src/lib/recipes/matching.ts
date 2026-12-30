@@ -1,9 +1,13 @@
 import { isLocalCalendarDay } from "../pantry/local-date.ts";
 import type { Enums } from "../supabase/database.types";
 
-/** Adapters supply catalog IDs and normalized quantities, never free-text measures. */
+/**
+ * Adapters supply normalized quantities, never free-text measures. A line has a
+ * catalog ID, or the key the database made from the cook's own ingredient name.
+ */
 export type RecipeRequirement = {
-  ingredientId: string;
+  ingredientId: string | null;
+  customKey?: string | null;
   quantity: number;
   unit: "count" | "g" | "ml";
 };
@@ -13,7 +17,7 @@ export type PantryLot = RecipeRequirement & {
   recipeUsage?: Enums<"recipe_usage">;
 };
 
-export type MissingIngredient = Pick<RecipeRequirement, "ingredientId" | "unit"> & {
+export type MissingIngredient = Pick<RecipeRequirement, "ingredientId" | "customKey" | "unit"> & {
   required: number;
   available: number;
   missing: number;
@@ -25,10 +29,11 @@ export type RecipeMatch = {
   earliestExpiry: string | null;
 };
 
-function isValid({ ingredientId, quantity, unit }: RecipeRequirement) {
+function isValid({ ingredientId, customKey, quantity, unit }: RecipeRequirement) {
+  const identity = ingredientId ?? customKey;
   return (
-    typeof ingredientId === "string" &&
-    ingredientId.trim() !== "" &&
+    typeof identity === "string" &&
+    identity.trim() !== "" &&
     Number.isFinite(quantity) &&
     quantity > 0 &&
     (unit === "count" || unit === "g" || unit === "ml")
@@ -36,8 +41,13 @@ function isValid({ ingredientId, quantity, unit }: RecipeRequirement) {
 }
 
 // Never infer density, piece weight or serving size from an ingredient ID.
-function keyOf({ ingredientId, unit }: Pick<RecipeRequirement, "ingredientId" | "unit">) {
-  return `${unit}:${ingredientId}`;
+// A custom name never matches a catalog item, even when the text is the same.
+export function stockKey({
+  ingredientId,
+  customKey,
+  unit,
+}: Pick<RecipeRequirement, "ingredientId" | "customKey" | "unit">) {
+  return ingredientId === null ? `${unit}:custom:${customKey}` : `${unit}:catalog:${ingredientId}`;
 }
 
 function earlier(a: string | null, b: string | null) {
@@ -61,14 +71,14 @@ function indexPantry(lots: readonly PantryLot[], today: string) {
   if (!isLocalCalendarDay(today)) throw new RangeError("Expected a local date (YYYY-MM-DD)");
   const stock = new Map<string, { quantity: number; expiry: string | null }>();
   for (const lot of lots) {
-    // All current requirements name a catalog ID and unit. Add-ons can satisfy
+    // Requirements name an exact ingredient and unit. Add-ons can satisfy
     // those exact keys, and no category or substitution pool sees their stock.
     if (lot.recipeUsage === "excluded") continue;
     const expiry = lot.expiresOn ?? null;
     if (!isValid(lot) || (expiry !== null && (!isLocalCalendarDay(expiry) || expiry < today))) {
       continue;
     }
-    const key = keyOf(lot);
+    const key = stockKey(lot);
     const prior = stock.get(key);
     stock.set(key, {
       quantity: amount((prior?.quantity ?? 0) + lot.quantity),
@@ -86,7 +96,7 @@ function compareStock(
   const totals = new Map<string, RecipeRequirement>();
   for (const line of requirements) {
     if (!isValid(line)) return { canCook: false, missing: [], earliestExpiry: null };
-    const key = keyOf(line);
+    const key = stockKey(line);
     const quantity = amount((totals.get(key)?.quantity ?? 0) + line.quantity);
     if (!Number.isFinite(quantity)) {
       return { canCook: false, missing: [], earliestExpiry: null };
@@ -96,13 +106,14 @@ function compareStock(
 
   const missing: MissingIngredient[] = [];
   let earliestExpiry: string | null = null;
-  for (const [key, { ingredientId, unit, quantity }] of totals) {
+  for (const [key, { ingredientId, customKey, unit, quantity }] of totals) {
     const lot = stock.get(key);
     const available = lot?.quantity ?? 0;
     earliestExpiry = earlier(earliestExpiry, lot?.expiry ?? null);
     if (quantity > available) {
       missing.push({
         ingredientId,
+        ...(ingredientId === null && { customKey }),
         unit,
         required: quantity,
         available,
@@ -126,10 +137,10 @@ export function ingredientChecklist<T extends NamedRequirement>(
   today: string,
 ): (T & ChecklistLine)[] {
   const { missing } = matchRecipe(ingredients, lots, today);
-  const gaps = new Map(missing.map((gap) => [keyOf(gap), gap]));
+  const gaps = new Map(missing.map((gap) => [stockKey(gap), gap]));
   const lines = new Map<string, T & ChecklistLine>();
   for (const line of ingredients) {
-    const key = keyOf(line);
+    const key = stockKey(line);
     const quantity = amount((lines.get(key)?.quantity ?? 0) + line.quantity);
     const gap = gaps.get(key);
     lines.set(key, {
