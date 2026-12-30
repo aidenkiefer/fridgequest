@@ -1,20 +1,20 @@
 // The Crumbs icon and the weekly loot box, drawn from shapes so the open and
 // closed boxes share every base pixel and one drawing gives all five colors.
-import { existsSync, readFileSync } from "node:fs";
 import { bounds, blit, clone, getPixel, makeCanvas, overlay, alphaAt, setPixel } from "../cosmetics/tools/lib/canvas.mjs";
 import { hexToRgb } from "../cosmetics/tools/lib/palettes.mjs";
-import { decodePng } from "../cosmetics/tools/lib/png.mjs";
+import { PIECES } from "../chef-template/export-app.mjs";
+import { drawApron, drawHat } from "../chef-template/template.mjs";
 
 export const INK = "#442336";
 const CREAM = { l: "#fffdf5", m: "#fff1d0", s: "#e8cf9f", d: "#c39a68" };
 
-/** l light, m main, s shade, d deep; r* is the ribbon; motif dots the paper. */
+/** l light, m main, s shade, d deep; r is the ribbon. Hats and aprons go middle, left, right. */
 export const LOOKS = {
-  strawberry: { l: "#ffb0a8", m: "#ff7f7c", s: "#d94f5f", d: "#a83450", r: CREAM, seal: "strawberry", hats: ["lava-horned-helmet", "lumberjack-beanie", "cupcake-cap"] },
-  lemon: { l: "#fff0a0", m: "#ffd44f", s: "#eda532", d: "#c06f22", r: { l: "#ffc27a", m: "#ff9638", s: "#d9682a", d: "#a2441f" }, seal: "lemon", hats: ["sunset-rodeo-hat", "spaghetti-colander", "hazard-bandana"] },
-  garden: { l: "#bfe489", m: "#7dbe62", s: "#4f9450", d: "#2f6a42", r: CREAM, seal: "leaf", hats: ["herb-garden-beret", "retro-diner-cap", "catch-of-the-day-cap"] },
-  blueberry: { l: "#b9e8ff", m: "#6ec4f5", s: "#4590c8", d: "#2f6499", r: { l: "#d9a4dc", m: "#a866a8", s: "#7e4688", d: "#58306a" }, seal: "blueberry", hats: ["shark-bite-hood", "arcade-beanie", "iron-horned-helmet"] },
-  cocoa: { l: "#dba066", m: "#b56f3d", s: "#8a4e33", d: "#623428", r: CREAM, seal: "cocoa", hats: ["leather-rodeo-hat", "copper-colander", "smokehouse-cap"] },
+  strawberry: { l: "#ffb0a8", m: "#ff7f7c", s: "#d94f5f", d: "#a83450", r: CREAM, seal: "strawberry", hats: ["lava-horned-helmet", "lumberjack-beanie", "cupcake-cap"], aprons: ["pitmaster-apron", "watermelon-ruffle-cafe-apron", "heart-patch-stitch-pocket-apron"] },
+  lemon: { l: "#fff0a0", m: "#ffd44f", s: "#eda532", d: "#c06f22", r: { l: "#ffc27a", m: "#ff9638", s: "#d9682a", d: "#a2441f" }, seal: "lemon", hats: ["sunset-rodeo-hat", "spaghetti-colander", "hazard-bandana"], aprons: ["honey-drip-ruffle-cafe-apron", "citrus-slice-stitch-pocket-apron", "sunset-drive-apron"] },
+  garden: { l: "#bfe489", m: "#7dbe62", s: "#4f9450", d: "#2f6a42", r: CREAM, seal: "leaf", hats: ["herb-garden-beret", "retro-diner-cap", "catch-of-the-day-cap"], aprons: ["kraken-overalls", "carrot-patch-overalls", "broccoli-camo-overalls"] },
+  blueberry: { l: "#b9e8ff", m: "#6ec4f5", s: "#4590c8", d: "#2f6499", r: { l: "#d9a4dc", m: "#a866a8", s: "#7e4688", d: "#58306a" }, seal: "blueberry", hats: ["shark-bite-hood", "arcade-beanie", "iron-horned-helmet"], aprons: ["koi-pond-market-pocket-apron", "arcade-apron", "cat-paw-market-pocket-apron"] },
+  cocoa: { l: "#dba066", m: "#b56f3d", s: "#8a4e33", d: "#623428", r: CREAM, seal: "cocoa", hats: ["leather-rodeo-hat", "copper-colander", "smokehouse-cap"], aprons: ["lava-forge-apron", "bunting-stitch-pocket-apron", "rib-rack-apron"] },
 };
 
 const SEALS = {
@@ -269,30 +269,101 @@ export function openBox(name) {
 }
 
 // ---- shop splash ----------------------------------------------------------
-export const SPLASH = [256, 144];
+export const SPLASH = [256, 184];
 /** Clear space between the box and each piece around it. */
 const GAP = 13;
-/** Hats come from the gear art. Older pieces redrawn for the bigger chef are in inputs/. */
-const gear = (slug) => {
-  const file = [`inputs/${slug}.png`, `../chef-template/out/gear/${slug}.png`]
-    .map((path) => new URL(path, import.meta.url))
-    .find((url) => existsSync(url));
-  const image = decodePng(readFileSync(file));
+const TILT = 16;
+
+const crop = (image) => {
   const [l, t, r, b] = bounds(image);
   const cut = makeCanvas(r - l + 1, b - t + 1);
-  for (let y = t; y <= b; y += 1) for (let x = l; x <= r; x += 1) cut.data.set(getPixel(image, x, y), ((y - t) * cut.width + x - l) * 4);
+  blit(cut, image, -l, -t);
   return cut;
 };
 
-/** The box in the middle, with one piece above it and one on each side. */
+/** Double the size while keeping diagonal edges sharp (the Scale2x rule). */
+function double(source) {
+  const c = makeCanvas(source.width * 2, source.height * 2);
+  const at = (x, y) => (x < 0 || y < 0 || x >= source.width || y >= source.height ? [0, 0, 0, 0] : getPixel(source, x, y));
+  const same = (p, q) => (!p[3] && !q[3]) || p.every((v, i) => v === q[i]);
+  for (let y = 0; y < source.height; y += 1) for (let x = 0; x < source.width; x += 1) {
+    const [mid, up, right, left, down] = [at(x, y), at(x, y - 1), at(x + 1, y), at(x - 1, y), at(x, y + 1)];
+    const sharp = !same(up, down) && !same(left, right);
+    [[up, left], [up, right], [down, left], [down, right]].forEach(([v, h], i) =>
+      c.data.set(sharp && same(v, h) ? h : mid, ((y * 2 + (i >> 1)) * c.width + x * 2 + (i % 2)) * 4));
+  }
+  return c;
+}
+
+/** Tilt a finished piece. Turning it at eight times its size keeps the lines whole. */
+function tilt(piece, degrees) {
+  const big = double(double(double(piece)));
+  const size = Math.ceil(Math.hypot(piece.width, piece.height)) + 2;
+  const c = makeCanvas(size, size);
+  const [cos, sin] = [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)];
+  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
+    const [u, v] = [(x + 0.5 - size / 2) * 8, (y + 0.5 - size / 2) * 8];
+    const [sx, sy] = [Math.floor(cos * u + sin * v + big.width / 2), Math.floor(-sin * u + cos * v + big.height / 2)];
+    if (sx >= 0 && sy >= 0 && sx < big.width && sy < big.height && alphaAt(big, sx, sy)) c.data.set(getPixel(big, sx, sy), (y * size + x) * 4);
+  }
+  return crop(c);
+}
+
+/**
+ * A hat or apron on its own. The chef's chin and arms hide the top of an apron, so
+ * here it gets the rest of its bib, a neck loop and waist ties. Overalls get straps.
+ */
+function gear(slug) {
+  const design = PIECES.find((piece) => piece.slug === slug);
+  if (design.slot === "hat") return crop(drawHat(design));
+  const worn = crop(drawApron(design));
+  const overalls = design.shape.endsWith("overalls");
+  const [side, loop, bib] = overalls ? [2, 10, 0] : [9, 9, 8];
+  const top = loop + bib;
+  const c = makeCanvas(worn.width + side * 2, worn.height + top);
+  const xs = Array.from({ length: worn.width }, (_, x) => x).filter((x) => alphaAt(worn, x, 1));
+  const [l, r] = [xs[0] + side, xs.at(-1) + side];
+  const mid = (l + r) / 2;
+  const cloth = getPixel(worn, l - side + 3, 2);
+  const strap = makeCanvas(c.width, c.height);
+  const thread = (x, y) => [0, 1].forEach((n) => strap.data.set(cloth, ((y + n) * c.width + x) * 4));
+  if (overalls) {
+    // Two straps that lean together, as if they meet behind the neck.
+    for (let y = 1; y <= top; y += 1) for (const way of [-1, 1]) for (let n = 0; n < 3; n += 1) {
+      const x = way < 0 ? l + 3 + Math.floor((top - y) / 3) + n : r - 3 - Math.floor((top - y) / 3) - n;
+      strap.data.set(cloth, (y * c.width + x) * 4);
+    }
+  } else {
+    const reach = (r - l) / 2 - 2.5;
+    draw(strap, (x, y) => {
+      const far = (rx, ry) => Math.hypot((x - mid) / rx, (y - loop) / ry);
+      return y <= loop && far(reach + 0.6, loop - 0.8) <= 1 && far(reach - 1.2, loop - 2.6) > 1 ? "#ffffff" : null;
+    });
+    for (let i = 0; i < strap.data.length; i += 4) if (strap.data[i + 3]) strap.data.set(cloth, i);
+    // Ties start where the skirt reaches full width and droop away from it.
+    const waist = top + 9;
+    [0, 0, 1, 2, 4, 6, 8].forEach((drop, n) => {
+      thread(side + 1 - n, waist + drop);
+      thread(c.width - side - 2 + n, waist + drop);
+    });
+  }
+  overlay(c, outline(strap));
+  // The hidden part of the bib mirrors the rows just below it.
+  for (let y = 0; y < bib; y += 1) for (let x = l; x <= r; x += 1) c.data.set(getPixel(worn, x - side, bib - y), ((loop + y) * c.width + x) * 4);
+  blit(c, worn, side, top);
+  for (let x = l; x <= r; x += 1) put(c, x, loop, INK);
+  return crop(c);
+}
+
+/** The box in the middle, three hats fanned over it and three aprons under it. */
 export function splash(name) {
   const [w, h] = SPLASH;
-  const [cx, cy] = [w / 2 - 0.5, h / 2 + 3.5];
+  const [cx, cy] = [w / 2 - 0.5, h / 2 - 0.5];
   const look = LOOKS[name];
   // Rays from the box, fading out in dithered rings so the edge has no hard line.
   const reach = w / 2 - 4;
   const c = draw(makeCanvas(w, h), (x, y) => {
-    const far = Math.hypot(x - cx, (y - cy) * 1.45) / reach;
+    const far = Math.hypot(x - cx, (y - cy) * 1.4) / reach;
     if (far > 1) return null;
     const ray = Math.floor(((Math.atan2(y - cy, x - cx) / Math.PI) * 180 + 367.5) / 15) % 2;
     if (far > 0.84 && (x + y) % 2) return null;
@@ -304,18 +375,23 @@ export function splash(name) {
   const [left, top, right, bottom] = bounds(box);
   const [dx, dy] = [Math.round(cx - (left + right) / 2), Math.round(cy - (top + bottom) / 2)];
   blit(c, box, dx, dy);
-  const [above, before, after] = look.hats.map(gear);
-  const level = (piece) => Math.round(cy - (piece.height - 1) / 2);
-  for (const [piece, x, y] of [
-    [above, Math.round(cx - (above.width - 1) / 2), top + dy - GAP - above.height],
-    [before, left + dx - GAP - before.width, level(before)],
-    [after, right + dx + GAP + 1, level(after)],
-  ]) {
-    if (x < 2 || y < 2 || x + piece.width > w - 2) throw new Error(`A ${name} piece does not fit the splash`);
+  const place = (piece, x, middle) => {
+    const y = Math.round(middle - (piece.height - 1) / 2);
+    if (x < 2 || y < 2 || x + piece.width > w - 2 || y + piece.height > h - 2) throw new Error(`A ${name} piece does not fit the splash`);
     blit(c, piece, x, y);
+  };
+  // side is -1 for the row over the box and 1 for the row under it.
+  for (const [slugs, side] of [[look.hats, -1], [look.aprons, 1]]) {
+    const [middle, before, after] = slugs.map(gear);
+    const row = (side < 0 ? top + dy - GAP - 1 : bottom + dy + GAP + 1) + (side * (middle.height - 1)) / 2;
+    place(middle, Math.round(cx - (middle.width - 1) / 2), row);
+    // The outer pieces sit halfway between the box's middle and that row.
+    const [leftPiece, rightPiece] = [tilt(before, -TILT), tilt(after, TILT)];
+    place(leftPiece, left + dx - GAP - leftPiece.width, (cy + row) / 2);
+    place(rightPiece, right + dx + GAP + 1, (cy + row) / 2);
   }
   const [r, b] = [w - 14, h - 16];
-  for (const [size, x, y] of [["big", 24, 16], ["small", 58, 34], ["small", r - 58, 34], ["big", r - 22, 16], ["small", 30, b - 8], ["big", 66, b], ["big", r - 64, b], ["small", r - 28, b - 8]]) {
+  for (const [size, x, y] of [["big", 24, 16], ["small", 62, 10], ["small", r - 57, 10], ["big", r - 22, 16], ["small", 30, b - 8], ["big", 66, b], ["big", r - 64, b], ["small", r - 28, b - 8]]) {
     const spark = makeCanvas(9, 9);
     stamp(spark, SPARKLES[size], 2, 2, SPARK);
     blit(c, outline(spark), x, y);
