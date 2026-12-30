@@ -540,6 +540,30 @@
       "request_id": "a1b2be15-46bb-424e-8d1b-a41cc2452fdd",
       "prompt": "a single wide wavy strip of raw bacon lying diagonally, red meat with two cream fat stripes, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
       "note": "reroll Aiden asked for, reworded prompt"
+    },
+    {
+      "key": "cosmetics/market-pocket-apron",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "40x44",
+      "batch": "cosmetics-batch-1",
+      "date": "2026-12-30",
+      "request_id": "59a60132-e720-48c7-b6a2-d3b3e7d954fd",
+      "cost": "$0.10 estimated for 2 images; billed to plan usage, no balance charged",
+      "prompt": "Single practical chef bib apron with a large stitched market pocket, front view, large clean cloth shapes, empty garment laid flat by itself, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
+      "note": "Issue #125. Same palette, reference sheet and remove_bg as common. Subject from art-source/cosmetics/RD-BRIEF.md on claude/cosmetic-pipeline (cb95b2b, PR #138), plus the 'empty garment' wording."
+    },
+    {
+      "key": "cosmetics/little-lemon-beret",
+      "files": "lite-*",
+      "style": "rd_lite__default",
+      "size": "40x44",
+      "batch": "cosmetics-batch-1",
+      "date": "2026-12-30",
+      "request_id": "64b222e2-10bd-419e-a6dc-3cb78dc0176c",
+      "cost": "$0.10 estimated for 2 images; billed to plan usage, no balance charged",
+      "prompt": "Single soft chef beret with a small lemon-leaf tab, front view, broad brim and clean outline, empty garment by itself, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
+      "note": "Issue #125. Same palette, reference sheet and remove_bg as common. Subject from art-source/cosmetics/RD-BRIEF.md on claude/cosmetic-pipeline (cb95b2b, PR #138), plus the 'empty garment' wording."
     }
   ],
   "picks": {
