@@ -2,6 +2,7 @@ export const confirmationPath = "/auth/confirm";
 export const confirmationDestinationCookie = "fridgequest-confirm-next";
 
 const destinations = new Set([
+  "/",
   "/settings",
   "/pantry",
   "/pantry/setup",

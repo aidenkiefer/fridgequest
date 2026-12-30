@@ -43,6 +43,42 @@ function toCook(row: ProfileRow | undefined, id: string): FriendCook {
   };
 }
 
+export async function loadFriendCooks(supabase: KitchenClient, ids: string[]) {
+  if (!ids.length) return new Map<string, FriendCook>();
+  const { data, error } = await supabase.from("profiles").select(chefSelect).in("id", ids);
+  if (error) return null;
+  const profiles = new Map((data ?? []).map((row) => [row.id, row]));
+  return new Map(ids.map((id) => [id, toCook(profiles.get(id), id)]));
+}
+
+export async function loadFriendDirectory(supabase: KitchenClient, userId: string) {
+  const [friendsResult, recipesResult] = await Promise.all([
+    supabase.from("friendships").select("id, requester_id, addressee_id, status")
+      .order("created_at", { ascending: false }),
+    supabase.from("recipes").select("id, title, user_id").eq("source", "personal")
+      .not("shared_at", "is", null).neq("user_id", userId).order("title"),
+  ]);
+  if (friendsResult.error) return null;
+  const rows = (friendsResult.data ?? []).flatMap((row) => {
+    const id = otherCookId(row, userId);
+    return id ? [{ ...row, cookId: id }] : [];
+  });
+  const recipes = recipesResult.data ?? [];
+  const ids = [...new Set([...rows.map((row) => row.cookId), ...recipes.flatMap((row) => row.user_id ? [row.user_id] : [])])];
+  const cooks = await loadFriendCooks(supabase, ids);
+  if (!cooks) return null;
+  const incoming = rows.flatMap((row) => row.status === "pending" && row.addressee_id === userId
+    ? [{ id: row.id, cook: cooks.get(row.cookId)! }] : []);
+  const outgoing = rows.flatMap((row) => row.status === "pending" && row.requester_id === userId
+    ? [{ id: row.id, cook: cooks.get(row.cookId)! }] : []);
+  const friends = rows.flatMap((row) => row.status === "accepted" ? [cooks.get(row.cookId)!] : []);
+  return {
+    incoming, outgoing, friends, recipes: recipes.flatMap((row) => row.user_id ? [
+      { id: row.id, title: row.title, cookName: cooks.get(row.user_id)?.name ?? "Chef" },
+    ] : []),
+  };
+}
+
 export async function loadAcceptedFriends(
   supabase: KitchenClient,
   userId: string,

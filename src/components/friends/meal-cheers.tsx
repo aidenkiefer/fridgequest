@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   addMealComment,
   removeMealComment,
@@ -13,6 +13,7 @@ import {
   type MealCheer,
   type MealSticker,
 } from "@/lib/friends/cheers";
+import { quietAction } from "@/components/kitchen-dialog";
 import { FoodSticker } from "./food-stickers";
 import { BlockCookControl, ReportControl } from "./moderation-controls";
 import { PixelHeart } from "./pixel-heart";
@@ -21,9 +22,11 @@ import { button, pixel } from "./styles";
 export function MealCheers({
   mealId,
   cheer,
+  compact = false,
 }: {
   mealId: string;
   cheer: MealCheer;
+  compact?: boolean;
 }) {
   const [liked, setLiked] = useState(cheer.liked);
   const [likeCount, setLikeCount] = useState(cheer.likeCount);
@@ -33,6 +36,11 @@ export function MealCheers({
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showStickers, setShowStickers] = useState(!compact);
+  const [showComments, setShowComments] = useState(!compact);
+  const stickersId = useId();
+  const commentsId = useId();
+  const stickerCount = stickers.reduce((sum, tally) => sum + tally.count, 0);
 
   async function like() {
     setBusy(true);
@@ -111,7 +119,15 @@ export function MealCheers({
           <PixelHeart filled={liked} />
           <span>{likeCount}</span>
         </button>
-        {stickers.map((tally) => (
+        {compact && (
+          <>
+            <button type="button" className={quietAction} aria-expanded={showStickers} aria-controls={stickersId}
+              onClick={() => setShowStickers(!showStickers)}>React{stickerCount > 0 ? ` (${stickerCount})` : ""}</button>
+            <button type="button" className={quietAction} aria-expanded={showComments} aria-controls={commentsId}
+              onClick={() => setShowComments(!showComments)}>Comments ({comments.length})</button>
+          </>
+        )}
+        {!compact && stickers.map((tally) => (
           <span
             key={tally.sticker}
             className={`inline-flex min-h-12 items-center gap-1 rounded-xl border-[3px] border-border px-2 ${
@@ -125,76 +141,82 @@ export function MealCheers({
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Food stickers">
-        {mealStickers.map((sticker) => (
-          <button
-            key={sticker}
-            type="button"
-            className={`${button} min-w-12 bg-card px-2 ${
-              mySticker === sticker ? "bg-[#ffe9a0]" : ""
-            }`}
-            aria-pressed={mySticker === sticker}
-            aria-label={stickerLabels[sticker]}
-            disabled={busy}
-            onClick={() => react(sticker)}
-          >
-            <FoodSticker sticker={sticker} size={32} />
-          </button>
-        ))}
+      <div id={stickersId} hidden={!showStickers}>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Food stickers">
+          {mealStickers.map((sticker) => (
+            <button
+              key={sticker}
+              type="button"
+              className={`${button} min-w-12 bg-card px-2 ${
+                mySticker === sticker ? "bg-[#ffe9a0]" : ""
+              }`}
+              aria-pressed={mySticker === sticker}
+              aria-label={stickerLabels[sticker]}
+              disabled={busy}
+              onClick={() => react(sticker)}
+            >
+              <FoodSticker sticker={sticker} size={32} />
+            </button>
+          ))}
+        </div>
       </div>
 
-      {comments.length > 0 && (
-        <ul className="grid gap-2">
-          {comments.map((row) => (
-            <li
-              key={row.id}
-              className="rounded-xl border-[3px] border-border bg-[#fff1bf] px-3 py-2"
-            >
-              <p className={`${pixel.className} text-xl leading-none`}>
-                {row.authorName}
-              </p>
-              <p className="mt-1 text-base">{row.body}</p>
-              {row.mine ? (
-                <button
-                  type="button"
-                  className="mt-1 text-sm font-semibold underline underline-offset-4"
-                  disabled={busy}
-                  onClick={() => removeComment(row.id)}
+      <div id={commentsId} hidden={!showComments}>
+        <div className="grid gap-3">
+          {comments.length > 0 && (
+            <ul className="grid gap-2">
+              {comments.map((row) => (
+                <li
+                  key={row.id}
+                  className="rounded-xl border-[3px] border-border bg-[#fff1bf] px-3 py-2"
                 >
-                  Remove
-                </button>
-              ) : (
-                <div className="flex flex-wrap items-start gap-x-4">
-                  <ReportControl kind="comment" targetId={row.id} />
-                  <BlockCookControl cookId={row.cookId} name={row.authorName} />
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+                  <p className={`${pixel.className} text-xl leading-none`}>
+                    {row.authorName}
+                  </p>
+                  <p className="mt-1 text-base">{row.body}</p>
+                  {row.mine ? (
+                    <button
+                      type="button"
+                      className="mt-1 text-sm font-semibold underline underline-offset-4"
+                      disabled={busy}
+                      onClick={() => removeComment(row.id)}
+                    >
+                      Remove
+                    </button>
+                  ) : (
+                    <div className="flex flex-wrap items-start gap-x-4">
+                      <ReportControl kind="comment" targetId={row.id} />
+                      <BlockCookControl cookId={row.cookId} name={row.authorName} />
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
 
-      <form action={comment} className="grid grid-cols-[1fr_auto] gap-2">
-        <label className="sr-only" htmlFor={`comment-${mealId}`}>
-          Comment
-        </label>
-        <input
-          id={`comment-${mealId}`}
-          className="min-h-12 rounded-xl border-2 border-border bg-background px-3"
-          name="body"
-          value={draft}
-          maxLength={280}
-          onChange={(event) => setDraft(event.target.value)}
-          required
-        />
-        <button
-          type="submit"
-          className={`${button} bg-[#9be4be]`}
-          disabled={busy || !draft.trim()}
-        >
-          Send
-        </button>
-      </form>
+          <form action={comment} className="grid grid-cols-[1fr_auto] gap-2">
+            <label className="sr-only" htmlFor={`comment-${mealId}`}>
+              Comment
+            </label>
+            <input
+              id={`comment-${mealId}`}
+              className="min-h-12 rounded-xl border-2 border-border bg-background px-3"
+              name="body"
+              value={draft}
+              maxLength={280}
+              onChange={(event) => setDraft(event.target.value)}
+              required
+            />
+            <button
+              type="submit"
+              className={`${button} bg-[#9be4be]`}
+              disabled={busy || !draft.trim()}
+            >
+              Send
+            </button>
+          </form>
+        </div>
+      </div>
       {error && <p role="alert">{error}</p>}
     </div>
   );

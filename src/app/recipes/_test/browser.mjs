@@ -17,8 +17,9 @@ test("search, filter, sort, open a recipe and come back to the same list", async
     const rows = page.locator(".recipe-results li");
     const titles = () => rows.locator("a > span > span:first-child").allTextContents();
     const count = (text) => page.getByRole("status").filter({ hasText: text }).waitFor();
-    const filter = (name) =>
-      page.getByRole("group", { name: "Filter recipes" }).getByRole("button", { name, exact: true });
+    const filter = (name) => page.getByRole("button", { name, exact: true });
+    const openFilters = () => page.getByRole("button", { name: /^Filters/ }).click();
+    const closeDialog = () => page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
     const search = page.getByRole("searchbox");
     const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
@@ -43,17 +44,21 @@ test("search, filter, sort, open a recipe and come back to the same list", async
     await count(/^4 recipes$/);
     assert.equal(await search.inputValue(), "");
 
+    await openFilters();
     await page.getByLabel("Sort").selectOption("title");
+    await closeDialog();
     await page.waitForFunction(() => location.search === "?sort=title");
     assert.equal((await titles())[0], "Banana oat shake");
     assert.equal((await titles())[1], "Creamy porridge");
 
     await filter("Ready now").click();
-    await filter("My recipes").click();
-    await count("1 of 4 recipes");
     assert.equal(await filter("Ready now").getAttribute("aria-pressed"), "true");
+    await openFilters();
+    await filter("My recipes").click();
     await filter("Starters").click();
     assert.equal(await filter("My recipes").getAttribute("aria-pressed"), "false");
+    await closeDialog();
+    await count("1 of 4 recipes");
     await page.waitForFunction(() => location.search === "?pantry=ready&from=starters&sort=title");
 
     // The recipe page, then both ways back to the same view.
@@ -63,7 +68,9 @@ test("search, filter, sort, open a recipe and come back to the same list", async
     assert.ok(await fits());
     await page.goBack();
     await count("1 of 4 recipes");
+    await openFilters();
     assert.equal(await filter("Starters").getAttribute("aria-pressed"), "true");
+    await closeDialog();
     await rows.first().getByRole("link").click();
     await page.getByRole("link", { name: "Back to recipes" }).click();
     await count("1 of 4 recipes");
@@ -73,12 +80,15 @@ test("search, filter, sort, open a recipe and come back to the same list", async
     await page.getByRole("button", { name: "Clear all" }).click();
     await count(/^4 recipes$/);
     await rows.filter({ hasText: "Creamy porridge" }).getByRole("link").click();
+    await page.getByRole("button", { name: "Recipe options", exact: true }).click();
     assert.equal(
       await page.getByRole("link", { name: "Edit recipe" }).getAttribute("href"),
       "/recipes/new?edit=00000000-0000-4000-8000-000000000001",
     );
     const cook = page.getByRole("link", { name: "Start cooking" });
     assert.equal(await cook.count(), 0);
+
+    await closeDialog();
 
     // Ticking the milk adds only what is missing, and unticking takes it back.
     const milk = page.getByRole("checkbox", { name: /Milk/ });
@@ -95,6 +105,7 @@ test("search, filter, sort, open a recipe and come back to the same list", async
     assert.ok(await fits());
 
     // A new version opens the editor with everything filled in.
+    await page.getByRole("button", { name: "Recipe options", exact: true }).click();
     await page.getByRole("link", { name: "Make my own version" }).click();
     await page.getByRole("heading", { level: 1, name: "My version" }).waitFor();
     assert.equal(await page.getByLabel("Recipe name").inputValue(), "Creamy porridge (my version)");
@@ -119,12 +130,16 @@ test("search, filter, sort, open a recipe and come back to the same list", async
     await page.getByRole("option", { name: "Cooking oil" }).click();
     assert.equal(await picker.inputValue(), "Cooking oil");
     await picker.fill("dragon");
-    await page.getByText("No match. Try another name.").waitFor();
-    assert.equal(await picker.evaluate((element) => element.validity.customError), true);
+    await page.getByText("Not in the catalog. You can add it as your own ingredient.").waitFor();
+    await page.getByRole("option", { name: "dragon (add as your own)" }).click();
+    assert.equal(await picker.inputValue(), "dragon");
+    assert.equal(await picker.evaluate((element) => element.validity.customError), false);
     assert.ok(await fits());
 
     await page.goto(`${base}/recipes/00000000-0000-4000-8000-000000000003`);
+    await page.getByRole("button", { name: "Recipe options", exact: true }).click();
     assert.equal(await page.getByRole("link", { name: "Edit recipe" }).count(), 0);
+    await closeDialog();
     await page.getByRole("link", { name: "Start cooking" }).click();
     await page.waitForURL("**/cooking?recipe=00000000-0000-4000-8000-000000000003");
     await page.close();

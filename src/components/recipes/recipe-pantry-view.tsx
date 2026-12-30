@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { KitchenOptions, quietAction } from "@/components/kitchen-dialog";
 import { Pixelify_Sans } from "next/font/google";
 import { KitchenLoader } from "@/components/kitchen-loader";
 import { ingredientChecklist } from "@/lib/recipes/matching";
@@ -101,6 +102,19 @@ export function RecipePantryView({
             )}
           </div>
         </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {usable && canCook && (
+            <Link className={`${button} bg-[#abebc8]`} href={{ pathname: "/cooking", query: { recipe: recipe.id } }}>
+              Start cooking
+            </Link>
+          )}
+          <KitchenOptions label="Recipe options">
+            {mine && <Link className={quietAction} href={`/recipes/new?edit=${recipe.id}`}>Edit recipe</Link>}
+            <Link className={quietAction} href={`/recipes/new?from=${recipe.id}`}>Make my own version</Link>
+            {canClone && <CloneRecipeButton recipeId={recipe.id} starter={recipe.source !== "personal"} />}
+            {mine && recipe.source === "personal" && <ShareRecipeButton recipeId={recipe.id} shared={shared} />}
+          </KitchenOptions>
+        </div>
         {recipe.tags && (
           <div className="mt-3 grid gap-2">
             <DishTagChips tags={recipe.tags} />
@@ -118,6 +132,7 @@ export function RecipePantryView({
           onAdded={setAdded}
           fixture={Boolean(fixtureToday)}
         />
+        {!fixtureToday && usable && missing && <AddMissingButton recipeId={recipe.id} />}
       </section>
 
       <section className={`${panel} grid gap-3 p-4`}>
@@ -135,31 +150,8 @@ export function RecipePantryView({
           {sourceUrl && <a className="underline" href={sourceUrl}>Recipe source</a>}
         </p>
       )}
-      {usable && canCook && (
-        <Link
-          className={`${button} bg-[#abebc8]`}
-          href={{ pathname: "/cooking", query: { recipe: recipe.id } }}
-        >
-          Start cooking
-        </Link>
-      )}
-      {!fixtureToday && usable && missing && <AddMissingButton recipeId={recipe.id} />}
-      {mine && (
-        <Link className={`${button} bg-[#ffd476]`} href={`/recipes/new?edit=${recipe.id}`}>
-          Edit recipe
-        </Link>
-      )}
-      <Link className={`${button} bg-[#ffd476]`} href={`/recipes/new?from=${recipe.id}`}>
-        Make my own version
-      </Link>
-      {canClone && (
-        <CloneRecipeButton recipeId={recipe.id} starter={recipe.source !== "personal"} />
-      )}
-      {mine && recipe.source === "personal" && (
-        <ShareRecipeButton recipeId={recipe.id} shared={shared} />
-      )}
       <Link href={usable ? recipesHref : "/friends"} className={`${button} bg-card`}>
-        {usable ? "Back to recipes" : "Back to friends"}
+        {usable ? "Back to recipes" : "Back to feed"}
       </Link>
     </article>
   );

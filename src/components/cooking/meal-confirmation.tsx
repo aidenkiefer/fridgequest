@@ -24,12 +24,16 @@ export function MealConfirmation({
   ready,
   chef,
   friends,
+  onSaved,
+  onPendingChange,
 }: {
   recipe: BrowserRecipe;
   complete: CompleteMeal;
   ready: boolean;
   chef: Chef;
   friends: CookAlongFriend[];
+  onSaved?: () => void;
+  onPendingChange?: (saving: boolean) => void;
 }) {
   const request = useRef<Parameters<CompleteMeal>[0] | null>(null);
   const focusResult = useRef(false);
@@ -42,6 +46,7 @@ export function MealConfirmation({
 
   async function confirm() {
     setStatus("saving");
+    onPendingChange?.(true);
     try {
       request.current ??= {
         recipeId: recipe.id,
@@ -54,11 +59,14 @@ export function MealConfirmation({
         return;
       }
       setMealId(result.mealId);
+      onSaved?.();
       setCelebrating(true);
       setStatus("saved");
       setQuests(await loadBoard(kitchenTimeZone()));
     } catch {
       setStatus("error");
+    } finally {
+      onPendingChange?.(false);
     }
   }
 

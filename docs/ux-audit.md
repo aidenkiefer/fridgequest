@@ -1,16 +1,17 @@
-# Kitchen UX audit
+# Focused kitchen navigation
 
-Scope covers Home, Cooking entry, Pantry and staple setup, Grocery, Friends, Profile and meal history, quests and cosmetics, Help, account entry, and Settings. The Recipe overhaul has its own workstream. The audit used the live signed-out app and signed-in browser sessions on a disposable local Supabase instance.
+The bottom tabs open the primary work on each screen. Secondary actions live in a labeled Options or Filters dialog. Short forms open as sheets on phones and centered dialogs on wider screens. Close and Escape return keyboard focus to the opener.
 
-| Finding | Change |
+| Surface | Focus and secondary actions |
 | --- | --- |
-| Account controls lived at the sign-in URL, and the Settings dialog was available only to signed-in cooks. | The header gear opens a dedicated Settings page. Everyone can control sound in their browser. Account, pantry reminders, and privacy have separate sections. Help links to Settings. |
-| Sign-in from a task could leave the cook at a generic account screen. | Sign-in and same-browser email confirmation carry a validated destination for Pantry, staple setup, Grocery, Friends, Profile, meal history, the Graveyard, quests, and the shop. |
-| Profile put account management and several unrelated destinations in one row above the avatar. | Profile groups the cooking log, quests, and cosmetics under chef activities. Insights sit above the chef editor, and account management is in Settings. |
-| Adding a friend could require scrolling through the feed. The friend-code form could also exceed its tablet column. | Friends puts Add a friend and My friend code at the top. The form follows its card width. Settings links directly to the open blocked-cooks panel. |
-| The reminder control could imply that expiry push was enabled when only browser notification permission was available. | Settings shows whether pantry reminders can be set up. Help explains that cooking timers keep running during in-app navigation. |
+| Feed | Friend meals, reactions, and comments. Post options hold recipe copying and moderation. An empty feed offers the invite action when the cook has no friends. |
+| Home | Find a recipe or return to the current cooking session. Grocery, quests, and Add a friend are compact shortcuts. Upcoming expiration appears when pantry items need using soon. |
+| Profile | Avatar, stats, recent meals, and a tappable friend count. Requests appear in the directory. Recipes shared by friends remain available there. |
+| Settings | The header gear opens settings over the current screen. Privacy opens the blocked-cook list and unblock actions. The direct Settings URL stays available. |
+| Pantry and Recipes | Add item or search stays up front. Secondary sorting and filters open in labeled dialogs. Recipe detail places Start cooking near the title and grocery shortages next to ingredients. |
+| Cooking and Grocery | Steps and timers stay visible. Cooking options include recipe details and a confirmed restart. Grocery supports catalog additions, stocking feedback, and sharing in List options. |
+| Quests and Shop | Active quests and weekly offers stay visible. The balance opens recent Crumb activity. Try-on previews a cosmetic, and Closet holds equipped and owned choices. |
 
-## Follow-up
+Cooking progress is session-scoped, like the existing browser timers. The shop shows its Chicago-time reset and keeps the weekly pieces, monthly collection, and loot box available. Eligible spare cosmetics can be gifted from the Closet.
 
-- Production pantry reminders and beta feedback still need configuration and device checks. See [push rollout](https://github.com/aidenkiefer/fridgequest/issues/14) and [beta feedback](https://github.com/aidenkiefer/fridgequest/issues/55).
-- The existing Back-after-Skip behavior and physical-device accessibility QA remain in [the accessibility review](https://github.com/aidenkiefer/fridgequest/pull/109).
+Production reminder delivery, beta feedback, physical devices, and assistive technology remain on the beta QA list.

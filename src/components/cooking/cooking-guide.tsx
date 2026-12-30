@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import type { BrowserRecipe } from "@/components/recipes/recipe-browser";
+import { KitchenOptions, quietAction } from "@/components/kitchen-dialog";
+import { clearCookingProgress, getCookingProgress, saveCookingProgress } from "@/lib/cooking/cooking-progress";
 import { RecipePot } from "@/components/recipes/recipe-art";
 import type { CookAlongFriend } from "@/lib/cooking/cook-along";
 import type { Chef } from "@/lib/profile/chef";
 import { MealConfirmation, type CompleteMeal } from "./meal-confirmation";
-import { StepTimers } from "./step-timers";
+import { resetCookingTimers, StepTimers } from "./step-timers";
 import { button, card, pixel, primaryLink } from "./styles";
 
 export function CookingGuide({
@@ -22,8 +24,11 @@ export function CookingGuide({
   friends?: CookAlongFriend[];
 }) {
   const { steps } = recipe;
-  const [index, setIndex] = useState(0);
-  const [checked, setChecked] = useState(() => steps.map(() => false));
+  const [index, setIndex] = useState(() => Math.min(getCookingProgress(recipe.id)?.step ?? 0, steps.length - 1));
+  const [checked, setChecked] = useState(() => steps.map((_, i) => getCookingProgress(recipe.id)?.checked[i] ?? false));
+  const [restartCount, setRestartCount] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const step = steps[index];
   const done = checked.filter(Boolean).length;
@@ -32,6 +37,7 @@ export function CookingGuide({
 
   function goTo(next: number) {
     setIndex(next);
+    if (!saved) saveCookingProgress(recipe.id, { step: next, checked });
     heading.current?.focus({ preventScroll: true });
     heading.current?.scrollIntoView({ block: "nearest" });
   }
@@ -47,6 +53,26 @@ export function CookingGuide({
           <h1 className={`${pixel.className} text-3xl sm:text-4xl`}>
             {recipe.title}
           </h1>
+        </div>
+        <div className="ml-auto shrink-0">
+          <KitchenOptions label="Cooking options">
+            <Link href={`/recipes/${recipe.id}`} className={quietAction}>Recipe details</Link>
+            <details>
+              <summary className={quietAction}>Restart cooking</summary>
+              <p className="text-sm text-muted">This clears the checked steps and timers for this recipe.</p>
+              <form method="dialog">
+                <button type="submit" className={quietAction} disabled={saving} onClick={() => {
+                  const reset = steps.map(() => false);
+                  resetCookingTimers(recipe.id);
+                  setIndex(0);
+                  setChecked(reset);
+                  setRestartCount(restartCount + 1);
+                  setSaved(false);
+                  saveCookingProgress(recipe.id, { step: 0, checked: reset });
+                }}>Confirm restart</button>
+              </form>
+            </details>
+          </KitchenOptions>
         </div>
       </header>
 
@@ -85,17 +111,21 @@ export function CookingGuide({
             seconds={step.timer_seconds}
             goTo={goTo}
             recipeTitle={recipe.title}
+            onTimerActivity={() => {
+              if (!saved) saveCookingProgress(recipe.id, { step: index, checked });
+            }}
           />
           <button
             type="button"
             aria-pressed={checked[index]}
+            disabled={saving || saved}
             aria-label={`Mark step ${index + 1} done`}
             className={`${button} bg-card aria-pressed:bg-[#9be4be]`}
-            onClick={() =>
-              setChecked(
-                checked.map((value, i) => (i === index ? !value : value)),
-              )
-            }
+            onClick={() => {
+              const next = checked.map((value, i) => (i === index ? !value : value));
+              setChecked(next);
+              saveCookingProgress(recipe.id, { step: index, checked: next });
+            }}
           >
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 12 12">
               <path fill="var(--border)" d="M0 0h12v12H0z" />
@@ -142,6 +172,13 @@ export function CookingGuide({
           </div>
           {completeMealAction && chef && (
             <MealConfirmation
+              key={restartCount}
+              onPendingChange={setSaving}
+              onSaved={() => {
+                setSaved(true);
+                clearCookingProgress(recipe.id);
+                resetCookingTimers(recipe.id);
+              }}
               recipe={recipe}
               complete={completeMealAction}
               ready={allChecked}

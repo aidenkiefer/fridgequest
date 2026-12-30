@@ -57,7 +57,7 @@ export function BlockCookControl({ cookId, name }: { cookId: string; name: strin
     <details>
       <summary className={disclosure}>Block {name}</summary>
       <form action={submit} className="grid gap-2 rounded-xl border-2 border-border bg-card p-3 text-sm">
-        <p>Blocking removes your friend connection, pending requests, and cook-along tags with this cook. You can unblock them from Friends.</p>
+        <p>Blocking removes your friend connection, pending requests, and cook-along tags with this cook. You can unblock them in Settings under Privacy.</p>
         <button type="submit" disabled={pending} className={control}>
           {pending ? "Blocking…" : "Confirm block"}
         </button>

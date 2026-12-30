@@ -1,3 +1,4 @@
+import { KitchenOptions } from "@/components/kitchen-dialog";
 import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
 import { CookAlongPicker } from "@/components/cooking/cook-along-picker";
@@ -105,7 +106,7 @@ export function MealLog({
           {meals.map((meal) => {
             const withCooks = cookAlongLabel(meal.cookAlongNames);
             return (
-              <li key={meal.id}>
+              <li key={meal.id} id={`meal-${meal.id}`} className="scroll-mt-6">
                 <article className={`${card} grid h-full gap-3 overflow-hidden p-3`}>
                   <div className="flex gap-3">
                     <div className="grid size-24 shrink-0 place-items-center rounded-xl border-[3px] border-border bg-[#fff1bf]">
@@ -132,7 +133,7 @@ export function MealLog({
                         <p className="mt-1 text-sm font-semibold">{withCooks}</p>
                       )}
                       {meal.owned ? (
-                        <div className="mt-3 grid gap-2">
+                        <KitchenOptions label={`Meal options for ${meal.title}`}>
                           <CookAlongPicker
                             mealId={meal.id}
                             friends={friends}
@@ -142,7 +143,7 @@ export function MealLog({
                             mealId={meal.id}
                             posted={Boolean(meal.postedAt)}
                           />
-                        </div>
+                        </KitchenOptions>
                       ) : null}
                     </div>
                   </div>

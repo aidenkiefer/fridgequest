@@ -21,7 +21,7 @@ const extras = [
     href: "/settings",
     label: "Settings",
     tone: "account",
-    guide: "Manage your account, sound, and pantry reminders.",
+    guide: "Manage your account, sound, pantry reminders, and blocked cooks.",
     icon: <NavigationSprite name="settings" />,
   },
   {
@@ -39,24 +39,24 @@ const extras = [
   },
 ] as const;
 
-const guides: Record<string, { tone: string; guide: string }> = {
-  Pantry: {
+const guides: Record<(typeof destinations)[number]["href"], { tone: string; guide: string }> = {
+  "/pantry": {
     tone: "pantry",
     guide: "Add what you have, with quantity and expiration. Sort by date, category, or most used.",
   },
-  Recipes: {
+  "/recipes": {
     tone: "recipes",
     guide: "Browse starter and personal recipes. Cook now lists meals your pantry can already make. Share a personal recipe so friends can clone it.",
   },
-  Cooking: {
+  "/cooking": {
     tone: "cooking",
     guide: "Follow each step, run timers, and check items off. Your timers keep counting as you move around FridgeQuest.",
   },
-  Friends: {
+  "/friends": {
     tone: "friends",
-    guide: "Add friends with a code, see meals they post, and clone a shared recipe.",
+    guide: "See meals your friends share. Add friends and manage requests from your profile.",
   },
-  Profile: {
+  "/profile": {
     tone: "profile",
     guide: "Customize your chef, revisit your cooking log, and find quests and cosmetics.",
   },
@@ -98,12 +98,12 @@ export default function HelpPage() {
             <Link
               href={href}
               className="kitchen-help-card kitchen-card pixel-frame"
-              data-tone={guides[label].tone}
+              data-tone={guides[href].tone}
             >
               <span className="kitchen-art">{icon}</span>
               <span>
                 <h2>{label}</h2>
-                <p>{guides[label].guide}</p>
+                <p>{guides[href].guide}</p>
               </span>
             </Link>
           </li>

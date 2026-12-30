@@ -9,16 +9,22 @@ import { button } from "./styles";
 // The client module outlives the cooking route during in-app navigation.
 const sessions = new Map<string, ReturnType<typeof createTimerSession>>();
 
+export function resetCookingTimers(recipeId: string) {
+  sessions.get(recipeId)?.setTimers(new Map());
+}
+
 export function StepTimers({
   step,
   seconds,
   goTo,
   recipeTitle,
+  onTimerActivity,
 }: {
   step: number;
   seconds?: number | null;
   goTo: (index: number) => void;
   recipeTitle?: string;
+  onTimerActivity?: () => void;
 }) {
   const recipeId = useSearchParams().get("recipe") ?? "";
   const getSnapshot = useCallback(
@@ -90,6 +96,7 @@ export function StepTimers({
                 }
                 const next = toggleTimer(left ? timer : undefined, seconds, at);
                 setTimers(new Map(timers).set(step, next));
+                onTimerActivity?.();
               }}
             >
               {label}
