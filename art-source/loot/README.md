@@ -1,6 +1,6 @@
 # Crumbs icon and loot box art
 
-Drawn by code for this project. No paid generation and no outside reference art. Aiden approved the Crumbs icons on 2026-12-30.
+Drawn by code for this project. No paid generation and no outside reference art. Aiden approved the icons, boxes and splash art on 2026-12-30.
 
 ```sh
 node art-source/loot/build.mjs   # Node 24, writes out/
