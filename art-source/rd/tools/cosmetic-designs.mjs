@@ -430,7 +430,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   });
   writeFileSync(join(rd, "_review/cosmetics-batch-2-designs.png"), encodePng(sheet));
   writeFileSync(join(dir, "catalog.json"), `${JSON.stringify({
-    status: "proposed designs at candidate size, not fitted to the chef",
+    status: "approved designs at candidate size, not fitted to the chef",
     source: "art-source/rd/tools/cosmetic-designs.mjs",
     items: DESIGNS.map((design) => ({ ...design, file: `${design.slug}.png` })),
   }, null, 2)}\n`);
