@@ -31,6 +31,7 @@ export function MealConfirmation({
   friends: CookAlongFriend[];
 }) {
   const request = useRef<Parameters<CompleteMeal>[0] | null>(null);
+  const focusResult = useRef(false);
   const [mealId, setMealId] = useState<string | null>(null);
   const [celebrating, setCelebrating] = useState(false);
   const [quests, setQuests] = useState<QuestBoard | null>(null);
@@ -67,13 +68,27 @@ export function MealConfirmation({
         <MealCelebration
           chef={chef}
           title={recipe.title}
-          onContinue={() => setCelebrating(false)}
+          onContinue={() => {
+            focusResult.current = true;
+            setCelebrating(false);
+          }}
         />
       );
     }
     const finished = quests?.quests.filter((quest) => quest.complete) ?? [];
     return (
-      <div className="space-y-4">
+      <div
+        className="space-y-4 rounded-2xl"
+        role="group"
+        aria-label="Your saved meal"
+        tabIndex={-1}
+        ref={(node) => {
+          // The button that closed the celebration is gone, so hand focus here.
+          if (!node || !focusResult.current) return;
+          focusResult.current = false;
+          node.focus();
+        }}
+      >
         {finished.length > 0 && (
           <section className="space-y-2 rounded-2xl border-[3px] border-border bg-[#ffe9a0] p-4">
             <p className="font-bold">Quest complete</p>

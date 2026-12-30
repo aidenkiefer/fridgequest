@@ -17,10 +17,7 @@ export function ProfileSignInNotice() {
         <ChefAvatar chef={readChef(null)} />
       </div>
       <h1 className={`${pixel.className} text-4xl`}>Sign in to create your chef</h1>
-      <p className="max-w-sm">
-        Sign in to create your chef and save your look.
-      </p>
-      <Link href="/login" className={`${button} mt-3 bg-[#ffd476]`}>
+      <Link href="/login?next=/profile" className={`${button} mt-3 bg-[#ffd476]`}>
         Sign in
       </Link>
     </section>

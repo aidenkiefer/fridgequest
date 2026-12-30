@@ -28,7 +28,7 @@ async function ShopKitchen() {
       <QuestNotice
         title="Sign in for the shop"
         body="Cosmetic rewards stay with your account."
-        href="/login"
+        href="/login?next=/shop"
         action="Sign in"
       />
     );

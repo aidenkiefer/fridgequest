@@ -28,7 +28,8 @@
   box-shadow: 1px 1px 0 var(--border);
 }
 
-.pixel-frame:focus-visible {
+/* The extra class weight keeps module rules from pulling the ring under the frame. */
+:root .pixel-frame:focus-visible {
   outline: 3px solid #2056b5;
   outline-offset: 12px;
 }

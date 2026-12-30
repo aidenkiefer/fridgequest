@@ -2,6 +2,7 @@
 
 import { memo, useDeferredValue, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { freshness } from "@/components/pantry/inventory";
 import { useSearchParams } from "next/navigation";
 import { Pixelify_Sans } from "next/font/google";
 import {
@@ -247,6 +248,9 @@ const RecipeRow = memo(function RecipeRow({ entry, today }: { entry: RecipeEntry
             {canCook && earliestExpiry && (
               <span className={earliestExpiry === today ? "text-[#a62b3c]" : "text-muted"}>
                 ·{" "}
+                {freshness(earliestExpiry, today) !== "fresh" && (
+                  <span aria-hidden="true" className="mr-1 font-bold">!</span>
+                )}
                 {earliestExpiry === today
                   ? "Use today"
                   : `Use by ${shortDate.format(new Date(earliestExpiry))}`}

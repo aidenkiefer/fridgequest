@@ -1,12 +1,13 @@
-import Link from "next/link";
+import { redirect } from "next/navigation";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { KitchenLoader } from "@/components/kitchen-loader";
-import { AccountForm, SignOutForm } from "./account-form";
+import { loginDestination } from "@/lib/login-destination";
+import { AccountForm } from "./account-form";
 
-export const metadata = { title: "Account | FridgeQuest" };
+export const metadata = { title: "Sign in | FridgeQuest" };
 
 async function Account({ searchParams }: PageProps<"/login">) {
   // Auth cookies and the Supabase session clock are request-time work.
@@ -23,35 +24,19 @@ async function Account({ searchParams }: PageProps<"/login">) {
     );
   }
 
-  const account = await getAuthenticatedUser();
-  if (account) {
-    return (
-      <div className="space-y-4">
-        <h1 className="text-2xl font-bold">You’re signed in</h1>
-        <p className="wrap-anywhere">{account.user.email}</p>
-        <Link href="/profile" className="inline-block py-3 font-bold underline">
-          Go to profile
-        </Link>
-        <Link
-          href="/pantry/setup"
-          className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border-[3px] border-border bg-[#ffad6b] px-4 py-2 font-bold shadow-[0_4px_0_var(--border)]"
-        >
-          Set up kitchen staples
-        </Link>
-        <SignOutForm />
-      </div>
-    );
-  }
+  const params = await searchParams;
+  const destination = loginDestination(params.next);
+  if (await getAuthenticatedUser()) redirect(destination);
 
   return (
     <>
-      {(await searchParams).confirmation === "failed" && (
+      {params.confirmation === "failed" && (
         <p role="alert" className="mb-3">
           That link didn’t sign you in. Try your password or open the latest
           link in the browser you used to sign up.
         </p>
       )}
-      <AccountForm />
+      <AccountForm destination={destination} />
     </>
   );
 }

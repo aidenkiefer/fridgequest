@@ -60,7 +60,7 @@ async function MealHistory() {
       <MealLogNotice
         title="Sign in to see meals"
         body="Your cooking log stays with your account. Sign in to see meals you have completed."
-        href="/login"
+        href="/login?next=/profile/log"
         action="Sign in"
       />
     );

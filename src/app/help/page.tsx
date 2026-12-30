@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { destinations } from "@/components/app-shell";
 import { FeedbackCard } from "@/components/help/feedback-card";
+import { NavigationSprite } from "@/components/navigation-sprite";
 import { KitchenScene } from "@/components/kitchen-scene";
 import { parseFeedbackLink } from "@/lib/help/feedback-link";
 
@@ -17,18 +18,11 @@ function Sprite({ children }: { children: ReactNode }) {
 
 const extras = [
   {
-    href: "/login",
-    label: "Account",
+    href: "/settings",
+    label: "Settings",
     tone: "account",
-    guide: "Sign in before pantry items, recipes, and your chef are saved.",
-    icon: (
-      <Sprite>
-        <path d="M2 0h6v1h1v1h1v1h9v1h1v5h-4V7h-1v2h-4V7h-1v1H9v1H8v1H2V9H1V8H0V2h1V1h1Z" />
-        <path fill="#ffcc63" d="M2 2h1V1h4v1h1v1h1v1h10v4h-2V6h-3v2h-2V6H9v1H8v1H7v1H3V8H2V7H1V3h1Z" />
-        <path d="M3 3h3v4H3Z" />
-        <path fill="#fffdf2" d="M4 4h1v2H4Zm6 0h8v1h-8Z" />
-      </Sprite>
-    ),
+    guide: "Manage your account, sound, and pantry reminders.",
+    icon: <NavigationSprite name="settings" />,
   },
   {
     href: "/pantry/setup",
@@ -56,7 +50,7 @@ const guides: Record<string, { tone: string; guide: string }> = {
   },
   Cooking: {
     tone: "cooking",
-    guide: "Follow each step, run timers, and check items off. Keep this screen open while you cook.",
+    guide: "Follow each step, run timers, and check items off. Your timers keep counting as you move around FridgeQuest.",
   },
   Friends: {
     tone: "friends",
@@ -64,7 +58,7 @@ const guides: Record<string, { tone: string; guide: string }> = {
   },
   Profile: {
     tone: "profile",
-    guide: "Design your chef, then save finished meals to your cooking log.",
+    guide: "Customize your chef, revisit your cooking log, and find quests and cosmetics.",
   },
 };
 

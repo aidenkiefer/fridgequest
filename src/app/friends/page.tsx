@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { KitchenLoader } from "@/components/kitchen-loader";
@@ -7,7 +8,7 @@ import { FriendsFeed, type FeedEntry } from "@/components/friends/friends-feed";
 import { FriendsPanel } from "@/components/friends/friends-panel";
 import { FriendsSignInNotice } from "@/components/friends/sign-in-notice";
 import { UnblockCookControl } from "@/components/friends/moderation-controls";
-import { card, pixel } from "@/components/friends/styles";
+import { button, card, pixel } from "@/components/friends/styles";
 import { cheerFor, loadMealCheers } from "@/lib/friends/load-cheers";
 import {
   cookName,
@@ -77,7 +78,7 @@ async function signedPhotoUrls(
   return urls;
 }
 
-async function FriendsContent() {
+async function FriendsContent({ searchParams }: Pick<PageProps<"/friends">, "searchParams">) {
   await io();
 
   if (!isSupabaseConfigured()) {
@@ -226,24 +227,29 @@ async function FriendsContent() {
   }));
 
   const blockedCooks = blocksResult.data ?? [];
+  const showBlocked = (await searchParams).manage === "blocked";
 
   return (
     <div className="tablet-friends mx-auto grid w-full max-w-3xl gap-4 pb-2">
       <header className={`${card} bg-[#ffe9a0] p-4 sm:p-5`}>
-        <p className="font-mono text-sm font-bold tracking-widest text-muted uppercase">
-          Friends
-        </p>
-        <h1 className={`${pixel.className} text-4xl sm:text-5xl`}>Kitchen feed</h1>
+        <h1 className={`${pixel.className} text-4xl sm:text-5xl`}>Friends</h1>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <Link href="/friends#add-friend" className={`${button} bg-[#9be4be]`}>Add a friend</Link>
+          <Link href="/friends#friend-code" className={`${button} bg-card`}>My friend code</Link>
+        </div>
       </header>
       <div className="tablet-friends-columns grid items-start gap-4">
-        <div className="min-w-0">
+        <section aria-labelledby="kitchen-feed" className="min-w-0 grid gap-3">
+          <h2 id="kitchen-feed" className={`${pixel.className} text-3xl`}>Kitchen feed</h2>
           <FriendsFeed key={blockedCooks.map((cook) => cook.id).join(",")} meals={feed} />
-        </div>
+        </section>
         <div className="min-w-0 grid gap-4">
-          <FriendRecipes recipes={friendRecipes} />
-          <FriendCode code={codeResult.data} />
+          <div id="friend-code" className="scroll-mt-4">
+            <FriendCode code={codeResult.data} />
+          </div>
           <FriendsPanel incoming={incoming} outgoing={outgoing} friends={friends} />
-          <details className={`${card} p-4`}>
+          <FriendRecipes recipes={friendRecipes} />
+          <details id="blocked-cooks" open={showBlocked || undefined} className={`${card} scroll-mt-4 p-4`}>
             <summary className={`${pixel.className} cursor-pointer text-2xl`}>Blocked cooks</summary>
             {blocksResult.error && <p role="alert" className="mt-2">Couldn’t load blocked cooks.</p>}
             {!blocksResult.error && blockedCooks.length === 0 && <p className="mt-2">No blocked cooks.</p>}
@@ -264,10 +270,10 @@ async function FriendsContent() {
   );
 }
 
-export default function FriendsPage() {
+export default function FriendsPage({ searchParams }: PageProps<"/friends">) {
   return (
     <Suspense fallback={<KitchenLoader label="Opening friends…" />}>
-      <FriendsContent />
+      <FriendsContent searchParams={searchParams} />
     </Suspense>
   );
 }
