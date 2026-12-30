@@ -19,21 +19,15 @@ Aiden selected these native-size PNGs for FridgeQuest’s first Retro Diffusion 
 | Home kitchen | `public/art/scenes/home-kitchen.png` | `rd_core__default` | 164×94, opaque | core-3 |
 | Empty shelf | `public/art/scenes/empty-shelf.png` | `rd_core__default` | 54×34 | core-2 |
 
-None of these is wired into the app yet. `leftovers` and `ready-meal` wait for the item types coming in a separate PR.
+Batch 1 is integrated across navigation, Home, freshness, ingredients, and dishes. Leftover and ready-meal art appears for the new pantry kinds. The three logo concepts await selection. See [runtime usage](../../docs/art-provenance.md#where-batch-1-shows).
 
-# Batch 2: planned, nothing generated
+# Batch 2 source picks approved
 
-`batch-2.json` covers the 48 catalog ingredients that still show the plain crate, with 28 pictures. A test fails if the plan and the app's fallback disagree.
+[PR #120](https://github.com/aidenkiefer/fridgequest/pull/120) added the candidates and Aiden’s 28 picks. `batch-2.json` maps the source pictures to the 48 remaining catalog ingredients. The source picks have merged. Runtime grids and look mappings are the next step.
 
-For the session with the Retro Diffusion MCP:
+1. Find each approved pick in `manifest.json`. Convert the selected PNG with `node art-source/rd/tools/png-to-grid.mjs <file.png>`.
+2. Review edges and preserve the dark outline. The steak and shrimp bases use red in several fill areas. Fish, chilli, and long squash need both orange and red mapped to the right fill or shade slots.
+3. Add each `sprite` to `src/components/art/ingredient-sprites.ts`. Add each reusable `base` to `sprite-templates.ts` and record its per-food variants in `ingredient-families.ts`. Fit the hand-recolored eggplant to the approved long-squash base if it reads well alongside the other variants.
+4. Update the outstanding plan and art provenance as runtime mappings land. Verify the fallbacks and review the pantry and grocery list at actual size.
 
-1. Check the price and balance first. Then run each item at two images, using the batch 1 settings: `common` and `suffix_A` in `manifest.json`.
-2. Save candidates under `art-source/rd/ingredients/<key>/` and add the runs to `manifest.json`.
-3. After Aiden picks, turn each pick into a grid: `node art-source/rd/tools/png-to-grid.mjs <file.png>`. It snaps every pixel to the nearest palette color, so compare the result with the image.
-
-Where the grid goes depends on the item's `kind`:
-
-- **`sprite`:** one food. Add the grid to `src/components/art/ingredient-sprites.ts` under its key.
-- **`base`:** one shape for several foods. The prompts ask for orange so the fill is easy to separate. Turn the fill colors into slots, for example `png-to-grid.mjs steak.png y=1 o=2 O=3`. Add the grid to `sprite-templates.ts`, then add a line per food to `looks` in `ingredient-families.ts`, such as `salmon: ["fish", "pink"]`.
-
-Then remove the finished items from `batch-2.json` and update `docs/art-provenance.md`.
+For the separate wardrobe and room-art lane, see the [cosmetic art production plan](../../docs/cosmetic-art-production.md).
