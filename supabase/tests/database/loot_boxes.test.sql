@@ -8,12 +8,11 @@ select is((select count(*) from private.cosmetic_crates where private.crate_read
 select is((select count(*) from private.cosmetic_crates as crate where
   (select jsonb_object_agg(rarity, per_thousand) from private.cosmetic_crate_chances where crate_id = crate.id)
     = '{"common": 300, "uncommon": 600, "rare": 75, "legendary": 25}'::jsonb), 5::bigint, 'every box has the agreed odds');
-select is((select count(*) from cosmetics as item where not starter and rarity <> 'legendary'
+select is((select count(*) from cosmetics as item where not starter
   and (select count(*) from private.cosmetic_crate_loot where cosmetic_id = item.id) <> 1), 0::bigint,
-  'each piece below legendary is in exactly one box');
-select is((select count(*) from cosmetics as item where rarity = 'legendary'
-  and (select count(*) from private.cosmetic_crate_loot where cosmetic_id = item.id) <> 5), 0::bigint,
-  'legendary pieces are in every box');
+  'each piece is in exactly one box');
+select is((select count(distinct loot.crate_id) from private.cosmetic_crate_loot as loot join cosmetics as item on item.id = loot.cosmetic_id
+  where item.rarity = 'legendary'), 5::bigint, 'every box has a legendary piece of its own');
 select is((select count(*) from private.cosmetic_crate_loot as loot join cosmetics as item on item.id = loot.cosmetic_id
   where item.starter), 0::bigint, 'starter clothes are never loot');
 

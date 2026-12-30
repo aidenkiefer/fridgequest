@@ -30,7 +30,7 @@ These are pilot values. Use the activity examples to tune the economy with beta 
 
 Offer two common, two uncommon, and one rare piece each week. Each rarity has one price: common 35 Crumbs, uncommon 60, rare 85. A full week costs 275 Crumbs. Legendary pieces come from [loot boxes](#loot-boxes). Purchased cosmetics remain in the closet even when their offers rotate out.
 
-Within each rarity, the shop offers pieces it has never shown, then the ones it showed longest ago. Every piece gets a turn before any piece returns, and new art goes to the front of the line. With today's catalog, a full cycle takes 17 weeks for common, 41 for uncommon, and 14 for rare. The database records each week's offers, so adding a piece never changes the current shop.
+Within each rarity, the shop offers pieces it has never shown, then the ones it showed longest ago. Every piece gets a turn before any piece returns, and new art goes to the front of the line. With today's catalog, a full cycle takes 19 weeks for common, 44 for uncommon, and 27 for rare. The database records each week's offers, so adding a piece never changes the current shop.
 
 | Example week | Activity used for the model | Earns | Affordable items from zero |
 | --- | --- | ---: | --- |
@@ -63,15 +63,16 @@ Aiden set the price and chances on 2026-12-30. The shop sells one box a week, an
 - The server rolls the prize and records each opening. Retrying a failed request returns the same prize without paying twice.
 - A pool that changes gets a new ID, such as `garden-2`, and the old one is retired. The shop skips a box whose chances do not add up or that is missing a rarity.
 
-| Box | Colors | Common | Uncommon | Rare |
-| --- | --- | ---: | ---: | ---: |
-| Strawberry Box | Reds and pinks | 7 | 14 | 6 |
-| Lemon Box | Yellows and oranges | 8 | 9 | 3 |
-| Garden Box | Greens | 6 | 18 | 2 |
-| Blueberry Box | Blues and purples | 7 | 21 | 2 |
-| Cocoa and Cream Box | Browns and creams | 6 | 20 | 1 |
+| Box | Colors | Common | Uncommon | Rare | Legendary |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Strawberry Box | Reds and pinks | 7 | 16 | 7 | 2 |
+| Lemon Box | Yellows and oranges | 8 | 12 | 6 | 2 |
+| Garden Box | Greens and teals | 6 | 19 | 4 | 1 |
+| Blueberry Box | Blues, purples, and steel | 8 | 21 | 5 | 5 |
+| Cocoa and Cream Box | Browns, creams, and charcoal | 9 | 20 | 5 | 1 |
+| **All** | | **38** | **88** | **27** | **11** |
 
-All six legendary pieces are in every box until each color has its own. The next art should add rare pieces to the last three boxes, and legendary pieces in red, green, and brown.
+Each piece is in exactly one box. The next art should add legendary pieces to Garden and Cocoa and Cream, and rare pieces to Garden.
 
 Ideas for later boxes: matching hat and apron sets, meals of the day (Breakfast, Picnic, Midnight Snack), seasons and holidays, hats only or aprons only, and a pricier Golden Box without commons.
 

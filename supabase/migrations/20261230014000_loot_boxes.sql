@@ -220,6 +220,11 @@ insert into private.cosmetic_crate_loot (crate_id, cosmetic_id) values
   ('strawberry-1', 'watermelon-ruffle-cafe-apron'),
   ('strawberry-1', 'cupcake-cap'),
   ('strawberry-1', 'heart-patch-stitch-pocket-apron'),
+  ('strawberry-1', 'lumberjack-beanie'),
+  ('strawberry-1', 'lumberjack-vest'),
+  ('strawberry-1', 'race-day-overalls'),
+  ('strawberry-1', 'lava-horned-helmet'),
+  ('strawberry-1', 'pitmaster-apron'),
   -- lemon
   ('lemon-1', 'gingham'),
   ('lemon-1', 'baker'),
@@ -241,6 +246,14 @@ insert into private.cosmetic_crate_loot (crate_id, cosmetic_id) values
   ('lemon-1', 'citrus-slice-beret'),
   ('lemon-1', 'citrus-slice-stitch-pocket-apron'),
   ('lemon-1', 'butter-pat-stockpot-helmet'),
+  ('lemon-1', 'hazard-bandana'),
+  ('lemon-1', 'hazard-grill-apron'),
+  ('lemon-1', 'retro-diner-apron'),
+  ('lemon-1', 'spaghetti-colander'),
+  ('lemon-1', 'sunset-rodeo-hat'),
+  ('lemon-1', 'sunset-drive-apron'),
+  ('lemon-1', 'honey-drip-sunny-side-beret'),
+  ('lemon-1', 'honey-drip-ruffle-cafe-apron'),
   -- garden
   ('garden-1', 'mint'),
   ('garden-1', 'mint-toque'),
@@ -268,6 +281,10 @@ insert into private.cosmetic_crate_loot (crate_id, cosmetic_id) values
   ('garden-1', 'picnic-ruffle-cafe-apron'),
   ('garden-1', 'herb-garden-beret'),
   ('garden-1', 'carrot-patch-overalls'),
+  ('garden-1', 'retro-diner-cap'),
+  ('garden-1', 'catch-of-the-day-cap'),
+  ('garden-1', 'broccoli-camo-overalls'),
+  ('garden-1', 'kraken-overalls'),
   -- blueberry
   ('blueberry-1', 'bandana'),
   ('blueberry-1', 'night-pantry'),
@@ -299,6 +316,15 @@ insert into private.cosmetic_crate_loot (crate_id, cosmetic_id) values
   ('blueberry-1', 'denim-kitchen-overalls'),
   ('blueberry-1', 'cat-paw-market-pocket-apron'),
   ('blueberry-1', 'lace-knotted-kerchief'),
+  ('blueberry-1', 'iron-horned-helmet'),
+  ('blueberry-1', 'arcade-beanie'),
+  ('blueberry-1', 'arcade-apron'),
+  ('blueberry-1', 'tuxedo-apron'),
+  ('blueberry-1', 'shark-bite-hood'),
+  ('blueberry-1', 'midnight-snack-mushroom-cap'),
+  ('blueberry-1', 'midnight-snack-overalls'),
+  ('blueberry-1', 'koi-pond-stockpot-helmet'),
+  ('blueberry-1', 'koi-pond-market-pocket-apron'),
   -- cocoa
   ('cocoa-1', 'cocoa'),
   ('cocoa-1', 'stitch-pocket-apron-cream-plain'),
@@ -326,9 +352,12 @@ insert into private.cosmetic_crate_loot (crate_id, cosmetic_id) values
   ('cocoa-1', 'little-lemon-beret-cocoa-picnic-cream-trim'),
   ('cocoa-1', 'little-lemon-beret-cream-plain-sky-trim'),
   ('cocoa-1', 'button-mushroom-cap'),
-  ('cocoa-1', 'bunting-stitch-pocket-apron');
-
--- Every box can hold any legendary piece until each color has its own.
-insert into private.cosmetic_crate_loot (crate_id, cosmetic_id)
-select crate.id, item.id from private.cosmetic_crates as crate
-cross join public.cosmetics as item where item.rarity = 'legendary';
+  ('cocoa-1', 'bunting-stitch-pocket-apron'),
+  ('cocoa-1', 'copper-colander'),
+  ('cocoa-1', 'leather-rodeo-hat'),
+  ('cocoa-1', 'blacksmith-apron'),
+  ('cocoa-1', 'smokehouse-cap'),
+  ('cocoa-1', 'bone-broth-bandana'),
+  ('cocoa-1', 'rib-rack-apron'),
+  ('cocoa-1', 'road-hog-vest'),
+  ('cocoa-1', 'lava-forge-apron');

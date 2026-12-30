@@ -27,12 +27,11 @@ test("the app carries every approved piece under its approved name and rarity", 
   for (const id of ids) assert.equal(mapCosmetic(wearables[id].slot, id), id);
 });
 
-test("the database only sells pieces the app can draw", () => {
+test("the database rows match the pieces the app can draw", () => {
   const folder = "../../../supabase/migrations";
   const sql = readdirSync(new URL(folder, import.meta.url)).map((file) => read(`${folder}/${file}`)).join("\n");
   const rows = [...sql.matchAll(/\('([^']+)', '(apron|hat)', '([^']+)', (\d+), false, '(?:shop|crate)', '(\w+)'\)/g)];
-  assert.ok(rows.length >= 124);
-  for (const [, id, slot, name, , rarity] of rows) assert.deepEqual({ slot, name, starter: false, rarity }, { ...wearables[id] }, id);
+  assert.deepEqual(Object.fromEntries(rows.map(([, id, slot, name, , rarity]) => [id, { slot, name, starter: false, rarity }])), wearables);
 });
 
 test("the exported art is up to date", () => {
