@@ -70,12 +70,14 @@ export function parseQuestBoard(value: unknown): QuestBoard | null {
         const entry = asRecord(item);
         if (!entry || !isCosmeticId(entry.id)) return [];
         const cosmetic = cosmetics[entry.id];
+        const price = asInt(entry.price);
+        if (price === null || price <= 0) return [];
         return [
           {
             id: entry.id,
             slot: cosmetic.slot,
             name: cosmetic.name,
-            price: cosmetic.price,
+            price,
             owned: entry.owned === true || owned.includes(entry.id),
           },
         ];

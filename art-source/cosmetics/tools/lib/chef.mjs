@@ -216,11 +216,15 @@ export function layerPaths(canvas) {
   return [...runs].map(([fill, d]) => ({ fill, d }));
 }
 
+export function renderMarkup(chef, wear = {}) {
+  const { React, renderToStaticMarkup, ChefAvatar } = loadApp();
+  return renderToStaticMarkup(React.createElement(ChefAvatar, { chef, ...wear }));
+}
+
 // `wear` is ChefAvatar's own { apron, hat }: a layer, null for nothing, or
 // undefined for the piece the chef has saved.
 export function renderElements(chef, wear = {}) {
-  const { React, renderToStaticMarkup, ChefAvatar } = loadApp();
-  const { elements, viewBox } = parseSvg(renderToStaticMarkup(React.createElement(ChefAvatar, { chef, ...wear })));
+  const { elements, viewBox } = parseSvg(renderMarkup(chef, wear));
   if (viewBox.join() !== `0,0,${WIDTH},${HEIGHT}`) throw new Error(`Chef viewBox changed: ${viewBox}`);
   return elements;
 }

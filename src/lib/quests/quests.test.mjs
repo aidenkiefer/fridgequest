@@ -51,7 +51,7 @@ test("quest board parser keeps crumbs, shop stock, and quest progress", () => {
     week_start: "2026-12-28",
     owned: ["white", "toque", "cream", "strawberry"],
     equipped: { apron: "strawberry", hat: "toque", background: "cream" },
-    shop: [{ id: "strawberry", owned: true }],
+    shop: [{ id: "strawberry", price: 12, owned: true }],
     quests: [
       {
         id: "cook-meal",
