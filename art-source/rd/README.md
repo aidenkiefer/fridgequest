@@ -23,11 +23,8 @@ Batch 1 is integrated across navigation, Home, freshness, ingredients, and dishe
 
 # Batch 2 source picks approved
 
-[PR #120](https://github.com/aidenkiefer/fridgequest/pull/120) added the candidates and Aiden’s 28 picks. `batch-2.json` maps the source pictures to the 48 remaining catalog ingredients. The source picks have merged. Runtime grids and look mappings are the next step.
+[PR #120](https://github.com/aidenkiefer/fridgequest/pull/120) added the candidates and Aiden’s 28 picks. `manifest.json` `picks` names the approved file for each. `batch-2.json` maps each pick to its runtime art and to the 48 catalog ingredients it draws. **Integrated 2026-12-30**: shapes shared by several foods are `foodTemplates` in `src/components/art/sprite-templates.ts` and the colors are in `foodLooks` and `sameFood` in `ingredient-families.ts`; single foods are in `ingredient-sprites.ts`. No catalog ingredient is left on the plain crate. Details and deviations (outline cleanup, the apple recolor, the eggplant as a purple long squash): [art provenance](../../docs/art-provenance.md#runtime-integration-2026-12-30).
 
-1. Find each approved pick in `manifest.json`. Convert the selected PNG with `node art-source/rd/tools/png-to-grid.mjs <file.png>`.
-2. Review edges and preserve the dark outline. The steak and shrimp bases use red in several fill areas. Fish, chilli, and long squash need both orange and red mapped to the right fill or shade slots.
-3. Add each `sprite` to `src/components/art/ingredient-sprites.ts`. Add each reusable `base` to `sprite-templates.ts` and record its per-food variants in `ingredient-families.ts`. Fit the hand-recolored eggplant to the approved long-squash base if it reads well alongside the other variants.
-4. Update the outstanding plan and art provenance as runtime mappings land. Verify the fallbacks and review the pantry and grocery list at actual size.
+To redo or add one: convert the pick with `node art-source/rd/tools/png-to-grid.mjs <file.png>`, make edge pixels the dark outline, turn fill colors into slots (see `sprite-tint.ts`), and run `npm test`, which checks the silhouette against the source PNG.
 
 For the separate wardrobe and room-art lane, see the [cosmetic art production plan](../../docs/cosmetic-art-production.md).
