@@ -28,7 +28,7 @@ These are pilot values. Use the activity examples to tune the economy with beta 
 
 ## Five weekly offers
 
-Offer two common, two uncommon, and one rare piece each week. Each rarity has one price: common 30 Crumbs, uncommon 85, rare 170. A full week costs 400 Crumbs. Legendary pieces come from [loot boxes](#loot-boxes). Purchased cosmetics remain in the closet even when their offers rotate out.
+Offer two common, two uncommon, and one rare piece each week. Each rarity has one price: common 30 Crumbs, uncommon 85, rare 170. A full week costs 400 Crumbs. Legendary pieces cost 375 and are sold in the [monthly set](#monthly-legendary-set) or won from [loot boxes](#loot-boxes). Purchased cosmetics remain in the closet even when their offers rotate out.
 
 Within each rarity, the shop offers pieces it has never shown, then the ones it showed longest ago. Every piece gets a turn before any piece returns, and new art goes to the front of the line. With today's catalog, a full cycle takes 19 weeks for common, 44 for uncommon, and 27 for rare. The database records each week's offers, so adding a piece never changes the current shop.
 
@@ -53,11 +53,17 @@ Aiden set these four levels on 2026-12-30. Rarity describes how much design a pi
 
 A shape alone does not raise the rarity, so new shapes can also come in common and uncommon versions. Prices are set separately in the shop catalog.
 
+## Monthly legendary set
+
+Aiden added this on 2026-12-30. Each calendar month the shop sells one matching legendary hat and apron at full price, 375 Crumbs each. The set changes at midnight on the first in America/Chicago. A regular week earns 161 Crumbs, so one piece takes a little over two weeks of saving.
+
+The sets take turns from January 2027: Lava Forge, Deep Sea, Midnight Snack, Koi Pond, Honey Drip, then back to the start. Honey Drip also covers the last days of December 2026. New sets go first. The Pitmaster Apron stays in loot boxes until it has a legendary hat to match. Add a set with a row in `private.legendary_sets`.
+
 ## Loot boxes
 
 Aiden set the price and chances on 2026-12-30. The shop sells one box a week, and the boxes take turns.
 
-- A box costs 100 Crumbs and holds one piece: 30% common, 60% uncommon, 7.5% rare, 2.5% legendary. Every piece of the rolled rarity is equally likely.
+- A box costs 100 Crumbs and holds one piece: 25% common, 55% uncommon, 12.5% rare, 7.5% legendary. Every piece of the rolled rarity is equally likely. At shop prices, the average prize is worth about 104 Crumbs; keep it between 100 and 115.
 - The shop lists every chance and every piece before anyone pays. Keep boxes funded solely by earned Crumbs.
 - A duplicate becomes a spare that can be gifted to a friend.
 - The server rolls the prize and records each opening. Retrying a failed request returns the same prize without paying twice.

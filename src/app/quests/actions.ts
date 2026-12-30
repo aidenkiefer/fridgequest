@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { isUuid } from "@/lib/friends/friends";
 import { isCosmeticId } from "@/lib/quests/catalog";
-import { parseQuestBoard } from "@/lib/quests/board";
+import { parseMonthlySet, parseQuestBoard } from "@/lib/quests/board";
 import { parseLootBox, parseLootPrize } from "@/lib/quests/loot-box";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
@@ -29,7 +29,7 @@ export async function loadBoard(timeZone: string) {
   const board = parseQuestBoard(data);
   if (!board) return null;
 
-  const [activity, crate] = await Promise.all([
+  const [activity, crate, monthly] = await Promise.all([
     account.supabase
       .from("crumb_activity")
       .select("source, event_key, amount_hundredths, created_at")
@@ -38,12 +38,14 @@ export async function loadBoard(timeZone: string) {
       .order("event_key")
       .limit(12),
     account.supabase.rpc("weekly_crate"),
+    account.supabase.rpc("monthly_legendaries"),
   ]);
 
   return {
     ...board,
     activity: activity.data ?? [],
     lootBox: crate.error ? null : parseLootBox(crate.data),
+    monthlySet: monthly.error ? null : parseMonthlySet(monthly.data),
   };
 }
 
@@ -64,7 +66,7 @@ export async function buyCosmetic(cosmeticId: string) {
     return { error: "You already own that." };
   }
   if (error?.message?.includes("not_in_shop")) {
-    return { error: "That piece isn’t in this week’s shop." };
+    return { error: "That piece isn’t in the shop right now." };
   }
   if (error) return { error: "Couldn’t buy that cosmetic. Try again." };
 

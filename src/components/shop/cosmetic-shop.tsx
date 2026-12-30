@@ -6,7 +6,7 @@ import { Pixelify_Sans } from "next/font/google";
 import { buyCosmetic, equipCosmetics, giftCosmetic, loadBoard } from "@/app/quests/actions";
 import { kitchenTimeZone } from "@/lib/quests/board";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
-import type { QuestBoard } from "@/lib/quests/board";
+import type { QuestBoard, ShopItem } from "@/lib/quests/board";
 import { cosmetics, currencyName, type CosmeticId } from "@/lib/quests/catalog";
 import type { Chef } from "@/lib/profile/chef";
 import { LootBoxCard } from "./loot-box-card";
@@ -95,6 +95,50 @@ export function CosmeticShop({
     });
   }
 
+  const offers = (items: readonly ShopItem[]) => (
+    <ul className="grid gap-3 sm:grid-cols-2">
+      {items.map((item) => (
+        <li key={item.id}>
+          <article className={`${card} grid gap-3 p-4`}>
+            <h3 className="text-lg font-bold">{item.name}</h3>
+            <p className="text-sm font-semibold capitalize text-muted">
+              {item.rarity} · {item.owned ? "Owned" : `${item.price} ${currencyName}`}
+            </p>
+            <button
+              type="button"
+              aria-pressed={tryOn === item.id}
+              className="min-h-11 justify-self-start font-bold underline underline-offset-4"
+              onClick={() => setTryOn(tryOn === item.id ? null : item.id)}
+            >
+              {tryOn === item.id ? "Clear preview" : "Try on"}
+            </button>
+            {item.owned ? (
+              <button
+                type="button"
+                className={`${button} bg-[#9be4be]`}
+                disabled={pending}
+                onClick={() =>
+                  wear({ ...board.equipped, [item.slot]: item.id })
+                }
+              >
+                Wear
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={`${button} bg-[#ffbf69]`}
+                disabled={pending || board.crumbs < item.price}
+                onClick={() => buy(item.id)}
+              >
+                Unlock
+              </button>
+            )}
+          </article>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <section className="mx-auto grid w-full max-w-3xl gap-4">
       <header className={`${card} flex flex-wrap items-center justify-between gap-3 bg-[#ffe9a0] p-4`}>
@@ -122,6 +166,19 @@ export function CosmeticShop({
         {tryOn && <p className="mt-2 rounded-lg bg-card px-2 py-1 font-bold">Previewing {cosmetics[tryOn].name}</p>}
       </div>
 
+      {board.monthlySet && (
+        <section className="grid gap-3 rounded-2xl border-[3px] border-border bg-[#e4d4f4] p-4 shadow-[0_4px_var(--border)]">
+          <div>
+            <p className="font-mono text-sm font-bold tracking-widest text-muted uppercase">This month’s legendary set</p>
+            <h2 className={`${pixel.className} text-3xl`}>{board.monthlySet.name}</h2>
+            <p className="text-sm font-semibold">
+              A new set arrives {resetDate.format(new Date(board.monthlySet.resetsAt))}
+            </p>
+          </div>
+          {offers(board.monthlySet.items)}
+        </section>
+      )}
+
       {board.lootBox && (
         <LootBoxCard
           box={board.lootBox}
@@ -147,47 +204,8 @@ export function CosmeticShop({
         />
       )}
 
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {board.shop.map((item) => (
-          <li key={item.id}>
-            <article className={`${card} grid gap-3 p-4`}>
-              <h2 className="text-lg font-bold">{item.name}</h2>
-              <p className="text-sm font-semibold capitalize text-muted">
-                {item.rarity} · {item.owned ? "Owned" : `${item.price} ${currencyName}`}
-              </p>
-              <button
-                type="button"
-                aria-pressed={tryOn === item.id}
-                className="min-h-11 justify-self-start font-bold underline underline-offset-4"
-                onClick={() => setTryOn(tryOn === item.id ? null : item.id)}
-              >
-                {tryOn === item.id ? "Clear preview" : "Try on"}
-              </button>
-              {item.owned ? (
-                <button
-                  type="button"
-                  className={`${button} bg-[#9be4be]`}
-                  disabled={pending}
-                  onClick={() =>
-                    wear({ ...board.equipped, [item.slot]: item.id })
-                  }
-                >
-                  Wear
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className={`${button} bg-[#ffbf69]`}
-                  disabled={pending || board.crumbs < item.price}
-                  onClick={() => buy(item.id)}
-                >
-                  Unlock
-                </button>
-              )}
-            </article>
-          </li>
-        ))}
-      </ul>
+      <h2 className={`${pixel.className} text-3xl`}>This week’s pieces</h2>
+      {offers(board.shop)}
 
       <section className={`${card} grid gap-3 p-4`}>
         <h2 className={`${pixel.className} text-3xl`}>Owned</h2>

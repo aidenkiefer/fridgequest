@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { eyeColors, hairColors, options, readChef, skins } from "../../../src/lib/profile/chef.ts";
 import { chefArt } from "../../../src/lib/profile/chef-art.ts";
 import { chefPaths, chefPixels } from "../../../src/lib/profile/chef-pixels.ts";
-import { parseQuestBoard } from "../../../src/lib/quests/board.ts";
+import { parseMonthlySet, parseQuestBoard } from "../../../src/lib/quests/board.ts";
 import { cosmetics, mapCosmetic } from "../../../src/lib/quests/catalog.ts";
 import { wearables } from "../../../src/lib/quests/wearables.ts";
 import { CLASSIC_DESIGNS } from "../classics.mjs";
@@ -102,4 +102,16 @@ test("the shop shows the price the database charges", () => {
     quests: [{ id: "cook-meal", cadence: "daily", title: "Cook", target: 1, reward: 4, progress: 0, period: "2026-12-30" }],
   });
   assert.deepEqual(board.shop.map(({ id, price }) => [id, price]), [["apple-hat-berry-plain", 41]]);
+});
+
+test("the monthly set lists its pieces, or hides when it has none", () => {
+  const set = { name: "Deep Sea", resets_at: "2027-01-01T06:00:00+00:00", items: [
+    { id: "shark-bite-hood", price: 375, rarity: "legendary", owned: true },
+    { id: "not-in-this-version", price: 375, rarity: "legendary", owned: false },
+  ] };
+  assert.deepEqual(parseMonthlySet(set), { name: "Deep Sea", resetsAt: set.resets_at, items: [
+    { id: "shark-bite-hood", slot: "hat", name: "Shark Bite Hood", price: 375, rarity: "legendary", owned: true },
+  ] });
+  assert.equal(parseMonthlySet({ ...set, items: [] }), null);
+  assert.equal(parseMonthlySet(null), null);
 });

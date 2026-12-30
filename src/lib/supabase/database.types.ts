@@ -967,6 +967,7 @@ export type Database = {
       stock_grocery_item: { Args: { p_item_id: string }; Returns: string };
       tag_cook_along: { Args: { p_friend_id: string; p_meal_id: string }; Returns: undefined };
       unblock_cook: { Args: { p_cook_id: string }; Returns: undefined };
+      monthly_legendaries: { Args: Record<PropertyKey, never>; Returns: Json };
       weekly_crate: { Args: Record<PropertyKey, never>; Returns: Json };
     };
     Enums: {
