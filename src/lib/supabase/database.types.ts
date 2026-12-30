@@ -93,6 +93,7 @@ export type Database = {
           name: string;
           price: number;
           rarity: string;
+          shape: string;
           slot: string;
           starter: boolean;
         };
@@ -103,6 +104,7 @@ export type Database = {
           name: string;
           price: number;
           rarity?: string;
+          shape: string;
           slot: string;
           starter?: boolean;
         };
@@ -112,6 +114,7 @@ export type Database = {
           name?: string;
           price?: number;
           rarity?: string;
+          shape?: string;
           slot?: string;
           starter?: boolean;
         };

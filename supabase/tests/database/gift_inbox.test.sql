@@ -13,8 +13,8 @@ insert into wallets (user_id, crumbs) values ('77777777-0000-4000-8000-000000000
 insert into owned_cosmetics (user_id, cosmetic_id, quantity) values
   ('77777777-0000-4000-8000-000000000041', 'sunset-rodeo-hat', 1),
   ('77777777-0000-4000-8000-000000000041', 'mint', 2);
-insert into private.crate_weeks (week_start, crate_id) values (private.shop_week_at(now()), 'lemon-1')
-  on conflict (week_start) do update set crate_id = 'lemon-1';
+insert into private.crate_weeks (week_start, crate_id) values (private.shop_week_at(now()), 'lemon-2')
+  on conflict (week_start) do update set crate_id = 'lemon-2';
 
 select ok(not has_function_privilege('anon', 'public.gift_saved_crate(uuid,uuid)', 'execute')
   and not has_function_privilege('anon', 'public.claim_gift(uuid)', 'execute')
@@ -45,15 +45,15 @@ select gift_cosmetic('77777777-0000-4000-8000-000000000042', 'mint', '99999999-0
 select is((select quantity from owned_cosmetics where cosmetic_id = 'mint'), 1, 'a spare leaves one copy behind');
 
 -- A box: one stays, one goes, one was already opened.
-select buy_cosmetic_crate('lemon-1', '99999999-0000-4000-8000-000000000051');
-select open_cosmetic_crate('lemon-1', '99999999-0000-4000-8000-000000000052');
+select buy_cosmetic_crate('lemon-2', '99999999-0000-4000-8000-000000000051');
+select open_cosmetic_crate('lemon-2', '99999999-0000-4000-8000-000000000052');
 select throws_ok($$select gift_saved_crate('77777777-0000-4000-8000-000000000042', '99999999-0000-4000-8000-000000000052')$$,
   '22023', 'gift_unavailable', 'an opened box cannot be given away');
 select lives_ok($$select gift_saved_crate('77777777-0000-4000-8000-000000000042', '99999999-0000-4000-8000-000000000051')$$, 'an unopened box is sent');
 select lives_ok($$select gift_saved_crate('77777777-0000-4000-8000-000000000042', '99999999-0000-4000-8000-000000000051')$$, 'and sent once on a retry');
 select is(saved_crates(), '[]'::jsonb, 'the box leaves the inventory');
 select throws_ok($$select open_saved_crate('99999999-0000-4000-8000-000000000051')$$, '22023', 'crate_not_found', 'the sender cannot open it');
-select throws_ok($$select open_cosmetic_crate('lemon-1', '99999999-0000-4000-8000-000000000051')$$, '22023', 'crate_not_found',
+select throws_ok($$select open_cosmetic_crate('lemon-2', '99999999-0000-4000-8000-000000000051')$$, '22023', 'crate_not_found',
   'not even through the shop');
 
 -- The friend claims.
@@ -65,7 +65,7 @@ select throws_ok($$select claim_gift((select id::uuid from sent where what = 'mi
 select throws_ok($$select take_back_gift((select id::uuid from sent where what = 'mint'))$$, '22023', 'gift_not_found', 'or takes them back');
 set local request.jwt.claims = '{"sub":"77777777-0000-4000-8000-000000000042","is_anonymous":false}';
 select is((select count(*) from owned_cosmetics where cosmetic_id in ('sunset-rodeo-hat', 'mint')), 0::bigint, 'nothing arrives before it is claimed');
-select claim_gift(id::uuid) from sent, generate_series(1, 2) where what in ('sunset-rodeo-hat', 'lemon-1');
+select claim_gift(id::uuid) from sent, generate_series(1, 2) where what in ('sunset-rodeo-hat', 'lemon-2');
 select is((select quantity from owned_cosmetics where cosmetic_id = 'sunset-rodeo-hat'), 1, 'claiming twice grants one piece');
 select is(jsonb_array_length(saved_crates()), 1, 'and one unopened box');
 select ok(open_saved_crate((saved_crates() -> 0 ->> 'id')::uuid) ? 'rarity', 'the friend opens the box');
@@ -78,7 +78,7 @@ select take_back_gift((select id::uuid from sent where what = 'mint'));
 select is((select quantity from owned_cosmetics where cosmetic_id = 'mint'), 2, 'an unclaimed gift comes back');
 
 -- Unclaimed gifts also come back when the friendship or the account ends.
-select buy_cosmetic_crate('lemon-1', '99999999-0000-4000-8000-000000000053');
+select buy_cosmetic_crate('lemon-2', '99999999-0000-4000-8000-000000000053');
 select gift_saved_crate('77777777-0000-4000-8000-000000000042', '99999999-0000-4000-8000-000000000053');
 select gift_cosmetic('77777777-0000-4000-8000-000000000044', 'mint', '99999999-0000-4000-8000-000000000043');
 select is(jsonb_array_length(gift_inbox()), 2, 'two gifts are waiting');

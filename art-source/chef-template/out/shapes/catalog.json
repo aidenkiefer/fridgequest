@@ -1,0 +1,968 @@
+{
+  "canvas": [
+    80,
+    88
+  ],
+  "items": [
+    {
+      "slug": "olive-bucket-hat",
+      "name": "Olive Bucket Hat",
+      "slot": "hat",
+      "rarity": "common",
+      "shape": "bucket-hat",
+      "cloth": {
+        "palette": "olive",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "bone",
+        "pattern": "plain"
+      },
+      "file": "olive-bucket-hat.png"
+    },
+    {
+      "slug": "navy-bucket-hat",
+      "name": "Navy Bucket Hat",
+      "slot": "hat",
+      "rarity": "common",
+      "shape": "bucket-hat",
+      "cloth": {
+        "palette": "navy",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "mustard",
+        "pattern": "plain"
+      },
+      "file": "navy-bucket-hat.png"
+    },
+    {
+      "slug": "melon-bucket-hat",
+      "name": "Melon Bucket Hat",
+      "slot": "hat",
+      "rarity": "common",
+      "shape": "bucket-hat",
+      "cloth": {
+        "palette": "melon",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "cream",
+        "pattern": "plain"
+      },
+      "file": "melon-bucket-hat.png"
+    },
+    {
+      "slug": "lemon-bucket-hat",
+      "name": "Lemon Bucket Hat",
+      "slot": "hat",
+      "rarity": "common",
+      "shape": "bucket-hat",
+      "cloth": {
+        "palette": "lemon",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "basil",
+        "pattern": "plain"
+      },
+      "file": "lemon-bucket-hat.png"
+    },
+    {
+      "slug": "mint-gingham-bucket-hat",
+      "name": "Mint Gingham Bucket Hat",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "bucket-hat",
+      "cloth": {
+        "palette": "mint",
+        "pattern": "gingham"
+      },
+      "trim": {
+        "palette": "cream",
+        "pattern": "plain"
+      },
+      "file": "mint-gingham-bucket-hat.png"
+    },
+    {
+      "slug": "burgundy-dots-bucket-hat",
+      "name": "Burgundy Dots Bucket Hat",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "bucket-hat",
+      "cloth": {
+        "palette": "burgundy",
+        "pattern": "dots"
+      },
+      "trim": {
+        "palette": "bone",
+        "pattern": "plain"
+      },
+      "file": "burgundy-dots-bucket-hat.png"
+    },
+    {
+      "slug": "blueberry-picnic-bucket-hat",
+      "name": "Blueberry Picnic Bucket Hat",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "bucket-hat",
+      "cloth": {
+        "palette": "blueberry",
+        "pattern": "picnic"
+      },
+      "trim": {
+        "palette": "cream",
+        "pattern": "plain"
+      },
+      "file": "blueberry-picnic-bucket-hat.png"
+    },
+    {
+      "slug": "tangerine-breton-bucket-hat",
+      "name": "Tangerine Breton Bucket Hat",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "bucket-hat",
+      "cloth": {
+        "palette": "tangerine",
+        "pattern": "breton"
+      },
+      "trim": {
+        "palette": "cream",
+        "pattern": "plain"
+      },
+      "file": "tangerine-breton-bucket-hat.png"
+    },
+    {
+      "slug": "cream-big-dots-bucket-hat",
+      "name": "Cream Big Dots Bucket Hat",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "bucket-hat",
+      "cloth": {
+        "palette": "cream",
+        "pattern": "bigdots"
+      },
+      "trim": {
+        "palette": "plum",
+        "pattern": "plain"
+      },
+      "file": "cream-big-dots-bucket-hat.png"
+    },
+    {
+      "slug": "teal-diagonal-bucket-hat",
+      "name": "Teal Diagonal Bucket Hat",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "bucket-hat",
+      "cloth": {
+        "palette": "teal",
+        "pattern": "diagonal"
+      },
+      "trim": {
+        "palette": "tangerine",
+        "pattern": "plain"
+      },
+      "file": "teal-diagonal-bucket-hat.png"
+    },
+    {
+      "slug": "berry-ribbon-picnic-boater",
+      "name": "Berry Ribbon Picnic Boater",
+      "slot": "hat",
+      "rarity": "common",
+      "shape": "picnic-boater",
+      "cloth": {
+        "palette": "comb",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "berry",
+        "pattern": "plain"
+      },
+      "file": "berry-ribbon-picnic-boater.png"
+    },
+    {
+      "slug": "navy-ribbon-picnic-boater",
+      "name": "Navy Ribbon Picnic Boater",
+      "slot": "hat",
+      "rarity": "common",
+      "shape": "picnic-boater",
+      "cloth": {
+        "palette": "comb",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "navy",
+        "pattern": "plain"
+      },
+      "file": "navy-ribbon-picnic-boater.png"
+    },
+    {
+      "slug": "basil-ribbon-picnic-boater",
+      "name": "Basil Ribbon Picnic Boater",
+      "slot": "hat",
+      "rarity": "common",
+      "shape": "picnic-boater",
+      "cloth": {
+        "palette": "bone",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "basil",
+        "pattern": "plain"
+      },
+      "file": "basil-ribbon-picnic-boater.png"
+    },
+    {
+      "slug": "tangerine-ribbon-picnic-boater",
+      "name": "Tangerine Ribbon Picnic Boater",
+      "slot": "hat",
+      "rarity": "common",
+      "shape": "picnic-boater",
+      "cloth": {
+        "palette": "cocoa",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "tangerine",
+        "pattern": "plain"
+      },
+      "file": "tangerine-ribbon-picnic-boater.png"
+    },
+    {
+      "slug": "berry-stripes-ribbon-picnic-boater",
+      "name": "Berry Stripes Ribbon Picnic Boater",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "picnic-boater",
+      "cloth": {
+        "palette": "comb",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "berry",
+        "pattern": "stripes"
+      },
+      "file": "berry-stripes-ribbon-picnic-boater.png"
+    },
+    {
+      "slug": "teal-diagonal-ribbon-picnic-boater",
+      "name": "Teal Diagonal Ribbon Picnic Boater",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "picnic-boater",
+      "cloth": {
+        "palette": "comb",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "teal",
+        "pattern": "diagonal"
+      },
+      "file": "teal-diagonal-ribbon-picnic-boater.png"
+    },
+    {
+      "slug": "plum-big-dots-ribbon-picnic-boater",
+      "name": "Plum Big Dots Ribbon Picnic Boater",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "picnic-boater",
+      "cloth": {
+        "palette": "bone",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "plum",
+        "pattern": "bigdots"
+      },
+      "file": "plum-big-dots-ribbon-picnic-boater.png"
+    },
+    {
+      "slug": "cream-stripes-picnic-boater",
+      "name": "Cream Stripes Picnic Boater",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "picnic-boater",
+      "cloth": {
+        "palette": "cream",
+        "pattern": "stripes"
+      },
+      "trim": {
+        "palette": "berry",
+        "pattern": "plain"
+      },
+      "file": "cream-stripes-picnic-boater.png"
+    },
+    {
+      "slug": "lemon-gingham-picnic-boater",
+      "name": "Lemon Gingham Picnic Boater",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "picnic-boater",
+      "cloth": {
+        "palette": "lemon",
+        "pattern": "gingham"
+      },
+      "trim": {
+        "palette": "sky",
+        "pattern": "plain"
+      },
+      "file": "lemon-gingham-picnic-boater.png"
+    },
+    {
+      "slug": "sky-breton-picnic-boater",
+      "name": "Sky Breton Picnic Boater",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "picnic-boater",
+      "cloth": {
+        "palette": "sky",
+        "pattern": "breton"
+      },
+      "trim": {
+        "palette": "cream",
+        "pattern": "plain"
+      },
+      "file": "sky-breton-picnic-boater.png"
+    },
+    {
+      "slug": "charcoal-cat-ear-cap",
+      "name": "Charcoal Cat Ear Cap",
+      "slot": "hat",
+      "rarity": "common",
+      "shape": "cat-ear-cap",
+      "cloth": {
+        "palette": "charcoal",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "melon",
+        "pattern": "plain"
+      },
+      "file": "charcoal-cat-ear-cap.png"
+    },
+    {
+      "slug": "tangerine-cat-ear-cap",
+      "name": "Tangerine Cat Ear Cap",
+      "slot": "hat",
+      "rarity": "common",
+      "shape": "cat-ear-cap",
+      "cloth": {
+        "palette": "tangerine",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "cream",
+        "pattern": "plain"
+      },
+      "file": "tangerine-cat-ear-cap.png"
+    },
+    {
+      "slug": "cream-cat-ear-cap",
+      "name": "Cream Cat Ear Cap",
+      "slot": "hat",
+      "rarity": "common",
+      "shape": "cat-ear-cap",
+      "cloth": {
+        "palette": "cream",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "cocoa",
+        "pattern": "plain"
+      },
+      "file": "cream-cat-ear-cap.png"
+    },
+    {
+      "slug": "slate-cat-ear-cap",
+      "name": "Slate Cat Ear Cap",
+      "slot": "hat",
+      "rarity": "common",
+      "shape": "cat-ear-cap",
+      "cloth": {
+        "palette": "shark",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "melon",
+        "pattern": "plain"
+      },
+      "file": "slate-cat-ear-cap.png"
+    },
+    {
+      "slug": "tangerine-stripes-cat-ear-cap",
+      "name": "Tangerine Stripes Cat Ear Cap",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "cat-ear-cap",
+      "cloth": {
+        "palette": "tangerine",
+        "pattern": "stripes"
+      },
+      "trim": {
+        "palette": "cream",
+        "pattern": "plain"
+      },
+      "file": "tangerine-stripes-cat-ear-cap.png"
+    },
+    {
+      "slug": "cocoa-dots-cat-ear-cap",
+      "name": "Cocoa Dots Cat Ear Cap",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "cat-ear-cap",
+      "cloth": {
+        "palette": "cocoa",
+        "pattern": "dots"
+      },
+      "trim": {
+        "palette": "tangerine",
+        "pattern": "plain"
+      },
+      "file": "cocoa-dots-cat-ear-cap.png"
+    },
+    {
+      "slug": "berry-gingham-cat-ear-cap",
+      "name": "Berry Gingham Cat Ear Cap",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "cat-ear-cap",
+      "cloth": {
+        "palette": "berry",
+        "pattern": "gingham"
+      },
+      "trim": {
+        "palette": "cream",
+        "pattern": "plain"
+      },
+      "file": "berry-gingham-cat-ear-cap.png"
+    },
+    {
+      "slug": "plum-big-dots-cat-ear-cap",
+      "name": "Plum Big Dots Cat Ear Cap",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "cat-ear-cap",
+      "cloth": {
+        "palette": "plum",
+        "pattern": "bigdots"
+      },
+      "trim": {
+        "palette": "lemon",
+        "pattern": "plain"
+      },
+      "file": "plum-big-dots-cat-ear-cap.png"
+    },
+    {
+      "slug": "mint-breton-cat-ear-cap",
+      "name": "Mint Breton Cat Ear Cap",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "cat-ear-cap",
+      "cloth": {
+        "palette": "mint",
+        "pattern": "breton"
+      },
+      "trim": {
+        "palette": "melon",
+        "pattern": "plain"
+      },
+      "file": "mint-breton-cat-ear-cap.png"
+    },
+    {
+      "slug": "navy-argyle-cat-ear-cap",
+      "name": "Navy Argyle Cat Ear Cap",
+      "slot": "hat",
+      "rarity": "uncommon",
+      "shape": "cat-ear-cap",
+      "cloth": {
+        "palette": "navy",
+        "pattern": "argyle"
+      },
+      "trim": {
+        "palette": "mustard",
+        "pattern": "plain"
+      },
+      "file": "navy-argyle-cat-ear-cap.png"
+    },
+    {
+      "slug": "navy-chef-coat",
+      "name": "Navy Chef Coat",
+      "slot": "apron",
+      "rarity": "common",
+      "shape": "chef-coat",
+      "cloth": {
+        "palette": "navy",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "mustard",
+        "pattern": "plain"
+      },
+      "file": "navy-chef-coat.png"
+    },
+    {
+      "slug": "burgundy-chef-coat",
+      "name": "Burgundy Chef Coat",
+      "slot": "apron",
+      "rarity": "common",
+      "shape": "chef-coat",
+      "cloth": {
+        "palette": "burgundy",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "bone",
+        "pattern": "plain"
+      },
+      "file": "burgundy-chef-coat.png"
+    },
+    {
+      "slug": "mint-chef-coat",
+      "name": "Mint Chef Coat",
+      "slot": "apron",
+      "rarity": "common",
+      "shape": "chef-coat",
+      "cloth": {
+        "palette": "mint",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "cocoa",
+        "pattern": "plain"
+      },
+      "file": "mint-chef-coat.png"
+    },
+    {
+      "slug": "charcoal-chef-coat",
+      "name": "Charcoal Chef Coat",
+      "slot": "apron",
+      "rarity": "common",
+      "shape": "chef-coat",
+      "cloth": {
+        "palette": "charcoal",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "tangerine",
+        "pattern": "plain"
+      },
+      "file": "charcoal-chef-coat.png"
+    },
+    {
+      "slug": "bone-houndstooth-chef-coat",
+      "name": "Bone Houndstooth Chef Coat",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "chef-coat",
+      "cloth": {
+        "palette": "bone",
+        "pattern": "houndstooth"
+      },
+      "trim": {
+        "palette": "charcoal",
+        "pattern": "plain"
+      },
+      "file": "bone-houndstooth-chef-coat.png"
+    },
+    {
+      "slug": "sky-stripes-chef-coat",
+      "name": "Sky Stripes Chef Coat",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "chef-coat",
+      "cloth": {
+        "palette": "sky",
+        "pattern": "stripes"
+      },
+      "trim": {
+        "palette": "navy",
+        "pattern": "plain"
+      },
+      "file": "sky-stripes-chef-coat.png"
+    },
+    {
+      "slug": "berry-gingham-chef-coat",
+      "name": "Berry Gingham Chef Coat",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "chef-coat",
+      "cloth": {
+        "palette": "berry",
+        "pattern": "gingham"
+      },
+      "trim": {
+        "palette": "cream",
+        "pattern": "plain"
+      },
+      "file": "berry-gingham-chef-coat.png"
+    },
+    {
+      "slug": "olive-diagonal-chef-coat",
+      "name": "Olive Diagonal Chef Coat",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "chef-coat",
+      "cloth": {
+        "palette": "olive",
+        "pattern": "diagonal"
+      },
+      "trim": {
+        "palette": "tangerine",
+        "pattern": "plain"
+      },
+      "file": "olive-diagonal-chef-coat.png"
+    },
+    {
+      "slug": "cream-dots-chef-coat",
+      "name": "Cream Dots Chef Coat",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "chef-coat",
+      "cloth": {
+        "palette": "cream",
+        "pattern": "dots"
+      },
+      "trim": {
+        "palette": "teal",
+        "pattern": "plain"
+      },
+      "file": "cream-dots-chef-coat.png"
+    },
+    {
+      "slug": "plum-big-dots-chef-coat",
+      "name": "Plum Big Dots Chef Coat",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "chef-coat",
+      "cloth": {
+        "palette": "plum",
+        "pattern": "bigdots"
+      },
+      "trim": {
+        "palette": "lemon",
+        "pattern": "plain"
+      },
+      "file": "plum-big-dots-chef-coat.png"
+    },
+    {
+      "slug": "navy-wrap-apron",
+      "name": "Navy Wrap Apron",
+      "slot": "apron",
+      "rarity": "common",
+      "shape": "wrap-apron",
+      "cloth": {
+        "palette": "navy",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "berry",
+        "pattern": "plain"
+      },
+      "file": "navy-wrap-apron.png"
+    },
+    {
+      "slug": "rust-wrap-apron",
+      "name": "Rust Wrap Apron",
+      "slot": "apron",
+      "rarity": "common",
+      "shape": "wrap-apron",
+      "cloth": {
+        "palette": "rust",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "bone",
+        "pattern": "plain"
+      },
+      "file": "rust-wrap-apron.png"
+    },
+    {
+      "slug": "basil-wrap-apron",
+      "name": "Basil Wrap Apron",
+      "slot": "apron",
+      "rarity": "common",
+      "shape": "wrap-apron",
+      "cloth": {
+        "palette": "basil",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "cream",
+        "pattern": "plain"
+      },
+      "file": "basil-wrap-apron.png"
+    },
+    {
+      "slug": "plum-wrap-apron",
+      "name": "Plum Wrap Apron",
+      "slot": "apron",
+      "rarity": "common",
+      "shape": "wrap-apron",
+      "cloth": {
+        "palette": "plum",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "lemon",
+        "pattern": "plain"
+      },
+      "file": "plum-wrap-apron.png"
+    },
+    {
+      "slug": "blueberry-dots-wrap-apron",
+      "name": "Blueberry Dots Wrap Apron",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "wrap-apron",
+      "cloth": {
+        "palette": "blueberry",
+        "pattern": "dots"
+      },
+      "trim": {
+        "palette": "cream",
+        "pattern": "plain"
+      },
+      "file": "blueberry-dots-wrap-apron.png"
+    },
+    {
+      "slug": "teal-diagonal-wrap-apron",
+      "name": "Teal Diagonal Wrap Apron",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "wrap-apron",
+      "cloth": {
+        "palette": "teal",
+        "pattern": "diagonal"
+      },
+      "trim": {
+        "palette": "tangerine",
+        "pattern": "plain"
+      },
+      "file": "teal-diagonal-wrap-apron.png"
+    },
+    {
+      "slug": "berry-big-dots-wrap-apron",
+      "name": "Berry Big Dots Wrap Apron",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "wrap-apron",
+      "cloth": {
+        "palette": "berry",
+        "pattern": "bigdots"
+      },
+      "trim": {
+        "palette": "cream",
+        "pattern": "plain"
+      },
+      "file": "berry-big-dots-wrap-apron.png"
+    },
+    {
+      "slug": "cream-stripes-wrap-apron",
+      "name": "Cream Stripes Wrap Apron",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "wrap-apron",
+      "cloth": {
+        "palette": "cream",
+        "pattern": "stripes"
+      },
+      "trim": {
+        "palette": "navy",
+        "pattern": "plain"
+      },
+      "file": "cream-stripes-wrap-apron.png"
+    },
+    {
+      "slug": "mint-picnic-wrap-apron",
+      "name": "Mint Picnic Wrap Apron",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "wrap-apron",
+      "cloth": {
+        "palette": "mint",
+        "pattern": "picnic"
+      },
+      "trim": {
+        "palette": "burgundy",
+        "pattern": "plain"
+      },
+      "file": "mint-picnic-wrap-apron.png"
+    },
+    {
+      "slug": "charcoal-breton-wrap-apron",
+      "name": "Charcoal Breton Wrap Apron",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "wrap-apron",
+      "cloth": {
+        "palette": "charcoal",
+        "pattern": "breton"
+      },
+      "trim": {
+        "palette": "rust",
+        "pattern": "plain"
+      },
+      "file": "charcoal-breton-wrap-apron.png"
+    },
+    {
+      "slug": "mustard-sweater-vest",
+      "name": "Mustard Sweater Vest",
+      "slot": "apron",
+      "rarity": "common",
+      "shape": "sweater-vest",
+      "cloth": {
+        "palette": "mustard",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "cocoa",
+        "pattern": "plain"
+      },
+      "file": "mustard-sweater-vest.png"
+    },
+    {
+      "slug": "teal-sweater-vest",
+      "name": "Teal Sweater Vest",
+      "slot": "apron",
+      "rarity": "common",
+      "shape": "sweater-vest",
+      "cloth": {
+        "palette": "teal",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "bone",
+        "pattern": "plain"
+      },
+      "file": "teal-sweater-vest.png"
+    },
+    {
+      "slug": "melon-sweater-vest",
+      "name": "Melon Sweater Vest",
+      "slot": "apron",
+      "rarity": "common",
+      "shape": "sweater-vest",
+      "cloth": {
+        "palette": "melon",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "burgundy",
+        "pattern": "plain"
+      },
+      "file": "melon-sweater-vest.png"
+    },
+    {
+      "slug": "olive-sweater-vest",
+      "name": "Olive Sweater Vest",
+      "slot": "apron",
+      "rarity": "common",
+      "shape": "sweater-vest",
+      "cloth": {
+        "palette": "olive",
+        "pattern": "plain"
+      },
+      "trim": {
+        "palette": "tangerine",
+        "pattern": "plain"
+      },
+      "file": "olive-sweater-vest.png"
+    },
+    {
+      "slug": "navy-argyle-sweater-vest",
+      "name": "Navy Argyle Sweater Vest",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "sweater-vest",
+      "cloth": {
+        "palette": "navy",
+        "pattern": "argyle"
+      },
+      "trim": {
+        "palette": "mustard",
+        "pattern": "plain"
+      },
+      "file": "navy-argyle-sweater-vest.png"
+    },
+    {
+      "slug": "burgundy-argyle-sweater-vest",
+      "name": "Burgundy Argyle Sweater Vest",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "sweater-vest",
+      "cloth": {
+        "palette": "burgundy",
+        "pattern": "argyle"
+      },
+      "trim": {
+        "palette": "bone",
+        "pattern": "plain"
+      },
+      "file": "burgundy-argyle-sweater-vest.png"
+    },
+    {
+      "slug": "mint-argyle-sweater-vest",
+      "name": "Mint Argyle Sweater Vest",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "sweater-vest",
+      "cloth": {
+        "palette": "mint",
+        "pattern": "argyle"
+      },
+      "trim": {
+        "palette": "teal",
+        "pattern": "plain"
+      },
+      "file": "mint-argyle-sweater-vest.png"
+    },
+    {
+      "slug": "tangerine-breton-sweater-vest",
+      "name": "Tangerine Breton Sweater Vest",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "sweater-vest",
+      "cloth": {
+        "palette": "tangerine",
+        "pattern": "breton"
+      },
+      "trim": {
+        "palette": "cream",
+        "pattern": "plain"
+      },
+      "file": "tangerine-breton-sweater-vest.png"
+    },
+    {
+      "slug": "sky-big-dots-sweater-vest",
+      "name": "Sky Big Dots Sweater Vest",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "sweater-vest",
+      "cloth": {
+        "palette": "sky",
+        "pattern": "bigdots"
+      },
+      "trim": {
+        "palette": "navy",
+        "pattern": "plain"
+      },
+      "file": "sky-big-dots-sweater-vest.png"
+    },
+    {
+      "slug": "cocoa-houndstooth-sweater-vest",
+      "name": "Cocoa Houndstooth Sweater Vest",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "sweater-vest",
+      "cloth": {
+        "palette": "cocoa",
+        "pattern": "houndstooth"
+      },
+      "trim": {
+        "palette": "cream",
+        "pattern": "plain"
+      },
+      "file": "cocoa-houndstooth-sweater-vest.png"
+    }
+  ]
+}
