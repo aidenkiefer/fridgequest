@@ -105,6 +105,10 @@ changed to suit the size: pockets use the trim's shade instead of a full dark ou
 and big-dot tiles are smaller, and the leaves are simpler. The aprons' bottom outline sits one row
 lower than the pipeline's hem range, which keeps one more row of pattern visible.
 
+Batch 2's 28 named designs are in `src/lib/quests/wearable-designs.ts`: six new shapes, themed cloth
+art and small ornaments, all redrawn at fitted size. Large motifs became one clear mark each. The
+citrus apron's pocket is an orange slice, and the koi apron's fish swims on its pocket.
+
 `node art-source/cosmetics/tools/fit-sheets.mjs` redraws the sheets in `fitted/` through the app's
 own `ChefAvatar`. `ChefAvatar` looks saved ids up by itself. A piece can be bought only once it also
 has a row in the database's `cosmetics` table, which sets its price.
