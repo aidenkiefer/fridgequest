@@ -11,8 +11,11 @@ export async function run(ctx) {
   const cook = ctx.cooks.a;
   const page = await cook.context.newPage();
   await open(page, ctx.base, "/shop");
-  await page.getByRole("heading", { name: "Cosmetics" }).waitFor();
-  assert.equal(await page.locator("li article").count(), 5 + 2, "five weekly pieces and the monthly set");
+  const section = (name) => page.getByRole("navigation", { name: "Shop sections" }).getByRole("button", { name }).click();
+  await page.getByRole("heading", { name: "Weekly offers" }).waitFor();
+  assert.equal(await page.locator("li article").count(), 5, "five weekly pieces");
+  await section("Legendary");
+  assert.equal(await page.locator("li article").count(), 2, "the monthly set");
 
   // This week's rare offer comes from the shuffled rotation. Older pieces can
   // land there too, so stop the week from deciding what the test covers.
@@ -26,13 +29,11 @@ export async function run(ctx) {
       on conflict do nothing;`);
 
   await open(page, ctx.base, "/shop");
-  const card = page.locator("article", { has: page.getByRole("heading", { name: offer.name, exact: true }) });
-  await card.getByText(`${offer.price} Crumbs`).waitFor();
-  await card.getByRole("button", { name: "Try on" }).click();
-  await page.getByText(`Previewing ${offer.name}`).waitFor();
-  await card.getByRole("button", { name: "Unlock" }).click();
-  await page.getByText("Cosmetic unlocked!").waitFor();
-  await card.getByRole("button", { name: "Wear" }).click();
+  await page.getByRole("button", { name: /^Try on rare/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: new RegExp(`^Buy rare .* for ${offer.price} Crumbs$`) }).click();
+  await page.getByText(`${offer.name} unlocked!`).waitFor();
+  await page.getByRole("button", { name: `Wear ${offer.name}` }).click();
   await page.getByText("Look saved!").waitFor();
   assert.equal(sql(`select crumbs from public.wallets where user_id = ${lit(cook.id)}`)[0].crumbs, 200 - offer.price);
 
@@ -42,21 +43,22 @@ export async function run(ctx) {
     where slot = 'hat' and id = any(private.legendary_stock(private.shop_month_at(now())))`);
   sqlMany(`update public.wallets set crumbs = ${legendary.price} where user_id = ${lit(cook.id)};`);
   await open(page, ctx.base, "/shop");
-  const monthly = page.locator("article", { has: page.getByRole("heading", { name: legendary.name, exact: true }) });
-  await monthly.getByText(`legendary · ${legendary.price} Crumbs`).waitFor();
-  await monthly.getByRole("button", { name: "Unlock" }).click();
-  await page.getByText("Cosmetic unlocked!").waitFor();
-  await monthly.getByRole("button", { name: "Wear" }).waitFor();
+  await section("Legendary");
+  await page.getByRole("button", { name: new RegExp(`^Buy legendary hat, .* for ${legendary.price} Crumbs$`) }).click();
+  await page.getByText(`${legendary.name} unlocked!`).waitFor();
+  await page.getByRole("button", { name: `Wear ${legendary.name}` }).waitFor();
   assert.equal(sql(`select crumbs from public.wallets where user_id = ${lit(cook.id)}`)[0].crumbs, 0);
 
   const worn = (label) => page.getByRole("img", { name: label }).first().waitFor();
   const closet = (slot) => page.getByRole("combobox", { name: new RegExp(`^${slot}`, "i") });
+  await section("Closet");
   await closet("hat").selectOption("apple-hat-berry-gingham");
   await worn(/Berry Gingham Apple Hat/);
   await closet("apron").selectOption("market-pocket-apron-plum-diagonal-berry-trim");
   await worn(/Plum Diagonal Market Pocket Apron, Berry Gingham Apple Hat/);
 
   await open(page, ctx.base, "/shop");
+  await section("Closet");
   await worn(/Plum Diagonal Market Pocket Apron, Berry Gingham Apple Hat/);
   await page.screenshot({ path: join(ctx.evidenceDir, "07-shop.png"), fullPage: true });
   await page.close();

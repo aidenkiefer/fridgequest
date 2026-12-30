@@ -64,6 +64,7 @@ The sets take turns from January 2027: Lava Forge, Deep Sea, Midnight Snack, Koi
 Aiden set the price and chances on 2026-12-30. The shop sells one box a week, and the boxes take turns.
 
 - A box costs 100 Crumbs and holds one piece: 25% common, 55% uncommon, 12.5% rare, 7.5% legendary. Every piece of the rolled rarity is equally likely. At shop prices, the average prize is worth about 104 Crumbs; keep it between 100 and 115.
+- A box can be opened at once or bought and saved. Saved boxes wait unopened in the profile inventory and open for free, with the pool and chances they were sold with, even after the box leaves the shop.
 - The shop lists every chance and every piece before anyone pays. Keep boxes funded solely by earned Crumbs.
 - A duplicate becomes a spare that can be gifted to a friend.
 - The server rolls the prize and records each opening. Retrying a failed request returns the same prize without paying twice.
@@ -84,6 +85,7 @@ Ideas for later boxes: matching hat and apron sets, meals of the day (Breakfast,
 
 ## Inventory and gifting
 
+- The profile shows an inventory grid: unopened loot boxes first, then every owned piece from rarest to starter clothes. Tapping a piece previews it on the chef and can wear it. Gifting stays in the shop's Closet.
 - Cosmetics have stable IDs, slots, rarity, and a distribution channel. Ownership tracks quantity by item and player. Direct purchases grant an unlock once. Equipped items remain owned when a spare is gifted.
 - Gifting is a direct transfer of one surplus copy to a current mutual friend. Blocked players cannot gift each other. The database records the transfer and keeps one copy with the sender. Two-way trading can follow if beta players want it. Exchanges would need both players to confirm the same offer and the server to move both items together.
 - Crumbs can also buy items that show up in ordinary play. Start with wall or tile treatments, counter props such as a kettle or plant, and meal-log frames or stickers. Those have recurring value to players besides dressing their avatar. Kitchen tools purchased as cosmetics should have no effect on pantry stock, recipe access, timers, or rewards.

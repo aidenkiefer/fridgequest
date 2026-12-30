@@ -1,16 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { loadFriendInvitation, requestFriend } from "@/app/friends/actions";
 import { KitchenDialog, quietAction } from "@/components/kitchen-dialog";
 import { FriendCode } from "./friend-code";
 import { button } from "./styles";
 
-export function AddFriend({ returnTo, primary = false }: { returnTo: string; primary?: boolean }) {
+export function AddFriend({
+  returnTo,
+  primary = false,
+  buttonText = "Add a friend",
+  buttonClass = primary ? `${button} bg-[#9be4be]` : quietAction,
+}: {
+  returnTo: string;
+  primary?: boolean;
+  buttonText?: ReactNode;
+  buttonClass?: string;
+}) {
   return (
-    <KitchenDialog title="Add a friend" buttonText="Add a friend"
-      buttonClass={primary ? `${button} bg-[#9be4be]` : quietAction}>
+    <KitchenDialog title="Add a friend" buttonText={buttonText} buttonClass={buttonClass}>
       <Invitation returnTo={returnTo} />
     </KitchenDialog>
   );

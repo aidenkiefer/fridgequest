@@ -1,12 +1,12 @@
 # Focused kitchen navigation
 
-The bottom tabs open the primary work on each screen. Secondary actions live in a labeled Options or Filters dialog. Short forms open as sheets on phones and centered dialogs on wider screens. Close and Escape return keyboard focus to the opener.
+The bottom tabs are Home, Pantry, Recipes, Shop, Feed, and Profile, and each opens the primary work on that screen. Cooking always starts from a recipe, so it has no tab and highlights Recipes. Secondary actions live in a labeled Options or Filters dialog. Short forms open as sheets on phones and centered dialogs on wider screens. Close and Escape return keyboard focus to the opener.
 
 | Surface | Focus and secondary actions |
 | --- | --- |
 | Feed | Friend meals, reactions, and comments. Post options hold recipe copying and moderation. An empty feed offers the invite action when the cook has no friends. |
 | Home | Find a recipe or return to the current cooking session. Grocery, quests, and Add a friend are compact shortcuts. Upcoming expiration appears when pantry items need using soon. |
-| Profile | Avatar, stats, recent meals, and a tappable friend count. Requests appear in the directory. Recipes shared by friends remain available there. |
+| Profile | Streak and takeout saved sit side by side above the chef card. Edit chef, Friends, and Add friend are buttons on one row, and requests show as a count on Friends. An inventory grid holds unopened loot boxes and owned cosmetics, folded to 12 slots. Recent meals follow. |
 | Settings | The header gear opens settings over the current screen. Privacy opens the blocked-cook list and unblock actions. The direct Settings URL stays available. |
 | Pantry and Recipes | Add item or search stays up front. Secondary sorting and filters open in labeled dialogs. Recipe detail places Start cooking near the title and grocery shortages next to ingredients. |
 | Cooking and Grocery | Steps and timers stay visible. Cooking options include recipe details and a confirmed restart. Grocery supports catalog additions, stocking feedback, and sharing in List options. |

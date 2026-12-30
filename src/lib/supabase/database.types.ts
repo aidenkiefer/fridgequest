@@ -944,6 +944,9 @@ export type Database = {
         }[];
       };
       open_cosmetic_crate: { Args: { p_crate_id: string; p_request_id: string }; Returns: Json };
+      buy_cosmetic_crate: { Args: { p_crate_id: string; p_request_id: string }; Returns: undefined };
+      open_saved_crate: { Args: { p_saved_id: string }; Returns: Json };
+      saved_crates: { Args: Record<PropertyKey, never>; Returns: Json };
       quest_board: { Args: { p_time_zone?: string }; Returns: Json };
       read_shared_grocery_list: {
         Args: { p_token: string };

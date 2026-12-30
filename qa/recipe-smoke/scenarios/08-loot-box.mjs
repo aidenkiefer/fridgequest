@@ -12,8 +12,12 @@ export async function run(ctx) {
   const shot = (file) => page.screenshot({ path: join(ctx.evidenceDir, file) });
   const wallet = () => sql(`select crumbs from public.wallets where user_id = ${lit(cook.id)}`)[0].crumbs;
 
-  await open(page, ctx.base, "/shop");
-  const openCard = page.getByRole("button", { name: "Open for 100 crumbs" });
+  const openShop = async () => {
+    await open(page, ctx.base, "/shop");
+    await page.getByRole("button", { name: "Loot box", exact: true }).click();
+  };
+  await openShop();
+  const openCard = page.getByRole("button", { name: "Open for 100 crumbs", exact: true });
   await openCard.waitFor();
   assert.equal(await openCard.isDisabled(), true, "an empty wallet cannot open the box");
   await page.getByText("Chances and what’s inside").click();
@@ -22,12 +26,12 @@ export async function run(ctx) {
   }
 
   sqlMany(`update public.wallets set crumbs = 250 where user_id = ${lit(cook.id)};`);
-  await open(page, ctx.base, "/shop");
+  await openShop();
   await openCard.click();
   const modal = page.getByRole("dialog");
   await modal.getByRole("button", { name: "Not now" }).waitFor();
   await shot("08-box.png");
-  await modal.getByRole("button", { name: "Open for 100 crumbs" }).click();
+  await modal.getByRole("button", { name: "Open for 100 crumbs", exact: true }).click();
   await modal.getByText("Opening…").waitFor();
   await modal.getByRole("button", { name: "Open another for 100 crumbs" }).waitFor();
   await page.waitForTimeout(500);
@@ -46,7 +50,7 @@ export async function run(ctx) {
 
   // Second box: 50 crumbs left, so there is no third.
   await openCard.click();
-  await modal.getByRole("button", { name: "Open for 100 crumbs" }).click();
+  await modal.getByRole("button", { name: "Open for 100 crumbs", exact: true }).click();
   await modal.getByText("You have 50 crumbs.").waitFor();
   assert.equal(await modal.getByRole("button", { name: "Open another for 100 crumbs" }).isDisabled(), true);
   await modal.getByRole("button", { name: "Done" }).click();

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
-import { buyCosmetic, equipCosmetics, giftCosmetic, loadBoard } from "@/app/quests/actions";
+import { buyCosmetic, equipCosmetics, giftCosmetic, loadBoard, openLootBox, saveLootBox } from "@/app/quests/actions";
 import { kitchenTimeZone } from "@/lib/quests/board";
 import { CrumbsIcon } from "@/components/art/crumbs-icon";
 import { quietAction } from "@/components/kitchen-dialog";
@@ -98,6 +98,8 @@ export function CosmeticShop({
   const [recipient, setRecipient] = useState("");
   const giftAttempt = useRef<{ friend: string; item: CosmeticId; id: string } | null>(null);
   const [boxOpen, setBoxOpen] = useState(false);
+  /** Kept across retries so one saved box is never paid for twice. */
+  const saveAttempt = useRef<{ box: string; id: string } | null>(null);
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
   const look = board.equipped;
@@ -120,6 +122,21 @@ export function CosmeticShop({
       const result = await buyCosmetic(item.id);
       setMessage(result.error ?? `${item.name} unlocked!`);
       await refresh();
+    });
+  }
+
+  function saveBox(box: { id: string; name: string }) {
+    if (saveAttempt.current?.box !== box.id) saveAttempt.current = { box: box.id, id: crypto.randomUUID() };
+    const { id } = saveAttempt.current;
+    startTransition(async () => {
+      try {
+        const result = await saveLootBox(box.id, id);
+        if (!result.retry) saveAttempt.current = null;
+        setMessage(result.error ?? `${box.name} saved! Open it from your profile.`);
+        await refresh();
+      } catch {
+        setMessage("Couldn’t reach the kitchen. Try again. You won’t pay twice.");
+      }
     });
   }
 
@@ -227,18 +244,21 @@ export function CosmeticShop({
         <LootBoxCard
           box={board.lootBox}
           owned={board.owned}
+          saved={board.savedBoxes}
           disabled={pending || board.crumbs < board.lootBox.price}
           headingClass={pixel.className}
           cardClass={card}
           buttonClass={button}
           onOpen={() => setBoxOpen(true)}
+          onSave={() => saveBox(board.lootBox!)}
         />
       )}
       {board.lootBox && boxOpen && (
         <LootBoxModal
           box={board.lootBox}
           chef={{ ...chef, ...board.equipped }}
-          crumbs={board.crumbs}
+          sale={{ price: board.lootBox.price, crumbs: board.crumbs }}
+          openBox={(request) => openLootBox(board.lootBox!.id, request)}
           onPrize={() => startTransition(refresh)}
           onWear={(id) => {
             setBoxOpen(false);

@@ -31,6 +31,7 @@ const scenarioFiles = [
   "06-viewports",
   "07-cosmetics",
   "08-loot-box",
+  "10-profile",
 ];
 
 function log(message) {

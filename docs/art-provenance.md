@@ -234,6 +234,13 @@ Drawn by code in [art-source/loot](../art-source/loot/README.md), with no paid g
 - **Splash:** the loot box card in the shop.
 - **Box parts:** the opening animation.
 
+## Shop tab and profile icons, 2026-12-30
+
+Four 16×16 icons typed as grids by Claude Code in [art-source/icons/build.mjs](../art-source/icons/build.mjs), using the colors of the existing tab icons. No paid generation and no outside reference art. Aiden has not reviewed them yet.
+
+- **Shop tab:** `public/art/nav/shop.png`. It replaces the Cooking tab, so `public/art/nav/cooking.png` is no longer shown.
+- **Profile buttons:** `public/art/icons/pencil.png`, `friends.png` and `heart.png`.
+
 ## For Aiden
 
 - Accept or reject AI-authored grids as FridgeQuest's original art. This includes whether you are comfortable with what can and cannot be claimed about ownership of AI-made work before a launch.
