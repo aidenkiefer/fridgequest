@@ -627,5 +627,8 @@
   },
   "pick_notes": {
     "ingredients/egg-plants": "Aiden chose to reuse the long-squash pick (ingredients/long-squash/lite-0) in purple instead of either generated eggplant. recolor-0.png is that file recolored by hand-written color mapping, no generation: body and shade #70407a, highlight #a866a8, stem green. In the app this can be a purple look on the long-squash template with a green stem."
+  },
+  "derived": {
+    "cosmetics/variations": "No generation. art-source/rd/tools/cosmetic-variations.mjs sorts the four unedited cosmetics-batch-1 candidates into masks and colors them with palettes and patterns: 24 variations each of apron-0, apron-1, beret-0 and beret-1. Candidate size, not fitted to the chef."
   }
 }
