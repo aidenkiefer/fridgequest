@@ -1,8 +1,6 @@
-# Cosmetic currency and weekly shop
+# Crumbs, cosmetics, and the weekly shop
 
-FridgeQuest quests pay a cosmetic currency named **crumbs**. Daily and weekly cooking quests award crumbs. A weekly shop spends crumbs on extra aprons, chef hats, and kitchen backgrounds. Streaks can credit the same wallet later.
-
-Confirmed stage timing stays in `docs/feature-stages.md`. MVP gamification is still the chef avatar plus a meal-complete celebration. Quests and the shop land in v1.
+Crumbs are an earned cosmetic currency. Cooking, sharing meals with friends, finishing quests or challenges, and keeping a streak should create a steady sense of progress. Use Crumbs for expressions of taste and creativity, with starter pieces within reach and standout pieces worth saving for.
 
 ## MVP look
 
@@ -14,27 +12,41 @@ Saved profiles keep a matching hairstyle and expression. Older color keys map on
 
 A handheld spatula is an idea for a future avatar creation pass. It is not part of the current chef look.
 
-## Later currency
+## Current app and pilot status
 
-When quests and streaks land, they award a cosmetic currency.
+The first live version pays for four recurring quests and offers four rotating cosmetics a week. The expanded design below is locally verified on `codex/crumbs-economy` and is awaiting review and rollout. Crate pools stay empty and campaign rewards are future design. [First shop](https://github.com/aidenkiefer/fridgequest/pull/91) · [Economy pilot](https://github.com/aidenkiefer/fridgequest/issues/124)
 
-- Daily and weekly quests pay crumbs when completed.
-- Daily and weekly cooking streaks also pay crumbs.
-- The currency is for cosmetics. It does not buy pantry items, recipes, or cooking advantages.
-- Current earn rates: cook a meal today, 8 crumbs; cook a meal under 20 minutes, 10 crumbs; rescue 2 expiring items this week, 20 crumbs; cook 3 meals this week, 16 crumbs. Shop prices are 12 crumbs for an apron or hat and 16 crumbs for a kitchen background.
-- A meal counts as under 20 minutes when its step timers add up to 20 minutes or less. Rescuing an expiring item means cooking with a lot that expires today or within three days.
-- Streak grace rules stay with the streak counter.
+## First economy balance
 
-Quests stay low-pressure, matching the brief. Streaks stay a personal cooking counter, not a punishment loop.
+These are pilot values. Use the activity examples to tune the economy with beta data, especially time to first purchase, how often players skip a rotation, how long they save for a premium item, and how quickly high earners run out of things to buy.
 
-## Weekly-rotating shop
+- A homemade meal logged via cooking earns 8 Crumbs for the first meal of the cook's day, 4 for the second, and 2 for the third. Further meals can still count toward an eligible objective. Meals recorded by consuming a ready-meal or leftover pantry lot earn 40% or 15% of that reward and contribute that fraction of a meal to cooking and rescue quests. Fractional Crumbs carry forward and combine into whole spendable Crumbs. The pantry type at consumption determines the meal's weight.
+- Sharing one of that day's qualifying meals earns a single daily bonus of 3 Crumbs, scaled by meal type. A photo and the pixel dish both qualify. A private meal still earns the cooking rewards. Unposting, deleting, and reposting do not create additional awards.
+- Daily and weekly quests retain their current 8, 10, 16, and 20 Crumb prizes. Weighted meal progress can be combined to finish a quest. A quest's completion prize is paid once in full. Eligibility for the existing quick-recipe quest still depends on recipe step timers.
+- For earned streak milestones, each day with at least one homemade-equivalent counts. A 3-day milestone earns 8 Crumbs, and a 7-day milestone earns 20, each once per local ISO week. Rewards use verified completions recorded after the rollout. Existing logs still contribute to the visible profile streak, which also preserves credit for tagged cook-alongs. Paying for tagged cooks, streak grace, and travel adjustments need separate rules.
+- Quests and streaks use the IANA time zone captured from the cook's first visit to Quests or the shop, or from a verified meal log. That calendar stays stable across devices so changing a clock or time zone cannot create a second payout window. The shop refreshes on Mondays at midnight in America/Chicago, including daylight saving time.
 
-The same later stage adds a shop that spends the currency on avatar cosmetics.
+## Six weekly offers
 
-- The shop stock rotates each week.
-- Typical stock is extra aprons, chef’s hats, and similar avatar extras beyond the white starter clothes.
-- Physical appearance options stay freely changeable. The shop is for clothes and accessories, not for locking skin, hair, or expressions behind currency.
-- A purchased cosmetic stays owned after the weekly rotation changes.
-- Kitchen backgrounds named in the brief can join the shop later if they still fit the avatar loop.
+List one cosmetic at each of 30, 40, 55, 65, 85, and 130 Crumbs. The entry pieces are straightforward, the middle tiers add richer silhouettes or patterns, and the top tiers give players a saving goal. Every fully stocked rotation costs 405 Crumbs. Purchased cosmetics remain in the closet even when their offers rotate out.
 
-The profile editor still saves physical appearance. Quests live at `/quests`, and the weekly shop lives at `/shop`. Starter clothes remain the free white apron, white chef hat, and cream kitchen. Purchased cosmetics stay owned after the weekly rotation changes.
+| Example week | Activity used for the model | Earns | Affordable items from zero |
+| --- | --- | ---: | --- |
+| Light | Two homemade meals on separate days, one shared | 35 | 1 |
+| Regular | Seven homemade meals across five consecutive days, three shared, two quick quests and both weekly quests | 161 | 3 |
+| High | Three homemade meals daily, one share each day, every quest and both streak milestones | 309 | 5 |
+
+The table uses the cheapest available picks. Players may save across weeks, buy a premium piece sooner, or keep their Crumbs. The existing paid pieces give each price band two choices. That is enough to test how the shop works. Expand the catalog before treating rotation as a durable reason to return. Aim for four meaningfully distinct choices per price band in the direct-purchase catalog before a longer beta.
+
+## Inventory, gifting, and crates
+
+- Cosmetics have stable IDs, slots, rarity, and a distribution channel. Ownership tracks quantity by item and player. Direct purchases grant an unlock once. Equipped items remain owned when a spare is gifted.
+- Gifting is a direct transfer of one surplus copy to a current mutual friend. Blocked players cannot gift each other. The database records the transfer and keeps one copy with the sender. Two-way trading can follow if beta players want it. Exchanges would need both players to confirm the same offer and the server to move both items together.
+- Mystery crates have server-side weighted pools and a recorded opening receipt. Launch starts with an empty pool and no purchase UI. Before enabling a crate, approve its price, exclusive art, item-level odds, duplicate treatment, and acquisition policy. A suggested first tier mix is 65% common, 25% uncommon, 8% rare, and 2% legendary; that is a design input, not a live configuration. Show individual odds and duplicate behavior before spending. Publish each changed pool as a new ID. Keep crates funded solely by earned Crumbs.
+- Crumbs can also buy items that show up in ordinary play. Start with wall or tile treatments, counter props such as a kettle or plant, and meal-log frames or stickers. Those have recurring value to players besides dressing their avatar. Kitchen tools purchased as cosmetics should have no effect on pantry stock, recipe access, timers, or rewards.
+
+## Pilot verification and rollout
+
+The wallet records activity with source and event keys. Existing balances are carried forward as opening credits, and existing unlocks receive one copy each. Credits, debits, inventory changes, and their receipts are transactional. The launch path is the shop and closet, meal logging from Cooking or Pantry, and recent activity under Quests. Stage the database changes and client together. Keep crate content and campaign or seasonal rewards separate from this rollout.
+
+See [Cosmetic art production](cosmetic-art-production.md) for the rendering contract, generation queue, and review steps.

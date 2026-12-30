@@ -4,7 +4,7 @@ Guidance for agents working in this repo. Read the docs below before changing pr
 
 ## Product in brief
 
-FridgeQuest is a mobile-first web app that makes cooking at home feel like a cozy late-2000s handheld game. One person tracks what is in the kitchen, finds a meal they can actually make, cooks it, and logs it. The longer product vision includes friends hyping homemade meals. That social loop is later.
+FridgeQuest is a mobile-first web app that makes cooking at home feel like a cozy late-2000s handheld game. One person tracks what is in the kitchen, finds a meal they can actually make, cooks it, and logs it. The app also includes friends-only meal sharing, shared groceries, and the first Crumbs cosmetic shop.
 
 GitHub description: turn your kitchen into a cozy quest. Track expiring ingredients, discover recipes, and cook at home.
 
@@ -36,31 +36,25 @@ MVP is the **solo cooking loop** only:
 
 Done when a new user can sign in, set up a chef and staples, manage the pantry, cook a recipe they have ingredients for, and save the meal to their own log.
 
-## Out of scope tonight
+## Current scope
 
-The current checkout is an MVP **scaffold**: placeholder routes and a shell. Do not implement the full MVP unless a later assignment says so.
+The solo cooking and social loops are implemented. Check the [product roadmap](docs/roadmap.md) and [GitHub Project](https://github.com/users/aidenkiefer/projects/4) for the current beta, art, and game work. Native app-store packaging, offline use, and the optional experimental chef remain backlog.
 
-Held for later, and out of tonight’s work:
-
-- Friends feed, likes, comments, recipe cloning from other people
-- Quests, grocery lists, streaks, Takeout Saved
-- LLM chef
-- Native app stores
-- Offline pantry or recipe use
-- Original launch art (licensed placeholders are fine while building)
-
-Do not invent ministry-style product facts, recipe records, or account data. Do not scrape recipe sites.
+Do not invent product facts, recipe records, or account data. Do not scrape recipe sites.
 
 ## Docs
 
 | File | What it is |
 | --- | --- |
 | `docs/decisions.md` | Confirmed product calls |
+| `docs/roadmap.md` | Current delivery, release checkpoints, and development layers |
 | `docs/feature-stages.md` | MVP / v1 / v2 / v3 feature placement |
 | `docs/design-guide.md` | Aesthetic and UI guidance |
 | `docs/project-context.md` | Durable product context from the brief |
 | `docs/recipe-api-options.md` | Why TheMealDB is the starter recipe source |
-| `docs/cosmetic-shop.md` | Later quest and streak currency, spent in a weekly cosmetic shop |
+| `docs/cosmetic-shop.md` | Live shop and Crumbs economy pilot |
+| `docs/cosmetic-art-production.md` | Cosmetic templates and asset production |
+| `docs/campaign-roadmap.md` | Story campaign and first-chapter draft |
 
 If a later planning file is missing here, do not guess its contents.
 
