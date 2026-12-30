@@ -85,6 +85,7 @@ export async function run(ctx) {
     select ${lit(cook.id)}, id, 1 + (length(id) % 2) from (
       select id, row_number() over (partition by rarity order by id) as place from public.cosmetics where not starter
     ) as pieces where place <= 6 on conflict do nothing;`);
+  sqlMany(`update public.profiles set display_name = 'Butterscotch' where id = ${lit(cook.id)};`);
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 844 });
     await open(page, ctx.base, "/profile");
@@ -93,9 +94,12 @@ export async function run(ctx) {
     assert.ok(scroll <= inner && body <= inner, `profile overflows at ${width}px`);
     const tops = await page.locator("header.kitchen-card button[aria-haspopup]").evaluateAll((all) => all.map((one) => one.getBoundingClientRect().top));
     assert.equal(new Set(tops).size, 1, `chef buttons share one row at ${width}px`);
+    const title = await page.getByRole("heading", { level: 1 }).evaluate((one) => one.getBoundingClientRect().height / parseFloat(getComputedStyle(one).lineHeight));
+    assert.ok(title < 1.5, `a 12-letter name fits one line at ${width}px`);
     await shot(`10-profile-${width}.png`, { fullPage: true });
   }
   await inventory.getByRole("button", { name: /^Show all \d+$/ }).click();
   await inventory.getByRole("button", { name: "Show less" }).waitFor();
+  sqlMany(`update public.profiles set display_name = ${lit(cook.name)} where id = ${lit(cook.id)};`);
   await page.close();
 }

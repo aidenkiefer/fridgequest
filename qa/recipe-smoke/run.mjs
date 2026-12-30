@@ -32,6 +32,7 @@ const scenarioFiles = [
   "07-cosmetics",
   "08-loot-box",
   "10-profile",
+  "11-gifts",
 ];
 
 function log(message) {

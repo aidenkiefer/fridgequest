@@ -19,6 +19,7 @@ import { formatCookedAt } from "@/lib/profile/meals";
 import { readChef } from "@/lib/profile/chef";
 import { loadKitchenInsights } from "@/lib/profile/kitchen";
 import { cosmetics } from "@/lib/quests/catalog";
+import { parseGifts } from "@/lib/quests/gifts";
 import { parseSavedBoxes } from "@/lib/quests/loot-box";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
@@ -26,6 +27,14 @@ export const metadata: Metadata = { title: "My chef | FridgeQuest" };
 
 const chefButton =
   "relative inline-flex min-h-16 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border-[3px] border-border px-1 py-1.5 text-[clamp(0.75rem,3.6vw,0.875rem)] leading-tight font-bold shadow-[0_3px_var(--border)] hover:brightness-105 active:translate-y-[3px] active:shadow-none";
+
+function Badge({ count }: { count: number }) {
+  return (
+    <span className="absolute -top-2 -right-1 min-w-6 rounded-full border-2 border-border bg-accent px-1 text-center text-xs leading-5 text-card">
+      {count}
+    </span>
+  );
+}
 
 async function ProfileContent() {
   // Auth cookies and the Supabase session clock are request-time work.
@@ -35,7 +44,7 @@ async function ProfileContent() {
     return <ProfileSignInNotice />;
   }
 
-  const [{ data, error }, insights, directory, recent, owned, boxes] = await Promise.all([
+  const [{ data, error }, insights, directory, recent, owned, boxes, inbox] = await Promise.all([
     auth.supabase
       .from("profiles")
       .select(
@@ -49,6 +58,7 @@ async function ProfileContent() {
       .order("cooked_at", { ascending: false }).limit(3),
     auth.supabase.from("owned_cosmetics").select("cosmetic_id, quantity, cosmetics(rarity)").eq("user_id", auth.user.id),
     auth.supabase.rpc("saved_crates"),
+    auth.supabase.rpc("gift_inbox"),
   ]);
 
   if (error) {
@@ -71,6 +81,7 @@ async function ProfileContent() {
   const chef = readChef(data);
   const background = cosmetics[chef.background];
   const name = data?.display_name;
+  const gifts = parseGifts(inbox.data).filter((gift) => gift.received).length;
   const requests = directory?.incoming.length ?? 0;
   const friendCount = directory ? `Friends (${directory.friends.length})` : "Friends";
   return (
@@ -84,9 +95,16 @@ async function ProfileContent() {
           >
             <ChefAvatar chef={chef} className="h-[84%] w-auto" />
           </div>
-          <div className="min-w-0">
-            {name && <p className="font-semibold text-muted">My chef</p>}
-            <h1 className="font-[family-name:var(--font-display)] text-[clamp(1.875rem,10vw,3rem)] leading-none wrap-anywhere">
+          <div className="grid min-w-0 flex-1 gap-1">
+            <div className="flex items-start justify-between gap-2">
+              {name ? <p className="pt-1 font-semibold text-muted">My chef</p> : <span />}
+              <Link href="/profile/inbox" className={`${chefButton} bg-[#e4d4f4] px-2`}
+                aria-label={gifts ? `Gift inbox, ${gifts} to claim` : "Gift inbox"}>
+                <PixelImage src="/art/icons/inbox.png" width={32} /> Inbox
+                {gifts > 0 && <Badge count={gifts} />}
+              </Link>
+            </div>
+            <h1 className="font-[family-name:var(--font-display)] text-[clamp(1.625rem,9vw,3rem)] leading-none wrap-anywhere">
               {name || "My chef"}
             </h1>
           </div>
@@ -100,11 +118,7 @@ async function ProfileContent() {
             buttonLabel={requests ? `${friendCount}, ${requests} pending ${requests === 1 ? "request" : "requests"}` : undefined}
             buttonText={<>
               <PixelImage src="/art/icons/friends.png" width={32} /> {friendCount}
-              {requests > 0 && (
-                <span className="absolute -top-2 -right-1 min-w-6 rounded-full border-2 border-border bg-accent px-1 text-xs leading-5 text-card">
-                  {requests}
-                </span>
-              )}
+              {requests > 0 && <Badge count={requests} />}
             </>}>
             {directory ? (
               <>
@@ -122,7 +136,7 @@ async function ProfileContent() {
         </div>
       </header>
       {owned.error ? <p role="alert">Couldn’t load your inventory. Refresh to try again.</p> : (
-        <Inventory chef={chef} items={inventoryItems(owned.data)} boxes={parseSavedBoxes(boxes.data)} />
+        <Inventory chef={chef} friends={directory?.friends.map(({ id, name }) => ({ id, name })) ?? []} items={inventoryItems(owned.data)} boxes={parseSavedBoxes(boxes.data)} />
       )}
       {boxes.error && <p role="alert">Couldn’t load your loot boxes. Refresh to try again.</p>}
       <section className="grid gap-2">

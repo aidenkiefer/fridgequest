@@ -236,10 +236,10 @@ Drawn by code in [art-source/loot](../art-source/loot/README.md), with no paid g
 
 ## Shop tab and profile icons, 2026-12-30
 
-Four 16×16 icons typed as grids by Claude Code in [art-source/icons/build.mjs](../art-source/icons/build.mjs), using the colors of the existing tab icons. No paid generation and no outside reference art. Aiden has not reviewed them yet.
+Five 16×16 icons typed as grids by Claude Code in [art-source/icons/build.mjs](../art-source/icons/build.mjs), using the colors of the existing tab icons. No paid generation and no outside reference art. Aiden has not reviewed them yet.
 
 - **Shop tab:** `public/art/nav/shop.png`. It replaces the Cooking tab, so `public/art/nav/cooking.png` is no longer shown.
-- **Profile buttons:** `public/art/icons/pencil.png`, `friends.png` and `heart.png`.
+- **Profile buttons:** `public/art/icons/pencil.png`, `friends.png`, `heart.png` and `inbox.png`.
 
 ## For Aiden
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { equipCosmetics, openSavedBox } from "@/app/quests/actions";
+import { equipCosmetics, giftCosmetic, giftSavedBox, openSavedBox } from "@/app/quests/actions";
 import { KitchenDialog, quietAction } from "@/components/kitchen-dialog";
 import { button } from "@/components/friends/styles";
 import { ItemSplash, rarityStyle } from "@/components/shop/item-splash";
@@ -12,6 +12,7 @@ import type { InventoryItem } from "@/lib/profile/inventory";
 import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
 import type { SavedBox } from "@/lib/quests/loot-box";
 import { ChefAvatar } from "./chef-avatar";
+import { GiftForm, type GiftFriend } from "./gift-form";
 
 /** Fills whole rows at both four and six columns. */
 const page = 12;
@@ -39,9 +40,11 @@ function WornMark() {
 
 export function Inventory({
   chef,
+  friends,
   ...owned
 }: {
   chef: Chef;
+  friends: readonly GiftFriend[];
   items: readonly InventoryItem[];
   boxes: readonly SavedBox[];
 }) {
@@ -49,22 +52,37 @@ export function Inventory({
   const [showAll, setShowAll] = useState(false);
   /** Holds the shelves still while a box opens, so the grid can't give the prize away. */
   const [opening, setOpening] = useState<(typeof owned & { box: SavedBox }) | null>(null);
-  /** A result shows in the dialog it came from, or under the grid after a box. */
-  const [message, setMessage] = useState<{ from: CosmeticId | "box"; text: string } | null>(null);
+  /** A result shows in the dialog it came from, or by the grid once that dialog is gone. */
+  const [message, setMessage] = useState<{ from: CosmeticId | "grid"; text: string } | null>(null);
+  /** Kept until a gift is confirmed, so a retry can't send a second copy. */
+  const giftRequest = useRef<{ key: string; id: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const { items, boxes } = opening ?? owned;
 
-  // Closing a box returns focus to its slot. An opened box leaves no slot, so
-  // the heading takes the focus instead.
+  // Closing a dialog returns focus to its slot. An opened box or a last copy
+  // given away leaves no slot, so the heading takes the focus instead.
   const boxOpen = opening !== null;
-  const wasOpen = useRef(false);
+  const lostSlot = useRef(false);
   useEffect(() => {
-    if (wasOpen.current && !boxOpen && document.activeElement === document.body) heading.current?.focus();
-    wasOpen.current = boxOpen;
-  }, [boxOpen]);
+    if (boxOpen) lostSlot.current = true;
+    else if (lostSlot.current && document.activeElement === document.body) heading.current?.focus();
+  }, [boxOpen, owned.items, owned.boxes]);
 
   const isWorn = (id: CosmeticId) => chef[cosmetics[id].slot] === id;
-  function wear(id: CosmeticId, from: CosmeticId | "box" = id) {
+  async function sendPiece(id: CosmeticId, friendId: string) {
+    const key = `${friendId}/${id}`;
+    if (giftRequest.current?.key !== key) giftRequest.current = { key, id: crypto.randomUUID() };
+    const { error } = await giftCosmetic(friendId, id, giftRequest.current.id);
+    if (!error) giftRequest.current = null;
+    return error;
+  }
+  function sent(name: string, friend: GiftFriend) {
+    lostSlot.current = true;
+    setMessage({ from: "grid", text: `${name} is on its way to ${friend.name}!` });
+    heading.current?.focus();
+  }
+
+  function wear(id: CosmeticId, from: CosmeticId | "grid" = id) {
     setMessage(null);
     startTransition(async () => {
       try {
@@ -127,12 +145,24 @@ export function Inventory({
               <span className={`rounded-lg border-2 border-border px-2 py-0.5 font-bold capitalize ${rarityStyle[rarity].label}`}>
                 {rarity}
               </span>
-              {quantity > 1 && `You have ${quantity}. Gift a spare from the shop’s Closet.`}
+              {quantity > 1 && `You have ${quantity}`}
             </p>
             <button type="button" className={`${button} bg-[#9be4be]`} disabled={worn || pending} onClick={() => wear(id)}>
               {pending ? "Saving…" : piece.slot === "background" ? (worn ? "In use" : "Use it") : worn ? "Wearing it" : "Wear it"}
             </button>
             <p role="status" className="font-semibold empty:sr-only">{message?.from === id && message.text}</p>
+            {!piece.starter && (
+              <GiftForm
+                friends={friends}
+                warning={
+                  quantity > 1
+                    ? undefined
+                    : `This is your only one, so it will leave your inventory${worn ? " and your chef will go back to the starter look" : ""}.`
+                }
+                send={(friendId) => sendPiece(id, friendId)}
+                onSent={(friend) => sent(piece.name, friend)}
+              />
+            )}
           </KitchenDialog>
         </li>
       );
@@ -151,13 +181,15 @@ export function Inventory({
       >
         Inventory
       </h2>
+      <p role="status" className="rounded-lg bg-[#fff1bf] px-3 py-2 font-semibold empty:sr-only">
+        {message?.from === "grid" && message.text}
+      </p>
       <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3">
         {shown}
         {Array.from({ length: blanks }, (_, index) => (
           <li key={`blank-${index}`} aria-hidden="true" className={`${slot} border-border/20 bg-card/60`} />
         ))}
       </ul>
-      <p role="status" className="font-semibold empty:sr-only">{message?.from === "box" && message.text}</p>
       {cells.length > page && (
         <button
           type="button"
@@ -175,10 +207,19 @@ export function Inventory({
           openBox={() => openSavedBox(opening.box.id)}
           onWear={(id) => {
             setOpening(null);
-            wear(id, "box");
+            wear(id, "grid");
           }}
           onClose={() => setOpening(null)}
-        />
+        >
+          <GiftForm
+            friends={friends}
+            send={async (friendId) => (await giftSavedBox(friendId, opening.box.id)).error}
+            onSent={(friend) => {
+              setOpening(null);
+              sent(opening.box.name, friend);
+            }}
+          />
+        </LootBoxModal>
       )}
     </section>
   );

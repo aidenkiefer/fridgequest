@@ -3,7 +3,6 @@ import { io } from "next/cache";
 import { KitchenLoader } from "@/components/kitchen-loader";
 import { QuestNotice } from "@/components/quests/quest-board";
 import { ShopLoader } from "@/components/shop/shop-loader";
-import { loadAcceptedFriends } from "@/lib/friends/load-friends";
 import { readChef } from "@/lib/profile/chef";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
@@ -33,16 +32,13 @@ async function ShopKitchen() {
       />
     );
   }
-  const [profile, friends] = await Promise.all([
-    account.supabase
-      .from("profiles")
-      .select(
-        "presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality, apron, hat, kitchen_background",
-      )
-      .eq("id", account.user.id)
-      .maybeSingle(),
-    loadAcceptedFriends(account.supabase, account.user.id),
-  ]);
+  const profile = await account.supabase
+    .from("profiles")
+    .select(
+      "presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality, apron, hat, kitchen_background",
+    )
+    .eq("id", account.user.id)
+    .maybeSingle();
   if (profile.error) {
     return (
       <QuestNotice
@@ -53,7 +49,7 @@ async function ShopKitchen() {
       />
     );
   }
-  return <ShopLoader chef={readChef(profile.data)} friends={friends.map(({ id, name }) => ({ id, name }))} />;
+  return <ShopLoader chef={readChef(profile.data)} />;
 }
 
 export default function ShopPage() {

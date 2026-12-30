@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Pixelify_Sans } from "next/font/google";
 import type { LootResult } from "@/app/quests/actions";
 import { CrumbsIcon } from "@/components/art/crumbs-icon";
@@ -72,6 +72,7 @@ export function LootBoxModal({
   onPrize,
   onWear,
   onClose,
+  children,
 }: {
   box: { id: string; name: string };
   chef: Chef;
@@ -80,6 +81,8 @@ export function LootBoxModal({
   onPrize?: () => void;
   onWear: (id: CosmeticId) => void;
   onClose: () => void;
+  /** More to do with the box while it is still closed. */
+  children?: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -185,7 +188,7 @@ export function LootBoxModal({
 
         <p role="status" className={!sale && prize ? "sr-only" : "min-h-6 font-semibold"}>
           {sale && !opening && !error && <CrumbsIcon className="mr-1.5 align-[-3px]" />}
-          {opening ? "Opening…" : error || (sale ? `You have ${balance} ${currencyName}.` : prize ? "" : "It’s paid for. Open it whenever you like.")}
+          {opening ? "Opening…" : error || (sale ? `You have ${balance} ${currencyName}.` : prize ? "" : "It’s yours to open whenever you like.")}
         </p>
 
         <div className="grid w-full gap-3">
@@ -204,6 +207,7 @@ export function LootBoxModal({
               {sale ? `${prize ? "Open another" : "Open"} for ${sale.price} ${currencyName}` : "Open it"}
             </button>
           )}
+          {!prize && !opening && children}
           <button type="button" className={`${button} bg-card`} disabled={opening} onClick={onClose}>
             {prize ? "Done" : "Not now"}
           </button>

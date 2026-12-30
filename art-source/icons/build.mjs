@@ -31,6 +31,23 @@ kRRCCRRCCRRCCRRk
 .kWWWWWWWWWWWWk.
 .kkkkkkkkkkkkkk.
 ................`,
+  "icons/inbox": `
+................
+................
+.kkkkkkkkkkkkkk.
+kkcccccccccccckk
+kckcccccccccckCk
+kcckcccccccckcCk
+kccckkkcckkkccCk
+kcccckrrrrkcccCk
+kccckrrrrrrkccCk
+kccckrrrrrRkccCk
+kcccckrrrRkcccCk
+kccccckrRkccccCk
+kCCCCCCkkCCCCCCk
+.kkkkkkkkkkkkkk.
+................
+................`,
   "icons/pencil": `
 ...........kkk..
 ..........krrRk.

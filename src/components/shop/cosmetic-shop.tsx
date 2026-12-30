@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
-import { buyCosmetic, equipCosmetics, giftCosmetic, loadBoard, openLootBox, saveLootBox } from "@/app/quests/actions";
+import { buyCosmetic, equipCosmetics, loadBoard, openLootBox, saveLootBox } from "@/app/quests/actions";
 import { kitchenTimeZone } from "@/lib/quests/board";
 import { CrumbsIcon } from "@/components/art/crumbs-icon";
 import { quietAction } from "@/components/kitchen-dialog";
@@ -20,8 +20,6 @@ const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
 const card =
   "rounded-2xl border-[3px] border-border bg-card shadow-[0_4px_var(--border)]";
 const button = `${pixel.className} inline-flex min-h-12 items-center justify-center rounded-xl border-[3px] border-border px-4 text-lg shadow-[0_3px_var(--border)] active:translate-y-[3px] active:shadow-none disabled:opacity-50`;
-
-export type GiftFriend = { id: string; name: string };
 
 const resetDate = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
@@ -84,19 +82,14 @@ function TryOnDialog({ item, chef, onClose }: { item: ShopItem; chef: Chef; onCl
 export function CosmeticShop({
   board,
   chef,
-  friends,
   onBoard,
 }: {
   board: QuestBoard;
   chef: Chef;
-  friends: GiftFriend[];
   onBoard: (board: QuestBoard) => void;
 }) {
   const [view, setView] = useState<ShopView>("weekly");
   const [tryOn, setTryOn] = useState<ShopItem | null>(null);
-  const [giftItem, setGiftItem] = useState<CosmeticId | "">("");
-  const [recipient, setRecipient] = useState("");
-  const giftAttempt = useRef<{ friend: string; item: CosmeticId; id: string } | null>(null);
   const [boxOpen, setBoxOpen] = useState(false);
   /** Kept across retries so one saved box is never paid for twice. */
   const saveAttempt = useRef<{ box: string; id: string } | null>(null);
@@ -107,7 +100,6 @@ export function CosmeticShop({
     (id !== "legendary" || board.monthlySet) && (id !== "loot" || board.lootBox),
   );
   const activeView = availableViews.some(([id]) => id === view) ? view : "weekly";
-  const duplicates = board.owned.filter((id) => (board.inventory[id] ?? 1) > 1 && !cosmetics[id].starter);
   const preview = { ...chef, ...look };
   const background = cosmetics[look.background];
   const fill = background.slot === "background" ? background.fill : "#bcf1df";
@@ -146,29 +138,6 @@ export function CosmeticShop({
       const result = await equipCosmetics(next);
       setMessage(result.error ?? "Look saved!");
       await refresh();
-    });
-  }
-
-  function sendGift() {
-    if (!giftItem || !duplicates.includes(giftItem) || !recipient) return;
-    const attempt = giftAttempt.current;
-    const request =
-      attempt?.friend === recipient && attempt.item === giftItem
-        ? attempt
-        : { friend: recipient, item: giftItem, id: crypto.randomUUID() };
-    giftAttempt.current = request;
-    startTransition(async () => {
-      try {
-        const result = await giftCosmetic(request.friend, request.item, request.id);
-        setMessage(result.error ?? "Gift sent!");
-        if (!result.error) {
-          giftAttempt.current = null;
-          setGiftItem("");
-          await refresh();
-        }
-      } catch {
-        setMessage("Couldn’t confirm the gift. Retry to check the same gift.");
-      }
     });
   }
 
@@ -305,36 +274,9 @@ export function CosmeticShop({
             </div>
           </section>
 
-          {duplicates.length > 0 && (
-            <section className={`${card} grid gap-3 p-4`}>
-              <h2 className={`${pixel.className} text-2xl`}>Spare cosmetics</h2>
-              <ul className="divide-y divide-border/20">
-                {duplicates.map((id) => (
-                  <li key={id} className="flex flex-wrap items-center justify-between gap-2">
-                    <span>{cosmetics[id].name} (×{board.inventory[id]})</span>
-                    <button type="button" className={quietAction} disabled={pending}
-                      aria-pressed={giftItem === id} aria-label={`Gift a spare ${cosmetics[id].name}`}
-                      onClick={() => setGiftItem(giftItem === id ? "" : id)}>Gift a spare</button>
-                  </li>
-                ))}
-              </ul>
-              {giftItem && duplicates.includes(giftItem) && (friends.length ? (
-                <div className="grid gap-3">
-                  <label className="grid gap-1 font-bold">
-                    Send {cosmetics[giftItem].name} to
-                    <select className="min-h-11 rounded-lg border-2 border-border px-2"
-                      value={recipient} disabled={pending} onChange={(event) => setRecipient(event.target.value)}>
-                      <option value="">Choose a friend</option>
-                      {friends.map((friend) => <option key={friend.id} value={friend.id}>{friend.name}</option>)}
-                    </select>
-                  </label>
-                  <button type="button" className={`${button} bg-[#9be4be]`} disabled={pending || !recipient} onClick={sendGift}>
-                    Send gift
-                  </button>
-                </div>
-              ) : <p>Add a friend to send them a spare cosmetic.</p>)}
-            </section>
-          )}
+          <Link href="/profile#inventory" className={`${quietAction} justify-self-center`}>
+            Send gifts from your inventory
+          </Link>
         </div>
       )}
 

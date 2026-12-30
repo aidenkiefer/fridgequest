@@ -33,7 +33,7 @@ export function LootBoxCard({
         <div>
           <p className="font-mono text-sm font-bold tracking-widest text-muted uppercase">This week’s loot box</p>
           <h2 className={`${headingClass} text-3xl`}>{box.name}</h2>
-          <p className="font-semibold">One surprise piece. You may get one you already own, and spares can be gifted.</p>
+          <p className="font-semibold">One surprise piece. You may get one you already own. Pieces and unopened boxes make good gifts.</p>
         </div>
         <button type="button" className={`${buttonClass} bg-[#ffbf69]`} disabled={disabled} onClick={onOpen}>
           Open for {box.price} {currencyName}
