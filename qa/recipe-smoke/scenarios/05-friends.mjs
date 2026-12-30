@@ -13,6 +13,8 @@ const SHARED = "a0000000-0000-4000-8000-0000000000b1";
 const PRIVATE = "a0000000-0000-4000-8000-0000000000b2";
 const TOAST = "a0000000-0000-4000-8000-0000000000b3";
 
+const credit = (page) => page.locator("article p", { hasText: /^Based on/ });
+
 const recipeRow = (id) =>
   sql(`select id, user_id, title, source::text as source, cloned_from, shared_at is not null as shared from public.recipes where id = ${lit(id)}`);
 
@@ -102,6 +104,8 @@ export async function run(ctx) {
   await pb.getByRole("button", { name: "Clone recipe" }).click();
   await pb.waitForURL((url) => /\/recipes\/[0-9a-f-]{36}$/.test(url.pathname) && !url.pathname.endsWith(SHARED));
   await pb.getByText("Your recipe", { exact: true }).waitFor();
+  assert.match(await credit(pb).innerText(), /^Based on Cook A’s QA Shared Salad$/);
+  assert.equal(await credit(pb).getByRole("link").getAttribute("href"), `/recipes/${SHARED}`);
   const copies = personalRecipes(b.id);
   assert.equal(copies.length, 1);
   assert.equal(copies[0].title, "QA Shared Salad");
@@ -144,6 +148,23 @@ export async function run(ctx) {
     () => assert.equal(salad.cloned_from, SHARED),
   );
 
+  // B shares the version. A sees it came from their recipe. C, a friend of B but
+  // not of A, can read the version yet never learns whose recipe it came from.
+  await open(pb, base, `/recipes/${toast.id}`);
+  assert.match(await credit(pb).innerText(), /^Based on Cook A’s QA Shared Toast$/);
+  await pb.getByRole("button", { name: "Share with friends" }).click();
+  await pb.getByRole("button", { name: "Shared with friends" }).waitFor();
+  await open(pa, base, `/recipes/${toast.id}`);
+  assert.match(await credit(pa).innerText(), /^Based on your QA Shared Toast$/);
+  sql(`insert into public.friendships (requester_id, addressee_id, status)
+       values (${lit(b.id)}, ${lit(c.id)}, 'accepted')`);
+  await open(pc, base, `/recipes/${toast.id}`);
+  await pc.getByRole("heading", { level: 1, name: toast.title }).waitFor();
+  assert.match(await pc.locator("article").innerText(), /Cook B’s recipe/);
+  assert.equal(await credit(pc).count(), 0);
+  assert.doesNotMatch(await pc.content(), /Cook A/, "A's name is not even in the page source");
+  sql(`delete from public.friendships where addressee_id = ${lit(c.id)}`);
+
   // Ending the friendship closes the door; B keeps the copies already made.
   await open(pb, base, "/friends");
   await pb.getByRole("button", { name: "Remove" }).click();
@@ -152,6 +173,9 @@ export async function run(ctx) {
   await pb.getByRole("heading", { name: "Recipe unavailable" }).waitFor();
   assert.deepEqual(await readAs(ctx, b.email, "recipes", `id=eq.${SHARED}&select=id`), []);
   assert.equal(personalRecipes(b.id).length, 3, "B keeps the copies");
+  await open(pb, base, `/recipes/${toast.id}`);
+  await pb.getByRole("heading", { level: 1, name: toast.title }).waitFor();
+  assert.equal(await credit(pb).count(), 0, "the credit goes once B can't open the original");
   await ready(pb);
   await Promise.all([pa.close(), pb.close(), pc.close()]);
   sql(`delete from public.friendships`);

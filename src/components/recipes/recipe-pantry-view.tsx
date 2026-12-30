@@ -28,11 +28,15 @@ function emptyLocalDate() {
 const noChanges = () => () => {};
 const plainRecipesHref = () => "/recipes";
 
+/** The recipe a clone or version came from. `cook` is null when the viewer wrote it. */
+export type RecipeOrigin = { id: string; title: string; cook: string | null };
+
 export function RecipePantryView({
   recipe,
   lots,
   names,
   ownerName,
+  basedOn = null,
   mine,
   shared,
   canClone,
@@ -43,6 +47,7 @@ export function RecipePantryView({
   /** Catalog names for the pairings and swaps. */
   names: Readonly<Record<string, string>>;
   ownerName: string | null;
+  basedOn?: RecipeOrigin | null;
   mine: boolean;
   shared: boolean;
   canClone: boolean;
@@ -86,6 +91,14 @@ export function RecipePantryView({
             <h1 className={`${pixel.className} text-4xl leading-none sm:text-5xl`}>
               {recipe.title}
             </h1>
+            {basedOn && (
+              <p className="mt-2 text-sm font-semibold break-words text-muted">
+                Based on {basedOn.cook ? `${basedOn.cook}’s` : "your"}{" "}
+                <Link className="text-foreground underline" href={`/recipes/${basedOn.id}`}>
+                  {basedOn.title}
+                </Link>
+              </p>
+            )}
           </div>
         </div>
         {recipe.tags && (

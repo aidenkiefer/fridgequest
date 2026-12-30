@@ -70,7 +70,8 @@ dir) and `FQ_EVIDENCE_DIR` (screenshots and `app.log`, default `qa/recipe-smoke/
    expiry order and exact amounts, one meal logged, no repeat.
 5. Three cooks: A shares one recipe and keeps one private; B (friend) sees only the
    shared one, copies it (owned by B, `cloned_from` set, original unchanged);
-   C (stranger) sees neither and cannot clone; removing the friend closes access.
+   a copy or version says whose recipe it came from, but only to cooks who can open
+   the original; C (stranger) sees neither and cannot clone; removing the friend closes access.
 6. 320, 390, 820 and 1180 px on the list, a recipe, the editor and cooking: no
    horizontal overflow, controls on screen and not covered; the ingredient search
    and save work from the keyboard alone.

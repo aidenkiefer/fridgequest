@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import Link from "next/link";
 import { KitchenLoader } from "@/components/kitchen-loader";
-import { RecipePantryView } from "@/components/recipes/recipe-pantry-view";
+import { RecipePantryView, type RecipeOrigin } from "@/components/recipes/recipe-pantry-view";
 import { cookName } from "@/lib/friends/friends";
 import { loadAuthorizedRecipe } from "@/lib/recipes/snapshot";
 import { pantryLotColumns, toPantryLots } from "@/lib/recipes/snapshot-map";
@@ -65,7 +65,7 @@ async function RecipeDetail({ params }: PageProps<"/recipes/[id]">) {
       .not("ingredient_id", "is", null),
     account.supabase
       .from("recipes")
-      .select("id, user_id, shared_at, source")
+      .select("id, user_id, shared_at, source, cloned_from")
       .eq("id", id)
       .maybeSingle(),
   ]);
@@ -94,6 +94,30 @@ async function RecipeDetail({ params }: PageProps<"/recipes/[id]">) {
     ownerName = cookName(profile.data?.display_name);
   }
 
+  // Who a clone or version came from. Row security returns the original only to
+  // viewers who can open it, so nobody else learns its cook's name.
+  let basedOn: RecipeOrigin | null = null;
+  if (recipeMeta.data?.cloned_from) {
+    const { data: origin } = await account.supabase
+      .from("recipes")
+      .select("id, title, user_id")
+      .eq("id", recipeMeta.data.cloned_from)
+      .maybeSingle();
+    // Starters have no cook. Their attribution is already on the page.
+    if (origin?.user_id) {
+      let cook: string | null = null;
+      if (origin.user_id !== account.user.id) {
+        const { data: profile } = await account.supabase
+          .from("profiles")
+          .select("display_name")
+          .eq("id", origin.user_id)
+          .maybeSingle();
+        cook = cookName(profile?.display_name);
+      }
+      basedOn = { id: origin.id, title: origin.title, cook };
+    }
+  }
+
   const source = recipeMeta.data?.source;
   const canClone = !mine && (
     source === "personal" || source === "original" || source === "themealdb"
@@ -106,6 +130,7 @@ async function RecipeDetail({ params }: PageProps<"/recipes/[id]">) {
         lots={toPantryLots(pantryResult.data ?? [])}
         names={recipeResult.names}
         ownerName={ownerName}
+        basedOn={basedOn}
         mine={mine}
         shared={Boolean(recipeMeta.data?.shared_at)}
         canClone={canClone}
