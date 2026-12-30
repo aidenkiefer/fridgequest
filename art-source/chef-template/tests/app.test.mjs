@@ -35,7 +35,7 @@ test("the database rows match the pieces the app can draw", () => {
 });
 
 test("the shop knows the shape of every hat and apron", () => {
-  const sql = read("../../../supabase/migrations/20261230018000_shape_variety.sql");
+  const sql = read("../../../supabase/migrations/20261230018000_shape_variety.sql").split(") as known (id, shape)")[0];
   const rows = [...sql.matchAll(/^  \('([^']+)', '([^']+)'\)/gm)].filter(([, , shape]) => shape !== "background");
   assert.deepEqual(Object.fromEntries(rows.map(([, id, shape]) => [id, shape])), Object.fromEntries(Object.entries(design).map(([id, piece]) => [id, shopShape(piece)])));
 });
