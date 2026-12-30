@@ -38,6 +38,19 @@ List one cosmetic at each of 30, 40, 55, 65, 85, and 130 Crumbs. The entry piece
 
 The table uses the cheapest available picks. Players may save across weeks, buy a premium piece sooner, or keep their Crumbs. The existing paid pieces give each price band two choices. That is enough to test how the shop works. Expand the catalog before treating rotation as a durable reason to return. Aim for four meaningfully distinct choices per price band in the direct-purchase catalog before a longer beta.
 
+## Rarity
+
+Aiden set these four levels on 2026-12-30. Rarity describes how much design a piece carries. It never changes pantry stock, recipes, timers, or rewards.
+
+| Rarity | What earns it | Example |
+| --- | --- | --- |
+| Common | Solid colors | Denim Kitchen Overalls |
+| Uncommon | A simple repeating pattern, such as gingham, dots, or stripes | Gingham Knotted Kerchief |
+| Rare | A themed pattern or an ornament | Watermelon Mushroom Cap |
+| Legendary | Placed artwork with a matching ornament, usually on a special shape | Midnight Snack Mushroom Cap |
+
+A shape alone does not raise the rarity, so new shapes can also come in common and uncommon versions. Prices are set separately in the shop catalog.
+
 ## Inventory, gifting, and crates
 
 - Cosmetics have stable IDs, slots, rarity, and a distribution channel. Ownership tracks quantity by item and player. Direct purchases grant an unlock once. Equipped items remain owned when a spare is gifted.
