@@ -269,7 +269,9 @@ export function openBox(name) {
 }
 
 // ---- shop splash ----------------------------------------------------------
-export const SPLASH = [176, 128];
+export const SPLASH = [256, 144];
+/** Clear space between the box and each piece around it. */
+const GAP = 13;
 /** Hats come from the gear art. Older pieces redrawn for the bigger chef are in inputs/. */
 const gear = (slug) => {
   const file = [`inputs/${slug}.png`, `../chef-template/out/gear/${slug}.png`]
@@ -282,28 +284,38 @@ const gear = (slug) => {
   return cut;
 };
 
+/** The box in the middle, with one piece above it and one on each side. */
 export function splash(name) {
   const [w, h] = SPLASH;
+  const [cx, cy] = [w / 2 - 0.5, h / 2 + 3.5];
   const look = LOOKS[name];
-  const [cx, cy] = [w / 2 - 0.5, 80];
   // Rays from the box, fading out in dithered rings so the edge has no hard line.
+  const reach = w / 2 - 4;
   const c = draw(makeCanvas(w, h), (x, y) => {
-    const far = Math.hypot((x - cx) / 1.25, y - cy);
-    if (far > 74 || y > 116) return null;
+    const far = Math.hypot(x - cx, (y - cy) * 1.45) / reach;
+    if (far > 1) return null;
     const ray = Math.floor(((Math.atan2(y - cy, x - cx) / Math.PI) * 180 + 367.5) / 15) % 2;
-    if (far > 62 && (x + y) % 2) return null;
-    if (far > 68 && y % 2) return null;
-    return far < 40 ? (ray ? "#fff6c8" : "#ffe58e") : ray ? "#ffeeb0" : null;
+    if (far > 0.84 && (x + y) % 2) return null;
+    if (far > 0.92 && y % 2) return null;
+    return far < 0.5 ? (ray ? "#fff6c8" : "#ffe58e") : ray ? "#ffeeb0" : null;
   });
   const parts = rawParts(name);
-  const [bx, by] = [(w - SIZE) / 2, h - SIZE + 3];
-  const [hero, left, right] = look.hats.map(gear);
-  blit(c, left, 4, 44 - Math.round(left.height / 2) + 12);
-  blit(c, right, w - 4 - right.width, 44 - Math.round(right.height / 2) + 12);
-  blit(c, parts.mouth, bx, by);
-  blit(c, hero, Math.round((w - hero.width) / 2), by + BODY.top + 3 - hero.height);
-  blit(c, parts.openBase, bx, by);
-  for (const [size, x, y] of [["big", 20, 18], ["small", 150, 14], ["big", 158, 88], ["small", 12, 92], ["small", 60, 6], ["small", 112, 4]]) {
+  const box = under(parts.mouth, parts.openBase);
+  const [left, top, right, bottom] = bounds(box);
+  const [dx, dy] = [Math.round(cx - (left + right) / 2), Math.round(cy - (top + bottom) / 2)];
+  blit(c, box, dx, dy);
+  const [above, before, after] = look.hats.map(gear);
+  const level = (piece) => Math.round(cy - (piece.height - 1) / 2);
+  for (const [piece, x, y] of [
+    [above, Math.round(cx - (above.width - 1) / 2), top + dy - GAP - above.height],
+    [before, left + dx - GAP - before.width, level(before)],
+    [after, right + dx + GAP + 1, level(after)],
+  ]) {
+    if (x < 2 || y < 2 || x + piece.width > w - 2) throw new Error(`A ${name} piece does not fit the splash`);
+    blit(c, piece, x, y);
+  }
+  const [r, b] = [w - 14, h - 16];
+  for (const [size, x, y] of [["big", 24, 16], ["small", 58, 34], ["small", r - 58, 34], ["big", r - 22, 16], ["small", 30, b - 8], ["big", 66, b], ["big", r - 64, b], ["small", r - 28, b - 8]]) {
     const spark = makeCanvas(9, 9);
     stamp(spark, SPARKLES[size], 2, 2, SPARK);
     blit(c, outline(spark), x, y);
