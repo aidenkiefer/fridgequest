@@ -99,6 +99,42 @@ krrrrrrrrrrrrRRk
 .krrrrrRRkggGGk.
 .kkkkkkkkkkkkkk.
 ................`,
+  // A paper bag with greens, a tomato and a baguette.
+  "icons/grocery": `
+................
+...kk.....kkk...
+..kggk...kSSSk..
+.kgGgkkkkSfSSk..
+.kggGkrrkSSfSk..
+.kgGkrhrrkSSSk..
+.kkkkkkkkkkkkkk.
+.kffffffffffffk.
+.kkkkkkkkkkkkkk.
+..kfCCCCCCCCSk..
+..kfCCCrrCCCSk..
+..kfCCrrrrCCSk..
+..kfCCCrrCCCSk..
+..kfCCCCCCCCSk..
+..kkkkkkkkkkkk..
+................`,
+  // A recipe card with a plus.
+  "icons/new-recipe": `
+................
+.kkkkkkkkkk.....
+.kcccccccck.....
+.kcrrrrrrck.....
+.kcccccccck.....
+.kcwwwwwwck.....
+.kcccccccck.....
+.kcwwwwcckkkkk..
+.kcccccckgggGk..
+.kcwwwckggcgGGk.
+.kccccckgcccgGk.
+.kCCCCCkggcgGGk.
+.kkkkkkkkgggGk..
+.........kkkkk..
+................
+................`,
 };
 
 const root = new URL("../../public/art/", import.meta.url);

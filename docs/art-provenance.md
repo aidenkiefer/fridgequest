@@ -238,8 +238,12 @@ Drawn by code in [art-source/loot](../art-source/loot/README.md), with no paid g
 
 Five 16×16 icons typed as grids by Claude Code in [art-source/icons/build.mjs](../art-source/icons/build.mjs), using the colors of the existing tab icons. No paid generation and no outside reference art. Aiden has not reviewed them yet.
 
-- **Shop tab:** `public/art/nav/shop.png`. It replaces the Cooking tab, so `public/art/nav/cooking.png` is no longer shown.
+- **Shop tab:** `public/art/nav/shop.png`. It replaces the Cooking tab. `public/art/nav/cooking.png` now marks a quest on the home page.
 - **Profile buttons:** `public/art/icons/pencil.png`, `friends.png`, `heart.png` and `inbox.png`.
+
+## Home page icons, 2026-12-30
+
+`public/art/icons/grocery.png` and `new-recipe.png`, drawn the same way in the same file. Quests reuse the cooking pot, alarm clock, green heart and chef hat icons. Aiden has not reviewed them yet.
 
 ## For Aiden
 
