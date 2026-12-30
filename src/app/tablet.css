@@ -92,8 +92,7 @@
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 
-  #main dialog:has(input, select, textarea),
-  .kitchen-settings-dialog {
+  #main dialog:has(input, select, textarea) {
     width: min(32rem, calc(100% - 2rem));
     max-height: calc(100dvh - max(1rem, env(safe-area-inset-top)) - max(1rem, env(safe-area-inset-bottom)));
     overflow-y: auto;

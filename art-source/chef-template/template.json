@@ -1,0 +1,91 @@
+{
+  "canvas": [
+    80,
+    88
+  ],
+  "layers": [
+    "hatRear",
+    "body",
+    "apron",
+    "arms",
+    "neck",
+    "head",
+    "face",
+    "hatFront",
+    "held"
+  ],
+  "anchors": {
+    "hat": {
+      "centerX": 39.5,
+      "bandBottom": 32,
+      "topMost": 0,
+      "widest": 60
+    },
+    "face": {
+      "eyes": [
+        [
+          26,
+          36,
+          33,
+          45
+        ],
+        [
+          46,
+          36,
+          53,
+          45
+        ]
+      ],
+      "bridge": [
+        39.5,
+        40
+      ]
+    },
+    "neck": {
+      "centerX": 39.5,
+      "y": [
+        61,
+        67
+      ]
+    },
+    "apron": {
+      "centerX": 39.5,
+      "chinLine": 62,
+      "pocketCenter": [
+        39.5,
+        73
+      ],
+      "hem": 82
+    },
+    "held": {
+      "rightHand": [
+        59,
+        75
+      ],
+      "leftHand": [
+        20,
+        75
+      ]
+    }
+  },
+  "outfits": [
+    {
+      "slug": "midnight-snack",
+      "name": "Midnight Snack",
+      "hat": "midnight-snack-mushroom-cap",
+      "apron": "midnight-snack-overalls"
+    },
+    {
+      "slug": "koi-pond",
+      "name": "Koi Pond",
+      "hat": "koi-pond-stockpot-helmet",
+      "apron": "koi-pond-market-pocket-apron"
+    },
+    {
+      "slug": "heart-patch",
+      "name": "Heart Patch",
+      "hat": "gingham-knotted-kerchief",
+      "apron": "heart-patch-stitch-pocket-apron"
+    }
+  ]
+}

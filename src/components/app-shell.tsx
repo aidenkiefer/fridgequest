@@ -73,7 +73,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
           <div className="kitchen-header-tools">
             <Staples />
-            <SettingsGear />
+            <Suspense
+              fallback={
+                <Link href="/settings" className="kitchen-settings" aria-label="Settings">
+                  <NavigationSprite name="settings" />
+                </Link>
+              }
+            >
+              <SettingsGear />
+            </Suspense>
             <Suspense
               fallback={
                 <Link href="/help" className="kitchen-help" aria-label="Help">
