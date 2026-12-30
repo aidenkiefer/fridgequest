@@ -1,19 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
-import { buyCosmetic, equipCosmetics, loadBoard, openLootBox, saveLootBox } from "@/app/quests/actions";
+import { buyCosmetic, equipCosmetics, loadBoard, saveLootBox } from "@/app/quests/actions";
 import { kitchenTimeZone } from "@/lib/quests/board";
 import { CrumbsIcon } from "@/components/art/crumbs-icon";
-import { quietAction } from "@/components/kitchen-dialog";
 import { CrumbBalance } from "@/components/quests/crumb-balance";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
 import type { QuestBoard, ShopItem } from "@/lib/quests/board";
-import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
+import { cosmetics } from "@/lib/quests/catalog";
 import type { Chef } from "@/lib/profile/chef";
 import { LootBoxCard } from "./loot-box-card";
-import { LootBoxModal } from "./loot-box-modal";
+import { ResetTimer } from "./reset-timer";
 import { ShopOffers } from "./shop-offers";
 
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
@@ -31,8 +30,7 @@ const resetDate = new Intl.DateTimeFormat("en-US", {
 const shopViews = [
   ["weekly", "Weekly"],
   ["legendary", "Legendary"],
-  ["loot", "Loot box"],
-  ["closet", "Closet"],
+  ["loot", "Loot boxes"],
 ] as const;
 type ShopView = (typeof shopViews)[number][0];
 
@@ -90,10 +88,9 @@ export function CosmeticShop({
 }) {
   const [view, setView] = useState<ShopView>("weekly");
   const [tryOn, setTryOn] = useState<ShopItem | null>(null);
-  const [boxOpen, setBoxOpen] = useState(false);
-  /** Kept across retries so one saved box is never paid for twice. */
+  /** Kept across retries so one box is never paid for twice. */
   const saveAttempt = useRef<{ box: string; id: string } | null>(null);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<ReactNode>("");
   const [pending, startTransition] = useTransition();
   const look = board.equipped;
   const availableViews = shopViews.filter(([id]) =>
@@ -101,8 +98,6 @@ export function CosmeticShop({
   );
   const activeView = availableViews.some(([id]) => id === view) ? view : "weekly";
   const preview = { ...chef, ...look };
-  const background = cosmetics[look.background];
-  const fill = background.slot === "background" ? background.fill : "#bcf1df";
 
   async function refresh() {
     const next = await loadBoard(kitchenTimeZone());
@@ -117,14 +112,22 @@ export function CosmeticShop({
     });
   }
 
-  function saveBox(box: { id: string; name: string }) {
+  function buyBox(box: { id: string; name: string }) {
     if (saveAttempt.current?.box !== box.id) saveAttempt.current = { box: box.id, id: crypto.randomUUID() };
     const { id } = saveAttempt.current;
     startTransition(async () => {
       try {
         const result = await saveLootBox(box.id, id);
         if (!result.retry) saveAttempt.current = null;
-        setMessage(result.error ?? `${box.name} saved! Open it from your profile.`);
+        setMessage(result.error ?? (
+          <>
+            {box.name} is in your{" "}
+            <Link href="/profile#inventory" className="inline-flex min-h-11 items-center underline underline-offset-4">
+              inventory
+            </Link>
+            !
+          </>
+        ));
         await refresh();
       } catch {
         setMessage("Couldn’t reach the kitchen. Try again. You won’t pay twice.");
@@ -210,75 +213,21 @@ export function CosmeticShop({
       )}
 
       {activeView === "loot" && board.lootBox && (
-        <LootBoxCard
-          box={board.lootBox}
-          owned={board.owned}
-          saved={board.savedBoxes}
-          disabled={pending || board.crumbs < board.lootBox.price}
-          headingClass={pixel.className}
-          cardClass={card}
-          buttonClass={button}
-          onOpen={() => setBoxOpen(true)}
-          onSave={() => saveBox(board.lootBox!)}
-        />
-      )}
-      {board.lootBox && boxOpen && (
-        <LootBoxModal
-          box={board.lootBox}
-          chef={{ ...chef, ...board.equipped }}
-          sale={{ price: board.lootBox.price, crumbs: board.crumbs }}
-          openBox={(request) => openLootBox(board.lootBox!.id, request)}
-          onPrize={() => startTransition(refresh)}
-          onWear={(id) => {
-            setBoxOpen(false);
-            wear({ ...board.equipped, [cosmetics[id].slot]: id });
-          }}
-          onClose={() => setBoxOpen(false)}
-        />
+        <section aria-labelledby="loot-boxes" className="grid gap-2.5">
+          <div>
+            <h2 id="loot-boxes" className={`${pixel.className} text-xl sm:text-2xl`}>This week’s loot boxes</h2>
+            {board.shopResetsAt && <ResetTimer at={board.shopResetsAt} />}
+          </div>
+          <LootBoxCard
+            box={board.lootBox}
+            disabled={pending || board.crumbs < board.lootBox.price}
+            pixelClass={pixel.className}
+            onBuy={() => buyBox(board.lootBox!)}
+          />
+        </section>
       )}
 
       {tryOn && <TryOnDialog item={tryOn} chef={preview} onClose={() => setTryOn(null)} />}
-
-      {activeView === "closet" && (
-        <div className="grid gap-3">
-          <div
-            className="grid place-items-center rounded-2xl border-[3px] border-border pt-6 pb-3"
-            style={{ background: fill }}
-          >
-            <ChefAvatar chef={preview} className="h-40 w-auto" />
-          </div>
-          <section className={`${card} grid gap-3 p-4`}>
-            <h2 className={`${pixel.className} text-3xl`}>Owned</h2>
-            <div className="grid gap-2 sm:grid-cols-3">
-              {(["apron", "hat", "background"] as const).map((slot) => (
-                <label key={slot} className="grid gap-1 font-bold capitalize">
-                  {slot}
-                  <select
-                    className="min-h-11 rounded-lg border-2 border-border bg-[#fffdf5] px-2 font-normal"
-                    value={board.equipped[slot]}
-                    disabled={pending}
-                    onChange={(event) =>
-                      wear({ ...board.equipped, [slot]: event.target.value as CosmeticId })
-                    }
-                  >
-                    {board.owned
-                      .filter((id) => cosmetics[id].slot === slot)
-                      .map((id) => (
-                        <option key={id} value={id}>
-                          {cosmetics[id].name}{(board.inventory[id] ?? 1) > 1 ? ` (×${board.inventory[id]})` : ""}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-              ))}
-            </div>
-          </section>
-
-          <Link href="/profile#inventory" className={`${quietAction} justify-self-center`}>
-            Send gifts from your inventory
-          </Link>
-        </div>
-      )}
 
       <p className="text-center">
         <Link href="/quests" className="font-semibold underline underline-offset-4">

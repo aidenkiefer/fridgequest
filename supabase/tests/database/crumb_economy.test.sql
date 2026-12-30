@@ -28,7 +28,7 @@ set local request.jwt.claims = '{"sub":"77777777-0000-4000-8000-000000000001","i
 
 select is(
   (select array_agg((item ->> 'price')::integer) from jsonb_array_elements(quest_board('America/Los_Angeles')->'shop') item),
-  array[30, 30, 85, 85, 170], 'a fully stocked shop has two common, two uncommon and one rare price'
+  array[30,30,85,85,170,170], 'a fully stocked shop has two pieces at each price'
 );
 select is(crumb_calendar(), 'America/Los_Angeles', 'the browser zone initializes the reward calendar');
 select is((quest_board('Pacific/Honolulu')->>'today')::date, (now() at time zone 'America/Los_Angeles')::date,
