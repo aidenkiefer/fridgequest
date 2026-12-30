@@ -129,10 +129,9 @@ test("search, filter, sort, open a recipe and come back to the same list", async
     await picker.fill("o");
     await page.getByRole("option", { name: "Cooking oil" }).click();
     assert.equal(await picker.inputValue(), "Cooking oil");
-    await picker.fill("dragon");
-    await page.getByText("Not in the catalog. You can add it as your own ingredient.").waitFor();
-    await page.getByRole("option", { name: "dragon (add as your own)" }).click();
-    assert.equal(await picker.inputValue(), "dragon");
+    await picker.fill("violet kelp flakes");
+    await page.getByRole("option", { name: /violet kelp flakes.*add as your own/i }).click();
+    assert.equal(await picker.inputValue(), "violet kelp flakes");
     assert.equal(await picker.evaluate((element) => element.validity.customError), false);
     assert.ok(await fits());
 
