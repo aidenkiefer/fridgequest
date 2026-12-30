@@ -78,6 +78,9 @@ export async function reachable(locator) {
   }, box);
 }
 
+/** Editing, copying and sharing a recipe live in its Options dialog. */
+export const recipeOptions = (page) => page.getByRole("button", { name: "Recipe options", exact: true }).click();
+
 /** The fieldset of ingredient row `n` (1-based) in the recipe editor. */
 export const ingredientRow = (page, n) => page.getByRole("group", { name: `Ingredient ${n}`, exact: true });
 export const stepRow = (page, n) => page.getByRole("group", { name: `Step ${n}`, exact: true });

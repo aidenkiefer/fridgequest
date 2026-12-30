@@ -50,7 +50,7 @@ Each base has the same record and limits as the sprite it came from. `art-source
 
 ### Shared dish pictures
 
-`art/dish-art.ts` reads the meal title. It shows a batch 1 dish image, a recolored bowl, an ingredient base on a plate, or the plain `meal-bowl`. A custom leftover or ready meal shows the container in its dish's color. 94 of the 124 starter titles now get a fitting picture, with no new images.
+`art/dish-art.ts` reads the meal title. It shows a batch 1 dish image, a recolored bowl, an ingredient base on a plate, or the plain `meal-bowl`. A custom leftover or ready meal shows the container in its dish's color. 104 of the 123 starter titles get a fitting picture, with no new images. The recipe list and the meal choices use the same pictures.
 
 The bowls and plate in `art/dish-templates.ts` are batch 1 soup, pasta, rice bowl, salad and breakfast, converted to grids. The plate is the breakfast plate with its food removed. They have the same record and limits as those images.
 

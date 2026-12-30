@@ -35,6 +35,7 @@ const scenarioFiles = [
   "11-gifts",
   "12-home",
   "13-pantry-grid",
+  "14-recipe-meals",
 ];
 
 function log(message) {
