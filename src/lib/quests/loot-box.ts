@@ -23,7 +23,7 @@ const isCount = (value: unknown): value is number => Number.isInteger(value) && 
 
 /**
  * This week's box, or null when there is none. A box with a piece this version
- * can't draw is hidden, because its odds could not be shown in full.
+ * can't draw is hidden, because opening it could give a piece with no art.
  */
 export function parseLootBox(value: unknown): LootBox | null {
   const row = value as Record<string, unknown> | null;
@@ -47,9 +47,6 @@ export function parseLootPrize(value: unknown): LootPrize | null {
   if (!isCosmeticId(row.id) || !isRarity(row.rarity) || !isCount(row.crumbs)) return null;
   return { id: row.id, rarity: row.rarity, isNew: row.is_new === true, crumbs: row.crumbs };
 }
-
-/** "7.5%" from 75 in 1,000. */
-export const percent = (perThousand: number) => `${Number((perThousand / 10).toFixed(1))}%`;
 
 /** A box the cook paid for and has not opened. */
 export type SavedBox = { id: string; boxId: string; name: string };

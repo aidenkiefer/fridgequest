@@ -3,10 +3,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Pixelify_Sans } from "next/font/google";
 import type { LootResult } from "@/app/quests/actions";
-import { CrumbsIcon } from "@/components/art/crumbs-icon";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
 import type { Chef } from "@/lib/profile/chef";
-import { cosmetics, currencyName, type CosmeticId } from "@/lib/quests/catalog";
+import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
 import type { LootPrize, Rarity } from "@/lib/quests/loot-box";
 import { playSound } from "@/lib/sound";
 import { LootBoxArt } from "./loot-box-art";
@@ -63,22 +62,18 @@ function Prize({ prize, chef }: { prize: LootPrize; chef: Chef }) {
   return <ChefAvatar chef={{ ...chef, [piece.slot]: prize.id }} className="h-40 w-auto" />;
 }
 
-/** Opens a box. With a sale, each opening is paid for; without one, the box is already the cook's. */
+/** Opens a box the cook already has. */
 export function LootBoxModal({
   box,
   chef,
-  sale,
   openBox,
-  onPrize,
   onWear,
   onClose,
   children,
 }: {
   box: { id: string; name: string };
   chef: Chef;
-  sale?: { price: number; crumbs: number };
-  openBox: (requestId: string) => Promise<LootResult>;
-  onPrize?: () => void;
+  openBox: () => Promise<LootResult>;
   onWear: (id: CosmeticId) => void;
   onClose: () => void;
   /** More to do with the box while it is still closed. */
@@ -86,12 +81,9 @@ export function LootBoxModal({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  /** Kept across retries so one box is never paid for twice. */
-  const request = useRef<string | null>(null);
   const [opening, setOpening] = useState(false);
   const [prize, setPrize] = useState<LootPrize | null>(null);
   const [error, setError] = useState("");
-  const balance = prize?.crumbs ?? sale?.crumbs ?? 0;
 
   useEffect(() => {
     const modal = dialog.current!;
@@ -111,21 +103,18 @@ export function LootBoxModal({
     setError("");
     setOpening(true);
     playSound("bloop");
-    request.current ??= crypto.randomUUID();
     try {
       const [result] = await Promise.all([
-        openBox(request.current),
+        openBox(),
         new Promise((done) => setTimeout(done, wiggleMs)),
       ]);
-      if (!result.retry) request.current = null;
       if (result.prize) {
         setPrize(result.prize);
-        onPrize?.();
       } else {
         setError(result.error ?? "");
       }
     } catch {
-      setError(`Couldn’t reach the kitchen. Try again.${sale ? " You won’t pay twice." : ""}`);
+      setError("Couldn’t reach the kitchen. It’s still yours, so try again.");
     } finally {
       setOpening(false);
     }
@@ -182,13 +171,12 @@ export function LootBoxModal({
             >
               {prize.rarity}
             </span>
-            {prize.isNew ? "New in your closet!" : "You had this one, so now you have a spare to gift."}
+            {prize.isNew ? "New in your inventory!" : "You had this one, so now you have a spare to gift."}
           </p>
         )}
 
-        <p role="status" className={!sale && prize ? "sr-only" : "min-h-6 font-semibold"}>
-          {sale && !opening && !error && <CrumbsIcon className="mr-1.5 align-[-3px]" />}
-          {opening ? "Opening…" : error || (sale ? `You have ${balance} ${currencyName}.` : prize ? "" : "It’s yours to open whenever you like.")}
+        <p role="status" className={prize ? "sr-only" : "min-h-6 font-semibold"}>
+          {opening ? "Opening…" : error || (prize ? "" : "It’s yours to open whenever you like.")}
         </p>
 
         <div className="grid w-full gap-3">
@@ -197,14 +185,14 @@ export function LootBoxModal({
               {cosmetics[prize.id].slot === "background" ? "Use it" : "Wear it"}
             </button>
           )}
-          {(sale || !prize) && (
+          {!prize && (
             <button
               type="button"
               className={`${button} bg-[#ffbf69]`}
-              disabled={opening || (sale !== undefined && balance < sale.price)}
+              disabled={opening}
               onClick={open}
             >
-              {sale ? `${prize ? "Open another" : "Open"} for ${sale.price} ${currencyName}` : "Open it"}
+              Open it
             </button>
           )}
           {!prize && !opening && children}

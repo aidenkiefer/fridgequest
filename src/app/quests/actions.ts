@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isUuid } from "@/lib/friends/friends";
 import { isCosmeticId } from "@/lib/quests/catalog";
 import { parseMonthlySet, parseQuestBoard } from "@/lib/quests/board";
-import { parseLootBox, parseLootPrize, parseSavedBoxes, type LootPrize } from "@/lib/quests/loot-box";
+import { parseLootBox, parseLootPrize, type LootPrize } from "@/lib/quests/loot-box";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 function refreshKitchen() {
@@ -30,7 +30,7 @@ export async function loadBoard(timeZone: string) {
   const board = parseQuestBoard(data);
   if (!board) return null;
 
-  const [activity, crate, monthly, saved] = await Promise.all([
+  const [activity, crate, monthly] = await Promise.all([
     account.supabase
       .from("crumb_activity")
       .select("source, event_key, amount_hundredths, created_at")
@@ -40,14 +40,12 @@ export async function loadBoard(timeZone: string) {
       .limit(12),
     account.supabase.rpc("weekly_crate"),
     account.supabase.rpc("monthly_legendaries"),
-    account.supabase.rpc("saved_crates"),
   ]);
 
   return {
     ...board,
     activity: activity.data ?? [],
     lootBox: crate.error ? null : parseLootBox(crate.data),
-    savedBoxes: parseSavedBoxes(saved.data).length,
     monthlySet: monthly.error ? null : parseMonthlySet(monthly.data),
   };
 }
@@ -77,36 +75,9 @@ export async function buyCosmetic(cosmeticId: string) {
   return { error: null };
 }
 
-export type LootResult = { error: string | null; retry: boolean; prize: LootPrize | null };
+export type LootResult = { error: string | null; prize: LootPrize | null };
 
 const isBoxId = (value: unknown) => typeof value === "string" && /^[a-z0-9-]{1,40}$/.test(value);
-
-/** Retrying with the same request id returns the same prize and never pays twice. */
-export async function openLootBox(boxId: string, requestId: string): Promise<LootResult> {
-  if (!isBoxId(boxId) || !isUuid(requestId)) {
-    return { error: "That box isn’t in the shop.", retry: false, prize: null };
-  }
-  const account = await getAuthenticatedUser();
-  if (!account) return { error: "Sign in to open a box.", retry: false, prize: null };
-
-  const { data, error } = await account.supabase.rpc("open_cosmetic_crate", {
-    p_crate_id: boxId,
-    p_request_id: requestId,
-  });
-  if (error?.message.includes("not_enough_crumbs")) {
-    return { error: "Not enough crumbs yet.", retry: false, prize: null };
-  }
-  if (error?.message.includes("crate_unavailable")) {
-    return { error: "This box has left the shop. Refresh to see the new one.", retry: false, prize: null };
-  }
-  const prize = error ? null : parseLootPrize(data);
-  if (!prize) {
-    return { error: "Couldn’t open the box. Try again. You won’t pay twice.", retry: true, prize: null };
-  }
-
-  refreshKitchen();
-  return { error: null, retry: false, prize };
-}
 
 /** Pays for a box and keeps it unopened. Retrying with the same request id never pays twice. */
 export async function saveLootBox(boxId: string, requestId: string) {
@@ -134,21 +105,21 @@ export async function saveLootBox(boxId: string, requestId: string) {
 
 /** Opens a paid box. Opening it again returns the same prize. */
 export async function openSavedBox(savedId: string): Promise<LootResult> {
-  if (!isUuid(savedId)) return { error: "That box isn’t in your inventory.", retry: false, prize: null };
+  if (!isUuid(savedId)) return { error: "That box isn’t in your inventory.", prize: null };
   const account = await getAuthenticatedUser();
-  if (!account) return { error: "Sign in to open a box.", retry: false, prize: null };
+  if (!account) return { error: "Sign in to open a box.", prize: null };
 
   const { data, error } = await account.supabase.rpc("open_saved_crate", { p_saved_id: savedId });
   if (error?.message.includes("crate_not_found")) {
-    return { error: "That box isn’t in your inventory.", retry: false, prize: null };
+    return { error: "That box isn’t in your inventory.", prize: null };
   }
   const prize = error ? null : parseLootPrize(data);
   if (!prize) {
-    return { error: "Couldn’t open the box. It’s still yours, so try again.", retry: true, prize: null };
+    return { error: "Couldn’t open the box. It’s still yours, so try again.", prize: null };
   }
 
   refreshKitchen();
-  return { error: null, retry: false, prize };
+  return { error: null, prize };
 }
 
 export async function equipCosmetics(look: {

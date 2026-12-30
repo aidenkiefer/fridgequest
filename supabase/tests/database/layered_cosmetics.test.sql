@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(10);
+select plan(12);
 
 select results_eq(
   $$select rarity, min(price), max(price), count(*) from cosmetics where not starter group by rarity order by min(price)$$,
@@ -12,29 +12,28 @@ select is((select count(*) from cosmetics where rarity = 'legendary' and distrib
   'legendary pieces stay out of the weekly shop');
 
 create temp table offers on commit drop as
-select week, item.id, item.rarity, item.shape
+select week, item.id, item.rarity, item.shape, item.slot
 from generate_series(0, 130) as week
 cross join lateral unnest(private.shop_stock(date '2030-01-07' + week * 7)) as pick
 join cosmetics as item on item.id = pick;
 
 select is((select count(*) from (
   select week from offers group by week
-  having count(distinct id) = 5
-    and count(*) filter (where rarity = 'common') = 2
-    and count(*) filter (where rarity = 'uncommon') = 2
-    and count(*) filter (where rarity = 'rare') = 1
-) as full_weeks), 131::bigint, 'every week has two common, two uncommon and one rare piece');
+  having count(*) = 6 and count(distinct (rarity, slot)) = 6
+    and bool_and(slot in ('hat', 'apron') and rarity <> 'legendary')
+) as full_weeks), 131::bigint, 'every week has a hat and an apron of each rarity');
+select is((select count(*) from offers join private.cosmetic_crate_loot as loot on loot.cosmetic_id = offers.id
+  where loot.crate_id = private.crate_for_week(date '2030-01-07' + offers.week * 7)), 0::bigint,
+  'no week sells a piece that its loot box can hold');
+select is((select private.shop_stock(date '2030-01-07')) , (select array_agg(id order by price, slot desc) from cosmetics
+  where id in (select id from offers where week = 0)), 'offers run from common to rare, hat first');
 select is((select max(alike) from (select count(*) as alike from offers group by week, shape) as shapes),
   2::bigint, 'no week has more than two pieces of one shape');
-select is(
-  (select array[
-    (select count(distinct id) from offers where rarity = 'common' and week < 32),
-    (select count(distinct id) from offers where rarity = 'uncommon' and week < 65),
-    (select count(distinct id) from offers where rarity = 'rare' and week < 31)]),
-  array[62, 128, 31]::bigint[], 'every piece gets a turn within a week of a full cycle');
+select is((select count(*) from cosmetics as item where not starter and distribution = 'shop' and slot <> 'background'
+    and not exists (select 1 from offers where offers.id = item.id)), 0::bigint, 'every hat and apron gets a turn');
 select is((select count(*) from offers as first join offers as again
-    on again.id = first.id and again.week > first.week and again.week < first.week + 26),
-  0::bigint, 'nothing returns within half a year');
+    on again.id = first.id and again.week > first.week and again.week < first.week + 10),
+  0::bigint, 'nothing returns within ten weeks');
 select is((select count(*) from cosmetics where rarity in ('common', 'uncommon') and shape in
     ('bucket-hat', 'picnic-boater', 'cat-ear-cap', 'chef-coat', 'wrap-apron', 'sweater-vest')),
   60::bigint, 'six everyday shapes come in ten looks each');

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseLootBox, parseLootPrize, parseSavedBoxes, percent } from "./loot-box.ts";
+import { parseLootBox, parseLootPrize, parseSavedBoxes } from "./loot-box.ts";
 
 const box = {
   id: "garden-1",
@@ -17,10 +17,10 @@ const box = {
 test("a complete loot box keeps its price, odds and pieces", () => {
   const parsed = parseLootBox(box);
   assert.equal(parsed?.price, 100);
-  assert.deepEqual(parsed?.chances.map(({ perThousand }) => percent(perThousand)), ["25%", "55%", "12.5%", "7.5%"]);
+  assert.deepEqual(parsed?.chances.map(({ perThousand }) => perThousand), [250, 550, 125, 75]);
 });
 
-test("a box is hidden when its odds or pieces can't be shown in full", () => {
+test("a box is hidden when its odds don't add up or it holds an unknown piece", () => {
   assert.equal(parseLootBox(null), null);
   assert.equal(parseLootBox({ ...box, chances: box.chances.slice(1) }), null);
   assert.equal(parseLootBox({ ...box, chances: [{ ...box.chances[0], items: ["future-hat"] }, ...box.chances.slice(1)] }), null);

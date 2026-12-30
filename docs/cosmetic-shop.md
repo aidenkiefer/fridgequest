@@ -26,11 +26,13 @@ These are pilot values. Use the activity examples to tune the economy with beta 
 - For earned streak milestones, each day with at least one homemade-equivalent counts. A 3-day milestone earns 8 Crumbs, and a 7-day milestone earns 20, each once per local ISO week. Rewards use verified completions recorded after the rollout. Existing logs still contribute to the visible profile streak, which also preserves credit for tagged cook-alongs. Paying for tagged cooks, streak grace, and travel adjustments need separate rules.
 - Quests and streaks use the IANA time zone captured from the cook's first visit to Quests or the shop, or from a verified meal log. That calendar stays stable across devices so changing a clock or time zone cannot create a second payout window. The shop refreshes on Mondays at midnight in America/Chicago, including daylight saving time.
 
-## Five weekly offers
+## Six weekly offers
 
-Offer two common, two uncommon, and one rare piece each week. Each rarity has one price: common 30 Crumbs, uncommon 85, rare 170. A full week costs 400 Crumbs. Legendary pieces cost 375 and are sold in the [monthly set](#monthly-legendary-set) or won from [loot boxes](#loot-boxes). Purchased cosmetics remain in the closet even when their offers rotate out.
+Offer a hat and an apron of each rarity every week: two common, two uncommon, and two rare pieces. Each rarity has one price: common 30 Crumbs, uncommon 85, rare 170. A full week costs 570 Crumbs. Legendary pieces cost 375 and are sold in the [monthly set](#monthly-legendary-set) or won from [loot boxes](#loot-boxes). Purchased cosmetics remain in the inventory even when their offers rotate out.
 
-Within each rarity, the shop offers pieces it has never shown, then the ones it showed longest ago. New art goes to the front of the line. With today's catalog, a full cycle takes about 31 weeks for common, 64 for uncommon, and 31 for rare. The database records each week's offers, so adding a piece never changes the current shop.
+The shop never sells a piece that this week's loot box can hold, so nobody saves up for a piece and then pulls it from the box. Aiden asked for both rules on 2026-12-30. The four kitchen backgrounds come from loot boxes only.
+
+Within each pair, the shop offers pieces it has never shown, then the ones it showed longest ago. New art goes to the front of the line. With today's catalog, a full cycle takes about 31 weeks for common, 62 for uncommon, and 17 for rare. The database records each week's offers, so adding a piece never changes the current shop.
 
 A week never has more than two pieces of the same shape, across all rarities. Aiden asked for this on 2026-12-30 after a week with four apple hats. Pieces that look alike from a distance count as one shape, such as the Stitch Pocket and Market Pocket aprons. Each piece's shape is in `cosmetics.shape`, and a new piece must set it. A piece whose shape is already full waits for a later week.
 
@@ -70,8 +72,8 @@ The sets take turns from January 2027: Lava Forge, Deep Sea, Midnight Snack, Koi
 Aiden set the price and chances on 2026-12-30. The shop sells one box a week, and the boxes take turns.
 
 - A box costs 100 Crumbs and holds one piece: 25% common, 55% uncommon, 12.5% rare, 7.5% legendary. Every piece of the rolled rarity is equally likely. At shop prices, the average prize is worth about 104 Crumbs; keep it between 100 and 115.
-- A box can be opened at once or bought and saved. Saved boxes wait unopened in the profile inventory and open for free, with the pool and chances they were sold with, even after the box leaves the shop.
-- The shop lists every chance and every piece before anyone pays. Keep boxes funded solely by earned Crumbs.
+- The shop only sells boxes. A bought box waits unopened in the profile inventory, to open or send to a friend. It keeps the pool and chances it was sold with, even after the box leaves the shop.
+- Aiden removed the odds and the list of pieces from the shop on 2026-12-30 to keep it simple. Show them again before any box can be bought with real money. Keep boxes funded solely by earned Crumbs.
 - A duplicate becomes a spare.
 - The server rolls the prize and records each opening. Retrying a failed request returns the same prize without paying twice.
 - A pool that changes gets a new ID, such as `garden-2`, and the old one is retired. The shop skips a box whose chances do not add up or that is missing a rarity.
