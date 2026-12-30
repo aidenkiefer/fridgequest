@@ -60,6 +60,7 @@ export async function run(ctx) {
   await shot("10-prize.png");
   await dialog.getByRole("button", { name: "Done" }).click();
   await inventory.getByRole("button", { name: /^Open .* Box$/ }).waitFor();
+  await page.waitForFunction(() => document.activeElement !== document.body, null, { timeout: 2000 });
   await inventory.getByRole("button", { name: new RegExp(`^${opening.name},`) }).waitFor();
 
   // Wear a piece from the grid, and keep it on.
@@ -70,6 +71,13 @@ export async function run(ctx) {
   await dialog.getByRole("button", { name: "Close" }).click();
   const [profile] = sql(`select apron, hat, kitchen_background as background from public.profiles where id = ${lit(cook.id)}`);
   assert.equal(profile[opening.slot], opening.id);
+
+  // The last box leaves no slot behind, so focus lands on the heading.
+  await box.click();
+  await dialog.getByRole("button", { name: "Open it" }).click();
+  await dialog.getByRole("button", { name: "Done" }).click();
+  await page.waitForFunction(() => document.activeElement?.id === "inventory-title", null, { timeout: 2000 });
+  assert.equal(await box.count(), 0);
 
   // A full closet folds to three rows, and every width fits.
   sqlMany(`

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { equipCosmetics, openSavedBox } from "@/app/quests/actions";
 import { KitchenDialog, quietAction } from "@/components/kitchen-dialog";
 import { button } from "@/components/friends/styles";
@@ -53,6 +53,15 @@ export function Inventory({
   const [message, setMessage] = useState<{ from: CosmeticId | "box"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const { items, boxes } = opening ?? owned;
+
+  // Closing a box returns focus to its slot. An opened box leaves no slot, so
+  // the heading takes the focus instead.
+  const boxOpen = opening !== null;
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !boxOpen && document.activeElement === document.body) heading.current?.focus();
+    wasOpen.current = boxOpen;
+  }, [boxOpen]);
 
   const isWorn = (id: CosmeticId) => chef[cosmetics[id].slot] === id;
   function wear(id: CosmeticId, from: CosmeticId | "box" = id) {
@@ -166,14 +175,9 @@ export function Inventory({
           openBox={() => openSavedBox(opening.box.id)}
           onWear={(id) => {
             setOpening(null);
-            heading.current?.focus();
             wear(id, "box");
           }}
-          onClose={() => {
-            // The opened box's slot is gone, so give focus somewhere to land.
-            setOpening(null);
-            heading.current?.focus();
-          }}
+          onClose={() => setOpening(null)}
         />
       )}
     </section>
