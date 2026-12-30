@@ -163,6 +163,8 @@ begin
 end;
 $$;
 
+-- Includes the weighted meal rewards from 20261230012000. An undated lot must not
+-- use up its one rescue credit.
 create or replace function private.complete_meal(
   p_recipe_id uuid, p_request_id uuid, p_time_zone text, p_photo_path text
 ) returns uuid
@@ -174,6 +176,7 @@ declare
   receipt private.meal_completions%rowtype;
   recipe_title text;
   today date;
+  reward_day date;
   requirement record;
   lot record;
   remaining numeric;
@@ -207,6 +210,7 @@ begin
   end if;
 
   today := private.kitchen_today(p_time_zone);
+  reward_day := private.kitchen_today(private.reward_zone(cook_id, p_time_zone));
 
   for requirement in
     select ingredient_id, custom_name_key, unit, sum(quantity) as quantity
@@ -232,7 +236,8 @@ begin
       order by expires_on nulls last, id
       for update
     loop
-      if lot.expires_on is not null and lot.expires_on <= today + 3 then
+      if lot.expires_on is not null and lot.expires_on <= today + 3
+        and private.record_lot_rescue(cook_id, lot.id) then
         rescued := rescued + 1;
       end if;
       if lot.quantity <= remaining then
@@ -257,7 +262,8 @@ begin
   insert into public.meals (id, user_id, recipe_id, title, photo_path)
   values (receipt.meal_id, cook_id, p_recipe_id, recipe_title, p_photo_path);
 
-  perform private.record_meal_quests(cook_id, p_recipe_id, today, rescued);
+  perform private.record_rewarded_meal(cook_id, receipt.meal_id, reward_day, 'homemade');
+  perform private.record_meal_quests(cook_id, p_recipe_id, reward_day, rescued);
   return receipt.meal_id;
 end;
 $$;

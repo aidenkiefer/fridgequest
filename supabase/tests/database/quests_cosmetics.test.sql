@@ -2,7 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 set local time zone 'UTC';
-select plan(18);
+select plan(20);
 
 insert into auth.users (id) values
   ('10000000-0000-4000-8000-000000000011'),
@@ -33,7 +33,7 @@ set local request.jwt.claims = '{"sub":"10000000-0000-4000-8000-000000000011","i
 
 select lives_ok($$select complete_meal('20000000-0000-4000-8000-000000000011', '30000000-0000-4000-8000-000000000011')$$,
   'cooking a quick meal succeeds');
-select is((select crumbs from wallets), 18, 'daily cook and quick-meal quests pay crumbs');
+select is((select crumbs from wallets), 26, 'the first meal and both daily quests pay crumbs');
 select is((quest_board('UTC') -> 'quests' -> 0 ->> 'complete')::boolean, true,
   'cook-a-meal quest completes');
 select is((quest_board('UTC') -> 'quests' -> 1 ->> 'complete')::boolean, true,
@@ -43,7 +43,7 @@ select is((quest_board('UTC') -> 'quests' -> 2 ->> 'progress')::integer, 1,
 
 select is(complete_meal('20000000-0000-4000-8000-000000000011', '30000000-0000-4000-8000-000000000011'),
   (select id from meals), 'retry returns the saved meal');
-select is((select crumbs from wallets), 18, 'retry does not pay crumbs again');
+select is((select crumbs from wallets), 26, 'retry does not pay crumbs again');
 
 select throws_ok($$select buy_cosmetic('white')$$, '22023', 'already_owned',
   'starter clothes cannot be bought');
@@ -68,13 +68,20 @@ select throws_ok(
   'cosmetics outside this week’s stock cannot be bought'
 );
 
+select lives_ok($$select complete_meal('20000000-0000-4000-8000-000000000012', '30000000-0000-4000-8000-000000000012')$$,
+  'a second slower cook succeeds');
+select is((quest_board('UTC') -> 'quests' -> 2 ->> 'progress')::numeric, 1::numeric,
+  'several portions of the same lot still count as one rescue');
+reset role;
+update wallets set crumbs = 40 where user_id = '10000000-0000-4000-8000-000000000011';
+set local role authenticated;
 select lives_ok(
   format('select buy_cosmetic(%L)', (quest_board('UTC') -> 'shop' -> 0 ->> 'id')),
   'buying this week’s first shop item succeeds'
 );
 select is(
   (select crumbs from wallets),
-  18 - (select price from cosmetics where id = quest_board('UTC') -> 'shop' -> 0 ->> 'id'),
+  40 - (select price from cosmetics where id = quest_board('UTC') -> 'shop' -> 0 ->> 'id'),
   'purchase spends the listed price'
 );
 

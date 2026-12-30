@@ -2,7 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 set local time zone 'UTC';
-select plan(42);
+select plan(45);
 
 insert into auth.users (id) values
   ('f2040000-0000-4000-8000-000000000001'),
@@ -256,6 +256,23 @@ select is(
     'f2041000-0000-4000-8000-000000000001', 'UTC', null),
   current_setting('test.cooked_meal')::uuid, 'a completion retry returns the original meal'
 );
+reset role;
+select results_eq(
+  $$select user_id, weight from private.rewarded_meals where meal_id = current_setting('test.cooked_meal')::uuid$$,
+  $$values ('f2040000-0000-4000-8000-000000000001'::uuid, 100)$$,
+  'cooking with custom ingredients earns the homemade meal reward once'
+);
+select is(
+  (select amount_hundredths from public.crumb_activity
+    where user_id = 'f2040000-0000-4000-8000-000000000001' and source = 'meal'),
+  800::bigint, 'the first custom meal of the day pays 8 Crumbs'
+);
+select is(
+  (select array[count(*), count(*) filter (where lot_id = current_setting('test.stocked_lot')::uuid)]
+    from private.rewarded_rescues where user_id = 'f2040000-0000-4000-8000-000000000001'),
+  array[2, 0]::bigint[], 'both expiring custom lots count as rescues and the undated lot keeps its credit'
+);
+set local role authenticated;
 select is(
   public.save_personal_recipe('Edited jam toast',
     '[{"custom_name":"Berry Jam","quantity":1,"unit":"count"}]',
