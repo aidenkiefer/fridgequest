@@ -8,7 +8,7 @@ import { parseSvg, pathPolygons } from "../tools/lib/chef.mjs";
 import { fileURLToPath } from "node:url";
 import { buildOutputs, loadManifest } from "../tools/build.mjs";
 import { encodePng, decodePng } from "../tools/lib/png.mjs";
-import { baseChef, chefParts, renderChef, renderFull } from "../tools/lib/chef.mjs";
+import { baseChef, chefLooks, layerPaths, renderChef, renderElements, renderFull } from "../tools/lib/chef.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const build = join(root, "tools", "build.mjs");
@@ -31,11 +31,10 @@ test("the committed manifest validates and builds identical pixels twice", async
   }
 });
 
-test("the renderer cut removes the old apron and hat, and registers to whole pixels", () => {
+test("a bare chef has no apron or hat, and registers to whole pixels", () => {
   const stats = { fractional: 0 };
   const chef = baseChef("woman", "bob");
-  const parts = chefParts(chef);
-  assert.deepEqual(parts.stripped, { hat: 3, apron: 3 });
+  assert.equal(renderElements(chef).length - renderElements(chef, { apron: null, hat: null }).length, 6);
   const bare = renderChef(chef, {}, stats);
   const full = renderFull(chef, stats);
   assert.equal(stats.fractional, 0);
@@ -76,6 +75,45 @@ test("a chef shape the rasterizer cannot draw is an error, not a silent gap", ()
   assert.throws(() => parseSvg('<svg viewBox="0 0 40 44"><rect width="4" height="4"/></svg>'), /<rect>/);
 });
 
+
+test("each layer takes its own place: apron under the head, rear hat under the hair, front on top", () => {
+  const solid = (fill) => [{ fill, d: "M0 0h40v44h-40z" }];
+  const [apron, rear, front] = ["#010101", "#020202", "#030303"].map(solid);
+  for (const [presentation, look] of Object.entries(chefLooks())) {
+    let head;
+    for (const hairstyle of Object.keys(look.hairstyle)) {
+      const chef = baseChef(presentation, hairstyle);
+      const bare = renderElements(chef, { apron: null, hat: null });
+      const worn = renderElements(chef, { apron, hat: { front, rear } });
+      const at = (fill) => worn.findIndex((element) => element.fill === fill);
+      assert.equal(at("#010101"), 3, "after the body, jacket and hands");
+      assert.equal(at("#030303"), worn.length - 1, hairstyle);
+      // Everything before the rear hat is the same for every hairstyle, so only hair is above it.
+      const below = worn.slice(0, at("#020202"));
+      assert.deepEqual(below, (head ??= below), hairstyle);
+      assert.ok(at("#030303") - at("#020202") > 1, hairstyle);
+      assert.deepEqual(worn.filter(({ fill }) => !/^#0[123]0[123]0[123]$/.test(fill)), bare);
+      // The saved hat and apron stay when only the other one is replaced.
+      assert.equal(renderElements(chef, { apron: null }).length, renderElements(chef).length - 3);
+      assert.equal(renderElements(chef, { hat: null }).length, renderElements(chef).length - 3);
+    }
+  }
+});
+
+test("layer paths draw back to the same pixels", () => {
+  const { width, height } = { width: 40, height: 44 };
+  const layer = { width, height, data: new Uint8Array(width * height * 4) };
+  for (let i = 0; i < width * height; i += 1) {
+    if (i % 7 && i % 3) layer.data.set([(i >> 3) % 5, 40, 200, 255], i * 4);
+  }
+  const bare = renderChef(baseChef("man", "fade"));
+  const worn = renderChef(baseChef("man", "fade"), { hatFront: layer });
+  for (let at = 0; at < layer.data.length; at += 4) {
+    const want = layer.data[at + 3] ? layer.data : bare.data;
+    assert.deepEqual(worn.data.slice(at, at + 4), want.slice(at, at + 4));
+  }
+  assert.ok(layerPaths(layer).every(({ fill, d }) => /^#[0-9a-f]{6}$/.test(fill) && d.startsWith("M")));
+});
 
 test("a rear hat layer sits behind Buzz, which uses fallback hair", () => {
   const chef = baseChef("man", "buzz");

@@ -350,14 +350,32 @@ function Hair({
   );
 }
 
+/** Pixel art on the chef's own 40×44 grid, painted in order. */
+export type WearableLayer = readonly { fill: string; d: string }[];
+
+/** `rear` is the part of a hat behind the hair. */
+export type WearableHat = { front: WearableLayer; rear?: WearableLayer };
+
+function Layer({ paths }: { paths: WearableLayer }) {
+  return paths.map(({ fill, d }, index) => <path key={index} fill={fill} d={d} />);
+}
+
+/**
+ * The chef in their saved apron and hat. Pass `apron` or `hat` to draw a layered
+ * piece in its place, or null to draw nothing there.
+ */
 export function ChefAvatar({
   chef,
   className = "h-full w-auto",
   mood = "idle",
+  apron: apronLayer,
+  hat: hatLayers,
 }: {
   chef: Chef;
   className?: string;
   mood?: "idle" | "sweat";
+  apron?: WearableLayer | null;
+  hat?: WearableHat | null;
 }) {
   const { skin, hairColor, hairstyle, expression, eyeColor } = chef;
   const { face, shade, hand, blush } = skins[skin];
@@ -369,7 +387,9 @@ export function ChefAvatar({
   const apronHem = apron.slot === "apron" ? apron.hem : "#e4d3b0";
   const hatCloth = hat.slot === "hat" ? hat.cloth : "#fefcf1";
   const hatBand = hat.slot === "hat" ? hat.band : "#efe4c8";
-  const label = `Chef: ${options.skin[skin]} skin, ${options.hairColor[hairColor]} ${options.hairstyle[hairstyle]} hair, ${options.eyeColor[eyeColor]} eyes, ${apron.name}, ${hat.name}, ${worried ? "sweating" : options.expression[expression]}`;
+  // Name only the saved clothes that are drawn.
+  const clothes = `${apronLayer === undefined ? `${apron.name}, ` : ""}${hatLayers === undefined ? `${hat.name}, ` : ""}`;
+  const label = `Chef: ${options.skin[skin]} skin, ${options.hairColor[hairColor]} ${options.hairstyle[hairstyle]} hair, ${options.eyeColor[eyeColor]} eyes, ${clothes}${worried ? "sweating" : options.expression[expression]}`;
 
   return (
     <svg
@@ -383,9 +403,15 @@ export function ChefAvatar({
       <path d="M13 29h14v2h2v2h2v5h-2v1h-2v4h-6v-3h-2v3h-6v-4h-2v-1H9v-5h2v-2h2z" />
       <path fill="#fff9e6" d="M13 31h14v2h2v2H11v-2h2z" />
       <path fill={hand} d="M11 35h3v2h-3zm15 0h3v2h-3z" />
-      <path fill={apronHem} d="M15 30h10v5h2v4H13v-4h2z" />
-      <path fill={apronCloth} d="M16 30h8v5h1v2H15v-2h1z" />
-      <path fill="#f3e2b8" d="M17 33h2v1h2v-1h2v2h-1v1h-1v1h-2v-1h-1v-1h-1z" />
+      {apronLayer === undefined ? (
+        <>
+          <path fill={apronHem} d="M15 30h10v5h2v4H13v-4h2z" />
+          <path fill={apronCloth} d="M16 30h8v5h1v2H15v-2h1z" />
+          <path fill="#f3e2b8" d="M17 33h2v1h2v-1h2v2h-1v1h-1v1h-2v-1h-1v-1h-1z" />
+        </>
+      ) : (
+        apronLayer && <Layer paths={apronLayer} />
+      )}
 
       <path d="M12 10h16v2h3v2h2v6h2v5h-2v1h-2v2h-2v2h-5v1h-8v-1h-5v-2H9v-2H7v-1H5v-5h2v-6h2v-2h3z" />
       <path fill={shade} d="M7 21h26v3h-4v3h-2v1h-4v1h-6v-1h-4v-1h-2v-3H7z" />
@@ -399,9 +425,12 @@ export function ChefAvatar({
           <path fill="#d7f4ff" d="M29 17h1v1h-1z" />
         </>
       ) : null}
+      {hatLayers?.rear && <Layer paths={hatLayers.rear} />}
       <Hair hairstyle={hairstyle} hair={hair} shine={shine} />
 
-      {chef.hat === "bandana" ? (
+      {hatLayers !== undefined ? (
+        hatLayers && <Layer paths={hatLayers.front} />
+      ) : chef.hat === "bandana" ? (
         <>
           <path d="M8 12h24v3H8zm22 2h4v6h-2v2h-3v-3h1z" />
           <path fill={hatCloth} d="M9 13h22v2H9zm21 2h3v4h-2v1h-1z" />
