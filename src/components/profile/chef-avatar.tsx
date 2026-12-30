@@ -6,6 +6,7 @@ import {
   type Chef,
 } from "@/lib/profile/chef";
 import { cosmetics } from "@/lib/quests/catalog";
+import { wearableLayer, type WearableLayer } from "@/lib/quests/wearables";
 
 const ink = "#442336";
 const sclera = "#fff9e6";
@@ -350,9 +351,6 @@ function Hair({
   );
 }
 
-/** Pixel art on the chef's own 40×44 grid, painted in order. */
-export type WearableLayer = readonly { fill: string; d: string }[];
-
 /** `rear` is the part of a hat behind the hair. */
 export type WearableHat = { front: WearableLayer; rear?: WearableLayer };
 
@@ -368,8 +366,8 @@ export function ChefAvatar({
   chef,
   className = "h-full w-auto",
   mood = "idle",
-  apron: apronLayer,
-  hat: hatLayers,
+  apron: apronOverride,
+  hat: hatOverride,
 }: {
   chef: Chef;
   className?: string;
@@ -383,12 +381,17 @@ export function ChefAvatar({
   const worried = mood === "sweat";
   const apron = cosmetics[chef.apron];
   const hat = cosmetics[chef.hat];
-  const apronCloth = apron.slot === "apron" ? apron.cloth : "#fffdf5";
-  const apronHem = apron.slot === "apron" ? apron.hem : "#e4d3b0";
-  const hatCloth = hat.slot === "hat" ? hat.cloth : "#fefcf1";
-  const hatBand = hat.slot === "hat" ? hat.band : "#efe4c8";
+  // Saved layered pieces draw from their grids; the older clothes are drawn below.
+  const savedHat = wearableLayer(chef.hat);
+  const apronLayer = apronOverride === undefined ? wearableLayer(chef.apron) : apronOverride;
+  const hatLayers =
+    hatOverride === undefined ? savedHat && { front: savedHat } : hatOverride;
+  const apronCloth = "hem" in apron ? apron.cloth : "#fffdf5";
+  const apronHem = "hem" in apron ? apron.hem : "#e4d3b0";
+  const hatCloth = "band" in hat ? hat.cloth : "#fefcf1";
+  const hatBand = "band" in hat ? hat.band : "#efe4c8";
   // Name only the saved clothes that are drawn.
-  const clothes = `${apronLayer === undefined ? `${apron.name}, ` : ""}${hatLayers === undefined ? `${hat.name}, ` : ""}`;
+  const clothes = `${apronOverride === undefined ? `${apron.name}, ` : ""}${hatOverride === undefined ? `${hat.name}, ` : ""}`;
   const label = `Chef: ${options.skin[skin]} skin, ${options.hairColor[hairColor]} ${options.hairstyle[hairstyle]} hair, ${options.eyeColor[eyeColor]} eyes, ${clothes}${worried ? "sweating" : options.expression[expression]}`;
 
   return (

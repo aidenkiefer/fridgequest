@@ -1,3 +1,5 @@
+import { wearables } from "./wearables.ts";
+
 export const currencyName = "crumbs";
 
 export const quests = {
@@ -33,7 +35,7 @@ export type QuestCadence = (typeof quests)[QuestId]["cadence"];
 export const cosmeticSlots = ["apron", "hat", "background"] as const;
 export type CosmeticSlot = (typeof cosmeticSlots)[number];
 
-export const cosmetics = {
+const classicCosmetics = {
   white: {
     slot: "apron",
     name: "White apron",
@@ -155,6 +157,8 @@ export const cosmetics = {
     check: "#7a556044",
   },
 } as const;
+
+export const cosmetics = { ...classicCosmetics, ...wearables };
 
 export type CosmeticId = keyof typeof cosmetics;
 

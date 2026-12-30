@@ -94,4 +94,17 @@ chef has saved, pass `null` for nothing, or pass a list of `{ fill, d }` paths t
 The apron goes over the body and hands and under the head. A hat has a `front`, drawn last, and an
 optional `rear` behind the hair. The sheets use those same layers through `layerPaths` in
 `tools/lib/chef.mjs`, so they stack as the app does. The SVG reader rejects unsupported path commands.
-No saved piece uses a layer yet: approved art still needs an entry in the shop catalog.
+
+## Batch 1 in the app
+
+`src/lib/quests/wearables.ts` holds the first approved batch: Stitch Pocket Apron, Market Pocket
+Apron, Apple Hat and Little Lemon Beret in 24 variations each. The approved designs in
+`art-source/rd/cosmetics/variations` fill the whole canvas, so each piece was redrawn by hand as one
+fitted grid. Ids, names, rarities, palettes and color pairings are the approved ones. Three things
+changed to suit the size: pockets use the trim's shade instead of a full dark outline, picnic, Breton
+and big-dot tiles are smaller, and the leaves are simpler. The aprons' bottom outline sits one row
+lower than the pipeline's hem range, which keeps one more row of pattern visible.
+
+`node art-source/cosmetics/tools/fit-sheets.mjs` redraws the sheets in `fitted/` through the app's
+own `ChefAvatar`. `ChefAvatar` looks saved ids up by itself. A piece can be bought only once it also
+has a row in the database's `cosmetics` table, which sets its price.
