@@ -89,7 +89,7 @@ test("focus rings reach 3:1 against the surfaces around them", () => {
       (match) => match[1],
     ),
   );
-  assert.equal(rings.length, 5);
+  assert.ok(rings.length >= 5, "check at least the original five focus rings");
   for (const ring of rings) {
     for (const surface of surfaces()) atLeast(3, ring, surface);
   }

@@ -100,8 +100,7 @@ export function KitchenNavTransition({ children }: { children: ReactNode }) {
         const main = document.getElementById("main");
         if (!main) return;
         event.preventDefault();
-        // Preserve the router state for Back and keep the fragment available.
-        window.history.replaceState(window.history.state, "", href);
+        // Move focus without adding a history entry for the skip link.
         main.focus();
         main.scrollIntoView({ block: "start" });
         return;

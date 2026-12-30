@@ -133,3 +133,7 @@ behavior.
 - 200% zoom, text spacing overrides and touch target sizes.
 - Contrast of icons and sprite art, hover states, and pixel-font legibility at
   small sizes.
+
+## Current-base regression check
+
+Rechecked the merged Recipe browser in Chromium. Pressing Enter on Ready now toggles its pressed state and visible underline. In both motion modes, Skip to content focuses the main region. Navigating to Pantry and then using Back returns to Home. Skip leaves the current history entry in place. Physical devices and assistive technology remain on the beta QA checklist.
