@@ -1,5 +1,5 @@
 // Mystical: schools of magic and the creatures they study.
-import { COLORS, INK, THEMES, face, horn, mod, oval, robe, themed } from "../costume-kit.mjs";
+import { COLORS, costume, face, horn, INK, mod, oval, robe, themed, THEMES } from "../costume-kit.mjs";
 import "./space-explorer.mjs"; // registers the star and nebula cloth
 
 const FLAKE = ["..w..", "w.w.w", ".www.", "w.w.w", "..w.."];

@@ -1,5 +1,5 @@
 // Ancient Kingdoms: from the market steps to the throne.
-import { COLORS, INK, THEMES, face, mod, oval, robe, themed, torso } from "../costume-kit.mjs";
+import { COLORS, costume, face, INK, mod, oval, robe, themed, THEMES, torso } from "../costume-kit.mjs";
 
 Object.assign(THEMES, {
   nemes: { label: "Pharaoh Stripe", cell: (x, y) => (mod(y + Math.abs(x + 0.5 - 40) * 0.35, 6) < 3 ? ["#2f5aa0", "#213f78"] : null) },

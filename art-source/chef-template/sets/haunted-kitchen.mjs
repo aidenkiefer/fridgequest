@@ -1,5 +1,5 @@
 // Haunted Kitchen: friendly things that go bump in the pantry.
-import { COLORS, INK, THEMES, face, horn, mod, oval, robe, themed, torso } from "../costume-kit.mjs";
+import { COLORS, costume, face, horn, INK, mod, oval, robe, themed, THEMES, torso } from "../costume-kit.mjs";
 
 const PATCHES = [["#7a45a8", "#552c7c"], ["#ff8a2b", "#cc5a24"], ["#3f7a45", "#2a5636"], ["#b5263f", "#7f1a35"], ["#46308a", "#2e1f60"]];
 Object.assign(THEMES, {

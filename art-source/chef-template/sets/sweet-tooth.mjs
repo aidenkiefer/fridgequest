@@ -1,5 +1,5 @@
 // Sweet Tooth: joins the Cupcake Cap.
-import { COLORS, INK, THEMES, horn, mod, oval, robe, themed, torso, wide } from "../costume-kit.mjs";
+import { COLORS, costume, horn, INK, mod, oval, robe, themed, THEMES, torso, wide } from "../costume-kit.mjs";
 import "./breakfast-club.mjs"; // registers the waffle cloth
 
 const SPRINKLE = [["#6acaff", "#3a7ca5"], ["#ffd44f", "#e09a2c"], ["#fffdf2", "#d9cdb8"], ["#7dbe62", "#4f8a48"], ["#a866a8", "#70407a"]];

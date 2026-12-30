@@ -1,5 +1,5 @@
 // Royal Guard: the castle and everyone in it.
-import { COLORS, CUSTOM, INK, PALETTES, belt, cape, costume, face, hat, horn, mod, outfit, oval, plain, robe, slugOf, themed, torso, wide } from "../costume-kit.mjs";
+import { belt, cape, COLORS, costume, CUSTOM, face, hat, horn, INK, mod, outfit, oval, PALETTES, plain, robe, slugOf, themed, torso, wide } from "../costume-kit.mjs";
 
 const PLUME = COLORS;
 const HATS = {

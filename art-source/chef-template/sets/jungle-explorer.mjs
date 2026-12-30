@@ -1,5 +1,5 @@
 // Jungle Explorer: the expedition, the locals and what they found in the temple.
-import { COLORS, INK, THEMES, eyes, face, horn, mod, oval, themed, torso } from "../costume-kit.mjs";
+import { COLORS, costume, eyes, face, horn, INK, mod, oval, themed, THEMES, torso } from "../costume-kit.mjs";
 
 Object.assign(THEMES, {
   tigerStripe: { label: "Tiger Stripe", cell(x, y) { const d = Math.abs(x + 0.5 - 40); return mod(y + d * 0.35 + 1.5 * Math.sin(d * 0.5), 9) < 2.4 && d > 7 ? [INK, INK] : null; } },

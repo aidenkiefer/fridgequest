@@ -1,5 +1,5 @@
 // Deep Sea: joins the Shark Bite Hood, Kraken Overalls and Catch of the Day Cap.
-import { COLORS, INK, THEMES, horn, mod, oval, themed, torso } from "../costume-kit.mjs";
+import { COLORS, costume, horn, INK, mod, oval, themed, THEMES, torso } from "../costume-kit.mjs";
 
 Object.assign(THEMES, {
   merScale: { label: "Merfolk Scale", cell(x, y) { const [u, v] = [Math.abs(mod(x + (mod(Math.floor(y / 4), 2) ? 3 : 0), 6) - 2.5), mod(y, 4)]; return Math.hypot(u, v) > 3.1 ? ["#1d6f88", "#154f68"] : v === 0 && u < 1 ? ["#c8fff0", "#8fe0d0"] : null; } },

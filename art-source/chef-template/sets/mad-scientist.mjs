@@ -1,5 +1,5 @@
 // Mad Scientist: the lab, its staff and its accidents.
-import { COLORS, INK, THEMES, eyes, mod, oval, themed, torso, wide } from "../costume-kit.mjs";
+import { COLORS, costume, eyes, INK, mod, oval, themed, THEMES, torso, wide } from "../costume-kit.mjs";
 
 Object.assign(THEMES, {
   bubbles: { label: "Bubbles", cell(x, y) {

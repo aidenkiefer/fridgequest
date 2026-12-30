@@ -1,5 +1,5 @@
 // Space Explorer: mission control, the crew, and whoever they meet.
-import { COLORS, THEMES, face, mod, oval, themed, torso } from "../costume-kit.mjs";
+import { COLORS, costume, mod, oval, themed, THEMES, torso } from "../costume-kit.mjs";
 
 const jitter = (i, j) => mod(Math.sin(i * 127.1 + j * 311.7) * 43758.5, 1);
 Object.assign(THEMES, {

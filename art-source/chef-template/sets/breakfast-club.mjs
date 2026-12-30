@@ -1,5 +1,5 @@
 // Breakfast Club: joins the Butter Pat Helmet and the Honey Drip pair.
-import { COLORS, THEMES, face, mod, oval, themed, torso } from "../costume-kit.mjs";
+import { COLORS, costume, face, mod, oval, themed, THEMES, torso } from "../costume-kit.mjs";
 
 Object.assign(THEMES, {
   waffle: { label: "Waffle", cell: (x, y) => (mod(x, 6) < 2 || mod(y, 6) < 2 ? null : ["#c17f3c", "#935a2a"]) },

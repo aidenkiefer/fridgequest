@@ -1,5 +1,5 @@
 // Odd Jobs: everyone who eats lunch between shifts.
-import { COLORS, THEMES, mod, oval, themed, torso, wide } from "../costume-kit.mjs";
+import { COLORS, costume, mod, oval, themed, THEMES, torso, wide } from "../costume-kit.mjs";
 
 Object.assign(THEMES, {
   redStripe: { label: "Red Stripe", cell: (x) => (mod(x, 6) < 3 ? ["#d8412f", "#9c2a2a"] : null) },

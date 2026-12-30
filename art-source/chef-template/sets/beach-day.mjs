@@ -1,5 +1,5 @@
 // Beach Day: joins the Tropical Shirts, Duck Ring, Coconut Top and Snorkel Set.
-import { COLORS, INK, THEMES, mod, oval, themed, torso } from "../costume-kit.mjs";
+import { COLORS, costume, INK, mod, oval, themed, THEMES, torso } from "../costume-kit.mjs";
 
 Object.assign(THEMES, {
   sandGrain: { label: "Sand", cell: (x, y) => { const n = mod(x * 7 + y * 13 + x * y, 17); return n === 0 ? ["#c4955a", "#a87a45"] : n === 5 ? ["#fff6da", "#e4bd80"] : null; } },
