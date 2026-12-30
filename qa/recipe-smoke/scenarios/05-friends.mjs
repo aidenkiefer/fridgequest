@@ -1,0 +1,145 @@
+// Two friends and a stranger: a shared recipe reaches only the friend, a
+// private one nobody, a copy is owned by the copier and credits the origin, and
+// ending the friendship closes the door again.
+import { strict as assert } from "node:assert";
+import { personalRecipes, recipeBody } from "../fixtures/data.mjs";
+import { callAs, readAs } from "../lib/rest.mjs";
+import { lit, sql, sqlMany } from "../lib/stack.mjs";
+import { open, ready } from "../lib/ui.mjs";
+
+export const name = "5. Friends: shared recipe reaches the friend only, private stays private, copy credits the origin";
+
+const SHARED = "a0000000-0000-4000-8000-0000000000b1";
+const PRIVATE = "a0000000-0000-4000-8000-0000000000b2";
+
+const recipeRow = (id) =>
+  sql(`select id, user_id, title, source::text as source, cloned_from, shared_at is not null as shared from public.recipes where id = ${lit(id)}`);
+
+export async function run(ctx) {
+  const { cooks, base, known } = ctx;
+  const [a, b, c] = [cooks.a, cooks.b, cooks.c];
+  sqlMany(`
+    delete from public.friendships;
+    delete from public.recipes where user_id in (${[a, b, c].map((x) => lit(x.id)).join(",")});
+    insert into public.recipes (id, user_id, title, source) values
+      (${lit(SHARED)}, ${lit(a.id)}, 'QA Shared Salad', 'personal'),
+      (${lit(PRIVATE)}, ${lit(a.id)}, 'QA Private Soup', 'personal');
+    insert into public.recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit) values
+      (${lit(SHARED)}, 1, 'tomato', 2, 'count'), (${lit(SHARED)}, 2, 'cucumber', 1, 'count'),
+      (${lit(PRIVATE)}, 1, 'onion', 3, 'count');
+    insert into public.recipe_steps (recipe_id, position, instruction, timer_seconds) values
+      (${lit(SHARED)}, 1, 'Chop and toss.', null), (${lit(PRIVATE)}, 1, 'Simmer slowly.', 300);
+  `);
+  const sharedBody = recipeBody(SHARED);
+
+  const pa = await a.context.newPage();
+  const pb = await b.context.newPage();
+  const pc = await c.context.newPage();
+
+  // A shares one recipe from its page. The other stays private.
+  await open(pa, base, `/recipes/${SHARED}`);
+  await pa.getByRole("button", { name: "Share with friends" }).click();
+  await pa.getByRole("button", { name: "Shared with friends" }).waitFor();
+  assert.equal(recipeRow(SHARED)[0].shared, true);
+  assert.equal(recipeRow(PRIVATE)[0].shared, false);
+
+  // Not friends yet: B sees nothing of A's, through the app or the API.
+  await open(pb, base, "/friends");
+  assert.equal(await pb.getByRole("heading", { name: "Friend recipes" }).count(), 0);
+  await open(pb, base, `/recipes/${SHARED}`);
+  await pb.getByRole("heading", { name: "Recipe unavailable" }).waitFor();
+  assert.deepEqual(await readAs(ctx, b.email, "recipes", `id=eq.${SHARED}&select=id`), []);
+
+  // A and B become friends through the friends page.
+  await open(pa, base, "/friends");
+  const code = (await pa.locator("section", { hasText: "Your friend code" }).locator("p").nth(1).innerText()).trim();
+  assert.match(code, /^[A-Z0-9]{8}$/);
+  await open(pb, base, "/friends");
+  await pb.getByLabel("Friend code").fill(code);
+  await pb.getByRole("button", { name: "Send request" }).click();
+  await pb.getByRole("status").filter({ hasText: "Request sent." }).waitFor();
+  await open(pa, base, "/friends");
+  await pa.getByRole("heading", { name: "Requests" }).waitFor();
+  await pa.getByRole("button", { name: "Accept" }).click();
+  await pa.getByText("Cook B").first().waitFor();
+  assert.deepEqual(
+    sql(`select status::text as status from public.friendships`),
+    [{ status: "accepted" }],
+  );
+
+  // B now sees the shared recipe, and only that one.
+  await open(pb, base, "/friends");
+  const card = pb.locator("li", { hasText: "QA Shared Salad" });
+  await card.waitFor();
+  assert.match(await card.innerText(), /Cook A/);
+  assert.equal(await pb.getByText("QA Private Soup").count(), 0);
+  assert.deepEqual((await readAs(ctx, b.email, "recipes", `id=in.(${SHARED},${PRIVATE})&select=id`)).map((r) => r.id), [SHARED]);
+  await open(pb, base, `/recipes/${PRIVATE}`);
+  await pb.getByRole("heading", { name: "Recipe unavailable" }).waitFor();
+  assert.equal(await pb.getByText("QA Private Soup").count(), 0);
+
+  // A stranger sees neither, nor can they take a copy.
+  await open(pc, base, "/friends");
+  assert.equal(await pc.getByRole("heading", { name: "Friend recipes" }).count(), 0);
+  for (const id of [SHARED, PRIVATE]) {
+    await open(pc, base, `/recipes/${id}`);
+    await pc.getByRole("heading", { name: "Recipe unavailable" }).waitFor();
+    assert.deepEqual(await readAs(ctx, c.email, "recipes", `id=eq.${id}&select=id`), []);
+    const attempt = await callAs(ctx, c.email, "clone_recipe", { p_recipe_id: id });
+    assert.ok(attempt.status >= 400, `a stranger cannot clone (got ${attempt.status})`);
+    assert.match(attempt.body, /recipe_unavailable/);
+  }
+  assert.deepEqual(personalRecipes(c.id), []);
+
+  // B opens the shared recipe, sees whose it is, and copies it.
+  await open(pb, base, `/recipes/${SHARED}`);
+  await pb.getByRole("heading", { level: 1, name: "QA Shared Salad" }).waitFor();
+  assert.match(await pb.locator("article").innerText(), /Cook A’s recipe/);
+  await pb.getByRole("button", { name: "Clone recipe" }).click();
+  await pb.waitForURL((url) => /\/recipes\/[0-9a-f-]{36}$/.test(url.pathname) && !url.pathname.endsWith(SHARED));
+  await pb.getByText("Your recipe", { exact: true }).waitFor();
+  const copies = personalRecipes(b.id);
+  assert.equal(copies.length, 1);
+  assert.equal(copies[0].title, "QA Shared Salad");
+  assert.equal(copies[0].cloned_from, SHARED, "the copy points back at the original");
+  assert.equal(copies[0].shared, false, "a copy starts private");
+  assert.deepEqual(recipeBody(copies[0].id), sharedBody);
+  const original = recipeRow(SHARED)[0];
+  assert.equal(original.user_id, a.id, "the original still belongs to A");
+  assert.equal(original.title, "QA Shared Salad");
+  assert.deepEqual(recipeBody(SHARED), sharedBody, "the original is unchanged");
+  assert.deepEqual((await readAs(ctx, a.email, "recipes", `user_id=eq.${b.id}&select=id`)), [], "A cannot see B's copy");
+
+  // B's own version, made from A's recipe, should also remember where it came from.
+  await open(pb, base, `/recipes/new?from=${SHARED}`);
+  await pb.getByRole("heading", { level: 1, name: "My version" }).waitFor();
+  assert.equal(await pb.getByLabel("Recipe name").inputValue(), "QA Shared Salad (my version)");
+  await pb.getByRole("button", { name: "Save my version" }).click();
+  await pb.waitForURL(/\/recipes\/[0-9a-f-]{36}$/);
+  await pb.getByText("Your recipe", { exact: true }).waitFor();
+  const version = personalRecipes(b.id).find((r) => r.title === "QA Shared Salad (my version)");
+  assert.ok(version, "B has the version");
+  assert.equal(version.shared, false);
+  assert.deepEqual(recipeBody(version.id), sharedBody);
+  assert.equal(recipeRow(version.id)[0].user_id, b.id, "the version is owned by B");
+  await known.check(
+    "version-of-friend-recipe-loses-credit",
+    "A version of a friend's recipe records neither cloned_from nor any credit (src/app/recipes/new/actions.ts, Recipe lane)",
+    () => {
+      const row = recipeRow(version.id)[0];
+      assert.equal(row.cloned_from, SHARED);
+    },
+  );
+
+  // Ending the friendship closes the door; B keeps the copies already made.
+  await open(pb, base, "/friends");
+  await pb.getByRole("button", { name: "Remove" }).click();
+  await pb.getByText("No friends yet.").waitFor();
+  await open(pb, base, `/recipes/${SHARED}`);
+  await pb.getByRole("heading", { name: "Recipe unavailable" }).waitFor();
+  assert.deepEqual(await readAs(ctx, b.email, "recipes", `id=eq.${SHARED}&select=id`), []);
+  assert.equal(personalRecipes(b.id).length, 2, "B keeps both copies");
+  await ready(pb);
+  await Promise.all([pa.close(), pb.close(), pc.close()]);
+  sql(`delete from public.friendships`);
+}
