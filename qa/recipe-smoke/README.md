@@ -89,6 +89,10 @@ dir) and `FQ_EVIDENCE_DIR` (screenshots and `app.log`, default `qa/recipe-smoke/
    320, 390, 820 and 1180 px.
 15. Background quest: cook a second new recipe, win a background, find it from home and
    put it up; every background's picture loads; 320, 390, 820 and 1180 px.
+16. Admin: the dashboard is hidden from players and visitors; an admin changes a
+   player's Crumbs, reads a box's odds, sends boxes and pieces that the player claims,
+   changes the live shop without moving its timer, and reviews a reported photo;
+   320, 390, 820 and 1180 px.
 
 ## Known product issues (reported, not asserted as correct)
 

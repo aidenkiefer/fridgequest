@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Suspense } from "react";
+import { AdminLink } from "@/components/admin/admin-link";
 import { ResumeCooking } from "@/components/cooking/resume-cooking";
 import { HomeQuests } from "@/components/home/home-quests";
 import { ReadyToCook, UseSoon } from "@/components/home/kitchen-today";
@@ -34,6 +35,7 @@ export default function Home() {
       </section>
       <div className="mt-4 grid gap-6">
         <Shortcuts />
+        <Suspense fallback={null}><AdminLink /></Suspense>
         <Suspense fallback={<QuestPanel />}><HomeQuests /></Suspense>
         <Suspense fallback={null}><UseSoon /></Suspense>
         <Suspense fallback={null}><ReadyToCook /></Suspense>

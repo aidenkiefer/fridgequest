@@ -12,7 +12,8 @@ import type { GiftItem, WaitingGift } from "@/lib/quests/gifts";
 
 export type NamedGift = WaitingGift & { friend: string };
 
-const itemName = (item: GiftItem) => (item.kind === "box" ? item.name : cosmetics[item.id].name);
+const itemName = ({ item, quantity }: WaitingGift) =>
+  `${quantity > 1 ? `${quantity} × ` : ""}${item.kind === "box" ? item.name : cosmetics[item.id].name}`;
 
 function GiftArt({ item }: { item: GiftItem }) {
   return (
@@ -53,7 +54,7 @@ export function GiftInbox({ gifts }: { gifts: readonly NamedGift[] }) {
       <GiftArt item={gift.item} />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-muted wrap-anywhere">{from}</p>
-        <h3 className="leading-tight font-bold wrap-anywhere">{itemName(gift.item)}</h3>
+        <h3 className="leading-tight font-bold wrap-anywhere">{itemName(gift)}</h3>
         <p className="text-sm font-semibold capitalize">{gift.item.kind === "box" ? "Unopened" : gift.item.rarity}</p>
       </div>
       {action}
@@ -85,9 +86,9 @@ export function GiftInbox({ gifts }: { gifts: readonly NamedGift[] }) {
                 <button
                   type="button"
                   className={`${button} shrink-0 bg-[#9be4be]`}
-                  aria-label={`Claim ${itemName(gift.item)} from ${gift.friend}`}
+                  aria-label={`Claim ${itemName(gift)} from ${gift.friend}`}
                   disabled={pending}
-                  onClick={() => act(gift, claimGift, `${itemName(gift.item)} is in your inventory!`)}
+                  onClick={() => act(gift, claimGift, `${itemName(gift)} ${gift.quantity > 1 ? "are" : "is"} in your inventory!`)}
                 >
                   {busy === gift.id ? "Claiming…" : "Claim"}
                 </button>,
@@ -110,9 +111,9 @@ export function GiftInbox({ gifts }: { gifts: readonly NamedGift[] }) {
                 <button
                   type="button"
                   className={`${quietAction} shrink-0`}
-                  aria-label={`Take back ${itemName(gift.item)} from ${gift.friend}`}
+                  aria-label={`Take back ${itemName(gift)} from ${gift.friend}`}
                   disabled={pending}
-                  onClick={() => act(gift, takeBackGift, `${itemName(gift.item)} is back in your inventory.`)}
+                  onClick={() => act(gift, takeBackGift, `${itemName(gift)} is back in your inventory.`)}
                 >
                   Take back
                 </button>,

@@ -54,6 +54,7 @@ Do not invent product facts, recipe records, or account data. Do not scrape reci
 | `docs/recipe-api-options.md` | Why TheMealDB is the starter recipe source |
 | `docs/cosmetic-shop.md` | Live shop and Crumbs economy pilot |
 | `docs/cosmetic-art-production.md` | Cosmetic templates and asset production |
+| `docs/admin-dashboard.md` | Admin access, what the dashboard does, and later ideas |
 | `docs/campaign-roadmap.md` | Story campaign and first-chapter draft |
 
 If a later planning file is missing here, do not guess its contents.
@@ -69,6 +70,7 @@ Edit only the lane you were assigned. If you need a file outside your lane, stop
 | Recipes | `src/app/recipes/**`, plus new recipe-only files under `src/components/recipes/**` or `src/lib/recipes/**` |
 | Cooking | `src/app/cooking/**`, plus new cooking-only files under `src/components/cooking/**` or `src/lib/cooking/**` |
 | Profile | `src/app/profile/**`, plus new profile-only files under `src/components/profile/**` or `src/lib/profile/**` |
+| Admin | `src/app/admin/**`, `src/components/admin/**`, `src/lib/admin/**` |
 | Data and auth | `src/lib/supabase/**`, `src/app/api/**`, `.env.example` |
 | Docs | `docs/**`, `AGENTS.md`, `README.md` |
 | Tooling | `package.json`, `package-lock.json`, `next.config.ts`, `tsconfig.json`, `eslint.config.mjs`, `.gitignore` |

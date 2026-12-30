@@ -37,6 +37,7 @@ const scenarioFiles = [
   "13-pantry-grid",
   "14-recipe-meals",
   "15-background-quest",
+  "16-admin",
 ];
 
 function log(message) {

@@ -48,6 +48,7 @@ Reviewed PR activity since 28 December in Chicago time. GitHub recorded 57 produ
 
 ## Future design
 
+- Add Send to everyone and Economy stats to the [admin dashboard](admin-dashboard.md#later).
 - Prototype a weekly featured dish after the Crumbs pilot. Use it to refine which rules can serve seasonal challenges and friend events. [Featured dish #126](https://github.com/aidenkiefer/fridgequest/issues/126)
 - Keep mystery crates disabled until there is an approved earned-Crumb price, exclusive loot pool, visible odds, and duplicate policy. [Mystery crates #127](https://github.com/aidenkiefer/fridgequest/issues/127)
 - Outline and test Home Sweet Home with one NPC, a few real cooking milestones, and a displayable kitchen unlock. Use that evidence to shape the later sequential campaign. [Campaign #128](https://github.com/aidenkiefer/fridgequest/issues/128) · [Campaign draft](campaign-roadmap.md)

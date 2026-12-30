@@ -2,7 +2,7 @@
 // back. This is what a hostile client of that cook would see.
 import { PASSWORD } from "../fixtures/data.mjs";
 
-async function tokenFor(ctx, email) {
+export async function tokenFor(ctx, email) {
   const login = await fetch(`${ctx.stackUrl}/auth/v1/token?grant_type=password`, {
     method: "POST",
     headers: { apikey: ctx.publishableKey, "content-type": "application/json" },
