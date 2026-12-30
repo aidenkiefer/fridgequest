@@ -3,6 +3,7 @@
 import { memo, useDeferredValue, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { freshness } from "@/components/pantry/inventory";
+import { KitchenDialog, KitchenOptions, quietAction } from "@/components/kitchen-dialog";
 import { useSearchParams } from "next/navigation";
 import { Pixelify_Sans } from "next/font/google";
 import {
@@ -131,14 +132,10 @@ function RecipeList({
           <h1 className={`${pixel.className} text-4xl`}>Recipes</h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          {groceryEnabled && (
-            <Link href="/grocery" className={`${button} bg-[#b6e6f7]`}>
-              Grocery list
-            </Link>
-          )}
-          <Link href="/recipes/new" className={`${button} bg-[#ffd476]`}>
-            New recipe
-          </Link>
+          <KitchenOptions label="Recipe library options">
+            <Link href="/recipes/new" className={quietAction}>New recipe</Link>
+            {groceryEnabled && <Link href="/grocery" className={quietAction}>Grocery list</Link>}
+          </KitchenOptions>
         </div>
       </header>
       <input
@@ -151,19 +148,36 @@ function RecipeList({
         onChange={(event) => setView({ ...view, query: event.target.value })}
         className="min-h-12 w-full rounded-xl border-[3px] border-border bg-card px-4 text-base placeholder:text-muted"
       />
-      <div className="recipe-filters" role="group" aria-label="Filter recipes">
-        {(Object.keys(filterGroups) as FilterGroup[]).flatMap((group) =>
-          Object.entries(filterGroups[group]).map(([value, label]) => (
-            <button
-              key={`${group}:${value}`}
-              type="button"
-              aria-pressed={view.filters[group] === value}
-              onClick={() => toggle(group, value)}
-            >
-              {label}
-            </button>
-          )),
-        )}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="recipe-filters" role="group" aria-label="Quick recipe filters">
+          <button type="button" aria-pressed={view.filters.pantry === "ready"}
+            onClick={() => toggle("pantry", "ready")}>Ready now</button>
+        </div>
+        <KitchenDialog title="Recipe filters" buttonText={
+          Object.entries(view.filters).some(([group, value]) => group !== "pantry" || value !== "ready") || view.sort !== emptyView.sort
+            ? "Filters · Active"
+            : "Filters"
+        }>
+          <div className="recipe-filters" role="group" aria-label="Filter recipes">
+            {(Object.keys(filterGroups) as FilterGroup[]).flatMap((group) =>
+              Object.entries(filterGroups[group])
+                .filter(([value]) => group !== "pantry" || value !== "ready")
+                .map(([value, label]) => (
+                  <button key={`${group}:${value}`} type="button"
+                    aria-pressed={view.filters[group] === value}
+                    onClick={() => toggle(group, value)}>{label}</button>
+                )),
+            )}
+          </div>
+          <label className="flex items-center gap-2">
+            Sort
+            <select value={view.sort} onChange={(event) => setView({ ...view, sort: event.target.value as RecipeSort })}
+              className="min-h-11 rounded-xl border-[3px] border-border bg-card px-2 text-base">
+              {Object.entries(sortLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          <button type="button" className={quietAction} onClick={() => setView({ ...emptyView, query: view.query })}>Reset filters and sort</button>
+        </KitchenDialog>
       </div>
       {!narrowed && quickMeals?.length ? <QuickMealsList meals={quickMeals} /> : null}
       <div className="grid gap-1">
@@ -183,20 +197,6 @@ function RecipeList({
               Clear all
             </button>
           )}
-          <label className="ml-auto flex items-center gap-2">
-            Sort
-            <select
-              value={view.sort}
-              onChange={(event) => setView({ ...view, sort: event.target.value as RecipeSort })}
-              className="min-h-11 rounded-xl border-[3px] border-border bg-card px-2 text-base"
-            >
-              {Object.entries(sortLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
       </div>
       {results.length === 0 ? (

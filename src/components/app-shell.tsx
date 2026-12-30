@@ -21,7 +21,7 @@ export const destinations = [
   { href: "/pantry", label: "Pantry", icon: <NavigationSprite name="pantry" /> },
   { href: "/recipes", label: "Recipes", icon: <NavigationSprite name="recipes" /> },
   { href: "/cooking", label: "Cooking", icon: <NavigationSprite name="cooking" /> },
-  { href: "/friends", label: "Friends", icon: <NavigationSprite name="friends" /> },
+  { href: "/friends", label: "Feed", icon: <NavigationSprite name="friends" /> },
   { href: "/profile", label: "Profile", icon: <NavigationSprite name="profile" /> },
 ] as const;
 

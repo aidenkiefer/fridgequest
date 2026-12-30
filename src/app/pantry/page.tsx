@@ -75,29 +75,13 @@ async function PantryScreen() {
   }
 
   return (
-    <div className="grid gap-3">
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <Link
-          href="/grocery"
-          className="inline-flex min-h-12 items-center rounded-xl border-[3px] border-border bg-[#b6e6f7] px-4 font-bold shadow-[0_4px_0_var(--border)]"
-        >
-          Grocery list
-        </Link>
-        <Link
-          href="/pantry/setup"
-          className="inline-flex min-h-12 items-center rounded-xl border-[3px] border-border bg-card px-4 font-bold shadow-[0_4px_0_var(--border)]"
-        >
-          Stock staples
-        </Link>
-      </div>
-      <SavedPantry
-        key={account.user.id}
-        catalog={(catalogResult.data ?? []) as Ingredient[]}
-        items={itemsResult.data ?? []}
-        links={(linksResult.data ?? []) as LinkRow[]}
-        chef={readChef(profileResult.data)}
-      />
-    </div>
+    <SavedPantry
+      key={account.user.id}
+      catalog={(catalogResult.data ?? []) as Ingredient[]}
+      items={itemsResult.data ?? []}
+      links={(linksResult.data ?? []) as LinkRow[]}
+      chef={readChef(profileResult.data)}
+    />
   );
 }
 

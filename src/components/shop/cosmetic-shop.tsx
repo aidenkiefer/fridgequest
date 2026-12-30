@@ -6,6 +6,8 @@ import { Pixelify_Sans } from "next/font/google";
 import { buyCosmetic, equipCosmetics, giftCosmetic, loadBoard } from "@/app/quests/actions";
 import { kitchenTimeZone } from "@/lib/quests/board";
 import { CrumbsIcon } from "@/components/art/crumbs-icon";
+import { KitchenDialog, quietAction } from "@/components/kitchen-dialog";
+import { CrumbBalance } from "@/components/quests/crumb-balance";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
 import type { QuestBoard, ShopItem } from "@/lib/quests/board";
 import { cosmetics, currencyName, type CosmeticId } from "@/lib/quests/catalog";
@@ -162,12 +164,58 @@ export function CosmeticShop({
             </p>
           )}
         </div>
-        <p
-          className={`${pixel.className} flex items-center gap-2 rounded-xl border-[3px] border-border bg-card px-3 py-2 text-2xl`}
-        >
-          <CrumbsIcon size={32} />
-          {board.crumbs} {currencyName}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <CrumbBalance crumbs={board.crumbs} activity={board.activity} />
+          <KitchenDialog title="Closet" buttonText="Closet">
+            <div className="grid gap-3 sm:grid-cols-3">
+              {(["apron", "hat", "background"] as const).map((slot) => (
+                <label key={slot} className="grid min-w-0 gap-1 font-bold capitalize">
+                  {slot}
+                  <select className="min-h-11 min-w-0 rounded-lg border-2 border-border bg-[#fffdf5] px-2 font-normal"
+                    value={board.equipped[slot]} disabled={pending}
+                    onChange={(event) => wear({ ...board.equipped, [slot]: event.target.value as CosmeticId })}>
+                    {board.owned.filter((id) => cosmetics[id].slot === slot).map((id) => (
+                      <option key={id} value={id}>
+                        {cosmetics[id].name}{(board.inventory[id] ?? 1) > 1 ? ` (×${board.inventory[id]})` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+            {duplicates.length > 0 && (
+              <section className="grid gap-2 border-t border-border/20 pt-3">
+                <h3 className="font-bold">Spare cosmetics</h3>
+                <ul className="divide-y divide-border/20">
+                  {duplicates.map((id) => (
+                    <li key={id} className="flex flex-wrap items-center justify-between gap-2">
+                      <span>{cosmetics[id].name} (×{board.inventory[id]})</span>
+                      <button type="button" className={quietAction} disabled={pending}
+                        aria-pressed={giftItem === id} aria-label={`Gift a spare ${cosmetics[id].name}`}
+                        onClick={() => setGiftItem(giftItem === id ? "" : id)}>Gift a spare</button>
+                    </li>
+                  ))}
+                </ul>
+                {giftItem && duplicates.includes(giftItem) && (friends.length ? (
+                  <div className="grid gap-3">
+                    <label className="grid gap-1 font-bold">
+                      Send {cosmetics[giftItem].name} to
+                      <select className="min-h-11 rounded-lg border-2 border-border px-2"
+                        value={recipient} disabled={pending} onChange={(event) => setRecipient(event.target.value)}>
+                        <option value="">Choose a friend</option>
+                        {friends.map((friend) => <option key={friend.id} value={friend.id}>{friend.name}</option>)}
+                      </select>
+                    </label>
+                    <button type="button" className={`${button} bg-[#9be4be]`} disabled={pending || !recipient} onClick={sendGift}>
+                      Send gift
+                    </button>
+                  </div>
+                ) : <p>Add a friend to send them a spare cosmetic.</p>)}
+              </section>
+            )}
+            <p role="status" className="empty:hidden">{pending ? "Saving…" : message}</p>
+          </KitchenDialog>
+        </div>
       </header>
 
       <div
@@ -177,6 +225,9 @@ export function CosmeticShop({
         <ChefAvatar chef={preview} className="h-40 w-auto" />
         {tryOn && <p className="mt-2 rounded-lg bg-card px-2 py-1 font-bold">Previewing {cosmetics[tryOn].name}</p>}
       </div>
+
+      <h2 className={`${pixel.className} text-3xl`}>This week’s pieces</h2>
+      {offers(board.shop)}
 
       {board.monthlySet && (
         <section className="grid gap-3 rounded-2xl border-[3px] border-border bg-[#e4d4f4] p-4 shadow-[0_4px_var(--border)]">
@@ -214,66 +265,6 @@ export function CosmeticShop({
           }}
           onClose={() => setBoxOpen(false)}
         />
-      )}
-
-      <h2 className={`${pixel.className} text-3xl`}>This week’s pieces</h2>
-      {offers(board.shop)}
-
-      <section className={`${card} grid gap-3 p-4`}>
-        <h2 className={`${pixel.className} text-3xl`}>Owned</h2>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {(["apron", "hat", "background"] as const).map((slot) => (
-            <label key={slot} className="grid gap-1 font-bold capitalize">
-              {slot}
-              <select
-                className="min-h-11 rounded-lg border-2 border-border bg-[#fffdf5] px-2 font-normal"
-                value={board.equipped[slot]}
-                disabled={pending}
-                onChange={(event) =>
-                  wear({ ...board.equipped, [slot]: event.target.value as CosmeticId })
-                }
-              >
-                {board.owned
-                  .filter((id) => cosmetics[id].slot === slot)
-                  .map((id) => (
-                    <option key={id} value={id}>
-                      {cosmetics[id].name}{(board.inventory[id] ?? 1) > 1 ? ` (×${board.inventory[id]})` : ""}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          ))}
-        </div>
-      </section>
-
-      {duplicates.length > 0 && (
-        <section className={`${card} grid gap-3 p-4`}>
-          <h2 className={`${pixel.className} text-3xl`}>Gift a duplicate</h2>
-          {friends.length ? (
-            <div className="grid gap-2 sm:grid-cols-2">
-              <label className="grid gap-1 font-bold">
-                Cosmetic
-                <select className="min-h-11 rounded-lg border-2 border-border px-2" value={giftItem}
-                  disabled={pending} onChange={(event) => setGiftItem(event.target.value as CosmeticId | "")}>
-                  <option value="">Choose a spare</option>
-                  {duplicates.map((id) => <option key={id} value={id}>{cosmetics[id].name}</option>)}
-                </select>
-              </label>
-              <label className="grid gap-1 font-bold">
-                Friend
-                <select className="min-h-11 rounded-lg border-2 border-border px-2" value={recipient}
-                  disabled={pending} onChange={(event) => setRecipient(event.target.value)}>
-                  <option value="">Choose a friend</option>
-                  {friends.map((friend) => <option key={friend.id} value={friend.id}>{friend.name}</option>)}
-                </select>
-              </label>
-              <button type="button" className={`${button} bg-[#9be4be] sm:col-span-2`}
-                disabled={pending || !giftItem || !duplicates.includes(giftItem) || !recipient} onClick={sendGift}>
-                Send gift
-              </button>
-            </div>
-          ) : <p>Add a friend to send them a spare cosmetic.</p>}
-        </section>
       )}
 
       <p role="status" className="min-h-6 text-center font-semibold">

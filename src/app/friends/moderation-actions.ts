@@ -51,6 +51,7 @@ export async function blockFriendCook(cookId: string): Promise<ModerationFeedbac
 
   revalidatePath("/friends");
   revalidatePath("/friends/[cookId]", "page");
+  revalidatePath("/profile");
   revalidatePath("/profile/log");
   revalidatePath("/cooking");
   revalidatePath("/recipes/[id]", "page");
@@ -68,6 +69,7 @@ export async function unblockFriendCook(cookId: string): Promise<ModerationFeedb
 
   revalidatePath("/friends");
   revalidatePath("/friends/[cookId]", "page");
+  revalidatePath("/profile");
   revalidatePath("/profile/log");
   return { status: "success", message: "Cook unblocked." };
 }

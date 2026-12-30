@@ -11,7 +11,9 @@ import {
   type FeedMeal,
 } from "@/lib/friends/friends";
 import { MealCheers } from "./meal-cheers";
-import { ReportControl } from "./moderation-controls";
+import { KitchenOptions } from "@/components/kitchen-dialog";
+import { AddFriend } from "./add-friend";
+import { BlockCookControl, ReportControl } from "./moderation-controls";
 import { card, pixel } from "./styles";
 
 export type FeedEntry = FeedMeal & {
@@ -20,7 +22,7 @@ export type FeedEntry = FeedMeal & {
   cheer: MealCheer;
 };
 
-export function FriendsFeed({ meals }: { meals: FeedEntry[] }) {
+export function FriendsFeed({ meals, showInvite }: { meals: FeedEntry[]; showInvite: boolean }) {
   if (meals.length === 0) {
     return (
       <section className={`${card} px-6 py-10 text-center`}>
@@ -28,16 +30,18 @@ export function FriendsFeed({ meals }: { meals: FeedEntry[] }) {
           <DishPlaceholder size={112} />
         </div>
         <h2 className={`${pixel.className} text-3xl`}>No friend meals yet</h2>
+        <p className="mt-2 text-muted">{showInvite ? "Add a friend to see what they’re cooking." : "Meals your friends share will appear here."}</p>
+        {showInvite && <div className="mt-4"><AddFriend returnTo="/friends" primary /></div>}
       </section>
     );
   }
 
   return (
-    <ol className="grid gap-3 sm:grid-cols-2">
+    <ol className="grid gap-4">
       {meals.map((meal) => (
         <li key={meal.id}>
           <article className={`${card} overflow-hidden`}>
-            <header className="bg-[#ffe9a0] p-3">
+            <header className="flex items-start justify-between gap-2 bg-[#ffe9a0] p-3">
               <Link
                 href={friendProfilePath(meal.cook.id)}
                 className="flex min-h-11 items-center gap-3"
@@ -54,6 +58,11 @@ export function FriendsFeed({ meals }: { meals: FeedEntry[] }) {
                   </p>
                 </div>
               </Link>
+              <KitchenOptions label={`Post options for ${meal.title}`}>
+                {meal.recipeId && <CloneRecipeButton recipeId={meal.recipeId} />}
+                {meal.photoUrl && <ReportControl kind="photo" targetId={meal.id} />}
+                <BlockCookControl cookId={meal.cook.id} name={meal.cook.name} />
+              </KitchenOptions>
             </header>
             <div className="grid gap-3 p-3">
               <div className="grid min-h-40 place-items-center rounded-xl border-[3px] border-border bg-[#fff1bf]">
@@ -80,11 +89,9 @@ export function FriendsFeed({ meals }: { meals: FeedEntry[] }) {
                   >
                     See recipe
                   </Link>
-                  <CloneRecipeButton recipeId={meal.recipeId} />
                 </>
               )}
-              {meal.photoUrl && <ReportControl kind="photo" targetId={meal.id} />}
-              <MealCheers mealId={meal.id} cheer={meal.cheer} />
+              <MealCheers mealId={meal.id} cheer={meal.cheer} compact />
             </div>
           </article>
         </li>

@@ -39,9 +39,11 @@ function Coin() {
 export function KitchenStats({
   streak,
   takeoutUsd,
+  showGraveyard = true,
 }: {
   streak: number;
   takeoutUsd: number;
+  showGraveyard?: boolean;
 }) {
   return (
     <section aria-label="Kitchen streak and takeout saved" className="grid gap-3 sm:grid-cols-2">
@@ -67,14 +69,14 @@ export function KitchenStats({
           </p>
         </div>
       </article>
-      <p className="sm:col-span-2">
+      {showGraveyard && <p className="sm:col-span-2">
         <Link
           href="/profile/graveyard"
           className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
         >
           Ingredient Graveyard
         </Link>
-      </p>
+      </p>}
     </section>
   );
 }

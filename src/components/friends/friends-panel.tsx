@@ -1,20 +1,19 @@
 "use client";
 
-import { useActionState } from "react";
 import Link from "next/link";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
 import {
   acceptFriend,
   declineFriend,
   removeFriend,
-  requestFriend,
 } from "@/app/friends/actions";
 import { readChef } from "@/lib/profile/chef";
 import { friendProfilePath, type FriendCook } from "@/lib/friends/friends";
 import { BlockCookControl } from "./moderation-controls";
-import { button, card, pixel } from "./styles";
+import { quietAction } from "@/components/kitchen-dialog";
+import { button, pixel } from "./styles";
 
-type RequestRow = {
+export type RequestRow = {
   id: string;
   cook: FriendCook;
 };
@@ -28,38 +27,10 @@ export function FriendsPanel({
   outgoing: RequestRow[];
   friends: FriendCook[];
 }) {
-  const [feedback, submit, pending] = useActionState(requestFriend, null);
-
   return (
     <div className="grid gap-4">
-      <section id="add-friend" className={`${card} @container grid scroll-mt-4 gap-3 p-4`}>
-        <h2 className={`${pixel.className} text-3xl`}>Add a friend</h2>
-        <form action={submit} className="grid gap-3 @md:grid-cols-[minmax(0,1fr)_auto]">
-          <label className="grid min-w-0 gap-1 font-semibold">
-            Friend code
-            <input
-              className="min-h-12 min-w-0 w-full rounded-xl border-2 border-border bg-background px-3 font-normal uppercase tracking-widest"
-              name="code"
-              autoComplete="off"
-              spellCheck={false}
-              maxLength={12}
-              required
-            />
-          </label>
-          <button
-            type="submit"
-            className={`${button} self-end bg-[#9be4be]`}
-            disabled={pending}
-          >
-            {pending ? "Sending…" : "Send request"}
-          </button>
-        </form>
-        {feedback?.error && <p role="alert">{feedback.error}</p>}
-        {feedback?.message && <p role="status">{feedback.message}</p>}
-      </section>
-
       {incoming.length > 0 && (
-        <section className={`${card} grid gap-3 p-4`}>
+        <section className="grid gap-2 border-b border-border/20 pb-3 last:border-b-0">
           <h2 className={`${pixel.className} text-3xl`}>Requests</h2>
           <ul className="grid gap-3">
             {incoming.map((row) => (
@@ -90,7 +61,7 @@ export function FriendsPanel({
       )}
 
       {outgoing.length > 0 && (
-        <section className={`${card} grid gap-3 p-4`}>
+        <section className="grid gap-2 border-b border-border/20 pb-3 last:border-b-0">
           <h2 className={`${pixel.className} text-3xl`}>Sent</h2>
           <ul className="grid gap-3">
             {outgoing.map((row) => (
@@ -111,7 +82,7 @@ export function FriendsPanel({
         </section>
       )}
 
-      <section className={`${card} grid gap-3 p-4`}>
+      <section className="grid gap-2 border-b border-border/20 pb-3 last:border-b-0">
         <h2 className={`${pixel.className} text-3xl`}>Friends</h2>
         {friends.length === 0 ? (
           <p>No friends yet.</p>
@@ -123,12 +94,13 @@ export function FriendsPanel({
                 className="flex flex-wrap items-center justify-between gap-3"
               >
                 <CookChip cook={cook} href={friendProfilePath(cook.id)} />
-                <form action={removeFriend}>
-                  <input type="hidden" name="id" value={cook.id} />
-                  <button type="submit" className={`${button} bg-card`}>
-                    Remove
-                  </button>
-                </form>
+                <details>
+                  <summary className={quietAction}>Manage <span className="sr-only">{cook.name}</span></summary>
+                  <form action={removeFriend}>
+                    <input type="hidden" name="id" value={cook.id} />
+                    <button type="submit" className={quietAction}>Remove friend</button>
+                  </form>
+                </details>
               </li>
             ))}
           </ul>

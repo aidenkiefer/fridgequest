@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
 import {
@@ -8,6 +8,8 @@ import {
   shareGroceryList,
   stockGroceryItem,
 } from "@/app/grocery/actions";
+import { KitchenOptions, quietAction } from "@/components/kitchen-dialog";
+import { AddGroceryItem } from "./add-item";
 import { IngredientIcon } from "@/components/pantry/pixel-art";
 import { groceryListText, type GroceryLine } from "@/lib/grocery/list";
 
@@ -22,7 +24,8 @@ export function GroceryList({
   items: readonly GroceryLine[];
   shareToken: string | null;
 }) {
-  const [pendingId, setPendingId] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ id: string; kind: "stock" | "remove" } | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [token, setToken] = useState(shareToken);
 
@@ -35,52 +38,67 @@ export function GroceryList({
     }
   }
 
+  async function changeItem(item: GroceryLine, kind: "stock" | "remove") {
+    setPending({ id: item.id, kind });
+    setNotice(null);
+    try {
+      const result = await (kind === "stock" ? stockGroceryItem(item.id) : removeGroceryItem(item.id));
+      if ("error" in result) {
+        setNotice(result.error);
+      } else {
+        setNotice(kind === "stock" ? `${item.name} moved to the pantry.` : `${item.name} removed from the list.`);
+        heading.current?.focus({ preventScroll: true });
+      }
+    } catch {
+      setNotice("Couldn’t update your list. Try again.");
+    } finally {
+      setPending(null);
+    }
+  }
+
   return (
     <section className="grid gap-4 pb-2">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className={`${pixel.className} text-4xl`}>Grocery list</h1>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/recipes" className={`${button} bg-card`}>
-            Recipes
-          </Link>
-          <Link href="/pantry" className={`${button} bg-[#abebc8]`}>
-            Pantry
-          </Link>
+        <h1 ref={heading} tabIndex={-1} className={`${pixel.className} text-4xl`}>Grocery list</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <AddGroceryItem />
+          <KitchenOptions label="List options">
+            <Link href="/recipes" className={quietAction}>Recipes</Link>
+            <Link href="/pantry" className={quietAction}>Pantry</Link>
+            <button
+              type="button"
+              className={`${button} bg-[#ffd476]`}
+              onClick={() => copy(groceryListText(items), "List copied.")}
+            >
+              Copy list
+            </button>
+            <button
+              type="button"
+              className={`${button} bg-[#b6e6f7]`}
+              onClick={async () => {
+                const result = token
+                  ? { ok: true as const, token }
+                  : await shareGroceryList();
+                if ("error" in result) {
+                  setNotice(result.error);
+                  return;
+                }
+                const next = result.token ?? token;
+                if (!next) {
+                  setNotice("We couldn’t make a share link. Please try again.");
+                  return;
+                }
+                setToken(next);
+                const url = `${window.location.origin}/grocery/share/${next}`;
+                await copy(url, "Share link copied.");
+              }}
+            >
+              Copy share link
+            </button>
+            <p role="status" className="text-sm font-semibold empty:hidden">{notice}</p>
+          </KitchenOptions>
         </div>
       </header>
-
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          className={`${button} bg-[#ffd476]`}
-          onClick={() => copy(groceryListText(items), "List copied.")}
-        >
-          Copy list
-        </button>
-        <button
-          type="button"
-          className={`${button} bg-[#b6e6f7]`}
-          onClick={async () => {
-            const result = token
-              ? { ok: true as const, token }
-              : await shareGroceryList();
-            if ("error" in result) {
-              setNotice(result.error);
-              return;
-            }
-            const next = result.token ?? token;
-            if (!next) {
-              setNotice("We couldn’t make a share link. Please try again.");
-              return;
-            }
-            setToken(next);
-            const url = `${window.location.origin}/grocery/share/${next}`;
-            await copy(url, "Share link copied.");
-          }}
-        >
-          Copy share link
-        </button>
-      </div>
       {notice && (
         <p role="status" className="text-sm font-semibold">
           {notice}
@@ -102,16 +120,10 @@ export function GroceryList({
                 <input
                   type="checkbox"
                   className="size-6 accent-[#246842]"
-                  checked={false}
-                  disabled={pendingId === item.id}
+                  checked={pending?.id === item.id && pending.kind === "stock"}
+                  disabled={Boolean(pending)}
                   aria-label={`Move ${item.name} into the pantry`}
-                  onChange={async () => {
-                    setPendingId(item.id);
-                    setNotice(null);
-                    const result = await stockGroceryItem(item.id);
-                    setPendingId(null);
-                    if ("error" in result) setNotice(result.error);
-                  }}
+                  onChange={() => void changeItem(item, "stock")}
                 />
               </label>
               <IngredientIcon id={item.iconKey} name={item.name} />
@@ -121,20 +133,17 @@ export function GroceryList({
                   {item.quantity} {item.unit}
                 </p>
               </div>
-              <button
-                type="button"
-                className={`${button} bg-card px-3`}
-                disabled={pendingId === item.id}
-                onClick={async () => {
-                  setPendingId(item.id);
-                  setNotice(null);
-                  const result = await removeGroceryItem(item.id);
-                  setPendingId(null);
-                  if ("error" in result) setNotice(result.error);
-                }}
-              >
-                Remove
-              </button>
+              <KitchenOptions label={`Options for ${item.name}`}>
+                <button
+                  type="button"
+                  className={`${button} bg-card px-3`}
+                  disabled={Boolean(pending)}
+                  onClick={() => void changeItem(item, "remove")}
+                >
+                  Remove
+                </button>
+                <p role="status" className="text-sm empty:hidden">{notice}</p>
+              </KitchenOptions>
             </li>
           ))}
         </ul>

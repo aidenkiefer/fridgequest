@@ -1,3 +1,4 @@
+import { KitchenOptions } from "@/components/kitchen-dialog";
 import Link from "next/link";
 import { DishPlaceholder } from "@/components/profile/dish-art";
 import { RecipePot } from "@/components/recipes/recipe-art";
@@ -55,10 +56,10 @@ export function FriendProfile({
             Friend
           </p>
           <h1 className={`${pixel.className} text-4xl sm:text-5xl`}>{cook.name}</h1>
-          <div className="mt-2 flex flex-wrap items-start gap-x-4">
+          <KitchenOptions label={`Profile options for ${cook.name}`}>
             <ReportControl kind="profile" targetId={cook.id} />
             <BlockCookControl cookId={cook.id} name={cook.name} />
-          </div>
+          </KitchenOptions>
         </div>
       </header>
 
@@ -94,7 +95,9 @@ export function FriendProfile({
                     <p className="mt-2 text-sm font-semibold text-muted">
                       Cooked {formatCookedAt(meal.cookedAt)}
                     </p>
-                    {meal.photoUrl && <ReportControl kind="photo" targetId={meal.id} />}
+                    {meal.photoUrl && <KitchenOptions label={`Post options for ${meal.title}`}>
+                      <ReportControl kind="photo" targetId={meal.id} />
+                    </KitchenOptions>}
                   </div>
                 </article>
               </li>

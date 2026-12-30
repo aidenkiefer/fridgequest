@@ -23,11 +23,11 @@ async function columns(locator) {
 test("iPad portrait and landscape keep navigation and dense kitchen layouts usable", async (t) => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
   t.after(() => browser.close());
-  for (const [width, height, homeColumns, recipeColumns] of [
-    [744, 1133, 3, 2],
-    [820, 1180, 3, 2],
-    [1024, 768, 6, 3],
-    [1366, 1024, 6, 3],
+  for (const [width, height, recipeColumns] of [
+    [744, 1133, 2],
+    [820, 1180, 2],
+    [1024, 768, 3],
+    [1366, 1024, 3],
   ]) {
     const page = await browser.newPage({
       ...devices["iPad (gen 7)"],
@@ -36,11 +36,15 @@ test("iPad portrait and landscape keep navigation and dense kitchen layouts usab
     });
     try {
       await assertFits(page, "/");
-      const shortcuts = page.locator(".kitchen-shortcuts ul");
-      assert.equal(await columns(shortcuts), homeColumns);
+      const shortcuts = page.getByRole("navigation", { name: "Kitchen shortcuts" });
+      await shortcuts.getByRole("link", { name: "Grocery list" }).waitFor();
+      await shortcuts.getByRole("link", { name: "Quests" }).waitFor();
+      await shortcuts.getByRole("button", { name: "Add a friend" }).waitFor();
+      await page.getByRole("link", { name: "Find a recipe" }).waitFor();
       assert.ok(await shortcuts.evaluate((element) => element.scrollWidth <= element.clientWidth));
       const tabs = page.getByRole("navigation", { name: "Main" }).getByRole("link");
       assert.equal(await tabs.count(), 6);
+      await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Feed" }).waitFor();
       assert.ok(await tabs.evaluateAll((items) =>
         items.every((item) => item.getBoundingClientRect().height >= 44)));
 

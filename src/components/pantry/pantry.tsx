@@ -1,4 +1,6 @@
 import { useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { KitchenDialog, KitchenOptions, quietAction } from "@/components/kitchen-dialog";
 import type { Chef } from "@/lib/profile/chef";
 import { seasonFor } from "@/lib/pantry/season";
 import {
@@ -110,7 +112,13 @@ export function Pantry({
           <SeasonMark season={season} />
           My pantry
         </h1>
-        {items.length > 0 && add}
+        <div className="flex flex-wrap items-center gap-2">
+          {items.length > 0 && add}
+          {!temporary && <KitchenOptions label="Pantry options">
+            <Link href="/pantry/setup" className={quietAction}>Stock staples</Link>
+            <Link href="/grocery" className={quietAction}>Grocery list</Link>
+          </KitchenOptions>}
+        </div>
       </div>
       {chef ? <ChefNudge chef={chef} items={items} catalog={actions.catalog} /> : null}
       {temporary && (
@@ -139,36 +147,40 @@ export function Pantry({
               </button>
             ))}
           </div>
-          <div className={styles.row}>
-            <label>
-              Sort by
-              <select value={sort} onChange={(event) => setSort(event.target.value)}>
-                <option value="expiry">Expiration</option>
-                <option value="category">Category</option>
-                <option value="used">Most used</option>
-              </select>
-            </label>
-            <label>
-              Filter
-              <select value={filter} onChange={(event) => setFilter(event.target.value)}>
-                <option value="">All items</option>
-                <optgroup label="Category">
-                  {Object.entries(categories).map(([key, label]) => (
-                    <option key={key} value={key}>
-                      {label}
-                    </option>
-                  ))}
-                </optgroup>
-                <optgroup label="Freshness">
-                  {Object.entries(freshnessLabels).map(([key, label]) => (
-                    <option key={key} value={key}>
-                      {label}
-                    </option>
-                  ))}
-                </optgroup>
-              </select>
-            </label>
-          </div>
+          <KitchenDialog title="Pantry filters" buttonText={filter || sort !== "expiry" ? "Filters · Active" : "Filters"}>
+            <div className={styles.row}>
+              <label>
+                Sort by
+                <select value={sort} onChange={(event) => setSort(event.target.value)}>
+                  <option value="expiry">Expiration</option>
+                  <option value="category">Category</option>
+                  <option value="used">Most used</option>
+                </select>
+              </label>
+              <label>
+                Filter
+                <select value={filter} onChange={(event) => setFilter(event.target.value)}>
+                  <option value="">All items</option>
+                  <optgroup label="Category">
+                    {Object.entries(categories).map(([key, label]) => (
+                      <option key={key} value={key}>
+                        {label}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Freshness">
+                    {Object.entries(freshnessLabels).map(([key, label]) => (
+                      <option key={key} value={key}>
+                        {label}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+              </label>
+            </div>
+            {(filter || sort !== "expiry") && <button type="button" className={quietAction}
+              onClick={() => { setFilter(""); setSort("expiry"); }}>Reset filters and sort</button>}
+          </KitchenDialog>
           <p className={styles.note} aria-live="polite">
             {(filter || view) && `${visible.length} of `}
             {items.length} {items.length === 1 ? "item" : "items"}

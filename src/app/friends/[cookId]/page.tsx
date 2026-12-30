@@ -68,7 +68,7 @@ async function FriendProfileContent({ cookId }: { cookId: string }) {
       <FriendProfileNotice
         title="Friends only"
         href="/friends"
-        action="Back to friends"
+        action="Back to feed"
       />
     );
   }
@@ -101,7 +101,7 @@ async function FriendProfileContent({ cookId }: { cookId: string }) {
       <FriendProfileNotice
         title="Couldn’t open this kitchen"
         href="/friends"
-        action="Back to friends"
+        action="Back to feed"
       />
     );
   }
@@ -111,7 +111,7 @@ async function FriendProfileContent({ cookId }: { cookId: string }) {
       <FriendProfileNotice
         title="Friends only"
         href="/friends"
-        action="Back to friends"
+        action="Back to feed"
       />
     );
   }

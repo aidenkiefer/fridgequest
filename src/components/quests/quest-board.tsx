@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
 import type { QuestBoard } from "@/lib/quests/board";
-import { CrumbsIcon } from "@/components/art/crumbs-icon";
-import { currencyName, isQuestId, quests } from "@/lib/quests/catalog";
+import { CrumbBalance } from "./crumb-balance";
 
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
 const card =
@@ -34,8 +33,9 @@ export function QuestNotice({
 }
 
 export function QuestList({ board }: { board: QuestBoard }) {
-  const daily = board.quests.filter((quest) => quest.cadence === "daily");
-  const weekly = board.quests.filter((quest) => quest.cadence === "weekly");
+  const ordered = [...board.quests].sort((a, b) => Number(a.complete) - Number(b.complete));
+  const daily = ordered.filter((quest) => quest.cadence === "daily");
+  const weekly = ordered.filter((quest) => quest.cadence === "weekly");
 
   return (
     <section className="mx-auto grid w-full max-w-3xl gap-4">
@@ -46,33 +46,11 @@ export function QuestList({ board }: { board: QuestBoard }) {
           </p>
           <h1 className={`${pixel.className} text-4xl sm:text-5xl`}>Quests</h1>
         </div>
-        <p
-          className={`${pixel.className} flex items-center gap-2 rounded-xl border-[3px] border-border bg-card px-3 py-2 text-2xl`}
-        >
-          <CrumbsIcon size={32} />
-          {board.crumbs} {currencyName}
-        </p>
+        <CrumbBalance crumbs={board.crumbs} activity={board.activity} />
       </header>
 
       <QuestGroup title="Today" quests={daily} />
       <QuestGroup title="This week" quests={weekly} />
-
-      <details className={`${card} p-4`}>
-        <summary className="cursor-pointer font-bold">Recent Crumb activity</summary>
-        {board.activity.length ? (
-          <ul className="mt-3 divide-y divide-border/30">
-            {board.activity.map((entry) => (
-              <li key={`${entry.source}/${entry.event_key}`} className="flex justify-between gap-3 py-2">
-                <span>{activityLabel(entry.source, entry.event_key)}</span>
-                <span className="shrink-0 font-mono font-bold">
-                  {entry.amount_hundredths > 0 ? "+" : ""}
-                  {entry.amount_hundredths / 100}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="mt-3 text-muted">Your earnings and purchases will show up here.</p>}
-      </details>
 
       <div className="flex flex-wrap justify-center gap-3">
         <Link href="/shop" className={`${button} bg-[#9be4be]`}>
@@ -84,20 +62,6 @@ export function QuestList({ board }: { board: QuestBoard }) {
       </div>
     </section>
   );
-}
-
-function activityLabel(source: string, eventKey: string) {
-  const quest = eventKey.split("/")[0];
-  if (source === "quest" && isQuestId(quest)) return quests[quest].title;
-  switch (source) {
-    case "opening_balance": return "Balance carried forward";
-    case "meal": return "Meal logged";
-    case "post": return "Meal shared";
-    case "streak": return eventKey.endsWith("/7") ? "7-day cooking streak" : "3-day cooking streak";
-    case "shop": return "Cosmetic purchase";
-    case "crate": return "Loot box";
-    default: return "Crumb activity";
-  }
 }
 
 function QuestGroup({

@@ -17,8 +17,17 @@ import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 function refreshFriends() {
   revalidatePath("/friends");
+  revalidatePath("/profile");
   revalidatePath("/profile/log");
   revalidatePath("/cooking");
+}
+
+export async function loadFriendInvitation() {
+  const account = await getAuthenticatedUser();
+  if (!account) return { status: "signed-out" } as const;
+  const { data, error } = await account.supabase.rpc("ensure_friend_code");
+  if (error || typeof data !== "string") return { status: "unavailable" } as const;
+  return { status: "ready", code: data } as const;
 }
 
 export async function requestFriend(
