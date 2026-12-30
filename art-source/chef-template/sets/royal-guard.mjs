@@ -1,91 +1,7 @@
-// Full costumes for the themed loot boxes: a hat and an outfit that belong together.
-// See docs/loot-box-themes.md. Drawn like gear.mjs, with no generation.
-import { makeCanvas, setPixel } from "../cosmetics/tools/lib/canvas.mjs";
-import { hexToRgb } from "../cosmetics/tools/lib/palettes.mjs";
-import { PALETTES, THEMES } from "../rd/tools/cosmetic-designs.mjs";
-import "./classics.mjs";
-import { dye, lit } from "./gear.mjs";
-import { oval, region } from "./heads.mjs";
-import { CUSTOM, H, HAT_LIFT, INK, W } from "./template.mjs";
+// Royal Guard: the castle and everyone in it.
+import { COLORS, CUSTOM, INK, PALETTES, belt, cape, costume, face, hat, horn, mod, outfit, oval, plain, robe, slugOf, themed, torso, wide } from "../costume-kit.mjs";
 
-const ramp = (label, base, light, shade, accent, accentShade) => ({ label, base, light, shade, accent, accentShade });
-Object.assign(PALETTES, {
-  gold: ramp("Gold", "#f2b632", "#fff0a0", "#c17a22", "#fff6cf", "#e8bd84"),
-  velvet: ramp("Velvet", "#b5263f", "#e0606c", "#7f1a35", "#fffdf2", "#dcd0b4"),
-  purple: ramp("Purple", "#7a45a8", "#ab7ad0", "#552c7c", "#f2b632", "#c17a22"),
-  forest: ramp("Forest", "#3f7a45", "#74ad62", "#2a5636", "#cfc88a", "#9c965c"),
-  soot: ramp("Soot", "#34303f", "#5c566c", "#221f2c", "#8c97a6", "#657080"),
-  ermine: ramp("Ermine", "#fffaf0", "#ffffff", "#d9cdb8", "#442336", "#442336"),
-});
-const plain = (palette) => ({ palette });
-const themed = (palette, theme) => ({ palette, theme });
-const mod = (a, n) => ((a % n) + n) % n;
-
-// Hats are written in the chef's own rows here, so a hood can follow the face.
-const canvas = () => makeCanvas(W, H);
-const pen = (lift) => {
-  const c = canvas();
-  const put = (x, y, color) => { if (x >= 0 && y + lift >= 0 && x < W && y + lift < H) setPixel(c, x, y + lift, hexToRgb(color)); };
-  return {
-    c, put,
-    /** Fills a shape with cloth, an outline and light from the upper left. */
-    add(test, cloth, { cy = 40, ...light } = {}) {
-      dye(c, lit(region((dx, y) => test(dx, y - lift)), { ...light, cy: cy + lift }), typeof cloth === "string" ? plain(cloth) : cloth);
-    },
-    /** Small art from rows of letters. "." is clear. */
-    art(rows, cx, top, colors, outline = false) {
-      const at = (x, y) => (rows[y]?.[x] && rows[y][x] !== "." ? colors[rows[y][x]] : null);
-      const left = Math.round(cx - rows[0].length / 2);
-      for (let y = -1; y <= rows.length; y += 1) for (let x = -1; x <= rows[0].length; x += 1) {
-        const near = at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1);
-        const color = at(x, y) ?? (outline && near ? INK : null);
-        if (color) put(left + x, top + y, color);
-      }
-    },
-    /** A line of dots along the middle and mirrored, such as buttons or studs. */
-    studs(spots, light, dark) {
-      for (const [d, y] of spots) for (const side of [-1, 1]) {
-        const x = Math.floor(40 + side * d);
-        put(x, y, light); put(x + 1, y, dark); put(x, y + 1, dark); put(x + 1, y + 1, dark);
-      }
-    },
-  };
-};
-const hat = (draw) => (design) => { const p = pen(HAT_LIFT); draw(p, design); return p.c; };
-const outfit = (draw) => (design) => { const p = pen(0); draw(p, design); return p.c; };
-
-// ---- shared shapes --------------------------------------------------------
-const wide = (y) => Math.min(16.6, 13 + Math.max(0, y - 63) * 0.55); // the body between the arms
-const torso = (hem) => (dx, y) => y > 57 && y < hem && Math.abs(dx) < wide(y);
-const robe = (dx, y) => y > 57 && y < 87 && Math.abs(dx) < Math.min(18.6, wide(y) + Math.max(0, y - 80) * 0.4);
-const cape = (dx, y) => y > 62 && y < 86 && Math.abs(dx) < 23 + (y - 62) * 0.24;
-const belt = (at) => (dx, y) => y > at && y < at + 4 && Math.abs(dx) < wide(y);
-const face = (grow = 0) => (dx, y) => oval(dx, y, 0, 42, 23.5 + grow, 19.5 + grow, 2.4);
-// Along a curve through three points, thick at the start and thin at the end.
-const horn = ([ax, ay], [bx, by], [cx, cy], from, to) => {
-  const spine = Array.from({ length: 41 }, (_, i) => {
-    const t = i / 40;
-    const [u, v, w] = [(1 - t) ** 2, 2 * t * (1 - t), t * t];
-    return [u * ax + v * bx + w * cx, u * ay + v * by + w * cy, from + (to - from) * t];
-  });
-  return (dx, y) => spine.some(([x, top, r]) => Math.hypot(dx - x, y - top) < r);
-};
-
-// ---- cloth ----------------------------------------------------------------
-Object.assign(THEMES, {
-  mail: { label: "Chain Mail", cell: (x, y) => (mod(x + (mod(y, 4) < 2 ? 0 : 2), 4) < 2 && mod(y, 2) === 0 ? ["#657080", "#4c5564"] : null) },
-  ermine: { label: "Ermine", cell: (x, y) => (mod(x + (mod(Math.floor(y / 5), 2) ? 4 : 0), 8) === 3 && mod(y, 5) < 3 ? [INK, INK] : null) },
-  harlequin: {
-    label: "Harlequin",
-    cell(x, y) {
-      const inside = Math.abs(mod(x - 40, 10) - 4.5) / 5 + Math.abs(mod(y - 60, 14) - 6.5) / 7 < 1;
-      return inside === x >= 40 ? ["#f2b632", "#c17a22"] : null;
-    },
-  },
-});
-
-// ---- Royal Court ----------------------------------------------------------
-const PLUME = { r: "#d8412f", R: "#9c2a2a", w: "#fffdf2", W: "#d9cdb8", g: "#f2b632", G: "#c17a22", b: "#4a86d8", B: "#2f5aa0", l: "#fff0a0", s: "#c9d3dc", S: "#8c97a6", e: "#4fb26a", E: "#2f7a4c" };
+const PLUME = COLORS;
 const HATS = {
   "kettle-helm": hat(({ add, put, studs }, { cloth }) => {
     // A mail coif frames the face, and the pointed helm sits on it.
@@ -224,7 +140,7 @@ Object.assign(CUSTOM, HATS, OUTFITS);
 
 const piece = (slot) => (name, rarity, shape, rest = {}) => ({ name, slot, rarity, shape, ...rest });
 const [H1, A1] = [piece("hat"), piece("apron")];
-export const ROYAL_COURT = [
+export default [
   H1("Guard’s Kettle Helm", "common", "kettle-helm", { cloth: plain("iron") }),
   A1("Guard’s Tabard", "common", "guard-tabard", { cloth: plain("velvet"), trim: plain("leather"), wear: { sleeves: "iron", legs: "charcoal" } }),
   H1("Page’s Feather Cap", "common", "feather-cap", { cloth: plain("forest"), trim: plain("ermine") }),
@@ -240,5 +156,23 @@ export const ROYAL_COURT = [
   A1("Ermine Mantle", "rare", "royal-mantle", { cloth: plain("velvet"), trim: themed("ermine", "ermine"), wear: { sleeves: "velvet", legs: "bone" } }),
   H1("Golden Knight’s Helm", "legendary", "golden-helm", { cloth: plain("gold"), trim: plain("velvet") }),
   A1("Golden Knight’s Armor", "legendary", "golden-armor", { cloth: plain("gold"), trim: plain("velvet"), wear: { sleeves: "gold", legs: "gold", gloves: "iron" } }),
-].map((design) => ({ slug: design.name.toLowerCase().replaceAll("’", "").replaceAll(" ", "-"), ...design }));
-export const THEMED_BOXES = { "Royal Court": ROYAL_COURT };
+].map((design) => ({ slug: slugOf(design.name), ...design })).concat(costume("rare", {
+  hat: ["Dark Knight’s Helm", (p) => {
+    // Curved horns, and eyes that glow in a closed visor.
+    p.pair(horn([20, 14], [38, 12], [34, -5], 7, 1.8), "bone", { cx: 30, cy: 8, rx: 12, ry: 14 });
+    p.hood("soot", { open: () => false, rx: 31, top: 3, bottom: 64 });
+    p.add((dx, y) => Math.abs(dx) < 3 && y > 0 && y < 64, "purple", { flat: true });
+    p.pair((dx, y) => dx > 2 && dx < 22 && y > 35 + dx * -0.16 + 2 && y < 45 - dx * 0.2, "coal", { flat: true });
+    for (let i = 0; i < 7; i += 1) for (const side of [-1, 1]) { const x = side * (7 + i) - (side < 0 ? 1 : 0); p.dots([[x, 40 - (i >> 1)], [x, 39 - (i >> 1)]], i > 1 && i < 6 ? "#ff9af0" : "#c050d8"); }
+    for (const y of [50, 53, 56]) for (const side of [-1, 1]) for (let i = 0; i < 9; i += 1) p.dots([[side * (7 + i), y]], INK);
+    p.pair((dx, y) => Math.abs(dx - 25) < 2.4 && y > 26 && y < 31, "iron", { flat: true });
+  }],
+  clothes: ["Dark Knight’s Armor", (p) => {
+    p.cape("purple");
+    p.body("coal", 86.5);
+    p.pair((dx, y) => dx > 1.4 && dx < 17 && y > 76 && y < 85.5 - Math.abs(dx - 9) * 0.35, "soot", { cx: 9, cy: 78, rx: 9, ry: 9 });
+    p.add((dx, y) => torso(77)(dx, y), "soot", { cy: 67, rx: 18, ry: 14 });
+    p.belt("purple", 75);
+    p.art([".w.w.", "wwwww", "wkwkw", ".www.", ".w.w."], 40, 66, { ...COLORS, w: "#ece4cd" }, true);
+  }, { wear: { sleeves: "soot", legs: "soot", gloves: "purple" } }],
+}));

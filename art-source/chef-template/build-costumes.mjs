@@ -1,33 +1,35 @@
-// Draws the themed loot box costumes as review sheets: every outfit worn, and every
-// hat on all hairstyles.
-//   node art-source/chef-template/build-costumes.mjs
+// Draws each costume set as one review sheet, every outfit worn. The chefs take turns
+// with the hairstyles that most often poke out of a hat.
+//   node art-source/chef-template/build-costumes.mjs [set name…]
 import { mkdirSync, writeFileSync } from "node:fs";
 import { blit, fill, makeCanvas, scaleNearest } from "../cosmetics/tools/lib/canvas.mjs";
 import { hexToRgb } from "../cosmetics/tools/lib/palettes.mjs";
 import { encodePng } from "../cosmetics/tools/lib/png.mjs";
-import { THEMED_BOXES } from "./costumes.mjs";
-import { HAIRS, HAIRSTYLES, SKINS, drawChef } from "./heads.mjs";
+import { drawChef } from "./heads.mjs";
+import { COSTUME_SETS } from "./sets/index.mjs";
 
 const out = new URL("out/costumes/", import.meta.url);
 mkdirSync(out, { recursive: true });
-const hairs = Object.keys(HAIRSTYLES);
-const skins = Object.keys(SKINS);
-const hairColors = Object.keys(HAIRS);
-const chef = (i, hairstyle) => ({ skin: skins[(i * 3 + 3) % skins.length], hair: hairColors[i % hairColors.length], eye: "cocoa", expression: "smile", hairstyle });
+const hairstyles = ["short", "braids", "ponytail", "bob", "shag", "curls", "locs"];
+const skins = ["latte", "caramel", "almond", "chocolate", "egg"];
 
-function sheet(name, chefs, columns, scale) {
-  const c = makeCanvas(columns * 88, Math.ceil(chefs.length / columns) * 100);
+for (const [set, pieces] of Object.entries(COSTUME_SETS)) {
+  const name = set.toLowerCase().replaceAll(" ", "-");
+  if (process.argv.length > 2 && !process.argv.includes(name)) continue;
+  // Each hat goes with the clothes listed after it. Clothes on their own come last.
+  const worn = new Set();
+  const outfits = pieces.filter(({ slot }) => slot === "hat").map((hat) => {
+    const apron = pieces.slice(pieces.indexOf(hat)).find((piece) => piece.slot === "apron" && piece.rarity === hat.rarity);
+    worn.add(apron);
+    return { hat, apron };
+  });
+  for (const apron of pieces) if (apron.slot === "apron" && !worn.has(apron)) outfits.push({ apron });
+  const columns = 4;
+  const c = makeCanvas(columns * 88, Math.ceil(outfits.length / columns) * 98);
   fill(c, hexToRgb("#fff8e4"));
-  chefs.forEach((image, i) => blit(c, image, (i % columns) * 88 + 4, Math.floor(i / columns) * 100 + 3));
-  writeFileSync(new URL(name, out), encodePng(scaleNearest(c, scale)));
-}
-
-for (const [box, pieces] of Object.entries(THEMED_BOXES)) {
-  const name = box.toLowerCase().replaceAll(" ", "-");
-  const hats = pieces.filter(({ slot }) => slot === "hat");
-  // Each hat goes with the outfit listed after it.
-  const outfits = hats.map((hat) => ({ hat, apron: pieces.slice(pieces.indexOf(hat)).find(({ slot }) => slot === "apron") }));
-  sheet(`${name}.png`, outfits.map((outfit, i) => drawChef(chef(i, hairs[(i * 5 + 15) % hairs.length]), outfit)), 4, 4);
-  sheet(`${name}-hairstyles.png`, hats.flatMap((hat, i) => hairs.map((hairstyle) => drawChef(chef(i, hairstyle), { hat }))), hairs.length, 1);
-  console.log(`${box}: ${pieces.length} pieces`);
+  outfits.forEach((outfit, i) => blit(c, drawChef({
+    skin: skins[i % skins.length], hair: "cocoa", eye: "cocoa", expression: "smile", hairstyle: hairstyles[i % hairstyles.length],
+  }, outfit), (i % columns) * 88 + 4, Math.floor(i / columns) * 98 + 2));
+  writeFileSync(new URL(`${name}.png`, out), encodePng(scaleNearest(c, 3)));
+  console.log(`${set}: ${pieces.length} pieces`);
 }
