@@ -30,11 +30,13 @@ These are pilot values. Use the activity examples to tune the economy with beta 
 
 Offer two common, two uncommon, and one rare piece each week. Each rarity has one price: common 30 Crumbs, uncommon 85, rare 170. A full week costs 400 Crumbs. Legendary pieces cost 375 and are sold in the [monthly set](#monthly-legendary-set) or won from [loot boxes](#loot-boxes). Purchased cosmetics remain in the closet even when their offers rotate out.
 
-Within each rarity, the shop offers pieces it has never shown, then the ones it showed longest ago. New art goes to the front of the line. With today's catalog, a full cycle takes about 31 weeks for common, 62 for uncommon, and 27 for rare. The database records each week's offers, so adding a piece never changes the current shop.
+Within each rarity, the shop offers pieces it has never shown, then the ones it showed longest ago. New art goes to the front of the line. With today's catalog, a full cycle takes about 31 weeks for common, 64 for uncommon, and 31 for rare. The database records each week's offers, so adding a piece never changes the current shop.
 
 A week never has more than two pieces of the same shape, across all rarities. Aiden asked for this on 2026-12-30 after a week with four apple hats. Pieces that look alike from a distance count as one shape, such as the Stitch Pocket and Market Pocket aprons. Each piece's shape is in `cosmetics.shape`, and a new piece must set it. A piece whose shape is already full waits for a later week.
 
 Six everyday shapes were added the same day, each in four solid colors and six patterns: Bucket Hat, Picnic Boater, Cat Ear Cap, Chef Coat, Wrap Apron, and Sweater Vest.
+
+The summer set came next: Tropical Shirts in four prints (uncommon), and four rares, the Duck Ring, Six-Pack Apron, Coconut Top and Snorkel Set. Every chef wears the same art.
 
 | Example week | Activity used for the model | Earns | Affordable items from zero |
 | --- | --- | ---: | --- |
@@ -77,11 +79,11 @@ Aiden set the price and chances on 2026-12-30. The shop sells one box a week, an
 | Box | Colors | Common | Uncommon | Rare | Legendary |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Strawberry Box | Reds and pinks | 11 | 21 | 7 | 2 |
-| Lemon Box | Yellows and oranges | 13 | 18 | 6 | 2 |
-| Garden Box | Greens and teals | 11 | 26 | 4 | 1 |
-| Blueberry Box | Blues, purples, and steel | 13 | 30 | 5 | 5 |
-| Cocoa and Cream Box | Browns, creams, and charcoal | 14 | 29 | 5 | 1 |
-| **All** | | **62** | **124** | **27** | **11** |
+| Lemon Box | Yellows and oranges | 13 | 19 | 8 | 2 |
+| Garden Box | Greens and teals | 11 | 28 | 4 | 1 |
+| Blueberry Box | Blues, purples, and steel | 13 | 31 | 6 | 5 |
+| Cocoa and Cream Box | Browns, creams, and charcoal | 14 | 29 | 6 | 1 |
+| **All** | | **62** | **128** | **31** | **11** |
 
 These are the version 2 boxes, such as `garden-2`. Each piece is in exactly one box on sale. The next art should add legendary pieces to Garden and Cocoa and Cream, and rare pieces to Garden.
 

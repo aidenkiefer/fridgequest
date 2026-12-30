@@ -214,4 +214,12 @@ export const wearables = {
   "tangerine-breton-sweater-vest": { slot: "apron", name: "Tangerine Breton Sweater Vest", starter: false, rarity: "uncommon" },
   "sky-big-dots-sweater-vest": { slot: "apron", name: "Sky Big Dots Sweater Vest", starter: false, rarity: "uncommon" },
   "cocoa-houndstooth-sweater-vest": { slot: "apron", name: "Cocoa Houndstooth Sweater Vest", starter: false, rarity: "uncommon" },
+  "hibiscus-tropical-shirt": { slot: "apron", name: "Hibiscus Tropical Shirt", starter: false, rarity: "uncommon" },
+  "pineapple-tropical-shirt": { slot: "apron", name: "Pineapple Tropical Shirt", starter: false, rarity: "uncommon" },
+  "palm-tropical-shirt": { slot: "apron", name: "Palm Tropical Shirt", starter: false, rarity: "uncommon" },
+  "flamingo-tropical-shirt": { slot: "apron", name: "Flamingo Tropical Shirt", starter: false, rarity: "uncommon" },
+  "duck-ring": { slot: "apron", name: "Duck Ring", starter: false, rarity: "rare" },
+  "six-pack-apron": { slot: "apron", name: "Six-Pack Apron", starter: false, rarity: "rare" },
+  "coconut-top": { slot: "apron", name: "Coconut Top", starter: false, rarity: "rare" },
+  "snorkel-set": { slot: "hat", name: "Snorkel Set", starter: false, rarity: "rare" },
 } as const;

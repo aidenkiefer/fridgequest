@@ -12,14 +12,14 @@ import { PIECES, artFile, catalogFile, shopShape } from "../export-app.mjs";
 import { EYES, HAIRS, SKINS, drawChef } from "../heads.mjs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const approved = ["../../rd/cosmetics/variations", "../../rd/cosmetics/designs", "../out/gear", "../out/shapes"].flatMap(
+const approved = ["../../rd/cosmetics/variations", "../../rd/cosmetics/designs", "../out/gear", "../out/shapes", "../out/summer"].flatMap(
   (batch) => JSON.parse(read(`${batch}/catalog.json`)).items,
 );
 const ids = Object.keys(wearables);
 const design = Object.fromEntries([...CLASSIC_DESIGNS, ...PIECES].map((piece) => [piece.slug, piece]));
 
 test("the app carries every approved piece under its approved name and rarity", () => {
-  assert.equal(approved.length, 96 + 28 + 28 + 60);
+  assert.equal(approved.length, 96 + 28 + 28 + 60 + 8);
   assert.deepEqual(
     ids.map((id) => ({ slug: id, name: wearables[id].name, slot: wearables[id].slot, rarity: wearables[id].rarity })),
     approved.map(({ slug, name, slot, rarity }) => ({ slug, name, slot, rarity })),
@@ -30,13 +30,16 @@ test("the app carries every approved piece under its approved name and rarity", 
 test("the database rows match the pieces the app can draw", () => {
   const folder = "../../../supabase/migrations";
   const sql = readdirSync(new URL(folder, import.meta.url)).map((file) => read(`${folder}/${file}`)).join("\n");
-  const rows = [...sql.matchAll(/\('([^']+)', '(apron|hat)', '([^']+)', (\d+), false, '(?:shop|crate)', '(\w+)'\)/g)];
+  const rows = [...sql.matchAll(/\('([^']+)', '(apron|hat)', '([^']+)', (\d+), false, '(?:shop|crate)', '(\w+)'(?:, '[\w-]+')?\)/g)];
   assert.deepEqual(Object.fromEntries(rows.map(([, id, slot, name, , rarity]) => [id, { slot, name, starter: false, rarity }])), wearables);
 });
 
 test("the shop knows the shape of every hat and apron", () => {
   const sql = read("../../../supabase/migrations/20261230018000_shape_variety.sql").split(") as known (id, shape)")[0];
   const rows = [...sql.matchAll(/^  \('([^']+)', '([^']+)'\)/gm)].filter(([, , shape]) => shape !== "background");
+  // Later pieces say their shape as they are added.
+  const later = read("../../../supabase/migrations/20261230019000_summer_set.sql");
+  rows.push(...later.matchAll(/^  \('([^']+)', '(?:apron|hat)', .*, '([\w-]+)'\)/gm));
   assert.deepEqual(Object.fromEntries(rows.map(([, id, shape]) => [id, shape])), Object.fromEntries(Object.entries(design).map(([id, piece]) => [id, shopShape(piece)])));
 });
 
