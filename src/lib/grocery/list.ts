@@ -2,7 +2,7 @@ export type GroceryUnit = "count" | "g" | "ml";
 
 export type GroceryLine = {
   id: string;
-  ingredientId: string;
+  ingredientId: string | null;
   name: string;
   iconKey?: string;
   quantity: number;

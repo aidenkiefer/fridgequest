@@ -20,7 +20,7 @@ export async function run(ctx) {
     select id, name, slot, price from public.cosmetics
     where rarity = 'rare' and id = any(private.shop_stock(private.shop_week_at(now())))`);
   sqlMany(`
-    update public.wallets set crumbs = 100 where user_id = ${lit(cook.id)};
+    update public.wallets set crumbs = 200 where user_id = ${lit(cook.id)};
     insert into public.owned_cosmetics (user_id, cosmetic_id) values
       (${lit(cook.id)}, 'apple-hat-berry-gingham'), (${lit(cook.id)}, 'market-pocket-apron-plum-diagonal-berry-trim')
       on conflict do nothing;`);
@@ -34,7 +34,7 @@ export async function run(ctx) {
   await page.getByText("Cosmetic unlocked!").waitFor();
   await card.getByRole("button", { name: "Wear" }).click();
   await page.getByText("Look saved!").waitFor();
-  assert.equal(sql(`select crumbs from public.wallets where user_id = ${lit(cook.id)}`)[0].crumbs, 100 - offer.price);
+  assert.equal(sql(`select crumbs from public.wallets where user_id = ${lit(cook.id)}`)[0].crumbs, 200 - offer.price);
 
   const worn = (label) => page.getByRole("img", { name: label }).first().waitFor();
   const closet = (slot) => page.getByRole("combobox", { name: new RegExp(`^${slot}`, "i") });
