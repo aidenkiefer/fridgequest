@@ -1,61 +1,68 @@
 # Themed loot boxes
 
-A plan for twelve boxes that replace the five color boxes. Aiden asked for themes on 2026-12-30 and suggested the first seven below. Nothing here is on sale yet. Royal Court is drawn as a sample; the other eleven are lists to change freely.
+A plan for twelve themed boxes that replace the five color boxes. Aiden asked for the themes and the rarity changes on 2026-12-30. The art is a first draft and nothing here is on sale yet.
 
-![The Royal Court box, worn](../art-source/chef-template/out/costumes/royal-court.png)
+- Every piece, box by box, with pictures: [Loot box contents](loot-box-contents.md)
+- The plan as data: `art-source/chef-template/boxes.mjs`
+- The new costume sets: `art-source/chef-template/sets/`
 
-## How big a box is
+![The Haunted Kitchen box, worn](../art-source/chef-template/out/boxes/haunted.png)
 
-Every box holds seven outfits, a hat and clothes each: 14 pieces, or 15 where a rare has a second hat.
+## How a box is built
 
-| Rarity | Pieces | Chance per box | Chance of one exact piece |
-| --- | ---: | ---: | --- |
-| Common | 4 | 25% | 1 in 16 |
-| Uncommon | 6 | 55% | 1 in 11 |
-| Rare | 2 or 3 | 12.5% | 1 in 16, or 1 in 24 with three |
-| Legendary | 2 | 7.5% | 1 in 27 |
+Each box has three parts:
 
-The color boxes hold 40 to 54 pieces, so an exact uncommon there is about 1 in 33 to 1 in 55. The odds and the 100 Crumb price stay as they are. Three rares is the limit: a fourth would make each rare harder to get than a legendary.
+1. **One new costume set.** Sets stay together. Two outfits moved because they fit another box better: the Fisher is in Deep Sea, and the Fry Cook is in Breakfast.
+2. **Older themed pieces that match.** For example, the Lava pair joins the Viking in Ancient Kingdoms, and the Tropical Shirts join Beach Day.
+3. **Plain clothes to fill the Common tier.** They are sorted by color, and matching pieces stay together. Some will be off theme.
 
-Themed rarities describe the costume. Common is simple clothes in plain colors, uncommon is a full character, rare adds ornament, and legendary is the showpiece.
+| Box | New set | Common | Uncommon | Rare | Legendary | Total |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| **Castle** | Royal Guard | 14 | 11 | 5 | 4 | 34 |
+| **Outer Space** | Space Explorer | 15 | 12 | 4 | 4 | 35 |
+| **Laboratory** | Mad Scientist | 14 | 13 | 3 | 2 | 32 |
+| **Ancient Kingdoms** | Ancient Kingdoms | 15 | 12 | 3 | 4 | 34 |
+| **Odd Jobs** | Odd Jobs | 15 | 16 | 5 | 3 | 39 |
+| **Jungle** | Jungle Explorer | 13 | 13 | 4 | 4 | 34 |
+| **Mystic** | Mystical | 13 | 14 | 4 | 4 | 35 |
+| **Haunted Kitchen** | Haunted Kitchen | 13 | 7 | 2 | 4 | 26 |
+| **Beach Day** | Beach Day | 12 | 10 | 3 | 2 | 27 |
+| **Deep Sea** | Deep Sea | 15 | 7 | 4 | 4 | 30 |
+| **Breakfast** | Breakfast Club | 15 | 12 | 3 | 2 | 32 |
+| **Sweet Tooth** | Sweet Tooth | 15 | 10 | 3 | 2 | 30 |
+| **All** | | **169** | **137** | **43** | **39** | **388** |
 
-## The twelve boxes
+Every hat and apron is in exactly one box, apart from the two white starters. Backgrounds stay out because a weekly quest gives them. The odds (25% Common, 55% Uncommon, 12.5% Rare, 7.5% Legendary) and the 100 Crumb price stay the same.
 
-Pieces marked * already exist.
+One rule keeps Rare from overfilling: inside a box, one exact Rare is never easier to pull than one exact Uncommon, and one exact Legendary is never easier than one exact Rare. `tests/costumes.test.mjs` checks this.
 
-| Box | Common | Uncommon | Rare | Legendary | New art |
-| --- | --- | --- | --- | --- | ---: |
-| **Royal Court** (drawn) | Castle Guard, Court Page | Jester, Elf Ranger, Executioner | Royal Crown, Royal Tiara, Ermine Mantle | Golden Knight | 15 |
-| **Space Explorer** | Ground Control, Star Cadet | Little Green Alien, Astronaut, Tin Robot | Three-Eyed Ambassador | Nebula Voyager | 14 |
-| **Mad Scientist** | Lab Coat and Goggles, Night Shift Janitor | Hazmat Crew, Beaker Head, Lightning Coil | Stitched Monster | Glowing Brew | 14 |
-| **Ancient Kingdoms** | Beggar, Toga and Laurels | Roman Centurion, Steppe Rider, Viking Raider | Samurai | Golden Pharaoh | 14 |
-| **Odd Jobs** | Construction Crew, Plumber | Doctor, Miner, Finance Bro | Deep-Sea Fisher | Commander in Chef | 14 |
-| **Jungle Explorer** | Field Researcher, Vine Swinger | Archaeologist, Caveman, Monkey | Tiger | Temple Guardian | 14 |
-| **Mystical** | Apprentice, Hedge Herbalist | Fire Mage, Frost Mage, Moon Druid | Phoenix | Starry Wizard | 14 |
-| **Haunted Kitchen** | Bedsheet Ghost, Patchwork Witch | Pumpkin Head, Skeleton, Vampire | Dark Knight | Corrupted Wizard | 14 |
-| **Beach Day** | Lifeguard, Sun Hat and Towel Wrap | Four Tropical Shirts*, Crab Hat, Ice Cream Hat | Snorkel Set*, Duck Ring*, Coconut Top* | Sandcastle Royalty | 8 |
-| **Deep Sea** | Deckhand, Ship's Cook | Pirate Captain, Brass Diver, Octopus | Catch of the Day Cap*, Treasure Chest Vest | Shark Bite Hood*, Kraken Overalls* | 11 |
-| **Breakfast Club** | Cereal Box, Toast and Jam | Fried Egg, Avocado, Coffee Pot | Butter Pat Helmet*, Syrup Stack Apron | Honey Drip hat and apron* | 11 |
-| **Sweet Tooth** | Soda Jerk, Candy Striper | Donut, Gumball Machine, Ice Cream Cone | Cupcake Cap*, Gingerbread Suit | Candy Castle | 13 |
+## What each rarity means
 
-That is 170 pieces: 14 already exist, 15 are drawn as the sample, and 141 are left.
+| Rarity | What earns it | Example |
+| --- | --- | --- |
+| Common | A plain color or a repeating pattern | Sky Gingham Apple Hat |
+| Uncommon | A theme, such as a job, an animal, or a printed picture | Fry Cook’s Uniform |
+| Rare | A special shape or a detailed full costume | Gingerbread House Hat |
+| Legendary | A showpiece: ornate, with something in hand or towering on top | Candy Castle Crown |
 
-Some of Aiden's ideas moved to balance the boxes:
+## The audit of older pieces
 
-- The Dark Knight and Corrupted Wizard face their bright twins from another box. The Golden Knight is in Royal Court and the Starry Wizard is in Mystical.
-- The Teacher and Fry Cook are spares for Odd Jobs. The President became the Commander in Chef.
-- Vine Swinger is the "Of the Jungle" outfit, a full leaf tunic. The Caveman wears a full fur tunic.
+This applies the new rules to the 228 older hats and aprons. 141 change rarity, and prices follow rarity.
 
-## More themes for later
+| Change | Pieces | Why |
+| --- | ---: | --- |
+| Uncommon to Common | 114 | Dots, stripes, gingham, and other repeating patterns |
+| Common to Uncommon | 7 | Themed shapes: Blacksmith Apron, Button Mushroom Cap, Copper Colander, Iron Horned Helmet, Leather Rodeo Hat, Steel Stockpot Helmet, Sunny-Side Beret |
+| Rare to Uncommon | 20 | Printed pictures on a basic shape, such as Cat Paw and Citrus Slice, and simple pieces such as Duck Ring |
+| No change | 87 | |
 
-- **Mostly existing art:** Smokehouse, Garden Patch, Fruit Stand, Arcade Night, Road Trip, Sunday Best. Each needs about 6 to 10 new pieces to reach seven outfits.
-- **All new:** Wild West, Big Top circus, Winter Lodge, Storybook (Red Hood, Wolf, Gingerbread Witch), Night Market (dumplings, tacos, ramen), Backyard Critters (raccoon, frog, hedgehog), Superheroes, Detective Agency.
+Rare keeps 11 older pieces: Arcade Beanie, Arcade Apron, Butter Pat Stockpot Helmet, Cupcake Cap, Race Day Overalls, Rib Rack Apron, Road Hog Vest, Six-Pack Apron, Snorkel Set, Spaghetti Colander, and Tuxedo Apron.
 
-## Moving from color boxes to themed ones
+All 11 older Legendaries stay for now. They look plainer than the new ones, so they are the next art to improve.
 
-1. Aiden approves the look and the lists.
-2. Draw the remaining boxes, each with its own box art, and review them one box at a time.
-3. Teach the app to dye sleeves, trousers and gloves to match an outfit, and to leave the hair showing under open headgear such as the tiara. The art tools do both already.
-4. When at least eight boxes are ready, release them together, retire the color boxes, and sell two a week. Twelve boxes come around every six weeks.
+## What is left before release
 
-After the switch, pieces from the color boxes come from the weekly shop. Themed pieces can appear there too, in weeks when their box is not on sale. Legendary pieces stay out of the weekly shop. Their sets join the monthly legendary rotation, which may overlap with a box.
+1. Aiden approves the boxes and the audit.
+2. Add detail to the older Legendaries, and draw a box picture for each theme.
+3. Teach the app to dye sleeves, trousers, and gloves to match an outfit, and to leave the hair showing under open headgear such as the tiara. The art tools do both already.
+4. Add the new pieces to the app, then run one database update that sets the rarities, adds the boxes, retires the color boxes, and sells two boxes a week. Twelve boxes come around every six weeks.

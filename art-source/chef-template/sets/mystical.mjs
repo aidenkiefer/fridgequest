@@ -1,5 +1,5 @@
 // Mystical: schools of magic and the creatures they study.
-import { COLORS, INK, THEMES, costume, face, horn, mod, oval, robe, themed, torso, wide } from "../costume-kit.mjs";
+import { COLORS, INK, THEMES, face, horn, mod, oval, robe, themed } from "../costume-kit.mjs";
 import "./space-explorer.mjs"; // registers the star and nebula cloth
 
 const FLAKE = ["..w..", "w.w.w", ".www.", "w.w.w", "..w.."];
@@ -13,7 +13,7 @@ const RAINBOW = ["berry", "tangerine", "lemon", "basil", "sky", "plum"];
 const flame = (x, tip, base, width) => (dx, y) => y > tip && y < base && Math.abs(dx - x - Math.sin((base - y) * 0.35) * 1.6) < width * Math.min(1, ((y - tip) / (base - tip)) * 1.7);
 
 export default [
-  ...costume("common", {
+  ...costume("uncommon", {
     hat: ["Apprentice’s Hat", (p) => {
       p.wizard("plum", { lean: 14, sash: "cocoa" });
       p.block(-9, 6, -2, 13, "mint");
@@ -26,7 +26,7 @@ export default [
       p.art(["ww", "ss"], 49, 77, COLORS);
     }, { wear: { sleeves: "plum", legs: "cocoa" } }],
   }),
-  ...costume("common", {
+  ...costume("uncommon", {
     hat: ["Herbalist’s Flower Crown", (p) => {
       const arc = (dx) => 36 - Math.sqrt(Math.max(0, 1 - (dx / 31) ** 2)) * 18;
       p.add((dx, y) => Math.abs(dx) < 28 && Math.abs(y - arc(dx)) < 2.4, "forest", { flat: true });
@@ -151,6 +151,14 @@ export default [
       p.collar("gold", 69);
       p.belt("gold", 75);
       p.add((dx, y) => oval(dx, y, 0, 77, 4.6, 4.6) && !oval(dx, y, 2, 75.8, 3.4, 3.4), "comb", { flat: true });
+      // A staff that holds a small star, and a spellbook.
+      p.pole([26, 87], [31, 62], "leather", 2.1);
+      p.rod((grow) => (dx, y) => Math.abs(Math.hypot(dx - 32, y - 54) - 6.4) < 1.6 + grow && !(y < 50 && Math.abs(dx - 32) < 3), "gold");
+      p.art(["..y..", ".yly.", "ylwly", ".yly.", "..y.."], 72, 51, COLORS);
+      p.dots([[25, 46], [38, 45], [24, 58], [36, 63]], "#ffe48a");
+      p.add((dx, y) => dx > -39 && dx < -23 && y > 70 && y < 86, "violet", { flat: true });
+      p.fill((dx, y) => dx > -37.4 && dx < -36 && y > 71 && y < 85, "#fff6da");
+      p.art([".yy.", "yy..", "yy..", ".yy."], 10, 76, COLORS);
     }, { wear: { sleeves: "space", legs: "space" } }],
   }),
   ...costume("legendary", {
@@ -169,6 +177,15 @@ export default [
       p.belt("slime", 75);
       p.ball(0, 68, 3.8, 3.8, "slime");
       p.dots([[0, 66], [0, 67], [0, 68], [0, 69]], INK);
+      // A twisted staff that grips a cracked crystal, and a watching tome.
+      p.rod((grow) => (dx, y) => y > 58 && y < 87 && Math.abs(dx - 29 - Math.sin(y * 0.34) * 1.8) < 2 + grow, "coal");
+      for (const side of [-1, 1]) p.rod((grow) => horn([31, 63], [32 + side * 8, 56], [32 + side * 3.4, 46], 2 + grow, 1.6 + grow), "coal");
+      p.add((dx, y) => Math.abs(dx - 32) * 1.5 + Math.abs(y - 53) < 8, "slime", { flat: true });
+      p.fill((dx, y) => Math.abs(dx - 31) < 0.8 && y > 49 && y < 55, "#e8ffc0");
+      p.dots([[25, 48], [38, 60], [27, 43], [24, 63]], "#7fe04a");
+      p.add((dx, y) => dx > -39 && dx < -23 && y > 70 && y < 86, "coal", { flat: true });
+      p.add((dx, y) => (dx + 31) ** 2 / 30 + (y - 78) ** 2 / 11 < 1, "slime", { flat: true });
+      p.fill((dx, y) => Math.abs(dx + 31) < 1 && Math.abs(y - 78) < 2.2, INK);
     }, { wear: { sleeves: "coal", legs: "coal", gloves: "slime" } }],
   }),
 ];

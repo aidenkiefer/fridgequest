@@ -1,126 +1,127 @@
 // Sweet Tooth: joins the Cupcake Cap.
-import { COLORS, INK, THEMES, costume, eyes, face, mod, oval, robe, themed, torso, wide } from "../costume-kit.mjs";
+import { COLORS, INK, THEMES, horn, mod, oval, robe, themed, torso, wide } from "../costume-kit.mjs";
 import "./breakfast-club.mjs"; // registers the waffle cloth
 
 const SPRINKLE = [["#6acaff", "#3a7ca5"], ["#ffd44f", "#e09a2c"], ["#fffdf2", "#d9cdb8"], ["#7dbe62", "#4f8a48"], ["#a866a8", "#70407a"]];
+const GUMBALLS = ["ember", "lemon", "sky", "slime", "candy", "purple", "tangerine"];
 Object.assign(THEMES, {
   sprinkles: { label: "Sprinkles", cell(x, y) { const [i, j] = [Math.floor(x / 5), Math.floor(y / 5)]; const n = mod(i * 7 + j * 11 + i * j * 3, 10); const [u, v] = [mod(x, 5), mod(y, 5)]; return n < 8 && (n % 2 ? u === 1 + (n % 3) && v > 0 && v < 3 : v === 1 + (n % 3) && u > 0 && u < 3) ? SPRINKLE[n % 5] : null; } },
-  candyStripe: { label: "Candy Stripe", cell: (x, y) => (mod(x + y, 8) < 4 ? ["#ff6f7d", "#c8405a"] : null) },
-  pinstripe: { label: "Pink Pinstripe", cell: (x) => (mod(x, 4) === 0 ? ["#ff8fbd", "#d0588e"] : null) },
-  gumballs: { label: "Gumballs", cell(x, y) { const row = Math.floor(y / 5); const [u, v] = [mod(x + (mod(row, 2) ? 3 : 0), 6) - 2.5, mod(y, 5) - 2]; if (u * u + v * v > 5.4) return null; return [["#d8412f", "#9c2a2a"], ["#ffd44f", "#e09a2c"], ["#6acaff", "#3a7ca5"], ["#7dbe62", "#4f8a48"], ["#ff8fbd", "#d0588e"]][mod(Math.floor((x + (mod(row, 2) ? 3 : 0)) / 6) * 3 + row * 2, 5)]; } },
+  candyStripe: { label: "Candy Stripe", cell: (x, y) => (mod(x + y, 8) < 4 ? ["#ff5468", "#c8405a"] : null) },
+  roofTile: { label: "Wafer Roof", cell(x, y) { const [u, v] = [Math.abs(mod(x + (mod(Math.floor(y / 5), 2) ? 3 : 0), 6) - 2.5), mod(y, 5)]; return Math.hypot(u, v - 1) > 3.1 ? ["#8f2440", "#6d1a34"] : v === 1 && u < 1 ? ["#ffb0b8", "#e07a88"] : null; } },
 });
 const drips = (base, amp) => (dx) => base + Math.sin(dx * 0.55) * amp + Math.cos(dx * 0.21) * amp * 0.5;
 
 export default [
-  ...costume("common", {
-    hat: ["Soda Jerk’s Cap", (p) => {
-      p.add((dx, y) => y < 27 && y > 6 + Math.abs(dx + 4) * 0.28 && Math.abs(dx) < 27, "candy", { cy: 18, rx: 29, ry: 18 });
-      p.add((dx, y) => y < 28 && y > 15 + Math.abs(dx + 4) * 0.12 && Math.abs(dx) < 27.6, "linen", { flat: true });
-      p.ball(13, 22, 3, 3, "strawberry");
-    }],
-    clothes: ["Soda Jerk’s Stripes", (p) => {
-      p.body(themed("linen", "pinstripe"), 84);
-      p.add((dx, y) => y > 72 && y < 86 && Math.abs(dx) < 15.4, "candy", { cy: 74, rx: 17, ry: 14, shine: false });
-      p.pair((dx, y) => dx > 0 && dx < 7 && Math.abs(y - 66) < 1 + dx * 0.55, "berry", { flat: true });
-      p.ball(0, 66, 1.9, 1.9, "strawberry", { flat: true });
-      p.art([".r.", "www", "ppp", "ppp", ".s."], 40, 75, COLORS, true);
-    }, { wear: { legs: "charcoal" } }],
-  }),
-  ...costume("common", {
-    hat: ["Peppermint Beret", (p) => {
-      p.add((dx, y) => oval(dx, y, 0, 15, 31, 14, 2.2), "ermine", { cy: 13, rx: 32, ry: 15 });
-      p.fill((dx, y) => oval(dx, y, 0, 15, 29, 12, 2.2) && mod(Math.floor((Math.atan2((y - 13) * 2.2, dx) + Math.hypot(dx, (y - 13) * 2.2) * 0.05) / (Math.PI / 6) + 24), 2) === 0, "#e8455c", "#b02f4a");
-      p.ball(0, 12, 3.4, 2.6, "ermine", { flat: true });
-      p.band("strawberry", 21.5, 27.5, 26.5);
-    }],
-    clothes: ["Candy Cane Sweater", (p) => {
-      p.body(themed("linen", "candyStripe"), 81);
-      p.add((dx, y) => y > 78 && y < 83 && Math.abs(dx) < wide(y), "strawberry", { flat: true, lines: (dx) => mod(Math.floor(dx + 40), 3) === 0 });
-      p.add((dx, y) => y > 58 && y < 66 && Math.abs(dx) < 11, "strawberry", { flat: true });
-    }, { wear: { sleeves: "strawberry", legs: "basil" } }],
-  }),
-  ...costume("uncommon", {
-    hat: ["Donut Hat", (p) => {
-      p.add((dx, y) => oval(dx, y, 0, 15, 33, 14.5, 2.3), "toast", { cy: 14, rx: 34, ry: 16, shine: false });
-      p.add((dx, y) => oval(dx, y, 0, 12, 31, 12.4, 2.3) || (Math.abs(dx) < 30 && y > 12 && y < drips(20, 2.4)(dx)), themed("candy", "sprinkles"), { cy: 10, rx: 33, ry: 14 });
-      p.add((dx, y) => oval(dx, y, 0, 8, 8.6, 3.4), "toast", { flat: true });
-      p.fill((dx, y) => oval(dx, y, 0, 8.6, 6, 1.8), INK);
-    }],
-    clothes: ["Donut Sweater", (p) => {
-      p.body("mint", 82);
-      p.add((dx, y) => { const r = Math.hypot(dx, y - 72); return r < 9.6 && r > 2.6; }, "toast", { flat: true });
-      p.add((dx, y) => { const a = Math.atan2(y - 72, dx); const r = Math.hypot(dx, y - 72); return r < 8.4 + Math.sin(a * 7) * 0.8 && r > 2.6; }, themed("candy", "sprinkles"), { flat: true });
-    }, { wear: { sleeves: "mint", legs: "cocoa" } }],
-  }),
   ...costume("uncommon", {
     hat: ["Gumball Machine Hat", (p) => {
-      p.add((dx, y) => oval(dx, y, 0, 13, 25, 17.5, 2.2) && y < 24, themed("ice", "gumballs"), { cy: 11, rx: 27, ry: 20, shine: false });
-      p.add((dx, y) => y > -6 && y < 0 && Math.abs(dx) < 10, "ember", { flat: true });
+      const glass = (dx, y) => oval(dx, y, 0, 12, 26, 17, 2.2) && y < 23;
+      p.add(glass, "ice", { cy: 11, rx: 27, ry: 20, shine: false });
+      let i = 0;
+      for (const [y, half, off] of [[3, 14, 0], [8, 18.5, 3.4], [13, 21.5, 0], [18, 18.5, 3.4]]) for (let x = -21 + off; x <= half; x += 6.8) if (Math.abs(x) <= half) p.ball(x, y, 3.5, 3.4, GUMBALLS[(i = (i * 3 + 1 + Math.round(y)) % 7)], { flat: true });
+      p.fill((dx, y) => glass(dx, y) && !oval(dx, y, 2.4, 13, 25, 16.6, 2.2) && dx < -8 && y > -3, "#ffffff");
+      p.add((dx, y) => y > -6 && y < 0 && Math.abs(dx) < 11 + y * 0.4, "ember", { flat: true });
       p.add((dx, y) => y > 21 && y < 29 && Math.abs(dx) < 25 + (y - 21) * 0.5, "ember", { cy: 23, rx: 29, ry: 7 });
-      p.fill((dx, y) => { const r = Math.hypot((dx + 14) / 7, (y - 6) / 6); return r < 1 && r > 0.72 && dx < -14 && y < 7; }, "#ffffff");
+      p.fill((dx, y) => Math.abs(y - 25.5) < 0.6 && Math.abs(dx) < 25, "#ffd44f", "#e09a2c");
     }],
     clothes: ["Gumball Machine Suit", (p) => {
       p.body("ember", 86.5);
-      p.add((dx, y) => Math.abs(dx) < 10.5 && y > 62 && y < 74, "chrome", { cy: 66, rx: 12, ry: 9, shine: false });
-      p.ball(0, 67.6, 3.6, 3.6, "iron");
-      p.block(-1.6, 64, 1.6, 71.5, "chrome");
-      p.block(-7, 76, 7, 84, "chrome");
-      p.fill((dx, y) => Math.abs(dx) < 4.6 && y > 78 && y < 82, "#373b49");
-      p.dots([[-2, 80], [-1, 80], [-2, 81], [-1, 81]], COLORS.y);
+      p.add((dx, y) => Math.abs(dx) < 10.5 && y > 61 && y < 73.4, "chrome", { cy: 66, rx: 12, ry: 9, shine: false });
+      p.ball(0, 67.2, 4.2, 4.2, "iron"); p.pole([-2.6, 69.8], [2.6, 64.6], "chrome", 1.6);
+      p.art(["www.www", "..w.w.w", ".ww.w.w", "..w.w.w", "www.www"].slice(0, 0).concat(["y.y", "yyy", "y.y"]), 31, 78, COLORS);
+      p.block(-8, 75, 8, 85.4, "chrome");
+      p.fill((dx, y) => Math.abs(dx) < 5.6 && y > 77 && y < 83.4, "#373b49");
+      p.ball(-2.4, 81.4, 2.6, 2.4, "sky", { flat: true }); p.ball(2.6, 81, 2.6, 2.6, "candy", { flat: true });
+      // A few got away.
+      for (const [x, y, cloth] of [[30, 82, "lemon"], [36, 84, "slime"], [-31, 83.4, "purple"]]) p.ball(x, y, 3.2, 3.2, cloth, { flat: true });
     }, { wear: { sleeves: "ember", legs: "ember", gloves: "linen" } }],
   }),
   ...costume("uncommon", {
     hat: ["Triple Scoop Hat", (p) => {
-      p.ball(-13.5, 16, 14.5, 13, "candy");
-      p.ball(13.5, 16, 14.5, 13, "mint");
-      p.add((dx, y) => oval(dx, y, 0, 8, 14.5, 12.5) || (Math.abs(dx) < 14 && y > 8 && y < drips(17, 1.8)(dx)), "cream", { cy: 6, rx: 16, ry: 14 });
-      p.ball(0, -3, 3.6, 3, "ember");
-      p.add((dx, y) => Math.abs(dx) < 28 && y > 22 && y < 29, themed("toast", "waffle"), { flat: true });
-      p.dots([[-6, 9], [5, 6], [-2, 13], [7, 12], [-17, 16], [-20, 12], [17, 14], [21, 18]], COLORS.n);
+      p.pole([19, 12], [31, -3], themed("toast", "candyStripe"), 2.8); // a wafer roll
+      p.ball(-14, 16, 14.5, 13, "candy"); p.ball(14, 16, 14.5, 13, "mint");
+      p.dots([[-20, 12], [-22, 17], [-15, 20], [-23, 21], [-12, 24]], COLORS.r);
+      p.dots([[17, 14], [21, 18], [13, 21], [23, 13], [18, 23]], COLORS.N);
+      p.add((dx, y) => oval(dx, y, 0, 9, 14.5, 12.5) || (Math.abs(dx) < 14 && y > 9 && y < drips(18, 1.8)(dx)), "cream", { cy: 7, rx: 16, ry: 14 });
+      // Hot fudge, whipped cream and a cherry.
+      p.add((dx, y) => (oval(dx, y, 0, 6, 12, 8) && y < 6) || (Math.abs(dx) < 11.8 && y > 5 && y < 8 + Math.max(0, Math.sin(dx * 0.8)) * 6), "cocoa", { cy: 4, rx: 13, ry: 9 });
+      p.add((dx, y) => oval(dx, y, 0, 0.4, 7, 3) || oval(dx, y, 0, -2, 4, 2.6), "ermine", { flat: true });
+      p.ball(0, -3.4, 3, 2.6, "ember");
+      p.add((dx, y) => Math.abs(dx) < 28 && y > 22.4 && y < 29.4, themed("toast", "waffle"), { flat: true });
     }],
     clothes: ["Waffle Cone Suit", (p) => {
       p.body("linen", 80);
-      p.add((dx, y) => y > 62 && y < 87 && Math.abs(dx) < 16.4 - Math.max(0, y - 66) * 0.32, themed("toast", "waffle"), { cy: 70, rx: 18, ry: 24, shine: false });
-      p.add((dx, y) => y > 58 && Math.abs(dx) < 16.2 && y < drips(68, 2)(dx), "candy", { cy: 62, rx: 18, ry: 11 });
+      p.add((dx, y) => y > 62 && y < 87 && Math.abs(dx) < 16.6 - Math.max(0, y - 68) * 0.3, themed("toast", "waffle"), { cy: 70, rx: 18, ry: 24, shine: false });
+      p.add((dx, y) => y > 58 && Math.abs(dx) < 16.4 && y < drips(69, 2.4)(dx), themed("candy", "sprinkles"), { cy: 62, rx: 18, ry: 11 });
+      p.add((dx, y) => y > 58 && Math.abs(dx) < 13 && y < drips(62.4, 1.6)(dx * 1.4 + 3), "cocoa", { flat: true });
+      // A soft serve in hand.
+      p.add((dx, y) => y > 70 && y < 86 && Math.abs(dx - 31) < (87 - y) * 0.36, themed("toast", "waffle"), { flat: true });
+      for (const [y, r] of [[69, 6.8], [64.4, 5.2], [60.4, 3.4]]) p.add((dx, v) => oval(dx, v, 31, y, r, 3.2), "mint", { flat: true });
     }, { wear: { sleeves: "candy", legs: "toast" } }],
   }),
   ...costume("rare", {
-    hat: ["Gingerbread Hood", (p) => {
-      const open = face(-1);
-      p.hood("toast", { open, rx: 31.5, top: 5, bottom: 64, n: 2.2 });
-      // Icing runs in a wavy line around the face, with gumdrops on top.
-      p.fill((dx, y) => { const a = Math.atan2((y - 40) / 0.95, dx); const r = Math.hypot(dx / 27.4, (y - 40) / 25.5); return Math.abs(r - 0.98 - Math.sin(a * 14) * 0.035) < 0.032 && y < 61; }, "#fffdf2", "#e8dcc4");
-      for (const [x, color] of [[-11, "ember"], [0, "basil"], [11, "ember"]]) p.add((dx, y) => oval(dx, y, x, 9 + Math.abs(x) * 0.12, 4, 4.4) && y < 12.4 + Math.abs(x) * 0.12, color, { cx: x, cy: 8, rx: 5, ry: 5 });
+    hat: ["Gingerbread House Hat", (p) => {
+      const slope = (y) => (y + 6) * 1.42;
+      p.add((dx, y) => dx > 15 && dx < 23 && y > -4 && y < 14, themed("linen", "candyStripe"), { flat: true });
+      p.add((dx, y) => dx > 13.6 && dx < 24.4 && y > -6 && y < -1.4, "ermine", { flat: true });
+      p.add((dx, y) => Math.abs(dx) < 25.5 && y > 10 && y < 29.4, "toast", { cy: 20, rx: 27, ry: 14, shine: false });
+      p.add((dx, y) => y > -5.6 && y < 17 && Math.abs(dx) < slope(y), themed("strawberry", "roofTile"), { cy: 8, rx: 34, ry: 18, shine: false });
+      // Piped icing on the gables, with gumdrops along it.
+      p.add((dx, y) => { const d = Math.abs(dx); return y > -6 && d < slope(y) + 1.6 && d > slope(y) - 5 - Math.abs(Math.sin(y * 0.9)) * 2 && y < 17 + Math.abs(Math.sin(d * 0.6)) * 2.4; }, "ermine", { flat: true });
+      p.add((dx, y) => y > 13.6 && y < 16.4 + Math.abs(Math.sin(dx * 0.5)) * 2.6 && Math.abs(dx) < 32, "ermine", { flat: true });
+      for (const [x, y, cloth] of [[-24, 12.6, "basil"], [-14.5, 5.6, "ember"], [14.5, 5.6, "lemon"], [24, 12.6, "sky"]]) p.ball(x, y, 2.8, 2.8, cloth, { flat: true });
+      p.art(["rr.rr", "rwrrR", "rrrrR", ".rrR.", "..R.."], 40, 6, COLORS, true);
+      // Lit windows and a chocolate door.
+      p.pair((dx, y) => Math.abs(dx - 15.5) < 4.8 && y > 18.6 && y < 27.6, "lemon", { flat: true, lines: (dx, y) => Math.floor(Math.abs(dx)) === 15 || Math.floor(y) === 23 });
+      p.add((dx, y) => Math.abs(dx) < 5.4 && y > 18.4 && y < 29.4, "cocoa", { flat: true });
+      p.dots([[2, 24]], COLORS.y);
     }],
-    clothes: ["Gingerbread Suit", (p) => {
+    clothes: ["Gingerbread Baker’s Suit", (p) => {
+      // A candy cane for a walking stick.
+      const cane = horn([28, 60], [28, 46], [36, 52], 2.8, 2.8);
+      p.add((dx, y) => cane(dx, y) || (Math.abs(dx - 28) < 2.8 && y > 57 && y < 87) || oval(dx, y, 36.4, 56, 2.8, 4), themed("linen", "candyStripe"), { flat: true });
       p.body("toast", 86.5);
-      p.fill((dx, y) => torso(84)(dx, y) && Math.abs(dx) < wide(y) - 1 && [80, 82].includes(Math.floor(y) + (mod(Math.floor(dx + 40), 4) < 2 ? 0 : 1)), "#fffdf2", "#e8dcc4");
-      for (const [y, color] of [[66, "ember"], [73, "basil"]]) p.ball(0, y, 3, 3, color);
-      p.pair((dx, y) => dx > 0 && dx < 8 && y > 58 && Math.abs(y - 61) < 1 + dx * 0.4, "ember", { flat: true });
+      const squiggle = (at) => (dx, y) => torso(86)(dx, y) && Math.abs(dx) < wide(y) - 1.4 && Math.floor(y) === at + (mod(Math.floor(dx + 40), 4) < 2 ? 0 : 1);
+      p.fill((dx, y) => [79, 82].some((at) => squiggle(at)(dx, y)), "#fffdf2", "#e8dcc4");
+      p.pair((dx, y) => dx > 0 && dx < 9 && y > 58 && Math.abs(y - 63) < 1 + dx * 0.44, themed("linen", "candyStripe"), { flat: true });
+      p.ball(0, 63, 2.6, 2.6, "basil", { flat: true });
+      for (const [y, cloth] of [[69.4, "ember"], [75.4, "lemon"]]) p.ball(0, y, 2.9, 2.7, cloth);
+      for (const [x, y] of [[-10, 71], [10, 71]]) p.art(["w.w", ".w.", "w.w"], 40 + x, y, COLORS);
     }, { wear: { sleeves: "toast", legs: "toast", gloves: "ermine" } }],
   }),
   ...costume("legendary", {
-    hat: ["Candy Castle Hat", (p) => {
-      // A tiered cake with cone towers, piped icing and a cherry.
+    hat: ["Candy Castle Crown", (p) => {
+      // A tiered cake with ice cream cone towers, piped icing and lit candles.
       for (const side of [-1, 1]) {
-        p.add((dx, y) => Math.abs(dx - side * 24) < 5.6 && y > 8 && y < 27, themed("linen", "candyStripe"), { flat: true });
-        p.add((dx, y) => y > -5 && y < 10 && Math.abs(dx - side * 24) < (y + 5) * 0.5, "toast", { cx: side * 24, cy: 4, rx: 8, ry: 10, shine: false, lines: (dx, y) => mod(Math.floor(dx + y), 5) === 0 });
+        p.add((dx, y) => Math.abs(dx - side * 25) < 6 && y > 9 && y < 27, themed("linen", "candyStripe"), { flat: true });
+        p.add((dx, y) => y > -5 && y < 11 && Math.abs(dx - side * 25) < (y + 5) * 0.52, themed("toast", "waffle"), { flat: true });
+        p.add((dx, y) => Math.abs(dx - side * 25) < 7.6 && y > 9 && y < 11.6 + Math.abs(Math.sin(dx * 0.9)) * 2, "ermine", { flat: true });
+        p.ball(side * 25, -3.6, 2.6, 2.4, side > 0 ? "sky" : "lemon", { flat: true });
+        p.fill((dx, y) => Math.abs(dx - side * 25) < 1.4 && y > 15 && y < 20, INK);
       }
-      p.add((dx, y) => Math.abs(dx) < 11.5 && y > -1 && y < 12, "mint", { cy: 4, rx: 13, ry: 9 });
-      p.add((dx, y) => Math.abs(dx) < 18.5 && y > 9 && y < 22, "candy", { cy: 14, rx: 20, ry: 10 });
-      p.band("cream", 19, 29, 28.5);
-      for (const [y, half] of [[1, 10], [11, 16], [21, 26]]) p.add((dx, v) => Math.abs(dx) < half + 1 && v > y - 2 && v < y + 1.6 + Math.abs(Math.sin(dx * 0.62)) * 2, "ermine", { flat: true });
-      p.ball(0, -3, 3.4, 3, "ember");
-      for (const [x, color] of [[-20, "tangerine"], [-10, "sky"], [0, "strawberry"], [10, "sky"], [20, "tangerine"]]) p.ball(x, 26, 2.4, 2.4, color, { flat: true });
+      p.add((dx, y) => Math.abs(dx) < 10.5 && y > 1 && y < 12, "mint", { cy: 5, rx: 12, ry: 8 });
+      p.add((dx, y) => Math.abs(dx) < 17 && y > 10 && y < 22, themed("candy", "sprinkles"), { cy: 14, rx: 19, ry: 10 });
+      p.band("cream", 20, 29.4, 28.5);
+      for (const [y, half] of [[2.6, 9.6], [11.6, 16], [21.6, 26]]) p.add((dx, v) => Math.abs(dx) < half + 1.4 && v > y - 2 && v < y + 1.4 + Math.abs(Math.sin(dx * 0.62)) * 2.4, "ermine", { flat: true });
+      for (const [x, cloth] of [[-6, "sky"], [6, "candy"]]) { p.block(x - 1.7, -2, x + 1.7, 3, cloth); p.dots([[x - 1, -4], [x, -4], [x - 1, -3], [x, -3]], COLORS.y); }
+      p.ball(0, -1.8, 3.2, 3, "ember");
+      for (const [x, cloth] of [[-20, "tangerine"], [-10, "sky"], [0, "ember"], [10, "sky"], [20, "tangerine"]]) p.ball(x, 26.4, 2.6, 2.5, cloth, { flat: true });
     }],
-    clothes: ["Candy Castle Coat", (p) => {
-      p.cape("mint");
+    clothes: ["Candy Castle Regalia", (p) => {
+      // A swirled lollipop scepter.
+      p.pole([27, 87], [32, 62], "ermine", 1.9);
+      p.ball(32, 56, 7.4, 7.4, "candy", { shine: false });
+      p.fill((dx, y) => { const r = Math.hypot(dx - 32, y - 56); return r < 6 && mod(Math.atan2(y - 56, dx - 32) + r * 0.75, Math.PI * 2 / 3) < 0.9; }, "#fffdf2", "#ecc8d6");
+      const wave = (dx, y) => y > 61 && Math.abs(dx) < 23 + (y - 62) * 0.32 && y < 86;
+      p.add(wave, "mint", { cy: 72, rx: 31, ry: 26, shine: false });
+      p.add((dx, y) => wave(dx, y) && y > 81 - Math.abs(Math.sin(dx * 0.5)) * 2, themed("linen", "candyStripe"), { flat: true });
       p.robe(themed("candy", "sprinkles"));
-      p.add((dx, y) => robe(dx, y) && Math.abs(dx) < 6, "cream", { flat: true });
-      p.add((dx, y) => y > 57 && y < 68 + Math.abs(Math.sin(dx * 0.5)) * 2.4 && Math.abs(dx) < 16, "ermine", { cy: 62, rx: 18, ry: 11, shine: false });
-      p.add((dx, y) => robe(dx, y) && y > 82 + Math.sin(dx * 0.8), "ermine", { flat: true });
-      for (const [y, color] of [[73, "ember"], [79, "sky"]]) p.ball(0, y, 2.6, 2.6, color, { flat: true });
+      p.add((dx, y) => robe(dx, y) && y > 66 && Math.abs(dx) < 5.6, "cream", { flat: true });
+      p.add((dx, y) => robe(dx, y) && y > 82.4 - Math.abs(Math.sin(dx * 0.6)) * 2, "ermine", { flat: true });
+      p.add((dx, y) => y > 57 && y < 67 + Math.abs(Math.sin(dx * 0.5)) * 2.4 && Math.abs(dx) < 16, "ermine", { cy: 62, rx: 18, ry: 11, shine: false });
+      p.belt("gold", 74);
+      p.ball(0, 76, 3, 3, "sky"); p.ball(0, 71, 2.2, 2.2, "ember", { flat: true });
       p.art(["rr.rr", "rwrrR", "rrrrR", ".rrR.", "..R.."], 40, 62, COLORS, true);
+      for (const [x, cloth] of [[-10, "lemon"], [10, "slime"]]) p.ball(x, 64, 2.4, 2.4, cloth, { flat: true });
     }, { wear: { sleeves: "candy", legs: "cream", gloves: "ermine" } }],
   }),
 ];

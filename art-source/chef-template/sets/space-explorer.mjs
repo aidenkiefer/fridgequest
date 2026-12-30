@@ -1,5 +1,5 @@
 // Space Explorer: mission control, the crew, and whoever they meet.
-import { COLORS, THEMES, costume, face, mod, oval, themed, torso } from "../costume-kit.mjs";
+import { COLORS, THEMES, face, mod, oval, themed, torso } from "../costume-kit.mjs";
 
 const jitter = (i, j) => mod(Math.sin(i * 127.1 + j * 311.7) * 43758.5, 1);
 Object.assign(THEMES, {
@@ -25,7 +25,7 @@ function suit(p, cloth, trim) {
 }
 
 export default [
-  ...costume("common", {
+  ...costume("uncommon", {
     hat: ["Ground Control Headset", (p) => {
       p.add((dx, y) => oval(dx, y, 0, 36, 31, 29, 2.2) && !oval(dx, y, 0, 37, 27.5, 26, 2.2) && y < 36, "charcoal", { flat: true });
       p.pair((dx, y) => oval(dx, y, 28.5, 43, 5.4, 8, 3), "tangerine", { cx: 28, cy: 42, rx: 6, ry: 9 });
@@ -41,7 +41,7 @@ export default [
       p.belt("charcoal", 79);
     }, { wear: { legs: "charcoal" } }],
   }),
-  ...costume("common", {
+  ...costume("uncommon", {
     hat: ["Star Cadet Cap", (p) => {
       p.dome("suit", { rx: 29, top: 3, base: 25 });
       p.band("tangerine", 20, 26, 28);
@@ -148,6 +148,13 @@ export default [
       p.belt("gold", 77);
       p.ball(0, 69, 5.4, 5.4, "gold");
       p.ball(0, 69, 3.6, 3.6, "glow");
+      // A ringed planet on a tether, and a star map in the other hand.
+      p.pole([27, 80], [32, 64], "chrome", 1.7);
+      p.ball(32, 57, 5.8, 5.8, "tangerine");
+      p.add((dx, y) => { const v = y - 57 + (dx - 32) * 0.34; return Math.hypot((dx - 32) / 8, v / 2.6) < 1 && Math.hypot((dx - 32) / 5.6, v / 1.2) > 1 && !(y < 56.4 && Math.abs(dx - 32) < 5); }, "gold", { flat: true });
+      p.add((dx, y) => dx > -39 && dx < -24 && y > 70 + Math.sin(dx) * 0.5 && y < 85, "glow", { flat: true });
+      p.fill((dx, y) => dx > -37 && dx < -26 && y > 72 && y < 83 && (Math.floor(dx) % 4 === 0 || Math.floor(y) % 4 === 0), "#1d6f68");
+      p.dots([[-35, 74], [-31, 79], [-28, 75]], "#ffffff");
     }, { wear: { sleeves: "space", legs: "space", gloves: "gold" } }],
   }),
 ];

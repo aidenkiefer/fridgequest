@@ -1,5 +1,5 @@
 // Ancient Kingdoms: from the market steps to the throne.
-import { COLORS, INK, THEMES, costume, face, horn, mod, oval, robe, themed, torso, wide } from "../costume-kit.mjs";
+import { COLORS, INK, THEMES, face, mod, oval, robe, themed, torso } from "../costume-kit.mjs";
 
 Object.assign(THEMES, {
   nemes: { label: "Pharaoh Stripe", cell: (x, y) => (mod(y + Math.abs(x + 0.5 - 40) * 0.35, 6) < 3 ? ["#2f5aa0", "#213f78"] : null) },
@@ -8,7 +8,7 @@ Object.assign(THEMES, {
 });
 
 export default [
-  ...costume("common", {
+  ...costume("uncommon", {
     hat: ["Beggar’s Cap", (p) => {
       p.add((dx, y) => oval(dx, y, -2, 17, 30, 13.5 + Math.sin(dx * 0.4) * 1.2, 2.2), "cocoa", { cx: -2, cy: 16, rx: 31, ry: 14 });
       p.band("cocoa", 21, 28, 27);
@@ -24,7 +24,7 @@ export default [
       p.block(-3.5, 75, -1, 83, "sand");
     }, { wear: { sleeves: "khaki", legs: "cocoa" } }],
   }),
-  ...costume("common", {
+  ...costume("uncommon", {
     hat: ["Laurel Wreath", (p) => {
       const arc = (dx) => 36 - Math.sqrt(Math.max(0, 1 - (dx / 31) ** 2)) * 18;
       for (let i = 6; i >= 0; i -= 1) for (const side of [-1, 1]) {
@@ -124,6 +124,11 @@ export default [
       [["gold", 15.5], ["blueberry", 13], ["gold", 10.6], ["ember", 8.4]].forEach(([color, r]) => p.add((dx, y) => y > 57 && oval(dx, y, 0, 57.5, r + 1.6, r), color, { flat: true }));
       p.belt("gold", 75);
       p.add((dx, y) => Math.abs(dx) + Math.abs(y - 77) * 1.1 < 4.6, "glow", { flat: true });
+      // Crook and flail.
+      p.rod((grow) => (dx, y) => (Math.abs(dx - 28) < 2 + grow && y > 55 && y < 87) || (Math.abs(Math.hypot(dx - 32.6, y - 55) - 4.6) < 2 + grow && y < 56.6), "gold");
+      for (const y of [60, 66, 72, 78, 84]) p.fill((dx, v) => Math.abs(dx - 28) < 1.2 && Math.abs(v - y) < 1.4, "#2f5aa0");
+      p.pole([-27, 87], [-31, 58], "gold", 2.1);
+      for (const [x, y] of [[-37.4, 72], [-33.6, 74]]) { p.pole([-31, 58], [x, y - 3], "blueberry", 1.6); p.ball(x, y, 2.3, 3.2, "ember", { flat: true }); }
     }, { wear: { legs: "gold" } }],
   }),
 ];

@@ -95,7 +95,7 @@ Aiden set the price and chances on 2026-12-30. The shop sells one box a week, an
 
 These are the version 2 boxes, such as `garden-2`. Each hat and apron is in exactly one box on sale. The next art should add legendary pieces to Garden and Cocoa and Cream, and rare pieces to Garden.
 
-Twelve [themed boxes](loot-box-themes.md) are planned to replace these five. With them, the shop will sell two boxes a week.
+Twelve [themed boxes](loot-box-themes.md) are planned to replace these five. With them, the shop will sell two boxes a week. The same plan changes the rarity rules above: repeating patterns become Common, and a theme starts at Uncommon.
 
 ## Inventory and gifting
 

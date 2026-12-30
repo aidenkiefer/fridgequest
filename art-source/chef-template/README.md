@@ -73,3 +73,12 @@ This writes each piece, `catalog.json` and two review sheets to `out/shapes/`. `
 ## Summer set
 
 `summer.mjs` holds the Tropical Shirts, Duck Ring, Six-Pack Apron, Coconut Top and Snorkel Set. Every chef wears the same art, and clothes always go over a tee or rash guard. `build-summer.mjs` writes the pieces and a review sheet to `out/summer/`.
+
+## Costume sets and loot boxes
+
+The full costumes in `sets/` are drawn with the shared tools in `costume-kit.mjs`. They are not in the app yet.
+
+- `node art-source/chef-template/build-costumes.mjs [set-name]` draws one sheet per set in `out/costumes/`.
+- `node art-source/chef-template/build-boxes.mjs` draws one sheet per planned loot box in `out/boxes/` and writes `docs/loot-box-contents.md`.
+
+`boxes.mjs` holds the plan: which set and older pieces go in each box, and the rarity each piece should have.

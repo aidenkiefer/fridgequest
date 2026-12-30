@@ -82,6 +82,21 @@ const pen = (lift) => {
     },
     dots(spots, color) { for (const [dx, y] of spots) put(Math.floor(40 + dx), y, color); },
 
+    /** A straight rod between two points, for things held in the hand (about dx 25, row 79). */
+    pole([ax, ay], [bx, by], cloth, r = 2.2) {
+      const away = (dx, y) => {
+        const t = Math.max(0, Math.min(1, ((dx - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)));
+        return Math.hypot(dx - ax - t * (bx - ax), y - ay - t * (by - ay));
+      };
+      tools.rod((grow) => (dx, y) => away(dx, y) < r + grow, cloth);
+    },
+    /** A thin curve or rod that keeps its color: `shape(grow)` tests it at any thickness. */
+    rod(shape, cloth) {
+      tools.add(shape(0.3), cloth, { flat: true });
+      const palette = PALETTES[typeof cloth === "string" ? cloth : cloth.palette];
+      if (typeof cloth === "string") tools.fill(shape(-0.9), palette.base, palette.shade);
+    },
+
     // Clothes. The chin hides everything above row 62.
     body(cloth, hem = 84, light) { tools.add(torso(hem), cloth, { cy: 69, rx: 18, ry: 30, shine: false, ...light }); },
     robe(cloth, light) { tools.add(robe, cloth, { cy: 70, rx: 19, ry: 34, shine: false, ...light }); },
@@ -135,6 +150,7 @@ export const horn = ([ax, ay], [bx, by], [cx, cy], from, to) => {
 Object.assign(THEMES, {
   mail: { label: "Chain Mail", cell: (x, y) => (mod(x + (mod(y, 4) < 2 ? 0 : 2), 4) < 2 && mod(y, 2) === 0 ? ["#657080", "#4c5564"] : null) },
   ermine: { label: "Ermine", cell: (x, y) => (mod(x + (mod(Math.floor(y / 5), 2) ? 4 : 0), 8) === 3 && mod(y, 5) < 3 ? [INK, INK] : null) },
+  brocade: { label: "Brocade", cell(x, y) { const [u, v] = [mod(x + (mod(Math.floor(y / 7), 2) ? 4 : 0), 8) - 3, mod(y, 7) - 3]; return Math.abs(u) + Math.abs(v) === 2 || (u === 0 && v === 0) ? ["#d98a3a", "#a8642a"] : null; } },
   harlequin: {
     label: "Harlequin",
     cell(x, y) {

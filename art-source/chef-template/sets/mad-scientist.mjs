@@ -1,5 +1,5 @@
 // Mad Scientist: the lab, its staff and its accidents.
-import { COLORS, INK, THEMES, costume, eyes, face, mod, oval, themed, torso, wide } from "../costume-kit.mjs";
+import { COLORS, INK, THEMES, eyes, mod, oval, themed, torso, wide } from "../costume-kit.mjs";
 
 Object.assign(THEMES, {
   bubbles: { label: "Bubbles", cell(x, y) {
@@ -19,7 +19,7 @@ const goggles = (p, y, strap = "charcoal", lens = "glow") => {
 };
 
 export default [
-  ...costume("common", {
+  ...costume("uncommon", {
     hat: ["Lab Goggles", (p) => goggles(p, 21), { open: true }],
     clothes: ["Lab Coat", (p) => {
       p.body("sky", 82);
@@ -31,7 +31,7 @@ export default [
       p.block(7.5, 73.5, 14.5, 79, "linen");
     }, { wear: { legs: "charcoal" } }],
   }),
-  ...costume("common", {
+  ...costume("uncommon", {
     hat: ["Night Shift Cap", (p) => {
       p.dome("teal", { rx: 28.5, top: 4, base: 25 });
       p.band("teal", 20.5, 26, 28);
@@ -141,6 +141,14 @@ export default [
       p.ball(0, 69, 3.4, 3.4, "gold");
       p.belt("violet", 77);
       p.pair((dx, y) => Math.abs(dx - 11) < 2.4 && y > 78 && y < 85, "glow", { flat: true });
+      // A flask that will not stop bubbling, and a rack of samples.
+      p.add((dx, y) => oval(dx, y, 31, 78, 8, 8) || (Math.abs(dx - 31) < 3 && y > 60 && y < 74), "ice", { cx: 31, cy: 72, rx: 9, ry: 14 });
+      p.fill((dx, y) => oval(dx, y, 31, 78, 6.6, 6.6) && y > 75 + Math.sin(dx * 0.9) * 0.8, "#7fe04a", "#4fb03a");
+      p.dots([[29, 79], [33, 81], [31, 77], [31, 72], [30, 68]], "#d8ff9a");
+      p.block(26.6, 59, 35.4, 62.6, "coal");
+      for (const [x, y, r] of [[29, 56, 2.6], [34, 53, 3], [30, 49, 2.2]]) p.ball(x, y, r, r, "slime", { flat: true });
+      for (const [x, cloth] of [[-35, "candy"], [-30.4, "glow"], [-25.8, "lemon"]]) p.add((dx, y) => Math.abs(dx - x) < 2.4 && y > 68 && y < 84, cloth, { flat: true });
+      p.block(-39, 74, -23, 78, "leather");
     }, { wear: { sleeves: "coal", legs: "coal", gloves: "slime" } }],
   }),
 ];

@@ -1,5 +1,5 @@
 // Odd Jobs: everyone who eats lunch between shifts.
-import { COLORS, INK, THEMES, costume, mod, oval, themed, torso, wide } from "../costume-kit.mjs";
+import { COLORS, THEMES, mod, oval, themed, torso, wide } from "../costume-kit.mjs";
 
 Object.assign(THEMES, {
   redStripe: { label: "Red Stripe", cell: (x) => (mod(x, 6) < 3 ? ["#d8412f", "#9c2a2a"] : null) },
@@ -15,7 +15,7 @@ const overalls = (p, cloth, shirt) => {
 const bill = (p, cloth, y = 27, rx = 25) => p.add((dx, v) => oval(dx, v, 0, y, rx, 4.6, 2.4), cloth, { cy: y - 0.6, rx: rx + 1, ry: 5 });
 
 export default [
-  ...costume("common", {
+  ...costume("uncommon", {
     hat: ["Construction Hard Hat", (p) => {
       p.dome("lemon", { rx: 29, top: 1, base: 25 });
       p.add((dx, y) => Math.abs(dx) < 4.4 && y > -1 && y < 23, "lemon", { flat: true, lines: (dx) => Math.abs(dx) < 0.6 });
@@ -28,7 +28,7 @@ export default [
       p.pair((dx, y) => torso(74)(dx, y) && y > 58 && Math.abs(dx - 11.5) < 1.9, "slime", { flat: true });
     }, { wear: { sleeves: "sky", legs: "suit", gloves: "leather" } }],
   }),
-  ...costume("common", {
+  ...costume("uncommon", {
     hat: ["Plumber’s Cap", (p) => {
       p.dome("blueberry", { rx: 29, top: 2, base: 25, lines: (dx) => Math.abs(dx) < 0.5 });
       bill(p, "blueberry");
@@ -169,6 +169,15 @@ export default [
       p.art(["rwb", ".y.", "yly", ".y."], 50, 68, COLORS, true);
       p.art(["y.y", "yyy"], 30, 69, COLORS, true);
       p.studs([[3, 79]], "#fff0a0", "#c17a22");
+      // A flag in one hand and a golden ladle in the other.
+      p.pole([-26, 87], [-26, 47], "gold", 1.7);
+      p.add((dx, y) => dx > -39.6 && dx < -26 && y > 49 + Math.sin(dx * 0.5) && y < 64 + Math.sin(dx * 0.5), "linen", { flat: true });
+      p.fill((dx, y) => { const v = y - Math.sin(dx * 0.5); return dx > -38.4 && dx < -27.4 && v > 50.4 && v < 62.8 && Math.floor(v / 2) % 2 === 1; }, "#d8412f");
+      p.fill((dx, y) => { const v = y - Math.sin(dx * 0.5); return dx > -33 && dx < -27.4 && v > 50.4 && v < 56.4; }, "#2f4474");
+      p.dots([[-31, 52], [-29, 54], [-32, 55]], "#fffdf2");
+      p.pole([27, 87], [31, 62], "gold", 2);
+      p.add((dx, y) => y > 52 && y < 61.4 && oval(dx, y, 32, 53.4, 7, 8.4), "gold", { cx: 32, cy: 54, rx: 8, ry: 9 });
+      p.fill((dx, y) => oval(dx, y, 32, 53.8, 5.4, 1.6), "#c17a22");
     }, { wear: { sleeves: "navy", legs: "navy", gloves: "linen" } }],
   }),
 ];

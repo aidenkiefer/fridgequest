@@ -1,5 +1,5 @@
 // Jungle Explorer: the expedition, the locals and what they found in the temple.
-import { COLORS, INK, THEMES, costume, eyes, face, horn, mod, oval, robe, themed, torso, wide } from "../costume-kit.mjs";
+import { COLORS, INK, THEMES, eyes, face, horn, mod, oval, themed, torso } from "../costume-kit.mjs";
 
 Object.assign(THEMES, {
   tigerStripe: { label: "Tiger Stripe", cell(x, y) { const d = Math.abs(x + 0.5 - 40); return mod(y + d * 0.35 + 1.5 * Math.sin(d * 0.5), 9) < 2.4 && d > 7 ? [INK, INK] : null; } },
@@ -15,7 +15,7 @@ const ears = (p, x, y, r, outer, inner) => {
 const belly = (p, cloth, bottom = 81) => p.add((dx, y) => oval(dx, y, 0, 70, 9.5, bottom - 70) && y > 58, cloth, { cy: 68, rx: 11, ry: 13, shine: false });
 
 export default [
-  ...costume("common", {
+  ...costume("uncommon", {
     hat: ["Field Researcher’s Hat", (p) => {
       p.dome("khaki", { rx: 26, top: 2, base: 25 });
       p.band("forest", 17.5, 23.5, 25.5, { flat: true });
@@ -32,7 +32,7 @@ export default [
       p.dots([[-3, 73], [2, 73]], COLORS.t);
     }, { wear: { legs: "olive" } }],
   }),
-  ...costume("common", {
+  ...costume("uncommon", {
     hat: ["Vine Swinger’s Headband", (p) => {
       p.add((dx, y) => Math.abs(dx) < 28.5 && Math.abs(y - 24 + Math.sqrt(Math.max(0, 1 - (dx / 32) ** 2)) * 5) < 2.4, "forest", { flat: true });
       for (const [x, y, side] of [[-22, 19, -1], [-13, 15, -1], [13, 15, 1], [23, 19, 1]]) p.add((dx, v) => (((dx - x) * 0.8 + (v - y) * 0.6 * side) / 6) ** 2 + (((v - y) * 0.8 - (dx - x) * 0.6 * side) / 3.2) ** 2 < 1, "basil", { flat: true });
@@ -106,7 +106,7 @@ export default [
       p.fill((dx, y) => y > 58 && Math.abs(y - 75.5 + (dx / 11) ** 2 * 7) < 1.4 && Math.abs(dx) < 12, "#d8412f", "#9c2a2a");
     }, { wear: { sleeves: "coal", legs: "blueberry", gloves: "blueberry" } }],
   }),
-  ...costume("uncommon", {
+  ...costume("rare", {
     hat: ["Dart Frog Hood", (p) => {
       p.pair((dx, y) => oval(dx, y, 15.5, 8, 9.4, 9.4), "blueberry", { cx: 15, cy: 7, rx: 10, ry: 10 });
       p.hood(themed("blueberry", "frogSpots"), { rx: 30.5, top: 7 });
@@ -154,6 +154,14 @@ export default [
       p.belt("gold", 75);
       p.ball(0, 67.5, 5.4, 5.4, "gold");
       p.ball(0, 67.5, 3.4, 3.4, "glow");
+      // A torch of green fire, and a carved shield.
+      p.pole([26, 87], [31, 66], "leather", 2.2);
+      p.add((dx, y) => y > 62 && y < 69 && Math.abs(dx - 31.6) < 6 - (y - 62) * 0.4, "gold", { flat: true });
+      p.add((dx, y) => y > 44 && y < 63 && Math.abs(dx - 32 - Math.sin(y * 0.6) * 1.2) < 6 * Math.sin(Math.min(1, (y - 43) / 20) * Math.PI * 0.72) ** 1.2, "slime", { flat: true });
+      p.fill((dx, y) => y > 53 && y < 62 && Math.abs(dx - 32) < (y - 52) * 0.34, "#e8ffc0");
+      p.add((dx, y) => oval(dx, y, -31, 74, 8, 12), themed("stone", "moss"), { cx: -31, cy: 71, rx: 9, ry: 13, shine: false });
+      p.add((dx, y) => { const r = Math.hypot(dx + 31, (y - 74) * 0.9); return r < 5.6 && r > 2.8; }, "gold", { flat: true });
+      p.dots([[-32, 73], [-31, 73], [-32, 74], [-31, 74]], "#5ff0c0");
     }, { wear: { sleeves: "stone", legs: "forest", gloves: "gold" } }],
   }),
 ];
