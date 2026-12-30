@@ -69,3 +69,7 @@ node art-source/chef-template/build-shapes.mjs
 ```
 
 This writes each piece, `catalog.json` and two review sheets to `out/shapes/`. `shopShape` in `export-app.mjs` names the shape the weekly shop counts, because it offers at most two pieces of one shape.
+
+## Summer set
+
+`summer.mjs` holds the Tropical Shirts, Duck Ring, Six-Pack Apron, Coconut Top and Snorkel Set. Every chef wears the same art, and clothes always go over a tee or rash guard. `build-summer.mjs` writes the pieces and a review sheet to `out/summer/`.

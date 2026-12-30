@@ -1,0 +1,110 @@
+{
+  "canvas": [
+    80,
+    88
+  ],
+  "items": [
+    {
+      "slug": "hibiscus-tropical-shirt",
+      "name": "Hibiscus Tropical Shirt",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "tropical-shirt",
+      "cloth": {
+        "palette": "teal",
+        "theme": "hibiscus"
+      },
+      "file": "hibiscus-tropical-shirt.png"
+    },
+    {
+      "slug": "pineapple-tropical-shirt",
+      "name": "Pineapple Tropical Shirt",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "tropical-shirt",
+      "cloth": {
+        "palette": "navy",
+        "theme": "pineapple"
+      },
+      "file": "pineapple-tropical-shirt.png"
+    },
+    {
+      "slug": "palm-tropical-shirt",
+      "name": "Palm Tropical Shirt",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "tropical-shirt",
+      "cloth": {
+        "palette": "tangerine",
+        "theme": "palm"
+      },
+      "file": "palm-tropical-shirt.png"
+    },
+    {
+      "slug": "flamingo-tropical-shirt",
+      "name": "Flamingo Tropical Shirt",
+      "slot": "apron",
+      "rarity": "uncommon",
+      "shape": "tropical-shirt",
+      "cloth": {
+        "palette": "mint",
+        "theme": "flamingo"
+      },
+      "file": "flamingo-tropical-shirt.png"
+    },
+    {
+      "slug": "duck-ring",
+      "name": "Duck Ring",
+      "slot": "apron",
+      "rarity": "rare",
+      "shape": "swim-ring",
+      "cloth": {
+        "palette": "lemon"
+      },
+      "trim": {
+        "palette": "teal"
+      },
+      "file": "duck-ring.png"
+    },
+    {
+      "slug": "six-pack-apron",
+      "name": "Six-Pack Apron",
+      "slot": "apron",
+      "rarity": "rare",
+      "shape": "six-pack-apron",
+      "cloth": {
+        "palette": "navy"
+      },
+      "file": "six-pack-apron.png"
+    },
+    {
+      "slug": "coconut-top",
+      "name": "Coconut Top",
+      "slot": "apron",
+      "rarity": "rare",
+      "shape": "coconut-top",
+      "cloth": {
+        "palette": "teal",
+        "theme": "hibiscus"
+      },
+      "trim": {
+        "palette": "cocoa"
+      },
+      "file": "coconut-top.png"
+    },
+    {
+      "slug": "snorkel-set",
+      "name": "Snorkel Set",
+      "slot": "hat",
+      "rarity": "rare",
+      "shape": "snorkel-set",
+      "cloth": {
+        "palette": "lemon"
+      },
+      "trim": {
+        "palette": "tangerine"
+      },
+      "file": "snorkel-set.png"
+    }
+  ]
+}

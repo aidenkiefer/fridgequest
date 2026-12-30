@@ -26,15 +26,19 @@ These are pilot values. Use the activity examples to tune the economy with beta 
 - For earned streak milestones, each day with at least one homemade-equivalent counts. A 3-day milestone earns 8 Crumbs, and a 7-day milestone earns 20, each once per local ISO week. Rewards use verified completions recorded after the rollout. Existing logs still contribute to the visible profile streak, which also preserves credit for tagged cook-alongs. Paying for tagged cooks, streak grace, and travel adjustments need separate rules.
 - Quests and streaks use the IANA time zone captured from the cook's first visit to Quests or the shop, or from a verified meal log. That calendar stays stable across devices so changing a clock or time zone cannot create a second payout window. The shop refreshes on Mondays at midnight in America/Chicago, including daylight saving time.
 
-## Five weekly offers
+## Six weekly offers
 
-Offer two common, two uncommon, and one rare piece each week. Each rarity has one price: common 30 Crumbs, uncommon 85, rare 170. A full week costs 400 Crumbs. Legendary pieces cost 375 and are sold in the [monthly set](#monthly-legendary-set) or won from [loot boxes](#loot-boxes). Purchased cosmetics remain in the closet even when their offers rotate out.
+Offer a hat and an apron of each rarity every week: two common, two uncommon, and two rare pieces. Each rarity has one price: common 30 Crumbs, uncommon 85, rare 170. A full week costs 570 Crumbs. Legendary pieces cost 375 and are sold in the [monthly set](#monthly-legendary-set) or won from [loot boxes](#loot-boxes). Purchased cosmetics remain in the inventory even when their offers rotate out.
 
-Within each rarity, the shop offers pieces it has never shown, then the ones it showed longest ago. New art goes to the front of the line. With today's catalog, a full cycle takes about 31 weeks for common, 62 for uncommon, and 27 for rare. The database records each week's offers, so adding a piece never changes the current shop.
+The shop never sells a piece that this week's loot box can hold, so nobody saves up for a piece and then pulls it from the box. Aiden asked for both rules on 2026-12-30. Kitchen backgrounds are [quest prizes](#kitchen-backgrounds) only.
+
+Within each pair, the shop offers pieces it has never shown, then the ones it showed longest ago. New art goes to the front of the line. With today's catalog, a full cycle takes about 31 weeks for common, 62 for uncommon, and 17 for rare. The database records each week's offers, so adding a piece never changes the current shop.
 
 A week never has more than two pieces of the same shape, across all rarities. Aiden asked for this on 2026-12-30 after a week with four apple hats. Pieces that look alike from a distance count as one shape, such as the Stitch Pocket and Market Pocket aprons. Each piece's shape is in `cosmetics.shape`, and a new piece must set it. A piece whose shape is already full waits for a later week.
 
 Six everyday shapes were added the same day, each in four solid colors and six patterns: Bucket Hat, Picnic Boater, Cat Ear Cap, Chef Coat, Wrap Apron, and Sweater Vest.
+
+The summer set came next: Tropical Shirts in four prints (uncommon), and four rares, the Duck Ring, Six-Pack Apron, Coconut Top and Snorkel Set. Every chef wears the same art.
 
 | Example week | Activity used for the model | Earns | Affordable items from zero |
 | --- | --- | ---: | --- |
@@ -45,6 +49,12 @@ Six everyday shapes were added the same day, each in four solid colors and six p
 The table uses the cheapest available picks. Players may save across weeks, buy a rare piece sooner, open a loot box, or keep their Crumbs.
 
 An admin can replace the weekly offers, the loot box, or the legendary set from the [admin dashboard](admin-dashboard.md). Those picks apply only to the current week or month. The reset times stay put, and the rotation keeps its own history and later weeks as if nothing changed.
+
+## Kitchen backgrounds
+
+Aiden took backgrounds out of the shop and the loot boxes on 2026-12-30. They are the prize of a weekly quest, "Try 2 new recipes this week". A recipe counts the first time a cook ever finishes it, and the second one in a week wins a random background they do not have yet. Once they have all ten, they win a spare to gift. The quest pays no Crumbs.
+
+There are ten: Butter tile, Mint check, Berry kitchen, Night pantry, Diner checkerboard, Teal subway tile, Terracotta hexagons, Painted tile, Lemon grove, and Cozy cabin. Every cook starts with Cream kitchen. `src/lib/quests/kitchen-wall.ts` draws them the same way everywhere they appear.
 
 ## Rarity
 
@@ -70,22 +80,22 @@ The sets take turns from January 2027: Lava Forge, Deep Sea, Midnight Snack, Koi
 Aiden set the price and chances on 2026-12-30. The shop sells one box a week, and the boxes take turns.
 
 - A box costs 100 Crumbs and holds one piece: 25% common, 55% uncommon, 12.5% rare, 7.5% legendary. Every piece of the rolled rarity is equally likely. At shop prices, the average prize is worth about 104 Crumbs; keep it between 100 and 115.
-- A box can be opened at once or bought and saved. Saved boxes wait unopened in the profile inventory and open for free, with the pool and chances they were sold with, even after the box leaves the shop.
-- The shop lists every chance and every piece before anyone pays. Keep boxes funded solely by earned Crumbs.
+- The shop only sells boxes. A bought box waits unopened in the profile inventory, to open or send to a friend. It keeps the pool and chances it was sold with, even after the box leaves the shop.
+- Aiden removed the odds and the list of pieces from the shop on 2026-12-30 to keep it simple. Show them again before any box can be bought with real money. Keep boxes funded solely by earned Crumbs.
 - A duplicate becomes a spare.
 - The server rolls the prize and records each opening. Retrying a failed request returns the same prize without paying twice.
 - A pool that changes gets a new ID, such as `garden-2`, and the old one is retired. The shop skips a box whose chances do not add up or that is missing a rarity.
 
 | Box | Colors | Common | Uncommon | Rare | Legendary |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Strawberry Box | Reds and pinks | 11 | 21 | 7 | 2 |
-| Lemon Box | Yellows and oranges | 13 | 18 | 6 | 2 |
-| Garden Box | Greens and teals | 11 | 26 | 4 | 1 |
-| Blueberry Box | Blues, purples, and steel | 13 | 30 | 5 | 5 |
-| Cocoa and Cream Box | Browns, creams, and charcoal | 14 | 29 | 5 | 1 |
-| **All** | | **62** | **124** | **27** | **11** |
+| Strawberry Box | Reds and pinks | 11 | 20 | 7 | 2 |
+| Lemon Box | Yellows and oranges | 13 | 18 | 8 | 2 |
+| Garden Box | Greens and teals | 11 | 27 | 4 | 1 |
+| Blueberry Box | Blues, purples, and steel | 13 | 30 | 6 | 5 |
+| Cocoa and Cream Box | Browns, creams, and charcoal | 14 | 29 | 6 | 1 |
+| **All** | | **62** | **124** | **31** | **11** |
 
-These are the version 2 boxes, such as `garden-2`. Each piece is in exactly one box on sale. The next art should add legendary pieces to Garden and Cocoa and Cream, and rare pieces to Garden.
+These are the version 2 boxes, such as `garden-2`. Each hat and apron is in exactly one box on sale. The next art should add legendary pieces to Garden and Cocoa and Cream, and rare pieces to Garden.
 
 Ideas for later boxes: matching hat and apron sets, meals of the day (Breakfast, Picnic, Midnight Snack), seasons and holidays, hats only or aprons only, and a pricier Golden Box without commons.
 

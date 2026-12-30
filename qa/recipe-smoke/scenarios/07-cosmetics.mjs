@@ -13,7 +13,10 @@ export async function run(ctx) {
   await open(page, ctx.base, "/shop");
   const section = (name) => page.getByRole("navigation", { name: "Shop sections" }).getByRole("button", { name }).click();
   await page.getByRole("heading", { name: "Weekly offers" }).waitFor();
-  assert.equal(await page.locator("li article").count(), 5, "five weekly pieces");
+  assert.equal(await page.locator("li article").count(), 6, "six weekly pieces");
+  const offers = await page.locator("li article").getByRole("button", { name: /^Try on/ }).evaluateAll((all) => all.map((one) => one.getAttribute("aria-label").split(",")[0]));
+  assert.deepEqual(offers, ["common", "uncommon", "rare"].flatMap((rarity) => [`Try on ${rarity} hat`, `Try on ${rarity} apron`]));
+  await page.screenshot({ path: join(ctx.evidenceDir, "07-weekly.png"), fullPage: true });
   await section("Legendary");
   assert.equal(await page.locator("li article").count(), 2, "the monthly set");
 
@@ -21,17 +24,14 @@ export async function run(ctx) {
   // land there too, so stop the week from deciding what the test covers.
   const [offer] = sql(`
     select id, name, slot, price from public.cosmetics
-    where rarity = 'rare' and id = any(private.shop_stock(private.shop_week_at(now())))`);
+    where rarity = 'rare' and slot = 'hat' and id = any(private.shop_stock(private.shop_week_at(now())))`);
   sqlMany(`
-    update public.wallets set crumbs = 200 where user_id = ${lit(cook.id)};
-    insert into public.owned_cosmetics (user_id, cosmetic_id) values
-      (${lit(cook.id)}, 'apple-hat-berry-gingham'), (${lit(cook.id)}, 'market-pocket-apron-plum-diagonal-berry-trim')
-      on conflict do nothing;`);
+    update public.wallets set crumbs = 200 where user_id = ${lit(cook.id)};`);
 
   await open(page, ctx.base, "/shop");
-  await page.getByRole("button", { name: /^Try on rare/ }).click();
+  await page.getByRole("button", { name: /^Try on rare hat/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
-  await page.getByRole("button", { name: new RegExp(`^Buy rare .* for ${offer.price} Crumbs$`) }).click();
+  await page.getByRole("button", { name: new RegExp(`^Buy rare hat, .* for ${offer.price} Crumbs$`) }).click();
   await page.getByText(`${offer.name} unlocked!`).waitFor();
   await page.getByRole("button", { name: `Wear ${offer.name}` }).click();
   await page.getByText("Look saved!").waitFor();
@@ -49,17 +49,11 @@ export async function run(ctx) {
   await page.getByRole("button", { name: `Wear ${legendary.name}` }).waitFor();
   assert.equal(sql(`select crumbs from public.wallets where user_id = ${lit(cook.id)}`)[0].crumbs, 0);
 
-  const worn = (label) => page.getByRole("img", { name: label }).first().waitFor();
-  const closet = (slot) => page.getByRole("combobox", { name: new RegExp(`^${slot}`, "i") });
-  await section("Closet");
-  await closet("hat").selectOption("apple-hat-berry-gingham");
-  await worn(/Berry Gingham Apple Hat/);
-  await closet("apron").selectOption("market-pocket-apron-plum-diagonal-berry-trim");
-  await worn(/Plum Diagonal Market Pocket Apron, Berry Gingham Apple Hat/);
-
+  // The look survives a reload, and the shop no longer has a closet.
   await open(page, ctx.base, "/shop");
-  await section("Closet");
-  await worn(/Plum Diagonal Market Pocket Apron, Berry Gingham Apple Hat/);
+  assert.deepEqual(await page.getByRole("navigation", { name: "Shop sections" }).getByRole("button").allInnerTexts(), ["Weekly", "Legendary", "Loot boxes"]);
   await page.screenshot({ path: join(ctx.evidenceDir, "07-shop.png"), fullPage: true });
+  const [{ hat }] = sql(`select hat from public.profiles where id = ${lit(cook.id)}`);
+  assert.equal(hat, offer.id);
   await page.close();
 }

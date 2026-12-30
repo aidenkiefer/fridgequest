@@ -10,6 +10,7 @@ import { LootBoxModal } from "@/components/shop/loot-box-modal";
 import type { Chef } from "@/lib/profile/chef";
 import type { InventoryItem } from "@/lib/profile/inventory";
 import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
+import { kitchenWall } from "@/lib/quests/kitchen-wall";
 import type { SavedBox } from "@/lib/quests/loot-box";
 import { ChefAvatar } from "./chef-avatar";
 import { GiftForm, type GiftFriend } from "./gift-form";
@@ -117,7 +118,6 @@ export function Inventory({
     ...items.map(({ id, rarity, quantity }) => {
       const piece = cosmetics[id];
       const worn = isWorn(id);
-      const background = cosmetics[piece.slot === "background" ? id : chef.background];
       return (
         <li key={id}>
           <KitchenDialog
@@ -137,7 +137,7 @@ export function Inventory({
           >
             <div
               className="grid place-items-center rounded-xl border-[3px] border-border pt-6 pb-3"
-              style={{ background: background.slot === "background" ? background.fill : undefined }}
+              style={kitchenWall(piece.slot === "background" ? id : chef.background)}
             >
               <ChefAvatar chef={{ ...chef, [piece.slot]: id }} className="h-40 w-auto" />
             </div>

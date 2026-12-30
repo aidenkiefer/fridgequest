@@ -19,6 +19,8 @@ export type QuestCard = {
   progress: number;
   complete: boolean;
   period: string;
+  /** The cosmetic this quest paid, when it pays one instead of crumbs. */
+  prize: CosmeticId | null;
 };
 
 export type ShopItem = {
@@ -48,8 +50,6 @@ export type QuestBoard = {
   inventory: Partial<Record<CosmeticId, number>>;
   activity: CrumbActivity[];
   lootBox: LootBox | null;
-  /** Paid boxes the cook has not opened yet. */
-  savedBoxes: number;
   monthlySet: MonthlySet | null;
   owned: CosmeticId[];
   equipped: {
@@ -108,7 +108,8 @@ export function parseQuestBoard(value: unknown): QuestBoard | null {
     ? row.owned.filter(isCosmeticId)
     : [];
   const equippedRow = asRecord(row.equipped) ?? {};
-  const shop = parseShopItems(row.shop, owned);
+  // Each rarity is a row: its hat, then its apron.
+  const shop = parseShopItems(row.shop, owned)?.sort((a, b) => a.price - b.price || b.slot.localeCompare(a.slot));
   const quests = Array.isArray(row.quests)
     ? row.quests.flatMap((item) => {
         const entry = asRecord(item);
@@ -137,6 +138,7 @@ export function parseQuestBoard(value: unknown): QuestBoard | null {
             progress,
             complete: entry.complete === true || progress >= target,
             period: entry.period,
+            prize: isCosmeticId(entry.prize) ? entry.prize : null,
           },
         ];
       })
@@ -159,7 +161,6 @@ export function parseQuestBoard(value: unknown): QuestBoard | null {
     inventory,
     activity: [],
     lootBox: null,
-    savedBoxes: 0,
     monthlySet: null,
     owned: owned.length ? owned : [starterLook.apron, starterLook.hat, starterLook.background],
     equipped: {

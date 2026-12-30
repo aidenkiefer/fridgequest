@@ -10,9 +10,10 @@ import { CLASSIC_DESIGNS, NAMED_DESIGNS, VARIATION_DESIGNS } from "./classics.mj
 import { GEAR_DESIGNS } from "./gear.mjs";
 import { EXPRESSIONS, HAIRSTYLES, drawChef, drawFace, drawSkull, mix } from "./heads.mjs";
 import { SHAPE_DESIGNS } from "./shapes.mjs";
+import { SUMMER_DESIGNS } from "./summer.mjs";
 import { H, W, drawApron, drawArms, drawBody, drawHat } from "./template.mjs";
 
-export const PIECES = [...VARIATION_DESIGNS, ...NAMED_DESIGNS, ...GEAR_DESIGNS, ...SHAPE_DESIGNS];
+export const PIECES = [...VARIATION_DESIGNS, ...NAMED_DESIGNS, ...GEAR_DESIGNS, ...SHAPE_DESIGNS, ...SUMMER_DESIGNS];
 
 // The shape name the shop uses to keep a week varied (cosmetics.shape in the database).
 // Pieces that look the same from a distance share one.

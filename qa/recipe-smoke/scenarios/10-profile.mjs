@@ -30,17 +30,15 @@ export async function run(ctx) {
     insert into public.wallets (user_id, crumbs) values (${lit(cook.id)}, 250)
     on conflict (user_id) do update set crumbs = 250;`);
   await open(page, ctx.base, "/shop");
-  await page.getByRole("button", { name: "Loot box", exact: true }).click();
-  const save = page.getByRole("button", { name: "Buy and save for 100 crumbs" });
-  await save.click();
-  await page.getByRole("link", { name: "1 unopened box in your inventory" }).waitFor();
-  await save.click();
-  await page.getByRole("link", { name: "2 unopened boxes in your inventory" }).waitFor();
-  await shot("10-shop-saved.png", { fullPage: true });
-  assert.equal(wallet(), 50);
-  assert.equal(await save.isDisabled(), true, "50 crumbs cannot buy another");
-
-  await page.getByRole("link", { name: "2 unopened boxes in your inventory" }).click();
+  await page.getByRole("button", { name: "Loot boxes", exact: true }).click();
+  const buy = page.getByRole("button", { name: /^Buy .* Box for 100 Crumbs$/ });
+  for (const left of [150, 50]) {
+    await buy.click();
+    await page.getByRole("button", { name: `${left} crumbs, view recent activity` }).waitFor();
+    assert.equal(wallet(), left);
+  }
+  assert.equal(await buy.isDisabled(), true, "50 crumbs cannot buy another");
+  await page.getByRole("link", { name: "inventory" }).click();
   await page.waitForURL("**/profile#inventory");
   const box = inventory.getByRole("button", { name: /^Open .* Box/ });
   await inventory.getByRole("button", { name: /^Open .* Box, you have 2$/ }).click();
