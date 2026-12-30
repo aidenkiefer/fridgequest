@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
 import { buyCosmetic, equipCosmetics, giftCosmetic, loadBoard } from "@/app/quests/actions";
 import { kitchenTimeZone } from "@/lib/quests/board";
+import { CrumbsIcon } from "@/components/art/crumbs-icon";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
 import type { QuestBoard, ShopItem } from "@/lib/quests/board";
 import { cosmetics, currencyName, type CosmeticId } from "@/lib/quests/catalog";
@@ -102,7 +103,15 @@ export function CosmeticShop({
           <article className={`${card} grid gap-3 p-4`}>
             <h3 className="text-lg font-bold">{item.name}</h3>
             <p className="text-sm font-semibold capitalize text-muted">
-              {item.rarity} · {item.owned ? "Owned" : `${item.price} ${currencyName}`}
+              {item.rarity} ·{" "}
+              {item.owned ? (
+                "Owned"
+              ) : (
+                <>
+                  <CrumbsIcon className="mr-1 align-[-3px]" />
+                  {`${item.price} ${currencyName}`}
+                </>
+              )}
             </p>
             <button
               type="button"
@@ -153,7 +162,10 @@ export function CosmeticShop({
             </p>
           )}
         </div>
-        <p className={`${pixel.className} rounded-xl border-[3px] border-border bg-card px-3 py-2 text-2xl`}>
+        <p
+          className={`${pixel.className} flex items-center gap-2 rounded-xl border-[3px] border-border bg-card px-3 py-2 text-2xl`}
+        >
+          <CrumbsIcon size={32} />
           {board.crumbs} {currencyName}
         </p>
       </header>

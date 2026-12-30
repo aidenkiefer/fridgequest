@@ -226,6 +226,14 @@ All 28 picks are in the app and all 48 remaining catalog ids have art. Each pick
 
 Aiden has not yet reviewed the finished runtime art. The ownership and training-data limits listed for batch 1 apply here too.
 
+## Crumbs icon and loot box art, 2026-12-30
+
+Drawn by code in [art-source/loot](../art-source/loot/README.md), with no paid generation and no outside reference art. Aiden approved the icons, boxes and splash art on 2026-12-30. The app uses copies in `public/art/loot/`, and a test checks that they match the source files.
+
+- **Crumbs icon:** beside Crumbs amounts in the shop, quests and meal results.
+- **Splash:** the loot box card in the shop.
+- **Box parts:** the opening animation.
+
 ## For Aiden
 
 - Accept or reject AI-authored grids as FridgeQuest's original art. This includes whether you are comfortable with what can and cannot be claimed about ownership of AI-made work before a launch.
