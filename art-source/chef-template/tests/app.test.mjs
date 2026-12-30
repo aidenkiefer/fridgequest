@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { eyeColors, hairColors, options, readChef, skins } from "../../../src/lib/profile/chef.ts";
 import { chefArt } from "../../../src/lib/profile/chef-art.ts";
@@ -25,6 +25,14 @@ test("the app carries every approved piece under its approved name and rarity", 
     approved.map(({ slug, name, slot, rarity }) => ({ slug, name, slot, rarity })),
   );
   for (const id of ids) assert.equal(mapCosmetic(wearables[id].slot, id), id);
+});
+
+test("the database only sells pieces the app can draw", () => {
+  const folder = "../../../supabase/migrations";
+  const sql = readdirSync(new URL(folder, import.meta.url)).map((file) => read(`${folder}/${file}`)).join("\n");
+  const rows = [...sql.matchAll(/\('([^']+)', '(apron|hat)', '([^']+)', (\d+), false, '(?:shop|crate)', '(\w+)'\)/g)];
+  assert.ok(rows.length >= 124);
+  for (const [, id, slot, name, , rarity] of rows) assert.deepEqual({ slot, name, starter: false, rarity }, { ...wearables[id] }, id);
 });
 
 test("the exported art is up to date", () => {

@@ -14,7 +14,7 @@ A handheld spatula is an idea for a future avatar creation pass. It is not part 
 
 ## Current app and pilot status
 
-The first live version pays for four recurring quests and offers four rotating cosmetics a week. The expanded design below is locally verified on `codex/crumbs-economy` and is awaiting review and rollout. Crate pools stay empty and campaign rewards are future design. [First shop](https://github.com/aidenkiefer/fridgequest/pull/91) · [Economy pilot](https://github.com/aidenkiefer/fridgequest/issues/124)
+The first live version pays for four recurring quests and offers four rotating cosmetics a week. The expanded design below is locally verified and is awaiting review and rollout. Crate pools stay empty and campaign rewards are future design. [First shop](https://github.com/aidenkiefer/fridgequest/pull/91) · [Economy pilot](https://github.com/aidenkiefer/fridgequest/issues/124)
 
 ## First economy balance
 
@@ -26,9 +26,11 @@ These are pilot values. Use the activity examples to tune the economy with beta 
 - For earned streak milestones, each day with at least one homemade-equivalent counts. A 3-day milestone earns 8 Crumbs, and a 7-day milestone earns 20, each once per local ISO week. Rewards use verified completions recorded after the rollout. Existing logs still contribute to the visible profile streak, which also preserves credit for tagged cook-alongs. Paying for tagged cooks, streak grace, and travel adjustments need separate rules.
 - Quests and streaks use the IANA time zone captured from the cook's first visit to Quests or the shop, or from a verified meal log. That calendar stays stable across devices so changing a clock or time zone cannot create a second payout window. The shop refreshes on Mondays at midnight in America/Chicago, including daylight saving time.
 
-## Six weekly offers
+## Five weekly offers
 
-List one cosmetic at each of 30, 40, 55, 65, 85, and 130 Crumbs. The entry pieces are straightforward, the middle tiers add richer silhouettes or patterns, and the top tiers give players a saving goal. Every fully stocked rotation costs 405 Crumbs. Purchased cosmetics remain in the closet even when their offers rotate out.
+Offer two common, two uncommon, and one rare piece each week. Each rarity has one price: common 35 Crumbs, uncommon 60, rare 85. A full week costs 275 Crumbs. Legendary pieces come from [loot boxes](#loot-boxes). Purchased cosmetics remain in the closet even when their offers rotate out.
+
+Within each rarity, the shop offers pieces it has never shown, then the ones it showed longest ago. Every piece gets a turn before any piece returns, and new art goes to the front of the line. With today's catalog, a full cycle takes 17 weeks for common, 41 for uncommon, and 14 for rare. The database records each week's offers, so adding a piece never changes the current shop.
 
 | Example week | Activity used for the model | Earns | Affordable items from zero |
 | --- | --- | ---: | --- |
@@ -36,7 +38,7 @@ List one cosmetic at each of 30, 40, 55, 65, 85, and 130 Crumbs. The entry piece
 | Regular | Seven homemade meals across five consecutive days, three shared, two quick quests and both weekly quests | 161 | 3 |
 | High | Three homemade meals daily, one share each day, every quest and both streak milestones | 309 | 5 |
 
-The table uses the cheapest available picks. Players may save across weeks, buy a premium piece sooner, or keep their Crumbs. The existing paid pieces give each price band two choices. That is enough to test how the shop works. Expand the catalog before treating rotation as a durable reason to return. Aim for four meaningfully distinct choices per price band in the direct-purchase catalog before a longer beta.
+The table uses the cheapest available picks. Players may save across weeks, buy a rare piece sooner, open a loot box, or keep their Crumbs.
 
 ## Rarity
 

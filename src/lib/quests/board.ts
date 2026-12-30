@@ -26,6 +26,14 @@ export type ShopItem = {
   name: string;
   price: number;
   owned: boolean;
+  rarity: "common" | "uncommon" | "rare" | "legendary";
+};
+
+export type CrumbActivity = {
+  source: string;
+  event_key: string;
+  amount_hundredths: number;
+  created_at: string;
 };
 
 export type QuestBoard = {
@@ -33,6 +41,9 @@ export type QuestBoard = {
   today: string;
   week: string;
   weekStart: string;
+  shopResetsAt: string | null;
+  inventory: Partial<Record<CosmeticId, number>>;
+  activity: CrumbActivity[];
   owned: CosmeticId[];
   equipped: {
     apron: CosmeticId;
@@ -72,12 +83,17 @@ export function parseQuestBoard(value: unknown): QuestBoard | null {
         const cosmetic = cosmetics[entry.id];
         const price = asInt(entry.price);
         if (price === null || price <= 0) return [];
+        const rarity: ShopItem["rarity"] =
+          entry.rarity === "uncommon" || entry.rarity === "rare" || entry.rarity === "legendary"
+            ? entry.rarity
+            : "common";
         return [
           {
             id: entry.id,
             slot: cosmetic.slot,
             name: cosmetic.name,
             price,
+            rarity,
             owned: entry.owned === true || owned.includes(entry.id),
           },
         ];
@@ -87,7 +103,10 @@ export function parseQuestBoard(value: unknown): QuestBoard | null {
     ? row.quests.flatMap((item) => {
         const entry = asRecord(item);
         if (!entry || !isQuestId(entry.id)) return [];
-        const progress = asInt(entry.progress) ?? 0;
+        const progress =
+          typeof entry.progress === "number" && Number.isFinite(entry.progress) && entry.progress >= 0
+            ? entry.progress
+            : 0;
         const target = asInt(entry.target);
         const reward = asInt(entry.reward);
         const cadence: QuestCadence | null =
@@ -115,11 +134,20 @@ export function parseQuestBoard(value: unknown): QuestBoard | null {
 
   if (!quests.length) return null;
 
+  const inventoryRow = asRecord(row.inventory) ?? {};
+  const inventory: QuestBoard["inventory"] = {};
+  for (const id of owned) {
+    inventory[id] = Math.max(1, asInt(inventoryRow[id]) ?? 1);
+  }
+
   return {
     crumbs,
     today: row.today,
     week: row.week,
     weekStart: row.week_start,
+    shopResetsAt: typeof row.shop_resets_at === "string" ? row.shop_resets_at : null,
+    inventory,
+    activity: [],
     owned: owned.length ? owned : [starterLook.apron, starterLook.hat, starterLook.background],
     equipped: {
       apron: mapCosmetic("apron", equippedRow.apron),
