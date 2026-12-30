@@ -79,9 +79,10 @@ export async function run({ cooks, base, evidenceDir }) {
   await ready(page);
   assert.equal(await box(2).inputValue(), "Dragonfruit Jam");
   await page.getByRole("button", { name: "Save changes" }).click();
-  await page.waitForURL(`${base}/recipes`);
+  await page.waitForURL(`${base}/recipes/${recipe.id}`);
 
   // The list and the recipe page count the pantry's own items.
+  await open(page, base, "/recipes?meal=all");
   await page.getByRole("link", { name: /^QA Jam Oats Missing 2/ }).waitFor();
   await open(page, base, `/recipes/${recipe.id}`);
   assert.equal(await page.getByRole("checkbox").count(), 2);

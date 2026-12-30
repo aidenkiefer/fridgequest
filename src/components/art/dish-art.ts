@@ -1,6 +1,6 @@
 import { dishTemplates } from "./dish-templates-clean.ts";
 import type { Sprite } from "./pixel-grid.ts";
-import { spriteTemplates, type SpriteTemplate } from "./sprite-templates.ts";
+import { foodTemplates, spriteTemplates } from "./sprite-templates.ts";
 import { tint, type Pattern, type RampName } from "./sprite-tint.ts";
 
 /**
@@ -17,8 +17,10 @@ const images = {
 } as const satisfies Record<string, RampName>;
 type DishImage = keyof typeof images;
 
+const shapes = { ...spriteTemplates, ...foodTemplates };
+
 /** A recolored bowl, or an ingredient shape served on the plate. */
-type Base = Exclude<keyof typeof dishTemplates, "plate"> | `plate-${SpriteTemplate}`;
+type Base = Exclude<keyof typeof dishTemplates, "plate"> | `plate-${keyof typeof shapes}`;
 type DishLook = readonly [base: Base, fill: RampName, pattern?: Pattern, bowl?: RampName];
 
 export type DishArt = { key: string; fill: RampName } & (
@@ -74,8 +76,15 @@ const words: readonly (readonly [RegExp, DishImage | DishLook | null])[] = [
   [/\b(kumpir|(loaded|baked|jacket) .*\bpotato(es)?)\b/, ["plate-tuber", "tan"]],
   [/\brye bread\b/, ["plate-loaf", "brown"]],
   [/\b(bread|loaf)\b/, ["plate-loaf", "cream"]],
+  [/\b(prawns?|shrimps?|garides)\b/, ["plate-prawn", "orange"]],
+  [/\b(salmon|trout)\b/, ["plate-fillet", "orange"]],
+  [/\b(fish|cod|haddock|tuna)\b/, ["plate-fillet", "tan"]],
+  [/\bground beef\b/, ["plate-mince", "brown"]],
+  [/\b(bistek|steaks?|pork|beef|brisket)\b/, ["plate-steak", "brown"]],
   [/\b(lamb|goat)\b/, ["plate-meat", "brown"]],
   [/\b(chicken|pollo|turkey|duck)\b/, ["plate-meat", "tan"]],
+  [/\b(eggplants?|aubergines?)\b/, ["plate-gourd", "plum"]],
+  [/\b(broccoli|greens|cabbage|kale)\b/, ["plate-greens", "green"]],
 ];
 
 /** Center a 16px shape on the empty plate. */
@@ -96,7 +105,7 @@ function draw(look: DishLook): DishArt {
   let art = drawn.get(key);
   if (!art) {
     const sprite = base.startsWith("plate-")
-      ? plated(tint(spriteTemplates[base.slice(6) as SpriteTemplate], fill, pattern))
+      ? plated(tint(shapes[base.slice(6) as keyof typeof shapes], fill, pattern))
       : tint(dishTemplates[base as keyof typeof dishTemplates], fill, pattern, bowl);
     art = { key, fill, sprite };
     drawn.set(key, art);

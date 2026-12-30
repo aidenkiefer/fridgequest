@@ -67,7 +67,7 @@ export async function ReadyToCook() {
   if (result.status !== "ok") return null;
   const ready = browseRecipes(
     recipeEntries(result.kitchen.recipes, result.kitchen.lots, today),
-    { ...emptyView, filters: { pantry: "ready" } },
+    { ...emptyView, filters: { pantry: ["ready"] } },
   );
 
   return (
