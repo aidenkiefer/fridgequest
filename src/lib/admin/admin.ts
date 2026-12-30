@@ -90,7 +90,7 @@ export function parseCatalog(value: unknown): Catalog {
         price: count(piece.price),
         rarity,
         shape: text(piece.shape) ?? "",
-        // Kitchen backgrounds come from loot boxes only.
+        // The weekly shop only picks hats and aprons.
         inRotation: piece.distribution === "shop" && cosmetics[piece.id].slot !== "background",
         starter: piece.starter === true,
       }];
@@ -184,7 +184,7 @@ const patterns: Record<string, string> = {
 export function pieceLook(id: CosmeticId) {
   const piece = cosmetics[id];
   const colors = piece.slot === "background"
-    ? [piece.fill, piece.check.slice(0, 7)]
+    ? [piece.fill, ...("check" in piece ? [piece.check.slice(0, 7)] : [])]
     : (chefArt.clothes[id]?.colors ?? "").split(" ").filter((color) => /^#[0-9a-f]{6}$/i.test(color) && color !== "#442336");
   // "picnic-boater" is a hat shape, not a pattern.
   const words = id.replace("picnic-boater", "").split("-");
