@@ -8,7 +8,9 @@ import {
   recipeMinutes,
   starterLook,
 } from "./catalog.ts";
+import { readFileSync } from "node:fs";
 import { parseQuestBoard } from "./board.ts";
+import { kitchenWall } from "./kitchen-wall.ts";
 
 test("daily and weekly quests stay low-pressure and named from the brief", () => {
   assert.equal(quests["cook-meal"].cadence, "daily");
@@ -64,6 +66,17 @@ test("quest board parser keeps crumbs, shop stock, and quest progress", () => {
         complete: false,
         period: "2026-12-28",
       },
+      {
+        id: "new-recipes",
+        cadence: "weekly",
+        title: "Try 2 new recipes this week",
+        target: 2,
+        reward: 0,
+        progress: 2,
+        complete: true,
+        period: "2026-W53",
+        prize: "lemon-grove",
+      },
     ],
   });
   assert.equal(board?.crumbs, 18);
@@ -73,5 +86,19 @@ test("quest board parser keeps crumbs, shop stock, and quest progress", () => {
   assert.equal(board?.shop[0]?.price, 55);
   assert.equal(board?.quests[0]?.progress, 0.55);
   assert.equal(board?.quests[0]?.complete, false);
+  assert.equal(board?.quests[0]?.prize, null);
+  assert.equal(board?.quests[1]?.prize, "lemon-grove");
   assert.equal(parseQuestBoard({ crumbs: 1 }), null);
+});
+
+test("every patterned background repeats its own picture at twice its size", () => {
+  for (const [id, piece] of Object.entries(cosmetics)) {
+    if (!("tile" in piece)) continue;
+    const png = readFileSync(new URL(`../../../public/art/walls/${id}.png`, import.meta.url));
+    assert.equal(png.readUInt32BE(16), piece.tile, id);
+    assert.equal(kitchenWall(id).backgroundImage, `url(/art/walls/${id}.png)`);
+    assert.equal(kitchenWall(id).backgroundSize, `${piece.tile * 2}px auto`);
+  }
+  assert.match(String(kitchenWall("berry-kitchen").backgroundImage), /conic-gradient/);
+  assert.deepEqual(kitchenWall("white"), kitchenWall("cream"), "clothes never fill a wall");
 });

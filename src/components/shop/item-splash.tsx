@@ -1,6 +1,7 @@
 import { chefArt } from "@/lib/profile/chef-art";
 import { chefHeight, chefWidth, hatLift, pixelPaths } from "@/lib/profile/chef-pixels";
 import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
+import { kitchenWall } from "@/lib/quests/kitchen-wall";
 import type { Rarity } from "@/lib/quests/loot-box";
 
 /** Each rarity keeps its colors wherever a piece is shown. */
@@ -62,11 +63,7 @@ export function ItemSplash({ id }: { id: CosmeticId }) {
     <span
       aria-hidden="true"
       className="relative h-[62%] w-[68%] max-w-40 rounded-md border-[3px] border-border shadow-[3px_4px_0_#44233638]"
-      style={{
-        backgroundColor: piece.fill,
-        backgroundImage: `conic-gradient(${piece.check} 25%, transparent 0 50%, ${piece.check} 0 75%, transparent 0)`,
-        backgroundSize: "1.5rem 1.5rem",
-      }}
+      style={kitchenWall(id)}
     />
   );
 }

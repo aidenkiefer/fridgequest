@@ -19,6 +19,8 @@ export type QuestCard = {
   progress: number;
   complete: boolean;
   period: string;
+  /** The cosmetic this quest paid, when it pays one instead of crumbs. */
+  prize: CosmeticId | null;
 };
 
 export type ShopItem = {
@@ -136,6 +138,7 @@ export function parseQuestBoard(value: unknown): QuestBoard | null {
             progress,
             complete: entry.complete === true || progress >= target,
             period: entry.period,
+            prize: isCosmeticId(entry.prize) ? entry.prize : null,
           },
         ];
       })

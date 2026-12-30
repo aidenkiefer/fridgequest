@@ -688,6 +688,7 @@ export type Database = {
         Row: {
           completed_at: string | null;
           period_key: string;
+          prize: string | null;
           progress: number;
           quest_id: string;
           reward: number;
@@ -699,6 +700,7 @@ export type Database = {
         Insert: {
           completed_at?: string | null;
           period_key: string;
+          prize?: string | null;
           progress?: number;
           quest_id: string;
           reward: number;
@@ -709,6 +711,7 @@ export type Database = {
         Update: {
           completed_at?: string | null;
           period_key?: string;
+          prize?: string | null;
           progress?: number;
           quest_id?: string;
           reward?: number;

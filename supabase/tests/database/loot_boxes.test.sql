@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(20);
+select plan(21);
 
 select is((select count(*) from private.cosmetic_crates where private.crate_ready(id) and price = 100), 5::bigint,
   'all five boxes are ready at 100 crumbs');
@@ -11,10 +11,12 @@ select is((select count(*) from private.cosmetic_crates as crate where
 select ok((select sum(chance.per_thousand * item.price) / 1000.0 from private.cosmetic_crate_chances as chance
   join (select distinct rarity, price from cosmetics where not starter) as item using (rarity) where chance.crate_id = 'lemon-2')
   between 100 and 115, 'a box is worth slightly more than it costs');
-select is((select count(*) from cosmetics as item where not starter
+select is((select count(*) from cosmetics as item where not starter and slot <> 'background'
   and (select count(*) from private.cosmetic_crate_loot as loot join private.cosmetic_crates as crate on crate.id = loot.crate_id
     where cosmetic_id = item.id and crate.available) <> 1), 0::bigint,
-  'each piece is in exactly one box');
+  'each hat and apron is in exactly one box');
+select is((select count(*) from private.cosmetic_crate_loot as loot join cosmetics as item on item.id = loot.cosmetic_id
+  where item.slot = 'background'), 0::bigint, 'no box holds a kitchen background');
 select is((select count(distinct loot.crate_id) from private.cosmetic_crate_loot as loot join cosmetics as item on item.id = loot.cosmetic_id
   where item.rarity = 'legendary' and loot.crate_id like '%-2'), 5::bigint, 'every box has a legendary piece of its own');
 select is((select count(*) from private.cosmetic_crate_loot as loot join cosmetics as item on item.id = loot.cosmetic_id

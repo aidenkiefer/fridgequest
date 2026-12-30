@@ -245,6 +245,8 @@ Five 16×16 icons typed as grids by Claude Code in [art-source/icons/build.mjs](
 
 `public/art/icons/grocery.png` and `new-recipe.png`, drawn the same way in the same file. Quests reuse the cooking pot, alarm clock, green heart and chef hat icons. Aiden has not reviewed them yet.
 
+`public/art/walls/*.png` are the six patterned kitchen backgrounds: Diner checkerboard, Teal subway tile, Terracotta hexagons, Painted tile, Lemon grove, and Cozy cabin. `art-source/walls/build.mjs` draws them from code as small repeating tiles, with no image generator and no reference pictures. Aiden has not reviewed them yet.
+
 ## For Aiden
 
 - Accept or reject AI-authored grids as FridgeQuest's original art. This includes whether you are comfortable with what can and cannot be claimed about ownership of AI-made work before a launch.

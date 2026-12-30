@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { CrumbsIcon } from "@/components/art/crumbs-icon";
 import { PixelImage } from "@/components/art/pixel-image";
+import { QuestReward } from "@/components/quests/quest-reward";
 import type { QuestCard } from "@/lib/quests/board";
-import { currencyName, quests as catalog, type QuestCadence, type QuestId } from "@/lib/quests/catalog";
+import { quests as catalog, type QuestCadence, type QuestId } from "@/lib/quests/catalog";
 import { SectionTitle } from "./section-title";
 
 const icons: Record<QuestId, `/art/${string}.png`> = {
@@ -10,10 +10,11 @@ const icons: Record<QuestId, `/art/${string}.png`> = {
   "quick-meal": "/art/status/expiring.png",
   "rescue-expiring": "/art/status/fresh.png",
   "cook-three": "/art/nav/profile.png",
+  "new-recipes": "/art/icons/new-recipe.png",
 };
 
 type Quest = Pick<QuestCard, "id" | "cadence" | "title" | "target" | "reward"> &
-  Partial<Pick<QuestCard, "progress" | "complete">>;
+  Partial<Pick<QuestCard, "progress" | "complete" | "prize">>;
 
 /** What the board always offers, shown while a cook's own progress loads. */
 const offered: Quest[] = (Object.keys(catalog) as QuestId[]).map((id) => ({ id, ...catalog[id] }));
@@ -54,16 +55,14 @@ function QuestGroup({ title, cadence, quests, tone }: {
   );
 }
 
-function QuestRow({ quest: { id, title, target, reward, progress, complete } }: { quest: Quest }) {
+function QuestRow({ quest: { id, title, target, reward, progress, complete, prize } }: { quest: Quest }) {
   return (
     <li className={`flex items-center gap-3 p-3 ${complete ? "bg-[#e6f6dc]" : ""}`}>
       <PixelImage src={icons[id]} width={32} />
       <div className="grid min-w-0 flex-1 gap-1.5">
         <div className="flex items-start justify-between gap-2">
           <h4 className="leading-tight font-bold">{title}</h4>
-          <span className="inline-flex shrink-0 items-center gap-1 font-bold">
-            +{reward} <CrumbsIcon /><span className="sr-only">{currencyName}</span>
-          </span>
+          <QuestReward reward={reward} prize={prize} />
         </div>
         <div className="flex items-center gap-2">
           <div aria-hidden="true" className="h-3 flex-1 overflow-hidden rounded-full border-2 border-border bg-card">

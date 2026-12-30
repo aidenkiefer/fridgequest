@@ -18,8 +18,8 @@ import { inventoryItems } from "@/lib/profile/inventory";
 import { formatCookedAt } from "@/lib/profile/meals";
 import { readChef } from "@/lib/profile/chef";
 import { loadKitchenInsights } from "@/lib/profile/kitchen";
-import { cosmetics } from "@/lib/quests/catalog";
 import { parseGifts } from "@/lib/quests/gifts";
+import { kitchenWall } from "@/lib/quests/kitchen-wall";
 import { parseSavedBoxes } from "@/lib/quests/loot-box";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
@@ -79,7 +79,6 @@ async function ProfileContent() {
   }
 
   const chef = readChef(data);
-  const background = cosmetics[chef.background];
   const name = data?.display_name;
   const gifts = parseGifts(inbox.data).filter((gift) => gift.received).length;
   const requests = directory?.incoming.length ?? 0;
@@ -91,7 +90,7 @@ async function ProfileContent() {
         <div className="flex items-center gap-3 sm:gap-5">
           <div
             className="flex h-24 w-20 shrink-0 items-end justify-center rounded-xl border-[3px] border-border sm:h-32 sm:w-28"
-            style={{ background: background.slot === "background" ? background.fill : undefined }}
+            style={kitchenWall(chef.background)}
           >
             <ChefAvatar chef={chef} className="h-[84%] w-auto" />
           </div>

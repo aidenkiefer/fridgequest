@@ -18,6 +18,7 @@ import {
   type Personality,
   type Presentation,
 } from "@/lib/profile/chef";
+import { kitchenWall } from "@/lib/quests/kitchen-wall";
 import { ChefAvatar } from "./chef-avatar";
 import { pacifico, permanentMarker } from "./name-tag-fonts";
 import { PixelName } from "./pixel-name";
@@ -197,21 +198,8 @@ export function ChefEditor({
     >
       <div className="grid gap-2 sm:flex sm:flex-col sm:items-center sm:justify-center sm:self-stretch">
         <div
-          className="flex h-[32rem] w-full flex-col items-center justify-between gap-2 overflow-hidden rounded-xl border-3 border-border bg-[repeating-conic-gradient(var(--chef-check)_0%_25%,transparent_0%_50%)] bg-size-[32px_32px] px-2 py-3 sm:h-[60%] sm:py-4"
-          style={{
-            backgroundColor:
-              chef.background === "night-pantry"
-                ? "#5c3d48"
-                : chef.background === "butter-tile"
-                  ? "#ffe9a0"
-                  : chef.background === "mint-check"
-                    ? "#9be4be"
-                    : chef.background === "berry-kitchen"
-                      ? "#ffb4b0"
-                      : "#bcf1df",
-            ["--chef-check" as string]:
-              chef.background === "night-pantry" ? "#7a556044" : "#ffffff40",
-          }}
+          className="flex h-[32rem] w-full flex-col items-center justify-between gap-2 overflow-hidden rounded-xl border-3 border-border px-2 py-3 sm:h-[60%] sm:py-4"
+          style={kitchenWall(chef.background)}
         >
           <div className="flex min-h-0 flex-1 items-center justify-center gap-2">
             <Sparkles className="mb-12 w-6 shrink-0 sm:mb-10 sm:w-7" />

@@ -6,6 +6,7 @@ import type { LootResult } from "@/app/quests/actions";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
 import type { Chef } from "@/lib/profile/chef";
 import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
+import { kitchenWall } from "@/lib/quests/kitchen-wall";
 import type { LootPrize, Rarity } from "@/lib/quests/loot-box";
 import { playSound } from "@/lib/sound";
 import { LootBoxArt } from "./loot-box-art";
@@ -51,11 +52,7 @@ function Prize({ prize, chef }: { prize: LootPrize; chef: Chef }) {
     return (
       <span
         className="block size-32 rounded-xl border-[3px] border-border"
-        style={{
-          backgroundColor: piece.fill,
-          backgroundImage: `conic-gradient(${piece.check} 25%, transparent 0 50%, ${piece.check} 0 75%, transparent 0)`,
-          backgroundSize: "2rem 2rem",
-        }}
+        style={kitchenWall(prize.id)}
       />
     );
   }
