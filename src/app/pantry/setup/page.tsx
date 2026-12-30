@@ -34,7 +34,7 @@ async function Setup({ searchParams }: PageProps<"/pantry/setup">) {
       <SetupCard>
         <h1 className="text-2xl font-bold">Sign in to stock staples</h1>
         <Link
-          href="/login"
+          href="/login?next=/pantry/setup"
           className="mt-4 inline-flex min-h-12 items-center justify-center rounded-xl border-[3px] border-border bg-[#ffad6b] px-4 py-2 font-bold shadow-[0_4px_0_var(--border)]"
         >
           Sign in
