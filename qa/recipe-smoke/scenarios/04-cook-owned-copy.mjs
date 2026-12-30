@@ -3,7 +3,7 @@
 import { strict as assert } from "node:assert";
 import { STARTER, clearPantry, mealsOf, pantryLots, pantryTotals, personalRecipes, recipeBody, stockPantry } from "../fixtures/data.mjs";
 import { lit, sql } from "../lib/stack.mjs";
-import { open, ready } from "../lib/ui.mjs";
+import { open, ready, recipeOptions } from "../lib/ui.mjs";
 
 export const name = "4. Cook an owned copy to the end: pantry drawn down, one meal logged";
 
@@ -27,6 +27,7 @@ export async function run({ cooks, base }) {
 
   const page = await context.newPage();
   await open(page, base, `/recipes/${STARTER.id}`);
+  await recipeOptions(page);
   await page.getByRole("button", { name: "Save to My Recipes" }).click();
   await page.waitForURL((url) => /\/recipes\/[0-9a-f-]{36}$/.test(url.pathname) && !url.pathname.endsWith(STARTER.id));
   const [copy] = personalRecipes(uid);

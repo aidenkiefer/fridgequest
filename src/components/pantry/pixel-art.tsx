@@ -24,7 +24,7 @@ export function IngredientIcon({
   size?: number;
 }) {
   if (id && pngIcons.has(id)) {
-    return <PixelImage src={`/art/ingredients/${id}.png`} width={48} />;
+    return <PixelImage src={`/art/ingredients/${id}.png`} width={size} />;
   }
   const { key, sprite } = ingredientArt(id, name, look);
   return (

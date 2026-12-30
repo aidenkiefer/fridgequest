@@ -607,7 +607,23 @@
     scroll-padding-inline: var(--kitchen-gutter);
   }
 
-  .recipe-filters button {
+  .kitchen-drawer[open] {
+    animation: drawer-down 180ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kitchen-drawer[open] {
+      animation: none;
+    }
+  }
+
+  .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  :is(.recipe-filters, .filter-chips) button {
     flex: none;
     min-height: 2.75rem;
     padding-inline: 0.875rem;
@@ -618,7 +634,7 @@
     cursor: pointer;
   }
 
-  .recipe-filters button[aria-pressed="true"] {
+  :is(.recipe-filters, .filter-chips) button[aria-pressed="true"] {
     background: #abebc8;
     text-decoration: underline 3px;
     text-underline-offset: 4px;
@@ -724,5 +740,11 @@
     .kitchen-shortcuts ul {
       grid-auto-columns: minmax(0, 1fr);
     }
+  }
+}
+
+@keyframes drawer-down {
+  from {
+    transform: translateY(-100%);
   }
 }
