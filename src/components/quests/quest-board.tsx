@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
 import type { QuestBoard } from "@/lib/quests/board";
+import { CrumbsIcon } from "@/components/art/crumbs-icon";
 import { currencyName, isQuestId, quests } from "@/lib/quests/catalog";
 
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
@@ -45,7 +46,10 @@ export function QuestList({ board }: { board: QuestBoard }) {
           </p>
           <h1 className={`${pixel.className} text-4xl sm:text-5xl`}>Quests</h1>
         </div>
-        <p className={`${pixel.className} rounded-xl border-[3px] border-border bg-card px-3 py-2 text-2xl`}>
+        <p
+          className={`${pixel.className} flex items-center gap-2 rounded-xl border-[3px] border-border bg-card px-3 py-2 text-2xl`}
+        >
+          <CrumbsIcon size={32} />
           {board.crumbs} {currencyName}
         </p>
       </header>

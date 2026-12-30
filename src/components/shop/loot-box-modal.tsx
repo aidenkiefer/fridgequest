@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Pixelify_Sans } from "next/font/google";
 import { openLootBox } from "@/app/quests/actions";
+import { CrumbsIcon } from "@/components/art/crumbs-icon";
 import { ChefAvatar } from "@/components/profile/chef-avatar";
 import type { Chef } from "@/lib/profile/chef";
 import { cosmetics, currencyName, type CosmeticId } from "@/lib/quests/catalog";
@@ -146,19 +147,25 @@ export function LootBoxModal({
           {prize ? cosmetics[prize.id].name : box.name}
         </h2>
 
-        <div className={styles.scene} style={look ? ({ "--glow": look.glow } as CSSProperties) : undefined}>
+        <div className={`${styles.scene} ${prize ? styles.sceneOpen : ""}`} style={look ? ({ "--glow": look.glow } as CSSProperties) : undefined}>
           {prize && look ? (
             <>
               <span className={styles.rays} aria-hidden="true" />
               <Confetti count={look.confetti} />
+            </>
+          ) : null}
+          <LootBoxArt
+            id={box.id}
+            open={prize !== null}
+            className={`${styles.box} ${prize ? "" : opening ? styles.wiggle : styles.idle}`}
+            lidClassName={prize ? styles.lidOff : ""}
+          >
+            {prize && (
               <div className={styles.prize}>
                 <Prize prize={prize} chef={chef} />
               </div>
-              <LootBoxArt id={box.id} className={styles.openBox} lidClassName={styles.lidOff} />
-            </>
-          ) : (
-            <LootBoxArt id={box.id} className={`${styles.box} ${opening ? styles.wiggle : styles.idle}`} />
-          )}
+            )}
+          </LootBoxArt>
         </div>
 
         {prize && look && (
@@ -174,6 +181,7 @@ export function LootBoxModal({
         )}
 
         <p role="status" className="min-h-6 font-semibold">
+          {!opening && !error && <CrumbsIcon className="mr-1.5 align-[-3px]" />}
           {opening ? "Opening…" : error || `You have ${balance} ${currencyName}.`}
         </p>
 

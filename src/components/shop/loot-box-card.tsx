@@ -1,6 +1,6 @@
 import { cosmetics, currencyName, type CosmeticId } from "@/lib/quests/catalog";
 import { percent, type LootBox } from "@/lib/quests/loot-box";
-import { LootBoxArt } from "./loot-box-art";
+import { LootBoxSplash } from "./loot-box-art";
 
 /** This week's box, with every chance and piece listed before anyone pays. */
 export function LootBoxCard({
@@ -22,7 +22,7 @@ export function LootBoxCard({
 }) {
   return (
     <section className={`${cardClass} grid gap-3 bg-[#ffe9a0] p-4 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-x-5`}>
-      <LootBoxArt id={box.id} className="w-28 justify-self-center" />
+      <LootBoxSplash id={box.id} className="max-w-none justify-self-center" />
       <div className="grid gap-3">
         <div>
           <p className="font-mono text-sm font-bold tracking-widest text-muted uppercase">This week’s loot box</p>

@@ -5,6 +5,7 @@ import type { BrowserRecipe } from "@/components/recipes/recipe-browser";
 import type { CookAlongFriend } from "@/lib/cooking/cook-along";
 import type { Chef } from "@/lib/profile/chef";
 import { kitchenTimeZone, type QuestBoard } from "@/lib/quests/board";
+import { CrumbsIcon } from "@/components/art/crumbs-icon";
 import { currencyName } from "@/lib/quests/catalog";
 import { MealCelebration } from "./meal-celebration";
 import { MealPhoto } from "./meal-photo";
@@ -100,6 +101,7 @@ export function MealConfirmation({
               ))}
             </ul>
             <p>
+              <CrumbsIcon className="mr-1.5 align-[-3px]" />
               {quests?.crumbs} {currencyName} ready for the shop.
             </p>
             <Link
