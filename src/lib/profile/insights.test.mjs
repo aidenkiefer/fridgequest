@@ -4,6 +4,8 @@ import {
   formatTakeoutSaved,
   graveyardRecap,
   homeCookStreak,
+  kitchenCalendarDay,
+  weightedKitchenStreak,
   takeoutSavedUsd,
   utcDay,
 } from "./insights.ts";
@@ -95,4 +97,20 @@ test("build a monthly graveyard from meals and unused pantry lots", () => {
     recap.unused.map((item) => item.name).sort((a, b) => a.localeCompare(b)),
     ["chili crisp", "Spinach"].sort((a, b) => a.localeCompare(b)),
   );
+});
+
+
+test("streaks weight meals and group them by the cook's local day", () => {
+  const zone = "America/Los_Angeles";
+  const now = new Date("2027-03-15T06:45:00Z");
+  assert.equal(kitchenCalendarDay(now, zone), "2027-03-14");
+  const meals = [
+    { cookedAt: "2027-03-14T04:00:00Z", recipeId: "dinner", mealKind: "homemade" },
+    { cookedAt: "2027-03-14T20:00:00Z", recipeId: null, mealKind: "ready_meal" },
+    { cookedAt: "2027-03-15T01:00:00Z", recipeId: null, mealKind: "ready_meal" },
+    { cookedAt: "2027-03-15T03:00:00Z", recipeId: null, mealKind: "leftover" },
+  ];
+  assert.equal(weightedKitchenStreak(meals, "2027-03-14", zone), 1);
+  meals.push({ cookedAt: "2027-03-15T06:00:00Z", recipeId: null, mealKind: "leftover" });
+  assert.equal(weightedKitchenStreak(meals, "2027-03-14", zone), 2);
 });

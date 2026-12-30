@@ -36,6 +36,7 @@ export function ItemEditor({
   onAdd,
   onEdit,
   onRemove,
+  onLogMeal,
   onDismiss,
 }: EditorProps) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -62,6 +63,9 @@ export function ItemEditor({
         ? suggestedLeftoverDate(today)
         : "");
   const [confirming, setConfirming] = useState(false);
+  const [loggingMeal, setLoggingMeal] = useState(false);
+  const mealAttempt = useRef<{ quantity: number; id: string } | null>(null);
+  const mealInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const originalName =
@@ -75,6 +79,10 @@ export function ItemEditor({
     return () => modal.close();
   }, []);
 
+  useEffect(() => {
+    if (loggingMeal) mealInput.current?.focus();
+  }, [loggingMeal]);
+
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -82,6 +90,26 @@ export function ItemEditor({
     const name = String(form.get("name") ?? "").trim();
     const quantity = Number(form.get("quantity"));
     const category = form.get("category") as keyof typeof categories;
+    if (loggingMeal && item && onLogMeal) {
+      const portion = Number(form.get("portion"));
+      if (!Number.isFinite(portion) || portion <= 0 || portion > item.quantity) {
+        return setError("Enter an amount from this pantry item.");
+      }
+      const attempt = mealAttempt.current?.quantity === portion
+        ? mealAttempt.current
+        : { quantity: portion, id: crypto.randomUUID() };
+      mealAttempt.current = attempt;
+      setBusy(true);
+      setError("");
+      try {
+        await onLogMeal(item.id, portion, attempt.id);
+        onDismiss(`Logged ${originalName} in your cooking log.`);
+      } catch (failure) {
+        setError(failure instanceof Error ? failure.message : "Couldn’t log the meal. Try again.");
+        setBusy(false);
+      }
+      return;
+    }
     if (!confirming) {
       if (custom && !name) return setError("Enter an item name.");
       if (!custom && !ingredient) return setError("Choose an ingredient.");
@@ -132,6 +160,12 @@ export function ItemEditor({
     backButton.current?.focus();
   }
 
+  function toggleMealLog(next: boolean) {
+    setError("");
+    setLoggingMeal(next);
+    if (!next) backButton.current?.focus();
+  }
+
   return (
     <dialog
       ref={dialog}
@@ -141,14 +175,15 @@ export function ItemEditor({
         event.preventDefault();
         if (busy) return;
         if (confirming) toggleConfirmation(false);
+        else if (loggingMeal) toggleMealLog(false);
         else onDismiss();
       }}
     >
       <form onSubmit={submit}>
         <h2 id="editor-title" className={styles.title}>
-          {confirming ? "Remove item?" : item ? "Edit item" : "Add item"}
+          {loggingMeal ? "Log this meal" : confirming ? "Remove item?" : item ? "Edit item" : "Add item"}
         </h2>
-        <fieldset disabled={busy || confirming} hidden={confirming}>
+        <fieldset disabled={busy || confirming || loggingMeal} hidden={confirming || loggingMeal}>
           <label>
             Kind
             <select
@@ -337,6 +372,23 @@ export function ItemEditor({
               " A custom item has no catalog match, so no recipe can call for it yet."}
           </p>
         </fieldset>
+        {loggingMeal && item && (
+          <label>
+            Amount eaten ({item.unit})
+            <input
+              ref={mealInput}
+              name="portion"
+              type="number"
+              inputMode="decimal"
+              min="0.0001"
+              max={item.quantity}
+              step="0.0001"
+              defaultValue={item.unit === "count" ? Math.min(item.quantity, 1) : item.quantity}
+              disabled={busy}
+              required
+            />
+          </label>
+        )}
         {confirming && (
           <p role="alert">
             Remove <strong>{originalName}</strong> from your pantry?
@@ -353,9 +405,9 @@ export function ItemEditor({
             type="button"
             className={styles.button}
             disabled={busy}
-            onClick={() => (confirming ? toggleConfirmation(false) : onDismiss())}
+            onClick={() => (confirming ? toggleConfirmation(false) : loggingMeal ? toggleMealLog(false) : onDismiss())}
           >
-            {confirming ? "Go back" : "Cancel"}
+            {confirming || loggingMeal ? "Go back" : "Cancel"}
           </button>
           <button
             type="submit"
@@ -363,10 +415,17 @@ export function ItemEditor({
             disabled={busy}
             data-tone={confirming ? "danger" : "primary"}
           >
-            {busy ? "Working…" : confirming ? "Remove" : item ? "Save changes" : "Add item"}
+            {busy ? "Working…" : loggingMeal ? "Log meal" : confirming ? "Remove" : item ? "Save changes" : "Add item"}
           </button>
         </div>
-        {item && !confirming && (
+        {item && onLogMeal && isQuickKind(item.pantry_kind) && today &&
+          (!item.expires_on || item.expires_on >= today) && !confirming && !loggingMeal && (
+          <button type="button" className={styles.button} disabled={busy}
+            onClick={() => toggleMealLog(true)}>
+            Log as eaten
+          </button>
+        )}
+        {item && !confirming && !loggingMeal && (
           <button
             type="button"
             disabled={busy}

@@ -6,6 +6,7 @@ export const takeoutMealUsd = 18;
 export type InsightMeal = {
   cookedAt: string;
   recipeId: string | null;
+  mealKind?: string;
 };
 
 export type RecipeUse = {
@@ -54,6 +55,36 @@ function shiftDay(day: string, delta: number) {
     .slice(0, 10);
 }
 
+function kitchenDateFormatter(timeZone: string) {
+  // PostgreSQL and ICU accept slightly different timezone IDs. Fall back to
+  // UTC for a stored zone that this runtime cannot display.
+  try {
+    return new Intl.DateTimeFormat("sv-SE", { timeZone });
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    return new Intl.DateTimeFormat("sv-SE", { timeZone: "UTC" });
+  }
+}
+
+export function kitchenCalendarDay(now: Date, timeZone: string) {
+  return Number.isFinite(now.getTime()) ? kitchenDateFormatter(timeZone).format(now) : null;
+}
+
+export function weightedKitchenStreak(meals: readonly InsightMeal[], today: string, timeZone: string) {
+  const formatter = kitchenDateFormatter(timeZone);
+  const byDay = new Map<string, number>();
+  for (const meal of meals) {
+    const date = new Date(meal.cookedAt);
+    if (!Number.isFinite(date.getTime())) continue;
+    const day = formatter.format(date);
+    const weight = meal.mealKind === "ready_meal" ? 40 : meal.mealKind === "leftover" ? 15 : 100;
+    byDay.set(day, (byDay.get(day) ?? 0) + weight);
+  }
+  return consecutiveDays(new Set(
+    [...byDay].filter(([, weight]) => weight >= 100).map(([day]) => day),
+  ), today);
+}
+
 export function homeCookStreak(cookedAt: readonly string[], today: string) {
   const days = new Set(
     cookedAt.flatMap((iso) => {
@@ -61,6 +92,10 @@ export function homeCookStreak(cookedAt: readonly string[], today: string) {
       return day ? [day] : [];
     }),
   );
+  return consecutiveDays(days, today);
+}
+
+function consecutiveDays(days: Set<string>, today: string) {
   if (!days.size) return 0;
 
   let cursor = days.has(today) ? today : shiftDay(today, -1);

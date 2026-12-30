@@ -37,7 +37,6 @@ export const cosmetics = {
   white: {
     slot: "apron",
     name: "White apron",
-    price: 0,
     starter: true,
     cloth: "#fffdf5",
     hem: "#e4d3b0",
@@ -45,7 +44,6 @@ export const cosmetics = {
   strawberry: {
     slot: "apron",
     name: "Strawberry apron",
-    price: 12,
     starter: false,
     cloth: "#ff8b89",
     hem: "#d64555",
@@ -53,7 +51,6 @@ export const cosmetics = {
   mint: {
     slot: "apron",
     name: "Mint apron",
-    price: 12,
     starter: false,
     cloth: "#9be4be",
     hem: "#3d9a72",
@@ -61,7 +58,6 @@ export const cosmetics = {
   gingham: {
     slot: "apron",
     name: "Gingham apron",
-    price: 12,
     starter: false,
     cloth: "#ffe9a0",
     hem: "#e0b84a",
@@ -69,7 +65,6 @@ export const cosmetics = {
   cocoa: {
     slot: "apron",
     name: "Cocoa apron",
-    price: 12,
     starter: false,
     cloth: "#c4844e",
     hem: "#8a4e32",
@@ -77,7 +72,6 @@ export const cosmetics = {
   toque: {
     slot: "hat",
     name: "White chef hat",
-    price: 0,
     starter: true,
     cloth: "#fefcf1",
     band: "#efe4c8",
@@ -85,7 +79,6 @@ export const cosmetics = {
   berry: {
     slot: "hat",
     name: "Berry chef hat",
-    price: 12,
     starter: false,
     cloth: "#ff8b89",
     band: "#d64555",
@@ -93,7 +86,6 @@ export const cosmetics = {
   "mint-toque": {
     slot: "hat",
     name: "Mint chef hat",
-    price: 12,
     starter: false,
     cloth: "#9be4be",
     band: "#3d9a72",
@@ -101,7 +93,6 @@ export const cosmetics = {
   baker: {
     slot: "hat",
     name: "Baker cap",
-    price: 12,
     starter: false,
     cloth: "#ffe9a0",
     band: "#e0b84a",
@@ -109,7 +100,6 @@ export const cosmetics = {
   bandana: {
     slot: "hat",
     name: "Kitchen bandana",
-    price: 12,
     starter: false,
     cloth: "#6acaff",
     band: "#3a7ca5",
@@ -117,7 +107,6 @@ export const cosmetics = {
   cream: {
     slot: "background",
     name: "Cream kitchen",
-    price: 0,
     starter: true,
     fill: "#bcf1df",
     check: "#ffffff40",
@@ -125,7 +114,6 @@ export const cosmetics = {
   "butter-tile": {
     slot: "background",
     name: "Butter tile",
-    price: 16,
     starter: false,
     fill: "#ffe9a0",
     check: "#fff6d455",
@@ -133,7 +121,6 @@ export const cosmetics = {
   "mint-check": {
     slot: "background",
     name: "Mint check",
-    price: 16,
     starter: false,
     fill: "#9be4be",
     check: "#eaffdc66",
@@ -141,7 +128,6 @@ export const cosmetics = {
   "berry-kitchen": {
     slot: "background",
     name: "Berry kitchen",
-    price: 16,
     starter: false,
     fill: "#ffb4b0",
     check: "#ffe1df66",
@@ -149,7 +135,6 @@ export const cosmetics = {
   "night-pantry": {
     slot: "background",
     name: "Night pantry",
-    price: 16,
     starter: false,
     fill: "#5c3d48",
     check: "#7a556044",

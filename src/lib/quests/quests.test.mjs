@@ -19,7 +19,7 @@ test("daily and weekly quests stay low-pressure and named from the brief", () =>
 
 test("starter clothes stay free and shop cosmetics keep a slot", () => {
   assert.equal(cosmetics[starterLook.apron].starter, true);
-  assert.equal(cosmetics[starterLook.hat].price, 0);
+  assert.equal(cosmetics[starterLook.hat].starter, true);
   assert.equal(cosmetics.strawberry.slot, "apron");
   assert.equal(cosmetics.baker.slot, "hat");
   assert.equal(cosmetics["butter-tile"].slot, "background");
@@ -51,7 +51,8 @@ test("quest board parser keeps crumbs, shop stock, and quest progress", () => {
     week_start: "2026-12-28",
     owned: ["white", "toque", "cream", "strawberry"],
     equipped: { apron: "strawberry", hat: "toque", background: "cream" },
-    shop: [{ id: "strawberry", owned: true }],
+    shop: [{ id: "strawberry", owned: true, price: 55, rarity: "uncommon" }],
+    inventory: { strawberry: 3 },
     quests: [
       {
         id: "cook-meal",
@@ -59,8 +60,8 @@ test("quest board parser keeps crumbs, shop stock, and quest progress", () => {
         title: "Cook a meal today",
         target: 1,
         reward: 8,
-        progress: 1,
-        complete: true,
+        progress: 0.55,
+        complete: false,
         period: "2026-12-28",
       },
     ],
@@ -68,6 +69,9 @@ test("quest board parser keeps crumbs, shop stock, and quest progress", () => {
   assert.equal(board?.crumbs, 18);
   assert.equal(board?.equipped.apron, "strawberry");
   assert.equal(board?.shop[0]?.owned, true);
-  assert.equal(board?.quests[0]?.complete, true);
+  assert.equal(board?.inventory.strawberry, 3);
+  assert.equal(board?.shop[0]?.price, 55);
+  assert.equal(board?.quests[0]?.progress, 0.55);
+  assert.equal(board?.quests[0]?.complete, false);
   assert.equal(parseQuestBoard({ crumbs: 1 }), null);
 });

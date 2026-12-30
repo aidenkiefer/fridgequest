@@ -88,26 +88,57 @@ export type Database = {
       };
       cosmetics: {
         Row: {
+          distribution: string;
           id: string;
           name: string;
           price: number;
+          rarity: string;
           slot: string;
           starter: boolean;
         };
         ComputedFields: never;
         Insert: {
+          distribution?: string;
           id: string;
           name: string;
           price: number;
+          rarity?: string;
           slot: string;
           starter?: boolean;
         };
         Update: {
+          distribution?: string;
           id?: string;
           name?: string;
           price?: number;
+          rarity?: string;
           slot?: string;
           starter?: boolean;
+        };
+        Relationships: [];
+      };
+      crumb_activity: {
+        Row: {
+          amount_hundredths: number;
+          created_at: string;
+          event_key: string;
+          source: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_hundredths: number;
+          created_at?: string;
+          event_key: string;
+          source: string;
+          user_id: string;
+        };
+        Update: {
+          amount_hundredths?: number;
+          created_at?: string;
+          event_key?: string;
+          source?: string;
+          user_id?: string;
         };
         Relationships: [];
       };
@@ -439,6 +470,7 @@ export type Database = {
         Row: {
           cooked_at: string;
           id: string;
+          meal_kind: string;
           photo_path: string | null;
           posted_at: string | null;
           recipe_id: string | null;
@@ -449,6 +481,7 @@ export type Database = {
         Insert: {
           cooked_at?: string;
           id?: string;
+          meal_kind?: string;
           photo_path?: string | null;
           posted_at?: string | null;
           recipe_id?: string | null;
@@ -458,6 +491,7 @@ export type Database = {
         Update: {
           cooked_at?: string;
           id?: string;
+          meal_kind?: string;
           photo_path?: string | null;
           posted_at?: string | null;
           recipe_id?: string | null;
@@ -478,17 +512,20 @@ export type Database = {
         Row: {
           acquired_at: string;
           cosmetic_id: string;
+          quantity: number;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
           acquired_at?: string;
           cosmetic_id: string;
+          quantity?: number;
           user_id?: string;
         };
         Update: {
           acquired_at?: string;
           cosmetic_id?: string;
+          quantity?: number;
           user_id?: string;
         };
         Relationships: [
@@ -819,15 +856,18 @@ export type Database = {
       };
       wallets: {
         Row: {
+          crumb_remainder: number;
           crumbs: number;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
+          crumb_remainder?: number;
           crumbs?: number;
           user_id?: string;
         };
         Update: {
+          crumb_remainder?: number;
           crumbs?: number;
           user_id?: string;
         };
@@ -855,12 +895,26 @@ export type Database = {
         };
         Returns: string;
       };
+      cosmetic_crate_odds: {
+        Args: { p_crate_id: string };
+        Returns: {
+          cosmetic_id: string;
+          rarity: string;
+          total_weight: number;
+          weight: number;
+        }[];
+      };
       create_grocery_share: { Args: Record<PropertyKey, never>; Returns: string };
+      crumb_calendar: { Args: Record<PropertyKey, never>; Returns: string };
       decline_friend: { Args: { p_friendship_id: string }; Returns: undefined };
       ensure_friend_code: { Args: Record<PropertyKey, never>; Returns: string };
       equip_cosmetics: {
         Args: { p_apron: string; p_background: string; p_hat: string };
         Returns: Json;
+      };
+      gift_cosmetic: {
+        Args: { p_cosmetic_id: string; p_friend_id: string; p_request_id: string };
+        Returns: undefined;
       };
       list_blocked_cooks: {
         Args: Record<PropertyKey, never>;
@@ -869,6 +923,10 @@ export type Database = {
           id: string;
         }[];
       };
+      log_standalone_meal: {
+        Args: { p_lot_id: string; p_quantity: number; p_request_id: string; p_time_zone: string };
+        Returns: string;
+      };
       lookup_cook: {
         Args: { p_code: string };
         Returns: {
@@ -876,6 +934,7 @@ export type Database = {
           id: string;
         }[];
       };
+      open_cosmetic_crate: { Args: { p_crate_id: string; p_request_id: string }; Returns: string };
       quest_board: { Args: { p_time_zone?: string }; Returns: Json };
       read_shared_grocery_list: {
         Args: { p_token: string };
