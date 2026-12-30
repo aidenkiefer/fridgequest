@@ -65,7 +65,14 @@ export async function buildOutputs(manifest, base = root) {
   const loaded = new Map(manifest.items.map((item) => [item.slug, loadLayers(item, base)]));
   const errors = validateManifest(manifest.items, ctx, (item) => loaded.get(item.slug));
   const bySlug = new Map(manifest.items.map((item) => [item.slug, item]));
+  const outfitIds = new Set();
   for (const outfit of manifest.outfits ?? []) {
+    if (typeof outfit.id !== "string" || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(outfit.id)) {
+      errors.push(`outfit ${outfit.id}: id must be lowercase words joined by hyphens`);
+    } else if (outfitIds.has(outfit.id)) {
+      errors.push(`outfit ${outfit.id}: duplicate id`);
+    }
+    outfitIds.add(outfit.id);
     if (bySlug.get(outfit.apron)?.slot !== "apron") errors.push(`outfit ${outfit.id}: apron "${outfit.apron}" is not an apron item`);
     if (bySlug.get(outfit.hat)?.slot !== "hat") errors.push(`outfit ${outfit.id}: hat "${outfit.hat}" is not a hat item`);
   }

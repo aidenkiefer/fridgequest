@@ -102,3 +102,17 @@ test("duplicate slugs are rejected", () => {
   const errors = validateManifest(items, ctx, () => ({ layers: goodLayers() }));
   has(errors, 'duplicate slug "test-hat"');
 });
+
+
+test("apron rear layers and fractional pattern origins are rejected", () => {
+  const errors = check((item) => {
+    item.slot = "apron";
+    item.anchors = { centerX: 20, topY: 30, hemY: 38 };
+    item.patternOrigin = [0.5, 0];
+  }, (layers) => {
+    layers.front = box(15, 30, 25, 38);
+    layers.rear = layers.front;
+  });
+  has(errors, "only hats");
+  has(errors, "patternOrigin");
+});

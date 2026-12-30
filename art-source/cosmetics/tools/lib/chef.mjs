@@ -84,7 +84,7 @@ export function baseChef(presentation, hairstyle, overrides = {}) {
   };
 }
 
-const numbers = (text) => text.match(/-?\d*\.?\d+/g)?.map(Number) ?? [];
+const numbers = (text) => text.match(/[-+]?\d*\.?\d+/g)?.map(Number) ?? [];
 
 // Returns { elements: [{ d, fill, transform }], viewBox }.
 export function parseSvg(markup) {
@@ -126,6 +126,9 @@ function transformOf(text) {
 
 // Path data -> closed polygons. Also counts non-integer coordinates.
 export function pathPolygons(d, transform, stats = { fractional: 0 }) {
+  if (!d || /[^MmLlHhVvZz0-9.,+\s-]/.test(d) || !/^[Mm]/.test(d.trim())) {
+    throw new Error(`Unsupported chef path "${d}"`);
+  }
   const polygons = [];
   let current = null;
   let at = [0, 0];
@@ -139,6 +142,10 @@ export function pathPolygons(d, transform, stats = { fractional: 0 }) {
     stats.fractional += n.filter((value) => !Number.isInteger(value)).length;
     const lower = cmd.toLowerCase();
     const rel = cmd === lower;
+    const pairs = lower === "m" || lower === "l";
+    if (args.replace(/[-+]?\d*\.?\d+|[\s,]/g, "") || (lower === "z" ? n.length : !n.length || (pairs && n.length % 2))) {
+      throw new Error(`Invalid chef path arguments for ${cmd}`);
+    }
     if (lower === "z") {
       if (current) polygons.push(current);
       current = null;
@@ -217,8 +224,8 @@ export function chefParts(chef) {
 
   const hatRuns = ["toque", "baker", "bandana"].map(withHat);
   const hatStart = commonPrefix(hatRuns);
-  const hatTail = renderElements({ ...chef, hat: "toque" }).length - hatStart;
-  if (hatTail < 1) {
+  const hatTail = full.length - hatStart;
+  if (hatTail !== 3 || hatRuns.some((run) => run.length - hatStart !== 3)) {
     throw new Error("Cannot locate the old hat in the renderer output");
   }
 
@@ -229,9 +236,11 @@ export function chefParts(chef) {
     throw new Error("Cannot locate the old apron (hem, cloth, knot) in the renderer output");
   }
 
-  const noHair = renderElements({ ...chef, hairstyle: "none-such" });
-  const hairAt = commonPrefix([full, noHair]);
-  if (hairAt <= apronAt + 2) throw new Error("Cannot locate where the hair starts");
+  // Buzz already uses the renderer's fallback hair, so an unknown hairstyle
+  // does not give a reliable boundary. Compare real, differing hairstyles.
+  const hairRuns = ["bob", "braids", "buzz"].map((hairstyle) => renderElements({ ...chef, hairstyle }));
+  const hairAt = commonPrefix([full, ...hairRuns]);
+  if (hairAt <= apronAt + 2 || hairAt >= hatStart) throw new Error("Cannot locate where the hair starts");
 
   const body = full.filter((_, i) => i < hatStart && (i < apronAt || i > apronAt + 2));
   return {

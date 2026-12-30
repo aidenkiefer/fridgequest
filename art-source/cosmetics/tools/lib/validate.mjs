@@ -153,7 +153,7 @@ export function validateItem(item, layers, ctx) {
   if (typeof item.slug !== "string" || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(item.slug)) {
     errors.push("slug: must be lowercase words joined by hyphens");
   }
-  if (!SLOT_ANCHORS[item.slot]) {
+  if (!Object.hasOwn(SLOT_ANCHORS, item.slot)) {
     errors.push(`slot: unknown slot "${item.slot}" (expected ${Object.keys(SLOT_ANCHORS).join(" or ")})`);
   }
   if (item.baseTemplate !== TEMPLATE) errors.push(`baseTemplate: "${item.baseTemplate}" is not ${TEMPLATE}`);
@@ -164,13 +164,19 @@ export function validateItem(item, layers, ctx) {
   if (!Object.hasOwn(ctx.patterns, item.pattern)) errors.push(`pattern: unknown id "${item.pattern}"`);
   for (const [group, fields] of Object.entries(REQUIRED_TEXT)) missingText(group, fields, item, errors);
   if (!layers?.front) errors.push("layers.front: missing");
+  if (layers?.rear && item.slot !== "hat") errors.push("layers.rear: only hats can have a rear layer");
+  if (item.patternOrigin !== undefined &&
+    (!Array.isArray(item.patternOrigin) || item.patternOrigin.length !== 2 ||
+      !item.patternOrigin.every(Number.isSafeInteger))) {
+    errors.push("patternOrigin: expected two integer coordinates");
+  }
   for (const [name, part] of Object.entries(layers ?? {})) {
     for (const role of REQUIRED_ROLES) {
       if (!part[role]) errors.push(`layers.${name}.${role}: missing`);
     }
     checkPart(name, part, errors);
   }
-  if (SLOT_ANCHORS[item.slot]) checkAnchors(item, layers?.front, errors);
+  if (Object.hasOwn(SLOT_ANCHORS, item.slot)) checkAnchors(item, layers?.front, errors);
   return errors;
 }
 
