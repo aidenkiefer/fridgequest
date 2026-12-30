@@ -48,6 +48,8 @@ The summer set came next: Tropical Shirts in four prints (uncommon), and four ra
 
 The table uses the cheapest available picks. Players may save across weeks, buy a rare piece sooner, open a loot box, or keep their Crumbs.
 
+An admin can replace the weekly offers, the loot box, or the legendary set from the [admin dashboard](admin-dashboard.md). Those picks apply only to the current week or month. The reset times stay put, and the rotation keeps its own history and later weeks as if nothing changed.
+
 ## Kitchen backgrounds
 
 Aiden took backgrounds out of the shop and the loot boxes on 2026-12-30. They are the prize of a weekly quest, "Try 2 new recipes this week". A recipe counts the first time a cook ever finishes it, and the second one in a week wins a random background they do not have yet. Once they have all ten, they win a spare to gift. The quest pays no Crumbs.
