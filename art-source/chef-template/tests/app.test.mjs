@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { eyeColors, hairColors, options, readChef, skins } from "../../../src/lib/profile/chef.ts";
+import { chefArt } from "../../../src/lib/profile/chef-art.ts";
+import { chefPaths, chefPixels } from "../../../src/lib/profile/chef-pixels.ts";
+import { parseQuestBoard } from "../../../src/lib/quests/board.ts";
+import { cosmetics, mapCosmetic } from "../../../src/lib/quests/catalog.ts";
+import { wearables } from "../../../src/lib/quests/wearables.ts";
+import { CLASSIC_DESIGNS } from "../classics.mjs";
+import { PIECES, artFile, catalogFile } from "../export-app.mjs";
+import { EYES, HAIRS, SKINS, drawChef } from "../heads.mjs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const approved = ["../../rd/cosmetics/variations", "../../rd/cosmetics/designs", "../out/gear"].flatMap(
+  (batch) => JSON.parse(read(`${batch}/catalog.json`)).items,
+);
+const ids = Object.keys(wearables);
+const design = Object.fromEntries([...CLASSIC_DESIGNS, ...PIECES].map((piece) => [piece.slug, piece]));
+
+test("the app carries every approved piece under its approved name and rarity", () => {
+  assert.equal(approved.length, 96 + 28 + 28);
+  assert.deepEqual(
+    ids.map((id) => ({ slug: id, name: wearables[id].name, slot: wearables[id].slot, rarity: wearables[id].rarity })),
+    approved.map(({ slug, name, slot, rarity }) => ({ slug, name, slot, rarity })),
+  );
+  for (const id of ids) assert.equal(mapCosmetic(wearables[id].slot, id), id);
+});
+
+test("the exported art is up to date", () => {
+  assert.ok(artFile() === read("../../../src/lib/profile/chef-art.ts"), "Run art-source/chef-template/export-app.mjs");
+  assert.ok(catalogFile() === read("../../../src/lib/quests/wearables.ts"), "Run art-source/chef-template/export-app.mjs");
+});
+
+test("every hat and apron has its own art", () => {
+  const clothes = Object.keys(cosmetics).filter((id) => cosmetics[id].slot !== "background");
+  assert.deepEqual(Object.keys(chefArt.clothes).sort(), clothes.sort());
+  assert.equal(new Set(ids.map((id) => JSON.stringify(chefArt.clothes[id]))).size, ids.length);
+});
+
+test("the app uses the template's skin, hair and eye colors", () => {
+  assert.deepEqual(Object.keys(skins).sort(), Object.keys(SKINS).sort());
+  for (const [key, { face, shade, hand, blush }] of Object.entries(SKINS)) assert.deepEqual(skins[key], { face, shade, hand, blush });
+  for (const [key, { base, light, shade }] of Object.entries(HAIRS)) assert.deepEqual(hairColors[key], { hair: base, shine: light, shade });
+  assert.deepEqual(eyeColors, EYES);
+});
+
+test("the app draws the same chef as the template", () => {
+  const list = (group) => Object.keys(options[group]);
+  const hats = Object.keys(design).filter((id) => design[id].slot === "hat");
+  const aprons = Object.keys(design).filter((id) => design[id].slot === "apron");
+  // Enough chefs to wear every piece and use every option.
+  for (let i = 0; i < Math.max(hats.length, aprons.length); i += 1) {
+    const pick = (values, step = 1) => values[(i * step) % values.length];
+    const look = {
+      skin: pick(list("skin")), hairColor: pick(list("hairColor")), eyeColor: pick(list("eyeColor"), 2),
+      hairstyle: pick(list("hairstyle")), expression: pick(list("expression"), 5),
+    };
+    const [hat, apron] = [pick(hats), pick(aprons)];
+    const { data } = drawChef({ ...look, hair: look.hairColor, eye: look.eyeColor }, { hat: design[hat], apron: design[apron] });
+    const expected = Array.from({ length: data.length / 4 }, (_, at) =>
+      data[at * 4 + 3] ? `#${[...data.subarray(at * 4, at * 4 + 3)].map((v) => v.toString(16).padStart(2, "0")).join("")}` : undefined);
+    assert.deepEqual(chefPixels({ ...readChef(null), ...look, hat, apron }), expected, `${JSON.stringify(look)} ${hat} ${apron}`);
+  }
+});
+
+test("the paths cover each pixel once", () => {
+  const chef = { ...readChef(null), hat: "lava-horned-helmet", apron: "kraken-overalls" };
+  const painted = new Array(80 * 94).fill(undefined);
+  for (const { fill, d } of chefPaths(chef, "sweat")) {
+    for (const [, x, y, w, h] of d.matchAll(/M(\d+) (-?\d+)h(\d+)v(\d+)h-\d+z/g)) {
+      for (let row = 0; row < Number(h); row += 1) for (let i = 0; i < Number(w); i += 1) {
+        const at = (Number(y) + 6 + row) * 80 + Number(x) + i;
+        assert.equal(painted[at], undefined);
+        painted[at] = fill;
+      }
+    }
+  }
+  assert.deepEqual(painted, chefPixels(chef, "sweat"));
+});
+
+test("the shop shows the price the database charges", () => {
+  const board = parseQuestBoard({
+    crumbs: 50,
+    today: "2026-12-30",
+    week: "2026-W53",
+    week_start: "2026-12-28",
+    owned: [],
+    equipped: {},
+    shop: [
+      { id: "apple-hat-berry-plain", price: 41, owned: false },
+      { id: "apple-hat-berry-dots", owned: false },
+      { id: "not-in-this-version", price: 41, owned: false },
+    ],
+    quests: [{ id: "cook-meal", cadence: "daily", title: "Cook", target: 1, reward: 4, progress: 0, period: "2026-12-30" }],
+  });
+  assert.deepEqual(board.shop.map(({ id, price }) => [id, price]), [["apple-hat-berry-plain", 41]]);
+});

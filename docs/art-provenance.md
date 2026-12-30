@@ -61,7 +61,7 @@ The app shows copies with redrawn outlines. `art-source/rd/tools/clean-dishes.mj
 | Asset | File | Screens | Keys or variants |
 | --- | --- | --- | --- |
 | Season marks | `pantry/season-mark.tsx` | Pantry heading | winter, spring, summer, autumn |
-| Chef avatar | `profile/chef-avatar.tsx` | Profile, log, friends, shop, pantry nudge, celebration, sign-in notices | hairstyles, expressions, hats, aprons |
+| Chef avatar | `profile/chef-avatar.tsx`, drawn from [the chef template](../art-source/chef-template/README.md) | Profile, log, friends, shop, pantry nudge, celebration, sign-in notices | hairstyles, expressions, hats, aprons |
 | Header tomato, nav icons, header staples, help glyph | `app-shell.tsx` | Every screen | logo, home, pantry, recipes, cooking, friends, profile, four staples |
 | Settings gear | `settings-gear.tsx` | Header when signed in | one |
 | Kitchen scene | `kitchen-scene.tsx` | Home, help | one |

@@ -20,11 +20,11 @@ writeFileSync(join(out, "catalog.json"), `${JSON.stringify({ status: "approved",
 
 const face = { skin: "latte", hair: "cocoa", eye: "cocoa", expression: "smile", hairstyle: "short" };
 function grid(name, rows) {
-  const sheet = makeCanvas(rows[0].length * 82 + 2, rows.length * 98 + 2);
+  const sheet = makeCanvas(rows[0].length * 82 + 2, rows.length * 104 + 2);
   fill(sheet, hexToRgb("#fff8e4"));
   rows.forEach((row, j) => row.forEach(([label, look, outfit], i) => {
-    blit(sheet, drawChef({ ...face, ...look }, outfit), 2 + i * 82, 2 + j * 98);
-    drawText(sheet, label.slice(0, 20), 3 + i * 82, 92 + j * 98, hexToRgb(INK), 1);
+    blit(sheet, drawChef({ ...face, ...look }, outfit), 2 + i * 82, 2 + j * 104);
+    drawText(sheet, label.slice(0, 20), 3 + i * 82, 92 + j * 104, hexToRgb(INK), 1);
   }));
   save(name, scaleNearest(sheet, 2));
 }
