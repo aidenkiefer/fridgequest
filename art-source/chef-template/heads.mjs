@@ -1,4 +1,4 @@
-// Redrawn heads for the 80x88 chef: nine hairstyles and nine expressions.
+// Redrawn heads for the 80x88 chef: all 18 hairstyles and 18 expressions.
 // Shapes are written as math on the pixel grid. dx is the distance from the center line.
 import { alphaAt, getPixel, makeCanvas, setPixel } from "../cosmetics/tools/lib/canvas.mjs";
 import { hexToRgb } from "../cosmetics/tools/lib/palettes.mjs";
@@ -21,7 +21,7 @@ export const HAIRS = {
 };
 export const EYES = { cocoa: "#8a5038", honey: "#d99a2c", matcha: "#5f9e48", blueberry: "#4a74c0", tea: "#a8703a" };
 
-const region = (test) => {
+export const region = (test) => {
   const cells = new Set();
   for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) if (test(x + 0.5 - 40, y + 0.5, x, y)) cells.add(y * W + x);
   return cells;
@@ -29,17 +29,19 @@ const region = (test) => {
 const put = (c, x, y, color) => { if (x >= 0 && y >= 0 && x < W && y < H) setPixel(c, x, y, hexToRgb(color)); };
 // Fill a region with a one-pixel outline inside its edge.
 function paint(c, cells, colorAt, { outline = true, hideEdge = () => false } = {}) {
+  // Drop single pixels that poke out of a curve.
+  if (outline) for (const k of [...cells]) if ([1, -1, W, -W].filter((step) => cells.has(k + step)).length < 2) cells.delete(k);
   for (const k of cells) {
     const [x, y] = [k % W, Math.floor(k / W)];
     const rim = !cells.has(k - 1) || !cells.has(k + 1) || !cells.has(k - W) || !cells.has(k + W);
     put(c, x, y, outline && rim && !hideEdge(x + 0.5 - 40, y + 0.5) ? INK : colorAt(x + 0.5 - 40, y + 0.5, x, y));
   }
 }
-const oval = (dx, y, cx, cy, rx, ry, n = 2) => Math.abs((dx - cx) / rx) ** n + Math.abs((y - cy) / ry) ** n <= 1;
+export const oval = (dx, y, cx, cy, rx, ry, n = 2) => Math.abs((dx - cx) / rx) ** n + Math.abs((y - cy) / ry) ** n <= 1;
 const FACE = [0, 40.5, 26, 21.5, 2.6];
 const inFace = (dx, y) => oval(dx, y, ...FACE);
 const CAP = [0, 39, 28, 21.5, 2.5];
-const inCap = (dx, y, grow = 0) => oval(dx, y, CAP[0], CAP[1], CAP[2] + grow, CAP[3] + grow, CAP[4]);
+export const inCap = (dx, y, grow = 0) => oval(dx, y, CAP[0], CAP[1], CAP[2] + grow, CAP[3] + grow, CAP[4]);
 
 // ---- hair -----------------------------------------------------------------
 const cloth = (h, { shine = () => false, strand = () => false } = {}) => (dx, y) =>
@@ -151,6 +153,79 @@ export const HAIRSTYLES = {
       paint(c, top, (dx, y, x, row) => ((x + row * 2) % 6 === 0 && row % 3 === 0 && dx < 8 ? h.light : (x + row) % 5 === 0 && row % 2 === 0 ? h.shade : dx > 16 ? h.shade : h.base));
     },
   },
+  bob: {
+    back(c, h) {
+      paint(c, region((dx, y) => oval(dx, y, 0, 40, 31.5, 20.5, 3.4)), () => h.shade);
+    },
+    front(c, h) {
+      const side = (dx, y) => Math.abs(dx) > 20.5 - Math.max(0, y - 50) * 0.5 && oval(dx, y, 0, 39.5, 31.5, 19.5, 3) && y > 26;
+      const test = (dx, y) => (inCap(dx, y) && y < 33.5) || side(dx, y);
+      paint(c, region(test), cloth(h, { shine: (dx, y) => band(-20, 8)(dx, y) || (Math.abs(dx + 27) < 1 && y > 34 && y < 50), strand: (dx, y) => (Math.abs(Math.abs(dx) - 8) < 0.6 && y > 27 && y < 34) || (Math.abs(Math.abs(dx) - 20.5) < 0.6 && y > 27 && y < 34) || dx > 27 }));
+    },
+  },
+  ponytail: {
+    back(c, h) {
+      const tail = (dx, y) => { const t = (y - 26) / 38; return t > 0 && t < 1 && Math.abs(dx - 29.5 - 5 * Math.sin(t * 2.6)) < 5.6 * Math.sin(Math.PI * Math.min(1, 0.22 + t * 0.78)) + 0.4; };
+      paint(c, region(tail), (dx, y) => (tail(dx + 3, y) ? (tail(dx + 5.5, y) || y < 36 || y > 52 ? h.base : h.light) : h.base) && (tail(dx + 3.2, y) && !tail(dx - 3.4, y) ? h.shade : !tail(dx - 5.6, y) || y < 34 || y > 50 ? h.base : h.light));
+    },
+    front(c, h) {
+      const fringe = (dx) => (dx < 6 ? 25.5 + (6 - dx) * 0.42 : 25.5 + (dx - 6) * 0.5) + (Math.abs(dx) > 22.5 ? 6 : 0);
+      paint(c, region((dx, y) => inCap(dx, y) && y < fringe(dx)), cloth(h, { shine: band(-16, 2, -1), strand: (dx, y) => (Math.abs(y - 24 - (dx - 6) * 0.12) < 0.55 && dx > 8) || (Math.abs(y - 27 + (dx + 4) * 0.3) < 0.55 && dx < -2 && dx > -18) }));
+      paint(c, region((dx, y) => Math.abs(dx - 27) < 2.6 && y > 23.5 && y < 32), () => "#5fb5a0");
+    },
+  },
+  pixie: {
+    front(c, h) {
+      const tooth = (dx) => Math.abs(((dx + 63) % 9) - 4.5) * 1.3;
+      const fringe = (dx) => 26 + tooth(dx) + (dx < 0 ? -dx * 0.12 : dx * 0.22) + (Math.abs(dx) > 22 ? 11 : 0);
+      paint(c, region((dx, y) => (inCap(dx, y) || oval(dx, y, 6, 21.5, 15, 5.5)) && y < fringe(dx)), cloth(h, { shine: band(-14, 6, -2), strand: (dx, y) => Math.abs(((dx + (y - 20) * 0.5 + 63) % 9) - 0.6) < 0.6 && y > 23 }));
+    },
+  },
+  crop: {
+    front(c, h) {
+      const bumps = [-21, -14.5, -8, -1.5, 5, 11.5, 18, 22].map((cx, i) => [cx, 21.5 + (Math.abs(cx) > 17 ? 3 : 0) - (i % 2)]);
+      const top = (dx, y) => inCap(dx, y, -1) || bumps.some(([cx, cy]) => oval(dx, y, cx, cy, 4.8, 4));
+      paint(c, region((dx, y) => top(dx, y) && y < 30 + (Math.floor((dx + 40) / 3) % 2) + (Math.abs(dx) > 22 ? 8 : 0)), cloth(h, { shine: (dx, y) => bumps.some(([cx, cy]) => Math.abs(dx - cx + 1) < 1.6 && Math.abs(y - cy) < 0.8 && cx < 14), strand: (dx, y) => bumps.some(([cx, cy]) => Math.abs(dx - cx - 3.2 + (y - cy) * 0.3) < 0.6 && y > cy && y < cy + 5) }));
+    },
+  },
+  undercut: {
+    front(c, h, skin) {
+      const mid = mix(h.base, skin.face, 0.4);
+      paint(c, region((dx, y) => inCap(dx, y, -1) && y < 28 + (Math.abs(dx) > 21 ? 14 : 0)), () => mid);
+      const top = (dx, y) => (oval(dx, y, -3, 23, 25, 9, 2.4) && y < 28 + (6 - dx) * 0.24 && y < 30.5 + (6 - dx) * 0.2) || (oval(dx, y, -23, 33, 6.5, 11) && dx < -17);
+      paint(c, region(top), cloth(h, { shine: (dx, y) => Math.abs(y - 19.5 - (8 - dx) * 0.2) < 1.1 && dx > -18 && dx < 9, strand: (dx, y) => (Math.abs(y - 23.5 - (12 - dx) * 0.2) < 0.55 && dx > -20 && dx < 16) || (Math.abs(dx + 23 + (y - 32) * 0.15) < 0.6 && y > 30) }));
+    },
+  },
+  shag: {
+    back(c, h) {
+      paint(c, region((dx, y) => { const a = Math.abs(dx); return y > 26 && a < 31 + ((y - 26) % 9) * 0.55 && y < 61 - (a % 6) * 0.9; }), (dx, y) => (Math.abs(dx + 30) < 1 && y > 36 && y < 50 ? h.light : dx > 28 || Math.abs(dx) < 22 ? h.shade : h.base));
+    },
+    front(c, h) {
+      const tooth = (dx) => ((Math.abs(dx) * 1 + 1) % 7) * 0.95;
+      paint(c, region((dx, y) => inCap(dx, y, 1) && y < 27 + tooth(dx) + Math.max(0, Math.abs(dx) - 14) * 0.7 + (Math.abs(dx) > 22 ? 10 : 0)), cloth(h, { shine: band(-17, -2, -1), strand: (dx, y) => Math.abs(((Math.abs(dx) + 1) % 7) - 0.4) < 0.6 && y > 23 }));
+    },
+  },
+  short: {
+    front(c, h) {
+      const fringe = (dx) => 27.5 + Math.abs(((dx + 70) % 12) - 6) * 0.55 + (Math.abs(dx) > 22 ? 10 : 0);
+      paint(c, region((dx, y) => (inCap(dx, y) || oval(dx, y, 5, 20.5, 14, 4.6)) && y < fringe(dx)), cloth(h, { shine: band(-17, 0, -2), strand: (dx, y) => Math.abs(((dx - (y - 22) * 0.55 + 70) % 12) - 0.6) < 0.6 && y > 22 }));
+    },
+  },
+  buzz: {
+    front(c, h, skin) {
+      const [mid, dark] = [mix(h.base, skin.face, 0.28), mix(h.base, skin.face, 0.12)];
+      paint(c, region((dx, y) => inCap(dx, y, -1.2) && y < 28.5 + (Math.abs(dx) > 17 ? 3 : 0) + (Math.abs(dx) > 21.5 ? 10 : 0)), (dx, y, x, row) => ((x + row * 3) % 5 === 0 && row % 2 === 0 ? dark : dx > 14 && !inCap(dx + 5, y + 1) ? dark : mid));
+    },
+  },
+  fauxhawk: {
+    front(c, h, skin) {
+      const mid = mix(h.shade, skin.face, 0.2);
+      paint(c, region((dx, y) => inCap(dx, y, -1) && y < 28.5 + (Math.abs(dx) > 21 ? 14 : 0)), () => mid);
+      // A spiked ridge down the middle, tallest at the center.
+      const ridge = (dx, y) => y < 29 && Math.abs(dx) < 13 - (28 - y) * 0.12 && y > 7.5 + Math.abs(dx) * 0.42 + Math.abs(((dx + 60) % 6) - 3) * 1.25;
+      paint(c, region(ridge), (dx, y) => (Math.abs(dx * (1 + (28 - y) * 0.02) % 6) < 0.6 && y > 12 && y < 27 ? h.shade : y > 14 + Math.abs(dx) * 0.4 && y < 18 + Math.abs(dx) * 0.4 && dx < 6 ? h.light : dx > 7 || y > 26.5 ? h.shade : h.base), { hideEdge: (dx, y) => y > 27 && Math.abs(dx) < 12 });
+    },
+  },
 };
 function mix(a, b, t) {
   const [p, q] = [hexToRgb(a), hexToRgb(b)];
@@ -165,6 +240,10 @@ const EYE = {
   half: ["########", "########", "##ww#i##", "##iiii##", ".#iiii#.", "..####.."],
   up: ["..####..", ".##..##.", "##....##", "#......#"],
   down: ["#......#", "##....##", ".######.", "..####.."],
+  low: ["########", "##iiii##", ".######."],
+  line: ["##....##", ".######."],
+  side: ["..####..", ".######.", "####ww##", "####ww##", "########", "####iiii", "#w##iiii", ".###iii.", "..####.."],
+  shock: ["..####..", ".#wwww#.", "#wwwwww#", "#wwiiww#", "#wwi#ww#", "#wwiiww#", "#wwwwww#", ".#wwww#.", "..####.."],
   squeezeL: ["##......", ".###....", "...###..", "....###.", "...###..", ".###....", "##......"],
 };
 EYE.squeezeR = EYE.squeezeL.map((row) => [...row].reverse().join(""));
@@ -176,9 +255,16 @@ const MOUTH = {
   oh: [".####.", "#rrrr#", "#rrrr#", "#rttr#", ".####."],
   smirk: [".........##", "#......###.", ".#######..."],
   proud: ["#..##..#", ".##..##."],
+  teeth: ["############", "#wwwwwwwwww#", "#wwwwwwwwww#", ".#wwwwwwww#.", "..########.."],
+  tiny: [".##."],
+  poke: ["########..", ".....#tt#.", ".....#tt#.", "......##.."],
+  flat: ["########"],
+  firm: [".######.", "#......#"],
+  shout: ["..####..", ".#rrrr#.", "#rrrrrr#", "#rrrrrr#", "#rrttrr#", ".#tttt#.", "..####.."],
 };
 const flat = ["######"];
 const thick = [".#######", "########"];
+const dip = ["##.....", ".####..", "...####"];
 const rise = ["...####", ".####..", "##....."];
 export const EXPRESSIONS = {
   smile: { eyes: ["open", "open"], mouth: "smile", brow: [flat, flat], lash: true },
@@ -189,6 +275,15 @@ export const EXPRESSIONS = {
   happy: { eyes: ["open", "open"], mouth: "open", brow: [flat, flat] },
   smirk: { eyes: ["half", "open"], mouth: "smirk", brow: [thick, rise], browLift: 0 },
   laugh: { eyes: ["squeezeL", "squeezeR"], mouth: "big", brow: [null, null] },
+  grin: { eyes: ["open", "open"], mouth: "teeth", brow: [flat, flat], browLift: 1, lash: true },
+  shy: { eyes: ["side", "side"], mouth: "tiny", brow: [rise, dip], lash: true, blush: 2 },
+  focused: { eyes: ["half", "half"], mouth: "poke", brow: [dip, rise], browLift: -2, lash: true },
+  blink: { eyes: ["line", "line"], mouth: "soft", brow: [flat, flat] },
+  sleepy: { eyes: ["low", "low"], mouth: "oh", brow: [rise, dip], browLift: -1 },
+  determined: { eyes: ["open", "open"], mouth: "firm", brow: [dip, rise], browLift: -1 },
+  steady: { eyes: ["open", "open"], mouth: "flat", brow: [thick, thick] },
+  cool: { eyes: ["half", "half"], mouth: "smirk", brow: [thick, thick] },
+  surprised: { eyes: ["shock", "shock"], mouth: "shout", brow: [thick, thick], browLift: 3 },
   gentle: { eyes: ["down", "down"], mouth: "smile", brow: [thick, thick] },
 };
 function drawFace(c, expression, skin, eye) {
@@ -197,7 +292,7 @@ function drawFace(c, expression, skin, eye) {
   const colors = { "#": line, i: eye, w: "#fffdf5", r: "#8c2838", t: "#ff8b89", L: "#8f5240" };
   const stampAt = (rows, left, top) => rows.forEach((row, j) => [...row].forEach((v, i) => { if (v !== ".") put(c, left + i, top + j, colors[v]); }));
   const look = EXPRESSIONS[expression];
-  for (const side of [-1, 1]) paint(c, region((dx, y) => oval(dx, y, side * 17.5, 48.5, 4, 2.4)), () => skin.blush, { outline: false });
+  for (const side of [-1, 1]) paint(c, region((dx, y) => oval(dx, y, side * 17.5, 48.5, 4 + (look.blush ?? 0), 2.4 + (look.blush ?? 0) * 0.3)), () => skin.blush, { outline: false });
   look.eyes.forEach((name, i) => {
     const rows = EYE[name];
     const left = i ? 46 : 26;
@@ -209,8 +304,9 @@ function drawFace(c, expression, skin, eye) {
     if (look.brow[i]) stampAt(look.brow[i], i ? 47 : 27, 33 - look.brow[i].length + 1 - (look.browLift ?? 0));
   });
   const mouth = MOUTH[look.mouth];
-  if (skin === SKINS.darkChocolate) stampAt(mouth.map((row) => row.replaceAll("#", "L")), 40 - (mouth[0].length >> 1), (look.mouth === "big" ? 48 : 50) + 1);
-  stampAt(mouth, 40 - (mouth[0].length >> 1) + (look.mouth === "smirk" ? 1 : 0), look.mouth === "big" ? 48 : 50);
+  const mouthTop = ["big", "shout"].includes(look.mouth) ? 48 : ["teeth", "oh"].includes(look.mouth) ? 49 : 50;
+  if (skin === SKINS.darkChocolate) stampAt(mouth.map((row) => row.replaceAll("#", "L")), 40 - (mouth[0].length >> 1) + (look.mouth === "smirk" ? 1 : 0), mouthTop + 1);
+  stampAt(mouth, 40 - (mouth[0].length >> 1) + (look.mouth === "smirk" ? 1 : 0), mouthTop);
 }
 
 export function drawNewHead({ skin, hair, eye, hairstyle, expression }, { hat = false } = {}) {
@@ -228,13 +324,13 @@ export function drawNewHead({ skin, hair, eye, hairstyle, expression }, { hat = 
   return { back, head, front };
 }
 
-export function drawChef(look, outfit = {}, { line = 1 } = {}) {
+export function drawChef(look, outfit = {}, { line = 2 } = {}) {
   const { back, head, front } = drawNewHead(look, { hat: Boolean(outfit.hat) });
-  const layers = [back, drawBody(line), outfit.apron && drawApron(outfit.apron), drawArms(null, line, SKINS[look.skin].hand), head, front, outfit.hat && drawHat(outfit.hat)];
+  const layers = [back, drawBody(1), outfit.apron && drawApron(outfit.apron), drawArms(null, 1, SKINS[look.skin].hand), head, front, outfit.hat && drawHat(outfit.hat)];
   const out = makeCanvas(W, H);
   for (const layer of layers) if (layer) for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) if (alphaAt(layer, x, y)) setPixel(out, x, y, getPixel(layer, x, y).slice(0, 3));
   if (line === 2) {
-    // One extra pixel of ink inside the whole silhouette.
+    // Aiden chose the bold outline: one extra pixel of ink inside the whole silhouette.
     const clear = (x, y) => x < 0 || y < 0 || x >= W || y >= H || !alphaAt(out, x, y);
     const extra = [];
     for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) if (!clear(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => clear(x + a, y + b) || clear(x + 2 * a, y + 2 * b))) extra.push([x, y]);

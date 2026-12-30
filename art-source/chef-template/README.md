@@ -27,6 +27,18 @@ This writes the layers, three finished outfits, and two review sheets to `out/`,
 - Hats should end by row 32 so the eyes and hairline stay visible. Side pieces such as kerchief tails can hang lower.
 - Check every piece on all 18 hairstyles with `out/sheet-hairstyles.png`.
 
-## Redrawn heads (mockup, awaiting review)
+## Redrawn heads
 
-`heads.mjs` redraws nine hairstyles and nine expressions with one-pixel lines, three of each per presentation, using names the app already has. Hair has a back layer (behind the body) and a front layer. Under a hat, hair above row 21 is hidden so tall styles fit. `drawChef(look, outfit)` returns the finished picture. The other nine hairstyles and nine expressions still use the doubled heads.
+`heads.mjs` redraws all 18 hairstyles and 18 expressions under the names the app already uses. Hair has a back layer (behind the body) and a front layer. Under a hat, hair above row 21 is hidden so tall styles fit.
+
+Aiden chose the bold outline on 2026-12-30. Parts are drawn with one-pixel lines, then `drawChef` adds one more pixel of ink inside the outer edge of the finished chef. That step needs the whole picture, so the app has to add it after stacking the layers.
+
+## Gear collection (proposed)
+
+`gear.mjs` holds 28 tougher, funnier and non-gendered cosmetics in 14 sets, drawn directly on this template with no generation. It adds seven hat shapes, four garment shapes, and 14 colors outside the first batches' cream, orange, pink, mint and blue. Themes such as lava, sunset and tartan mix several colors, and are meant for chosen pieces only, not every shape.
+
+```
+node art-source/chef-template/build-gear.mjs
+```
+
+This writes each piece, `catalog.json` and three review sheets to `out/gear/`, including one hat of each new shape on all 18 hairstyles. Rarity follows the [four levels](../../docs/cosmetic-shop.md#rarity).

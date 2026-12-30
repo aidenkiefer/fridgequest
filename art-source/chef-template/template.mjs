@@ -113,12 +113,12 @@ export function drawArms(chef, line = 2, skinColor = null) {
 
 // ---- cloth parts ----------------------------------------------------------
 // A part is a map from pixel to role: ink, cloth, light, shade, or a fixed color.
-const part = () => ({ cells: new Map() });
+export const part = () => ({ cells: new Map() });
 const key = (x, y) => y * W + x;
-const mark = (p, x, y, role) => p.cells.set(key(x, y), role);
+export const mark = (p, x, y, role) => p.cells.set(key(x, y), role);
 
 // Fill a symmetrical shape from half-widths per row, with outline, light and shade.
-function shape(rows, { open = false, foot = true } = {}) {
+export function shape(rows, { open = false, foot = true } = {}) {
   const p = part();
   const ys = Object.keys(rows).map(Number).sort((a, b) => a - b);
   const last = ys.at(-1);
@@ -139,10 +139,10 @@ function shape(rows, { open = false, foot = true } = {}) {
   }
   return p;
 }
-const rowsOf = (list, from) => Object.fromEntries(list.map((value, i) => [from + i, value]));
+export const rowsOf = (list, from) => Object.fromEntries(list.map((value, i) => [from + i, value]));
 
-const BIB = [10, 10, 10, 10, 10, 10, 11, 12, 13, 14];
-const GARMENTS = {
+export const BIB = [10, 10, 10, 10, 10, 10, 11, 12, 13, 14];
+export const GARMENTS = {
   "stitch-pocket-apron": () => ({
     main: shape(rowsOf([...BIB, 15, 15, 16, 16, 16, 16, 16, 16, 16, 16, 15, 14, 13, 11], 58), { open: true }),
     pocket: { left: 31, top: 67, right: 48, bottom: 78, round: 0 },
@@ -171,7 +171,7 @@ const GARMENTS = {
   },
 };
 
-function pocketPart({ left, top, right, bottom, round }, stitched = true) {
+export function pocketPart({ left, top, right, bottom, round }, stitched = true) {
   const p = part();
   for (let y = top; y <= bottom; y += 1) {
     for (let x = left; x <= right; x += 1) {
@@ -185,7 +185,7 @@ function pocketPart({ left, top, right, bottom, round }, stitched = true) {
   return p;
 }
 
-function boxOf(p, focus) {
+export function boxOf(p, focus) {
   let [l, t, r, b] = [W, H, -1, -1];
   const [tops, bottoms] = [new Map(), new Map()];
   for (const [k, role] of p.cells) {
@@ -199,7 +199,7 @@ function boxOf(p, focus) {
   return { l, t, r, b, cx, cy, big: true, pocket: Boolean(focus), focusX: focus?.[0] ?? cx, focusY: focus?.[1] ?? cy, top: (x) => tops.get(x) ?? 0, bottom: (x) => bottoms.get(x) ?? 0 };
 }
 
-function paintCloth(c, p, { palette, pattern, theme, edge }, box) {
+export function paintCloth(c, p, { palette, pattern, theme, edge }, box) {
   const ramp = PALETTES[palette];
   for (const [k, role] of p.cells) {
     const [x, y] = [k % W, Math.floor(k / W)];
@@ -211,7 +211,7 @@ function paintCloth(c, p, { palette, pattern, theme, edge }, box) {
   }
 }
 
-function stamp(c, rows, left, top, raised) {
+export function stamp(c, rows, left, top, raised) {
   for (let y = -1; y <= rows.length; y += 1) {
     for (let x = -1; x <= rows[0].length; x += 1) {
       const near = at(rows, x - 1, y) || at(rows, x + 1, y) || at(rows, x, y - 1) || at(rows, x, y + 1);
@@ -221,7 +221,12 @@ function stamp(c, rows, left, top, raised) {
   }
 }
 
-export function drawApron({ shape: name, cloth, trim, pocket: ornament }) {
+// Shapes drawn elsewhere (gear.mjs) register here as name -> function(design) -> canvas.
+export const CUSTOM = {};
+
+export function drawApron(design) {
+  const { shape: name, cloth, trim, pocket: ornament } = design;
+  if (CUSTOM[name]) return CUSTOM[name](design);
   const c = canvas();
   const { main, trims = [], buttons = [], pocket } = GARMENTS[name]();
   const middle = [(pocket.left + pocket.right + 1) >> 1, (pocket.top + pocket.bottom + 2) >> 1];
@@ -298,7 +303,9 @@ function hatParts(name) {
   }, plainTop, topperTop };
 }
 
-export function drawHat({ shape: name, cloth, trim, topper }) {
+export function drawHat(design) {
+  const { shape: name, cloth, trim, topper } = design;
+  if (CUSTOM[name]) return CUSTOM[name](design);
   const c = canvas();
   const hat = hatParts(name);
   const { main, trim: band } = hat.read(topper ? hat.topperTop : hat.plainTop);
