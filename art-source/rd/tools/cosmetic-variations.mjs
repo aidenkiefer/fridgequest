@@ -46,7 +46,8 @@ const leaf = is("c5e88a", "7dbe62", "43804a");
 
 // Each classify(x, y, color) returns [part, role] for one non-edge pixel.
 export const TEMPLATES = {
-  "apron-0": {
+  "stitch-pocket-apron": {
+    name: "Stitch Pocket Apron",
     source: "market-pocket-apron/lite-0.png", slot: "apron", trimName: "pocket",
     classify(x, y, c) {
       const onPocket = x >= 11 && x <= 28 && y >= 26 && y <= 36;
@@ -61,7 +62,8 @@ export const TEMPLATES = {
       return ["main", x < 21 && pale(c) ? "light" : "cloth"];
     },
   },
-  "apron-1": {
+  "market-pocket-apron": {
+    name: "Market Pocket Apron",
     source: "market-pocket-apron/lite-1.png", slot: "apron", trimName: "pocket",
     classify(x, y, c) {
       const onPocket = x >= 11 && x <= 28 && y >= 27 && y <= 39;
@@ -76,7 +78,8 @@ export const TEMPLATES = {
       return ["main", x < 21 && (pale(c) || c === "ffd44f") ? "light" : "cloth"];
     },
   },
-  "beret-0": {
+  "apple-hat": {
+    name: "Apple Hat",
     source: "little-lemon-beret/lite-0.png", slot: "hat", trimName: "band",
     classify(x, y, c) {
       if (leaf(c) && y <= 15) return ["main", "details", `#${c}`];
@@ -88,7 +91,8 @@ export const TEMPLATES = {
       return ["main", c === "ffd44f" ? "cloth" : "shade"];
     },
   },
-  "beret-1": {
+  "little-lemon-beret": {
+    name: "Little Lemon Beret",
     source: "little-lemon-beret/lite-1.png", slot: "hat", trimName: "band",
     classify(x, y, c) {
       if (leaf(c) && y <= 12) return ["main", "details", `#${c}`];
@@ -139,14 +143,17 @@ export const VARIANTS = [...basics, ...specials];
 export const labelOf = (v) => v.trimPattern
   ? `${PALETTES[v.palette].label} ${PALETTES[v.trim].label} trim`
   : `${PALETTES[v.palette].label} ${PATTERNS[v.pattern].label}`;
+// Aiden's rule: solid cloth is common, anything with a pattern is rare.
+export const rarityOf = (v) => (v.pattern === "plain" && !v.trimPattern ? "common" : "rare");
 export const slugOf = (v) => [v.palette, v.pattern, ...(specials.includes(v) ? [v.trim, "trim"] : [])].join("-");
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const COLS = 8;
   const SCALE = 3;
   const CW = W * SCALE + 16;
-  const CH = H * SCALE + 26;
+  const CH = H * SCALE + 32;
   rmSync(join(rd, "cosmetics/variations"), { recursive: true, force: true });
+  const items = [];
   for (const name of Object.keys(TEMPLATES)) {
     const parts = buildMasks(name);
     const dir = join(rd, "cosmetics/variations", name);
@@ -159,16 +166,34 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const rows = Math.ceil(VARIANTS.length / COLS);
     const sheet = makeCanvas(CW * COLS + 8, CH * rows + 24);
     fill(sheet, hexToRgb("#fff8e4"));
-    drawText(sheet, `${name.toUpperCase()} VARIATIONS  CANDIDATE SIZE 40X44 AT ${SCALE}X  NOT FITTED TO THE CHEF`, 8, 8, hexToRgb(INK), 1);
+    drawText(sheet, `${TEMPLATES[name].name} VARIATIONS  CANDIDATE SIZE 40X44 AT ${SCALE}X  NOT FITTED TO THE CHEF`, 8, 8, hexToRgb(INK), 1);
     VARIANTS.forEach((variant, i) => {
       const image = colorize(parts, variant);
       writeFileSync(join(dir, `${slugOf(variant)}.png`), encodePng(image));
+      items.push({
+        slug: `${name}-${slugOf(variant)}`,
+        name: `${labelOf(variant)} ${TEMPLATES[name].name}`,
+        slot: TEMPLATES[name].slot,
+        rarity: rarityOf(variant),
+        template: name,
+        palette: variant.palette,
+        pattern: variant.pattern,
+        [`${TEMPLATES[name].trimName}Palette`]: variant.trim,
+        [`${TEMPLATES[name].trimName}Pattern`]: variant.trimPattern ?? "plain",
+        file: `${name}/${slugOf(variant)}.png`,
+      });
       const x = 12 + (i % COLS) * CW;
       const y = 24 + Math.floor(i / COLS) * CH;
       blit(sheet, scaleNearest(image, SCALE), x, y);
       drawText(sheet, labelOf(variant), x, y + H * SCALE + 6, hexToRgb(INK), 1);
+      drawText(sheet, rarityOf(variant), x, y + H * SCALE + 14, hexToRgb(rarityOf(variant) === "rare" ? "#2f5f8c" : "#7d4a37"), 1);
     });
     writeFileSync(join(rd, "_review", `cosmetics-batch-1-variations-${name}.png`), encodePng(sheet));
   }
+  writeFileSync(join(rd, "cosmetics/variations/catalog.json"), `${JSON.stringify({
+    status: "approved designs at candidate size, not fitted to the chef",
+    source: "art-source/rd/tools/cosmetic-variations.mjs",
+    items,
+  }, null, 2)}\n`);
   console.log(`${Object.keys(TEMPLATES).length} templates x ${VARIANTS.length} variations`);
 }
