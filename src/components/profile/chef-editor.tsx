@@ -1,7 +1,8 @@
 "use client";
 
-import { type FormEvent, type KeyboardEvent, type ReactNode, useId, useState, useTransition } from "react";
+import { type FormEvent, type KeyboardEvent, useId, useState, useTransition } from "react";
 import { saveProfile } from "@/app/profile/actions";
+import { PixelImage } from "@/components/art/pixel-image";
 import {
   eyeColors,
   hairColors,
@@ -19,7 +20,6 @@ import {
   type Personality,
   type Presentation,
 } from "@/lib/profile/chef";
-import { chefPaths } from "@/lib/profile/chef-pixels";
 import { kitchenWall } from "@/lib/quests/kitchen-wall";
 import { MovingChef } from "./moving-chef";
 import { pacifico, permanentMarker } from "./name-tag-fonts";
@@ -27,12 +27,12 @@ import { PixelName } from "./pixel-name";
 import sliderStyles from "./presentation-slider.module.css";
 
 const tabs = [
-  { id: "body", label: "Presentation and skin color" },
-  { id: "hairstyle", label: "Hairstyle" },
-  { id: "hairColor", label: "Hair color" },
-  { id: "eyeColor", label: "Eye color" },
-  { id: "expression", label: "Expression" },
-  { id: "name", label: "Name and personality" },
+  { id: "presentation", label: "Presentation", icon: "/art/ui-kit/chef-tabs/chef-tab-presentation.png" },
+  { id: "skin", label: "Skin color", icon: "/art/ui-kit/chef-tabs/chef-tab-head.png" },
+  { id: "hair", label: "Hairstyle and hair color", icon: "/art/ui-kit/chef-tabs/chef-tab-hair.png" },
+  { id: "eyeColor", label: "Eye color", icon: "/art/ui-kit/chef-tabs/chef-tab-eye.png" },
+  { id: "expression", label: "Expression", icon: "/art/ui-kit/chef-tabs/chef-tab-expression.png" },
+  { id: "name", label: "Name and personality", icon: "/art/icons/pencil.png" },
 ] as const;
 type Tab = (typeof tabs)[number]["id"];
 
@@ -106,22 +106,6 @@ function GenderMarks({ presentation }: { presentation: Presentation }) {
   );
 }
 
-/** A close-up of the chef being edited, for the tab icons. */
-function CloseUp({ chef, viewBox }: { chef: DrawnChef; viewBox: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox={viewBox}
-      shapeRendering="crispEdges"
-      className="h-8 w-8"
-    >
-      {chefPaths(chef).map(({ fill, d }) => (
-        <path key={fill} fill={fill} d={d} />
-      ))}
-    </svg>
-  );
-}
-
 function Choice({
   name,
   value,
@@ -184,7 +168,7 @@ export function ChefEditor({
 }) {
   const [chef, setChef] = useState(initialChef);
   const [name, setName] = useState(initialName);
-  const [tab, setTab] = useState<Tab>("body");
+  const [tab, setTab] = useState<Tab>("presentation");
   const tabId = useId();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
@@ -200,28 +184,7 @@ export function ChefEditor({
 
   // Most hats cover the hair, so the chef takes theirs off while it is being picked.
   const bareheaded: DrawnChef = { ...chef, hat: null };
-  const shown = tab === "hairstyle" || tab === "hairColor" ? bareheaded : chef;
-
-  const icons: Record<Tab, ReactNode> = {
-    body: <GenderMarks presentation={chef.presentation} />,
-    hairstyle: <CloseUp chef={bareheaded} viewBox="8 6 64 50" />,
-    hairColor: (
-      <span
-        className="h-6 w-6 rounded-sm border-2 border-border"
-        style={{ backgroundColor: swatches.hairColor[chef.hairColor] }}
-      />
-    ),
-    eyeColor: <CloseUp chef={chef} viewBox="23 34 14 14" />,
-    expression: <CloseUp chef={bareheaded} viewBox="22 33 36 26" />,
-    name: (
-      <span
-        className="text-2xl leading-none"
-        style={{ fontFamily: nameFont, color: nameColors[chef.nameColor].fill }}
-      >
-        {nameChars[0] ?? "A"}
-      </span>
-    ),
-  };
+  const shown = tab === "hair" ? bareheaded : chef;
 
   function moveTab(event: KeyboardEvent<HTMLDivElement>) {
     const at = tabs.findIndex(({ id }) => id === tab);
@@ -350,7 +313,7 @@ export function ChefEditor({
           className="grid grid-cols-6 gap-1 border-b-3 border-border"
           onKeyDown={moveTab}
         >
-          {tabs.map(({ id, label }) => (
+          {tabs.map(({ id, label, icon }) => (
             <button
               key={id}
               type="button"
@@ -363,12 +326,12 @@ export function ChefEditor({
               onClick={() => setTab(id)}
               className="flex h-12 min-w-0 cursor-pointer items-center justify-center overflow-hidden rounded-t-lg border-2 border-b-0 border-border bg-[#fffdf5] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#244e92] aria-selected:bg-[#ffdf80]"
             >
-              {icons[id]}
+              <PixelImage src={icon} width={32} />
             </button>
           ))}
         </div>
         <div className="grid min-w-0">
-          <div {...panel("body")}>
+          <div {...panel("presentation")}>
             <fieldset className="grid gap-2">
               <legend className="sr-only">Presentation</legend>
               <input type="hidden" name="presentation" value={chef.presentation} />
@@ -402,10 +365,12 @@ export function ChefEditor({
                 </div>
               </div>
             </fieldset>
-            {choices("skin", "Skin color")}
           </div>
-          <div {...panel("hairstyle")}>{choices("hairstyle", "Hairstyle")}</div>
-          <div {...panel("hairColor")}>{choices("hairColor", "Hair color")}</div>
+          <div {...panel("skin")}>{choices("skin", "Skin color")}</div>
+          <div {...panel("hair")}>
+            {choices("hairstyle", "Hairstyle")}
+            {choices("hairColor", "Hair color")}
+          </div>
           <div {...panel("eyeColor")}>{choices("eyeColor", "Eye color")}</div>
           <div {...panel("expression")}>
             {choices("expression", "Expression")}

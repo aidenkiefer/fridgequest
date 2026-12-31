@@ -34,12 +34,15 @@ export function LootBoxArt({
   open,
   className = "",
   lidClassName = "",
+  light,
   children,
 }: {
   id: string;
   open: boolean;
   className?: string;
   lidClassName?: string;
+  /** Shines out between the box and its lid. */
+  light?: ReactNode;
   children?: ReactNode;
 }) {
   const part = (name: string, extra: string) => (
@@ -56,6 +59,7 @@ export function LootBoxArt({
       {children}
       {part("open-base", open ? "" : "invisible")}
       {part("base", open ? "invisible" : "")}
+      {light}
       {part("lid", lidClassName)}
     </div>
   );

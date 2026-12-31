@@ -59,6 +59,9 @@ export async function run(ctx) {
   await page.setViewportSize({ width: 390, height: 844 });
   await quest.getByRole("link", { name: won.name }).click();
   await page.waitForURL("**/profile#inventory");
+  const showAll = page.getByRole("button", { name: /^Show all \d+$/ });
+  await page.getByRole("region", { name: "Inventory" }).getByRole("button").first().waitFor();
+  if (await showAll.count()) await showAll.click();
   await page.getByRole("region", { name: "Inventory" }).getByRole("button", { name: new RegExp(`^${won.name},`) }).click();
   await dialog.getByRole("button", { name: "Use it" }).click();
   await dialog.getByRole("button", { name: "In use" }).waitFor();

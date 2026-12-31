@@ -1,4 +1,16 @@
-export type SoundKind = "bloop" | "chime";
+/** Each note is its pitch, when it starts, how long it lasts and how loud it is. */
+const sounds = {
+  bloop: [[660, 0, 0.06, 0.04]],
+  chime: [[523, 0, 0.09, 0.05], [784, 0.08, 0.14, 0.045]],
+  knock: [[120, 0, 0.07, 0.06], [84, 0.05, 0.09, 0.05]],
+  // One step higher for each rarity the light climbs through.
+  common: [[330, 0, 0.12, 0.035]],
+  uncommon: [[415, 0, 0.12, 0.035]],
+  rare: [[523, 0, 0.14, 0.04]],
+  legendary: [[659, 0, 0.1, 0.04], [831, 0.08, 0.2, 0.04]],
+  fanfare: [[523, 0, 0.1, 0.05], [659, 0.1, 0.1, 0.05], [784, 0.2, 0.1, 0.05], [1047, 0.3, 0.32, 0.05]],
+} satisfies Record<string, [number, number, number, number][]>;
+export type SoundKind = keyof typeof sounds;
 
 const guestKey = "fridgequest.sound.guest";
 
@@ -59,10 +71,5 @@ export function playSound(kind: SoundKind) {
   if (!ctx) return;
   void ctx.resume();
   const now = ctx.currentTime;
-  if (kind === "chime") {
-    tone(ctx, 523, now, 0.09, 0.05);
-    tone(ctx, 784, now + 0.08, 0.14, 0.045);
-    return;
-  }
-  tone(ctx, 660, now, 0.06, 0.04);
+  for (const [pitch, start, length, gain] of sounds[kind]) tone(ctx, pitch, now + start, length, gain);
 }

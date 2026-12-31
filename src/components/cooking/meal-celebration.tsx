@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { RewardMoment } from "@/components/art/reward-moment";
 import { playSound } from "@/lib/sound";
 import type { Chef } from "@/lib/profile/chef";
 import { CheeringChef } from "./cheering-chef";
@@ -82,8 +83,7 @@ export function MealCelebration({
           <CheeringChef chef={chef} />
           <div className={styles.dish}>
             <PixelDish title={title} size={112} caption={false} />
-            <span className={`${styles.dishSpark} ${styles.dishSparkA}`} />
-            <span className={`${styles.dishSpark} ${styles.dishSparkB}`} />
+            <RewardMoment name="meal-saved" delay={350} />
           </div>
         </div>
         <p className="sr-only" role="status">

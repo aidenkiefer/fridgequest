@@ -17,7 +17,7 @@ export async function run(ctx) {
   await open(page, ctx.base, "/profile");
   const inventory = page.getByRole("region", { name: "Inventory" });
   await inventory.waitFor();
-  assert.equal(await inventory.getByRole("button").count(), 3, "starter apron, hat and background");
+  assert.equal(await inventory.getByRole("button").count(), 4, "starter apron, hat and background, and the recycler");
   await shot("10-profile-new.png", { fullPage: true });
 
   const tabs = page.getByRole("navigation", { name: "Main" }).getByRole("link");
@@ -31,7 +31,7 @@ export async function run(ctx) {
     on conflict (user_id) do update set crumbs = 250;`);
   await open(page, ctx.base, "/shop");
   await page.getByRole("button", { name: "Loot boxes", exact: true }).click();
-  const buy = page.getByRole("button", { name: /^Buy .* Box for 100 Crumbs$/ });
+  const buy = page.getByRole("button", { name: /^Buy .* Box for 100 Crumbs$/ }).first();
   for (const left of [150, 50]) {
     await buy.click();
     await page.getByRole("button", { name: `${left} crumbs, view recent activity` }).waitFor();
@@ -48,6 +48,7 @@ export async function run(ctx) {
   await box.click();
   await shot("10-box.png");
   await dialog.getByRole("button", { name: "Open it" }).click();
+  await dialog.getByRole("button", { name: "Tap to Open" }).click();
   await dialog.getByRole("button", { name: "Done" }).waitFor();
   const [opening] = sql(`
     select item.name, item.slot, item.id from private.cosmetic_crate_openings as opened
@@ -73,6 +74,7 @@ export async function run(ctx) {
   // The last box leaves no slot behind, so focus lands on the heading.
   await box.click();
   await dialog.getByRole("button", { name: "Open it" }).click();
+  await dialog.getByRole("button", { name: "Tap to Open" }).click();
   await dialog.getByRole("button", { name: "Done" }).click();
   await page.waitForFunction(() => document.activeElement?.id === "inventory-title", null, { timeout: 2000 });
   assert.equal(await box.count(), 0);

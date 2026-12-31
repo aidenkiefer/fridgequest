@@ -1,0 +1,536 @@
+{
+  "made": "Drawn by hand and by script for this kit. No generated images.",
+  "root": "public/art/ui-kit",
+  "reused": {
+    "chef-tabs/chef-tab-pencil": "public/art/icons/pencil.png, unchanged. It reads beside the other five tabs, so there is no second copy.",
+    "Gift inbox navigation": "public/art/icons/inbox.png stays the closed inbox. gift-claim is only for the claim action.",
+    "Crumbs in the quest arc": "public/art/loot/crumbs-16.png",
+    "Dishes, cosmetics and crates": "Existing art, used as foregrounds only.",
+    "add-to-list badge": "The green plus from public/art/icons/new-recipe.png, on a new basket.",
+    "Not reused": "nav/pantry.png is a closed fridge with no action, status/ready.png is a badge rather than a tick, status/expiring.png is an alarm clock that already means expiry, and icons/grocery.png is a full bag."
+  },
+  "assets": {
+    "actions/add-to-list": {
+      "width": 16,
+      "height": 16,
+      "use": "Add missing items to the grocery list",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#43804a",
+        "#482835",
+        "#7dbe62",
+        "#b56f3d",
+        "#e6a457",
+        "#fff1bf"
+      ]
+    },
+    "actions/move-to-pantry": {
+      "width": 16,
+      "height": 16,
+      "use": "Stock a grocery item",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#43804a",
+        "#482835",
+        "#7dbe62",
+        "#bd3648",
+        "#c5e88a",
+        "#ff695b"
+      ]
+    },
+    "actions/timer": {
+      "width": 16,
+      "height": 16,
+      "use": "Step timer, resting",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#43804a",
+        "#482835",
+        "#7dbe62",
+        "#bd3648",
+        "#e4c590",
+        "#ff695b",
+        "#fff1bf",
+        "#fffdf2"
+      ]
+    },
+    "actions/timer-start": {
+      "width": 16,
+      "height": 16,
+      "use": "Start or resume a timer",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#43804a",
+        "#482835",
+        "#7dbe62",
+        "#bd3648",
+        "#e4c590",
+        "#ff695b",
+        "#fff1bf",
+        "#fffdf2"
+      ]
+    },
+    "actions/timer-pause": {
+      "width": 16,
+      "height": 16,
+      "use": "Pause a timer",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#43804a",
+        "#482835",
+        "#7dbe62",
+        "#bd3648",
+        "#e4c590",
+        "#ff695b",
+        "#fff1bf",
+        "#fffdf2"
+      ]
+    },
+    "actions/timer-done": {
+      "width": 16,
+      "height": 16,
+      "use": "Timer finished",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#43804a",
+        "#482835",
+        "#7dbe62",
+        "#bd3648",
+        "#e4c590",
+        "#ff695b",
+        "#fff1bf",
+        "#fffdf2"
+      ]
+    },
+    "actions/gift-claim": {
+      "width": 16,
+      "height": 16,
+      "use": "Claim an inbox item",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#43804a",
+        "#482835",
+        "#7dbe62",
+        "#bd3648",
+        "#e4c590",
+        "#ff695b",
+        "#ffc0a8",
+        "#fff1bf"
+      ]
+    },
+    "actions/recycle-pieces": {
+      "width": 16,
+      "height": 16,
+      "use": "Inventory recycler",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#43804a",
+        "#482835",
+        "#7dbe62",
+        "#c5e88a"
+      ]
+    },
+    "actions/copy-code": {
+      "width": 16,
+      "height": 16,
+      "use": "Copy a friend code or share link",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#482835",
+        "#4a8fbd",
+        "#8fd0f0",
+        "#e4c590",
+        "#fffdf2"
+      ]
+    },
+    "actions/filter": {
+      "width": 16,
+      "height": 16,
+      "use": "Pantry and recipe filters",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#482835",
+        "#e99a2c",
+        "#ffd44f"
+      ]
+    },
+    "actions/step-check": {
+      "width": 16,
+      "height": 16,
+      "use": "Completed cooking step, resting",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#43804a",
+        "#482835",
+        "#7dbe62"
+      ]
+    },
+    "actions/step-check-strip": {
+      "width": 48,
+      "height": 16,
+      "frames": 3,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "order": "left to right",
+      "use": "The tick's snap, ending on the resting frame",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#43804a",
+        "#482835",
+        "#7dbe62",
+        "#c5e88a",
+        "#ffd44f"
+      ]
+    },
+    "chef-tabs/chef-tab-presentation": {
+      "width": 16,
+      "height": 16,
+      "use": "Edit Chef tab: Presentation",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#482835",
+        "#bd3648"
+      ]
+    },
+    "chef-tabs/chef-tab-head": {
+      "width": 16,
+      "height": 16,
+      "use": "Edit Chef tab: Head",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#482835",
+        "#e4c590",
+        "#fff1bf",
+        "#fffdf2"
+      ]
+    },
+    "chef-tabs/chef-tab-hair": {
+      "width": 16,
+      "height": 16,
+      "use": "Edit Chef tab: Hair",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#482835",
+        "#7d4a37",
+        "#b56f3d",
+        "#e6a457"
+      ]
+    },
+    "chef-tabs/chef-tab-eye": {
+      "width": 16,
+      "height": 16,
+      "use": "Edit Chef tab: Eyes",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#482835",
+        "#4a8fbd",
+        "#8fd0f0",
+        "#fffdf2"
+      ]
+    },
+    "chef-tabs/chef-tab-expression": {
+      "width": 16,
+      "height": 16,
+      "use": "Edit Chef tab: Expression",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#482835",
+        "#e99a2c",
+        "#ffd44f"
+      ]
+    },
+    "effects/sparkle": {
+      "width": 32,
+      "height": 8,
+      "frames": 4,
+      "frameWidth": 8,
+      "frameHeight": 8,
+      "order": "left to right",
+      "use": "Glint. Frame 3 is the peak and the still",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#e99a2c",
+        "#ffd44f",
+        "#fffdf2"
+      ]
+    },
+    "effects/confetti-berry": {
+      "width": 24,
+      "height": 8,
+      "frames": 3,
+      "frameWidth": 8,
+      "frameHeight": 8,
+      "order": "left to right",
+      "use": "Square, ribbon and diamond cells, not an animation",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#482835",
+        "#ff695b",
+        "#ffc0a8"
+      ]
+    },
+    "effects/confetti-butter": {
+      "width": 24,
+      "height": 8,
+      "frames": 3,
+      "frameWidth": 8,
+      "frameHeight": 8,
+      "order": "left to right",
+      "use": "Square, ribbon and diamond cells, not an animation",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#482835",
+        "#ffd44f",
+        "#fff1bf"
+      ]
+    },
+    "effects/confetti-mint": {
+      "width": 24,
+      "height": 8,
+      "frames": 3,
+      "frameWidth": 8,
+      "frameHeight": 8,
+      "order": "left to right",
+      "use": "Square, ribbon and diamond cells, not an animation",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#482835",
+        "#6cbf9a",
+        "#fffdf2"
+      ]
+    },
+    "effects/confetti-sky": {
+      "width": 24,
+      "height": 8,
+      "frames": 3,
+      "frameWidth": 8,
+      "frameHeight": 8,
+      "order": "left to right",
+      "use": "Square, ribbon and diamond cells, not an animation",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#482835",
+        "#8fd0f0",
+        "#d5e3e8"
+      ]
+    },
+    "effects/confetti-plum": {
+      "width": 24,
+      "height": 8,
+      "frames": 3,
+      "frameWidth": 8,
+      "frameHeight": 8,
+      "order": "left to right",
+      "use": "Square, ribbon and diamond cells, not an animation",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#482835",
+        "#a866a8",
+        "#ffc0a8"
+      ]
+    },
+    "effects/impact-ring": {
+      "width": 128,
+      "height": 32,
+      "frames": 4,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "order": "left to right",
+      "use": "Landing, stamp or timer finish",
+      "source": "art-source/ui-kit/kit.mjs",
+      "palette": [
+        "#e99a2c",
+        "#ffd44f",
+        "#fffdf2"
+      ]
+    },
+    "effects/steam-puff": {
+      "width": 64,
+      "height": 16,
+      "frames": 4,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "order": "left to right",
+      "use": "Steam above a dish",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#8fa9b6",
+        "#d5e3e8"
+      ]
+    },
+    "effects/stamp-plate": {
+      "width": 64,
+      "height": 32,
+      "use": "Plate behind a live label; 48x16 is clear from (8, 8)",
+      "source": "art-source/ui-kit/kit.mjs",
+      "palette": [
+        "#482835",
+        "#bd3648",
+        "#e4c590",
+        "#ff695b",
+        "#ffc0a8",
+        "#fff1bf"
+      ]
+    },
+    "effects/ribbon-unfurl": {
+      "width": 128,
+      "height": 32,
+      "frames": 4,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "order": "left to right",
+      "use": "Gift ribbon opening. Frame 4 is the still",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#482835",
+        "#bd3648",
+        "#ff695b",
+        "#ffc0a8"
+      ]
+    },
+    "chrome/button-default": {
+      "width": 24,
+      "height": 24,
+      "use": "Button skin, default; 6 px slices",
+      "source": "art-source/ui-kit/kit.mjs",
+      "palette": [
+        "#482835",
+        "#d4823a",
+        "#f4b850",
+        "#ffd476",
+        "#fff1bf"
+      ]
+    },
+    "chrome/button-pressed": {
+      "width": 24,
+      "height": 24,
+      "use": "Button skin, pressed; 6 px slices",
+      "source": "art-source/ui-kit/kit.mjs",
+      "palette": [
+        "#482835",
+        "#f4b850",
+        "#ffd476"
+      ]
+    },
+    "chrome/button-disabled": {
+      "width": 24,
+      "height": 24,
+      "use": "Button skin, disabled; 6 px slices",
+      "source": "art-source/ui-kit/kit.mjs",
+      "palette": [
+        "#8f7870",
+        "#c9b49c",
+        "#ddccb5",
+        "#ede0cd",
+        "#f6ecdd"
+      ]
+    },
+    "empty/empty-grocery": {
+      "width": 64,
+      "height": 64,
+      "use": "Empty Grocery list",
+      "source": "art-source/ui-kit/empty.mjs",
+      "palette": [
+        "#482835",
+        "#5c3433",
+        "#6cbf9a",
+        "#7d4a37",
+        "#9a6a50",
+        "#ace7c8",
+        "#b56f3d",
+        "#e4c590",
+        "#e6a457",
+        "#ff695b",
+        "#fff1bf",
+        "#fffdf2"
+      ]
+    },
+    "empty/empty-ready-recipes": {
+      "width": 64,
+      "height": 64,
+      "use": "No ready recipes for these filters",
+      "source": "art-source/ui-kit/empty.mjs",
+      "palette": [
+        "#482835",
+        "#4a8fbd",
+        "#6cbf9a",
+        "#8fd0f0",
+        "#9a6a50",
+        "#ace7c8",
+        "#bd3648",
+        "#e4c590",
+        "#e99a2c",
+        "#ff695b",
+        "#ffd44f",
+        "#fff1bf",
+        "#fffdf2"
+      ]
+    },
+    "empty/empty-gift-inbox": {
+      "width": 64,
+      "height": 64,
+      "use": "Empty gift inbox",
+      "source": "art-source/ui-kit/empty.mjs",
+      "palette": [
+        "#482835",
+        "#6cbf9a",
+        "#70407a",
+        "#7dbe62",
+        "#a866a8",
+        "#ace7c8",
+        "#bd3648",
+        "#e4c590",
+        "#ff695b",
+        "#ffc0a8",
+        "#ffd44f",
+        "#fff1bf",
+        "#fffdf2"
+      ]
+    },
+    "item-splash/item-splash-common": {
+      "width": 128,
+      "height": 96,
+      "use": "Behind common items",
+      "source": "art-source/ui-kit/kit.mjs",
+      "palette": [
+        "#f2dfc3",
+        "#faecd4"
+      ]
+    },
+    "item-splash/item-splash-uncommon": {
+      "width": 128,
+      "height": 96,
+      "use": "Behind uncommon items",
+      "source": "art-source/ui-kit/kit.mjs",
+      "palette": [
+        "#a8d9b1",
+        "#cdeac6"
+      ]
+    },
+    "item-splash/item-splash-rare": {
+      "width": 128,
+      "height": 96,
+      "use": "Behind rare items",
+      "source": "art-source/ui-kit/kit.mjs",
+      "palette": [
+        "#a4cdec",
+        "#b1d4f0",
+        "#bddbf4",
+        "#c8e1f7",
+        "#e0efff"
+      ]
+    },
+    "item-splash/item-splash-legendary": {
+      "width": 128,
+      "height": 96,
+      "use": "Behind legendary items",
+      "source": "art-source/ui-kit/kit.mjs",
+      "palette": [
+        "#f8ce73",
+        "#fbde8f",
+        "#fce399",
+        "#fff1b2"
+      ]
+    }
+  }
+}

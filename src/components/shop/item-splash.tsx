@@ -4,12 +4,15 @@ import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
 import { kitchenWall } from "@/lib/quests/kitchen-wall";
 import type { Rarity } from "@/lib/quests/loot-box";
 
-/** Each rarity keeps its colors wherever a piece is shown. */
+// 128x96 art, centered. Set --plate to a larger whole multiple where the box is wider than that.
+const plate = "bg-center bg-[length:var(--plate,128px_96px)] [image-rendering:pixelated]";
+
+/** Each rarity keeps its colors and backdrop wherever a piece is shown. */
 export const rarityStyle: Record<Rarity, { art: string; label: string }> = {
-  common: { art: "bg-[#f2dfc3] text-[#fff5df]", label: "bg-[#fff4de] text-[#603b2c]" },
-  uncommon: { art: "bg-[#a8d9b1] text-[#e6f6d4]", label: "bg-[#e6f6dd] text-[#254f39]" },
-  rare: { art: "bg-[#a4cdec] text-[#e0efff]", label: "bg-[#e2f2ff] text-[#254766]" },
-  legendary: { art: "bg-[#f8ce73] text-[#fff1b2]", label: "bg-[#fff1b8] text-[#664019]" },
+  common: { art: `bg-[#f2dfc3] bg-[url(/art/ui-kit/item-splash/item-splash-common.png)] ${plate}`, label: "bg-[#fff4de] text-[#603b2c]" },
+  uncommon: { art: `bg-[#a8d9b1] bg-[url(/art/ui-kit/item-splash/item-splash-uncommon.png)] ${plate}`, label: "bg-[#e6f6dd] text-[#254f39]" },
+  rare: { art: `bg-[#a4cdec] bg-[url(/art/ui-kit/item-splash/item-splash-rare.png)] ${plate}`, label: "bg-[#e2f2ff] text-[#254766]" },
+  legendary: { art: `bg-[#f8ce73] bg-[url(/art/ui-kit/item-splash/item-splash-legendary.png)] ${plate}`, label: "bg-[#fff1b8] text-[#664019]" },
 };
 
 const paletteKeys = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";

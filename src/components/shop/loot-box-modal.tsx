@@ -7,7 +7,7 @@ import { MovingChef } from "@/components/profile/moving-chef";
 import type { Chef } from "@/lib/profile/chef";
 import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
 import { kitchenWall } from "@/lib/quests/kitchen-wall";
-import type { LootPrize, Rarity } from "@/lib/quests/loot-box";
+import { rarities, type LootPrize, type Rarity } from "@/lib/quests/loot-box";
 import { playSound } from "@/lib/sound";
 import { LootBoxArt } from "./loot-box-art";
 import styles from "./loot-box.module.css";
@@ -15,15 +15,19 @@ import styles from "./loot-box.module.css";
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
 const button = `${pixel.className} inline-flex min-h-12 w-full items-center justify-center rounded-xl border-[3px] border-border px-4 text-lg shadow-[0_3px_var(--border)] active:translate-y-[3px] active:shadow-none disabled:opacity-50`;
 
-/** Long enough for the wiggle to read, even when the answer comes back at once. */
-const wiggleMs = 1400;
+/**
+ * The first tap wakes the box: it knocks, thumps, then rattles until it is tapped again. That
+ * tap opens it, and the light climbs one rarity at a time until it reaches the prize's.
+ */
+type Phase = "idle" | "knock" | "thump" | "rattle" | "waiting" | "light" | "hush";
+const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /** Better pieces throw more confetti and glow in their own color. */
 const party: Record<Rarity, { glow: string; badge: string; confetti: number }> = {
   common: { glow: "#fff1bf", badge: "#e4d3b0", confetti: 14 },
   uncommon: { glow: "#c5e88a", badge: "#9be4be", confetti: 22 },
   rare: { glow: "#8fd0f0", badge: "#8fd0f0", confetti: 32 },
-  legendary: { glow: "#ffd44f", badge: "#ffd44f", confetti: 48 },
+  legendary: { glow: "#ffd44f", badge: "#ffd44f", confetti: 36 },
 };
 const colors = ["#ff695b", "#ffd44f", "#6acaff", "#5ed8a2", "#ff9638", "#a866a8"];
 
@@ -42,6 +46,28 @@ function Confetti({ count }: { count: number }) {
         } as CSSProperties;
         return <span key={i} className={styles.bit} style={style} />;
       })}
+    </div>
+  );
+}
+
+/** Where glints land around the prize, in rem from its middle. Better pieces get more. */
+const glints: Record<Rarity, [number, number][]> = {
+  common: [[4.5, -4]],
+  uncommon: [[4.5, -4], [-4.75, -1]],
+  rare: [[-4.75, -4], [5, 2.5], [5, -3.5], [-5, 3]],
+  legendary: [[-5, -4.5], [5, 3], [5.25, -4], [-5.25, 3.25], [0, -6.25], [-6.5, -0.5], [6.5, -0.75]],
+};
+
+function Glints({ rarity }: { rarity: Rarity }) {
+  return (
+    <div className={styles.glints} aria-hidden="true">
+      {glints[rarity].map(([x, y], i) => (
+        <span
+          key={i}
+          className={styles.glint}
+          style={{ "--x": `${x}rem`, "--y": `${y}rem`, "--delay": `${900 + i * 130}ms` } as CSSProperties}
+        />
+      ))}
     </div>
   );
 }
@@ -137,7 +163,8 @@ export function LootBoxModal({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const [opening, setOpening] = useState(false);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [tier, setTier] = useState<Rarity>("common");
   const [prize, setPrize] = useState<LootPrize | null>(null);
   const [error, setError] = useState("");
 
@@ -147,48 +174,97 @@ export function LootBoxModal({
     return () => modal.close();
   }, []);
 
+  const awake = phase === "knock" || phase === "thump" || phase === "rattle";
+  const opening = phase === "waiting" || phase === "light" || phase === "hush";
+  // The first knock takes no taps, so a double tap can't open the box early.
+  const ready = awake && phase !== "knock";
+
+  useEffect(() => {
+    if (phase === "knock" || phase === "thump") playSound("knock");
+    if (phase === "light") playSound(tier);
+  }, [phase, tier]);
+
   useEffect(() => {
     if (!prize) return;
     heading.current?.focus();
-    playSound("chime");
+    playSound(prize.rarity === "legendary" ? "fanfare" : "chime");
   }, [prize]);
 
-  async function open() {
-    if (opening) return;
-    setPrize(null);
+  useEffect(() => {
+    if (phase !== "knock" && phase !== "thump") return;
+    const timer = setTimeout(() => setPhase(phase === "knock" ? "thump" : "rattle"), phase === "knock" ? 700 : 800);
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  function wake() {
     setError("");
-    setOpening(true);
-    playSound("bloop");
-    try {
-      const [result] = await Promise.all([
-        openBox(),
-        new Promise((done) => setTimeout(done, wiggleMs)),
-      ]);
-      if (result.prize) {
-        setPrize(result.prize);
-      } else {
-        setError(result.error ?? "");
+    setTier("common");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) void open(true);
+    else setPhase("knock");
+  }
+
+  async function open(calm = false) {
+    setPhase(calm ? "waiting" : "light");
+    // The first color shows while the answer is on its way, and holds for as long as it takes.
+    const [result] = await Promise.all([
+      openBox().catch(() => ({
+        prize: null,
+        error: "Couldn’t reach the kitchen. It’s still yours, so try again.",
+      })),
+      pause(calm ? 0 : 230),
+    ]);
+    if (result.prize) {
+      if (!calm) {
+        for (const step of rarities.slice(1, rarities.indexOf(result.prize.rarity) + 1)) {
+          setTier(step);
+          await pause(230);
+        }
+        await pause(120);
+        setPhase("hush");
+        await pause(340);
       }
-    } catch {
-      setError("Couldn’t reach the kitchen. It’s still yours, so try again.");
-    } finally {
-      setOpening(false);
+      setPrize(result.prize);
+    } else {
+      setError(result.error ?? "");
     }
+    setPhase("idle");
   }
 
   const look = prize && party[prize.rarity];
+  const show = awake || (opening && phase !== "waiting");
 
   return (
     <dialog
       ref={dialog}
       aria-labelledby="loot-box-title"
-      className={styles.dialog}
+      className={`${styles.dialog} ${show ? styles.dark : ""}`}
+      data-phase={phase}
+      data-tier={tier}
+      style={{ "--glow": party[prize?.rarity ?? tier].glow } as CSSProperties}
+      onClick={ready ? () => void open() : undefined}
       onCancel={(event) => {
         event.preventDefault();
         if (!opening) onClose();
       }}
     >
       <div className={styles.stage}>
+        {prize && <span className={styles.flash} aria-hidden="true" />}
+        {ready && (
+          <button
+            type="button"
+            aria-label="Back"
+            className={styles.back}
+            onClick={(event) => {
+              // A tap anywhere else opens the box.
+              event.stopPropagation();
+              onClose();
+            }}
+          >
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 12 12" shapeRendering="crispEdges" fill="currentColor">
+              <path d="M5 1h2v2H5zM3 3h2v2H3zM1 5h10v2H1zM3 7h2v2H3zM5 9h2v2H5z" />
+            </svg>
+          </button>
+        )}
         <h2
           id="loot-box-title"
           ref={heading}
@@ -198,18 +274,34 @@ export function LootBoxModal({
           {prize ? cosmetics[prize.id].name : box.name}
         </h2>
 
-        <div className={`${styles.scene} ${prize ? styles.sceneOpen : ""}`} style={look ? ({ "--glow": look.glow } as CSSProperties) : undefined}>
-          {prize && look ? (
+        <div
+          className={`${styles.scene} ${prize || show ? styles.sceneOpen : ""} ${prize ? styles.jolt : ""}`}
+        >
+          {show && (
+            <>
+              <span className={styles.beams} aria-hidden="true" />
+              <span className={styles.halo} aria-hidden="true" />
+              <span className={styles.motes} aria-hidden="true">
+                {Array.from({ length: 12 }, (_, i) => (
+                  <span key={i} style={{ "--turn": `${i * 150 + 15}deg`, "--delay": `${i * -90}ms` } as CSSProperties} />
+                ))}
+              </span>
+            </>
+          )}
+          {prize && look && (
             <>
               <span className={styles.rays} aria-hidden="true" />
+              <span className={styles.ring} aria-hidden="true" />
               <Confetti count={look.confetti} />
+              <Glints rarity={prize.rarity} />
             </>
-          ) : null}
+          )}
           <LootBoxArt
             id={box.id}
             open={prize !== null}
-            className={`${styles.box} ${prize ? "" : opening ? styles.wiggle : styles.idle}`}
-            lidClassName={prize ? styles.lidOff : ""}
+            className={`${styles.box} ${prize ? styles.recoil : show ? "" : styles.idle}`}
+            lidClassName={prize ? styles.lidOff : styles.lid}
+            light={show && <span className={styles.seam} aria-hidden="true" />}
           >
             {prize && (
               <div className={styles.prize}>
@@ -221,8 +313,8 @@ export function LootBoxModal({
 
         {prize && <PrizeNote prize={prize} />}
 
-        <p role="status" className={prize ? "sr-only" : "min-h-6 font-semibold"}>
-          {opening ? "Opening…" : error || (prize ? "" : "It’s yours to open whenever you like.")}
+        <p role="status" className={prize ? "sr-only" : `min-h-6 font-semibold ${show ? "opacity-0" : ""}`}>
+          {opening ? "Opening…" : awake ? "Something’s in there! Tap to open it." : error || (prize ? "" : "It’s yours to open whenever you like.")}
         </p>
 
         <div className="grid w-full gap-3">
@@ -234,15 +326,16 @@ export function LootBoxModal({
           {!prize && (
             <button
               type="button"
-              className={`${button} bg-[#ffbf69]`}
+              className={show ? `${pixel.className} ${styles.hint} ${ready ? "" : "opacity-0!"}` : `${button} bg-[#ffbf69] text-foreground`}
               disabled={opening}
-              onClick={open}
+              onClick={phase === "idle" ? wake : undefined}
             >
-              Open it
+              {show ? "Tap to Open" : "Open it"}
             </button>
           )}
-          {!prize && !opening && children}
-          <button type="button" className={`${button} bg-card`} disabled={opening} onClick={onClose}>
+          {phase === "idle" && !prize && children}
+          {/* While the lights are down its room stays, so the box doesn't jump. */}
+          <button type="button" className={`${button} bg-card text-foreground ${show ? "invisible" : ""}`} disabled={opening} onClick={onClose}>
             {prize ? "Done" : "Not now"}
           </button>
         </div>

@@ -1,3 +1,10 @@
+/* Lets the light blend from one rarity's color to the next. */
+@property --glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff1bf;
+}
+
 .dialog {
   width: min(calc(100% - 2rem), 26rem);
   max-height: calc(100dvh - 2rem);
@@ -9,6 +16,65 @@
   background: var(--card);
   color: inherit;
   box-shadow: 0 4px 0 var(--border);
+  transition: --glow 110ms linear;
+}
+
+/* The kitchen lights go down while the box is opening, and snap back on with the flash. */
+.dark {
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    --glow 110ms linear,
+    background-color 450ms ease-out,
+    color 450ms ease-out;
+  background: #33203c;
+  color: #fff1bf;
+}
+
+/* From the second knock, the dark spreads from the card to the edges of the screen. */
+.dark::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  visibility: hidden;
+  background: #33203c;
+  clip-path: inset(max(0px, 50% - 15rem) calc(max(1rem, 50% - 13rem) + 3px) round 1rem);
+}
+
+.dialog:is([data-phase="thump"], [data-phase="rattle"], [data-phase="light"], [data-phase="hush"]) {
+  overflow: visible;
+}
+
+.dialog:is([data-phase="thump"], [data-phase="rattle"], [data-phase="light"], [data-phase="hush"])::before {
+  visibility: visible;
+  clip-path: inset(0 round 0);
+  transition: clip-path 750ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+/* A tap anywhere opens the box, and these are all that's left on the screen with it. */
+.dialog:is([data-phase="thump"], [data-phase="rattle"]) {
+  cursor: pointer;
+}
+
+.back {
+  position: fixed;
+  z-index: 4;
+  top: max(0.75rem, env(safe-area-inset-top));
+  left: max(0.75rem, env(safe-area-inset-left));
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  cursor: pointer;
+  animation: appear 400ms 350ms both;
+}
+
+.hint {
+  min-height: 3rem;
+  font-size: 1.25rem;
+  cursor: pointer;
+  animation: glow 1.8s ease-in-out infinite;
 }
 
 .dialog::backdrop {
@@ -16,6 +82,7 @@
 }
 
 .stage {
+  position: relative;
   display: grid;
   gap: 0.75rem;
   justify-items: center;
@@ -30,6 +97,7 @@
   place-items: end center;
   width: 100%;
   height: 14.5rem;
+  transition: height 450ms ease-in-out;
 }
 
 /* Headroom for the chef standing in the box. */
@@ -45,12 +113,260 @@
   animation: breathe 1.8s steps(4, end) infinite;
 }
 
-.wiggle {
-  animation: wiggle 350ms steps(6, end) infinite;
+/* ---- Opening: two knocks, a rattle, the light climbing, then a held breath ---- */
+
+.dialog[data-phase="knock"] .box {
+  animation: hop 700ms both;
+  --hop: -0.6rem;
+  --tip: -2deg;
+}
+
+.dialog[data-phase="thump"] .box {
+  animation: hop 800ms both;
+  --hop: -1.4rem;
+  --tip: 5deg;
+}
+
+/* Goes on until the box is tapped, so it catches its breath between shakes. */
+.dialog[data-phase="rattle"] .box {
+  animation: rattle 1.8s linear infinite;
+}
+
+.dialog[data-phase="light"] .box {
+  animation: shake 110ms linear infinite;
+  scale: 1.08;
+}
+
+.dialog[data-phase="hush"] .box {
+  animation: crouch 340ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.recoil {
+  animation: recoil 620ms ease-out both;
+}
+
+.lid {
+  transform-origin: 20% 68%;
+}
+
+.dialog[data-phase="knock"] .lid {
+  animation: lid-hop 700ms both;
+  --lift: -0.4rem;
+  --tip: 0deg;
+}
+
+.dialog[data-phase="thump"] .lid {
+  animation: lid-hop 800ms both;
+  --lift: -0.8rem;
+  --tip: 6deg;
+}
+
+.dialog[data-phase="rattle"] .lid {
+  animation: lid-rattle 1.8s linear infinite;
+  --lift: -0.6rem;
+  --tip: 4deg;
+}
+
+.dialog[data-phase="light"] .lid {
+  animation: lid-chatter 90ms ease-in-out infinite alternate;
+  --lift: -0.9rem;
+  --tip: 5deg;
 }
 
 .lidOff {
-  animation: lid-off 600ms steps(8, end) both;
+  transform-origin: 50% 50%;
+  animation: lid-off 720ms cubic-bezier(0.2, 0.6, 0.5, 1) both;
+}
+
+/* The bright gap under the lid. It hides behind the lid until the lid lifts. */
+.seam {
+  position: absolute;
+  top: 8.4rem;
+  left: 2.1rem;
+  width: 7.8rem;
+  height: 1.3rem;
+  background: linear-gradient(#fffdf2 55%, var(--glow));
+  box-shadow: 0 0 1rem 0.25rem var(--glow);
+  opacity: 0;
+}
+
+.dialog[data-phase="knock"] .seam,
+.dialog[data-phase="thump"] .seam,
+.dialog[data-phase="rattle"] .seam,
+.dialog[data-phase="light"] .seam {
+  opacity: 1;
+}
+
+/* Everything the light touches is centered on the gap. */
+.halo,
+.beams,
+.motes,
+.ring {
+  pointer-events: none;
+  position: absolute;
+  bottom: 5.2rem;
+  left: 50%;
+}
+
+.halo {
+  z-index: -1;
+  width: 20rem;
+  height: 20rem;
+  margin: 0 0 -10rem -10rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--glow) 75%, transparent) 0 30%,
+    color-mix(in srgb, var(--glow) 42%, transparent) 30% 52%,
+    color-mix(in srgb, var(--glow) 20%, transparent) 52% 76%,
+    color-mix(in srgb, var(--glow) 8%, transparent) 76% 100%
+  );
+  scale: 0.2;
+  opacity: 0;
+  transition: scale 500ms cubic-bezier(0.3, 1.5, 0.5, 1), opacity 300ms;
+}
+
+.beams {
+  z-index: -1;
+  width: 30rem;
+  height: 15rem;
+  margin-left: -15rem;
+  background: repeating-conic-gradient(from -84deg at 50% 100%, var(--glow) 0 8deg, transparent 8deg 24deg);
+  mask: radial-gradient(farthest-side at 50% 100%, #000 15%, transparent 95%);
+  transform-origin: 50% 100%;
+  scale: 0;
+  opacity: 0;
+  transition: scale 420ms cubic-bezier(0.3, 1.4, 0.5, 1), opacity 300ms;
+}
+
+.dialog[data-phase="thump"] .halo {
+  scale: 0.5;
+  opacity: 0.8;
+}
+
+.dialog[data-phase="rattle"] .halo {
+  scale: 0.75;
+  opacity: 1;
+}
+
+.dialog[data-phase="rattle"] .beams {
+  scale: 0.55;
+  opacity: 0.35;
+}
+
+.dialog[data-phase="light"] .halo {
+  scale: 1.1;
+  opacity: 1;
+}
+
+.dialog[data-phase="light"] .beams {
+  scale: 1;
+  opacity: 0.6;
+}
+
+/* The light spreads further with every color it climbs through. */
+.dialog[data-phase="light"][data-tier="rare"] .halo {
+  scale: 1.25;
+}
+
+.dialog[data-phase="light"][data-tier="legendary"] .halo {
+  scale: 1.45;
+}
+
+.dialog[data-phase="light"][data-tier="rare"] .beams {
+  scale: 1.15;
+  opacity: 0.75;
+}
+
+.dialog[data-phase="light"][data-tier="legendary"] .beams {
+  scale: 1.35;
+  opacity: 0.95;
+}
+
+.dialog[data-phase="hush"] .halo {
+  scale: 0.3;
+  opacity: 0.9;
+  transition: scale 300ms ease-in, opacity 300ms;
+}
+
+.dialog[data-phase="hush"] .beams {
+  scale: 0;
+  opacity: 0;
+  transition: scale 260ms ease-in, opacity 260ms;
+}
+
+/* Specks drawn in toward the box. */
+.motes {
+  opacity: 0;
+  transition: opacity 300ms;
+}
+
+.motes span {
+  position: absolute;
+  rotate: var(--turn);
+}
+
+.motes span::before {
+  content: "";
+  position: absolute;
+  width: 0.375rem;
+  height: 0.375rem;
+  background: var(--glow);
+  animation: draw-in 1080ms cubic-bezier(0.6, 0, 0.9, 0.5) var(--delay) infinite;
+}
+
+.dialog[data-phase="thump"] .motes,
+.dialog[data-phase="rattle"] .motes,
+.dialog[data-phase="light"] .motes {
+  opacity: 1;
+}
+
+/* ---- The burst ---- */
+
+.flash {
+  pointer-events: none;
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, #fffdf2 25%, var(--glow));
+  animation: flash 460ms ease-out both;
+}
+
+.ring {
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  margin: 0 0 -16px -16px;
+  scale: 6;
+  background: url("/art/ui-kit/effects/impact-ring.png") 0 0 / 128px 32px;
+  image-rendering: pixelated;
+  animation: frames-128 380ms steps(4, end) 60ms both;
+}
+
+.jolt {
+  animation: jolt 420ms linear both;
+}
+
+/* Lands around the prize once it has stopped moving. */
+.glints {
+  pointer-events: none;
+  position: absolute;
+  z-index: 3;
+  bottom: 10.5rem;
+  left: 50%;
+}
+
+.glint {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  translate: var(--x) var(--y);
+  scale: 3;
+  background: url("/art/ui-kit/effects/sparkle.png") 0 0 / 32px 8px;
+  image-rendering: pixelated;
+  opacity: 0;
+  animation: twinkle 420ms steps(4, end) var(--delay) 2;
 }
 
 .prize {
@@ -60,7 +376,7 @@
   left: 50%;
   translate: -50%;
   width: max-content;
-  animation: pop-up 600ms steps(8, end) both;
+  animation: pop-up 850ms 130ms both;
 }
 
 /* With no box to stand in, the chef is in the middle of the rays. */
@@ -79,7 +395,7 @@
   opacity: 0.75;
   background: repeating-conic-gradient(var(--glow) 0 15deg, transparent 0 30deg);
   mask: radial-gradient(#000 20%, transparent 62%);
-  animation: spin 12s steps(48, end) infinite;
+  animation: spin 16s linear infinite, rays-in 700ms ease-out both;
 }
 
 .confetti {
@@ -96,7 +412,15 @@
   height: 0.5rem;
   box-shadow: 2px 2px 0 var(--border);
   opacity: 0;
-  animation: burst 1.5s steps(14, end) var(--delay) both;
+  animation: burst 1.7s var(--delay) both;
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+
+@keyframes glow {
+  50% { opacity: 0.6; }
 }
 
 @keyframes breathe {
@@ -105,35 +429,102 @@
   }
 }
 
-@keyframes wiggle {
-  25% {
-    transform: rotate(-7deg) scale(1.03);
-  }
-  75% {
-    transform: rotate(7deg) scale(1.03);
-  }
+@keyframes hop {
+  0%, 100% { transform: none; animation-timing-function: ease-out; }
+  20% { transform: scale(1.07, 0.9); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  42% { transform: translateY(var(--hop)) rotate(var(--tip)) scale(0.96, 1.05); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  60% { transform: scale(1.1, 0.87); animation-timing-function: ease-out; }
+  74% { transform: scale(0.98, 1.03); }
+}
+
+@keyframes lid-hop {
+  0%, 36%, 62%, 100% { translate: none; rotate: none; }
+  50% { translate: 0 var(--lift); rotate: var(--tip); }
+}
+
+@keyframes shake {
+  0%, 100% { rotate: 0deg; translate: none; }
+  25% { rotate: -3deg; translate: -0.2rem 0; }
+  75% { rotate: 3deg; translate: 0.2rem 0; }
+}
+
+@keyframes rattle {
+  0%, 62%, 100% { rotate: 0deg; translate: none; scale: 1; }
+  5%, 25%, 45% { rotate: -4deg; translate: -0.25rem 0; }
+  15%, 35%, 55% { rotate: 4deg; translate: 0.25rem 0; }
+  45% { scale: 1.08; }
+  70% { scale: 1.03 0.96; }
+}
+
+@keyframes lid-rattle {
+  0%, 10%, 20%, 30%, 40%, 50%, 62%, 100% { translate: none; rotate: none; }
+  5%, 15%, 25%, 35%, 45%, 55% { translate: 0 var(--lift); rotate: var(--tip); }
+}
+
+@keyframes lid-chatter {
+  from { translate: 0 -0.15rem; rotate: 0deg; }
+  to { translate: 0 var(--lift); rotate: var(--tip); }
+}
+
+@keyframes crouch {
+  from { scale: 1.08; }
+  to { scale: 1.16 0.78; }
+}
+
+@keyframes recoil {
+  0% { scale: 1.16 0.78; }
+  25% { scale: 0.9 1.12; }
+  50% { scale: 1.05 0.95; }
+  75% { scale: 0.99 1.02; }
+  100% { scale: 1; }
+}
+
+@keyframes draw-in {
+  from { transform: translateX(11rem) scale(1.3); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: translateX(1.5rem) scale(0.5); opacity: 0.9; }
+}
+
+@keyframes flash {
+  from { opacity: 0.95; }
+  to { opacity: 0; visibility: hidden; }
+}
+
+@keyframes frames-128 {
+  from { background-position-x: 0; opacity: 1; }
+  99% { opacity: 1; }
+  to { background-position-x: -128px; opacity: 0; }
+}
+
+@keyframes twinkle {
+  from { background-position-x: 0; opacity: 1; }
+  to { background-position-x: -32px; opacity: 1; }
+}
+
+@keyframes jolt {
+  0%, 100% { translate: none; }
+  15% { translate: 0.35rem -0.25rem; }
+  35% { translate: -0.3rem 0.2rem; }
+  55% { translate: 0.2rem 0.1rem; }
+  75% { translate: -0.1rem -0.05rem; }
+}
+
+@keyframes rays-in {
+  from { scale: 0; }
 }
 
 @keyframes lid-off {
-  from {
-    transform: none;
-    opacity: 1;
-  }
-  to {
-    transform: translate(6rem, -5rem) rotate(50deg);
-    opacity: 0;
-  }
+  0% { transform: translateY(-0.9rem) rotate(5deg); opacity: 1; }
+  50% { transform: translate(6.5rem, -9rem) rotate(150deg); opacity: 1; animation-timing-function: ease-in; }
+  100% { transform: translate(13rem, -3rem) rotate(300deg); opacity: 0.6; visibility: hidden; }
 }
 
 @keyframes pop-up {
-  from {
-    transform: translateY(7rem) scale(0.4);
-    opacity: 0;
-  }
-  70% {
-    transform: translateY(-0.75rem) scale(1.08);
-    opacity: 1;
-  }
+  0% { transform: translateY(7rem) scale(0.4); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  15% { opacity: 1; }
+  45% { transform: translateY(-1.5rem) scale(1.1); opacity: 1; animation-timing-function: ease-in-out; }
+  70% { transform: translateY(0.3rem) scale(0.98, 0.97); animation-timing-function: ease-in-out; }
+  100% { transform: none; opacity: 1; }
 }
 
 @keyframes spin {
@@ -146,10 +537,12 @@
   0% {
     transform: none;
     opacity: 1;
+    animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1);
   }
   45% {
     transform: translate(var(--x), var(--y)) rotate(180deg);
     opacity: 1;
+    animation-timing-function: ease-in;
   }
   100% {
     transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 9rem)) rotate(420deg);
@@ -158,13 +551,46 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .dialog,
+  .dark,
+  .scene {
+    transition: none;
+  }
+
+  .dialog[data-phase="knock"] .box,
+  .dialog[data-phase="knock"] .lid,
+  .dialog[data-phase="thump"] .box,
+  .dialog[data-phase="thump"] .lid,
+  .dialog[data-phase="rattle"] .box,
+  .dialog[data-phase="rattle"] .lid,
+  .dialog[data-phase="light"] .box,
+  .dialog[data-phase="light"] .lid,
+  .dialog[data-phase="hush"] .box,
+  .motes span::before,
+  .back,
+  .hint,
+  .flash,
+  .ring,
   .idle,
-  .wiggle,
+  .recoil,
+  .jolt,
   .prize,
   .rays,
   .lidOff,
-  .bit {
+  .bit,
+  .glint {
     animation: none;
+  }
+
+  .flash,
+  .ring {
+    display: none;
+  }
+
+  /* Glints hold on their brightest frame. */
+  .glint {
+    opacity: 1;
+    background-position-x: -16px;
   }
 
   .lidOff {

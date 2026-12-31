@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { PixelImage } from "@/components/art/pixel-image";
 import { button, card, pixel } from "@/components/friends/styles";
 import { createClient } from "@/lib/supabase/client";
 import { tradeError, tradeItemName, type TradeDelivery } from "@/lib/trade/types";
@@ -47,7 +48,8 @@ export function TradeDeliveries({ deliveries, unavailable }: { deliveries: Trade
               </li>)}
             </ul>
           </div>
-          <button type="button" disabled={pending !== null} className={`${button} bg-[#9de5c6]`} onClick={() => claim(receipt.id)}>
+          <button type="button" disabled={pending !== null} className={`${button} gap-2 bg-[#9de5c6]`} onClick={() => claim(receipt.id)}>
+            <PixelImage src="/art/ui-kit/actions/gift-claim.png" width={32} />
             {pending === receipt.id ? "Claiming…" : "Claim trade"}
           </button>
         </li>)}

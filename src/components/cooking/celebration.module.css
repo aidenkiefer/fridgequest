@@ -53,8 +53,7 @@
   height: 0.5rem;
   background: var(--bit);
   box-shadow: 2px 2px 0 var(--border);
-  animation: fall 1.8s steps(8, end) infinite;
-  animation-delay: var(--delay);
+  animation: fall 1.8s steps(8, end) var(--delay) both;
 }
 
 .stamp {
@@ -129,32 +128,13 @@
   position: relative;
 }
 
-.dishSpark {
-  position: absolute;
-  width: 0.55rem;
-  height: 0.55rem;
-  background: #fffdf2;
-  box-shadow: 0.55rem 0 0 #ffe181;
-  animation: twinkle 720ms steps(2, end) infinite;
-}
-
-.dishSparkA {
-  top: 0.4rem;
-  left: 0.2rem;
-}
-
-.dishSparkB {
-  top: 1.1rem;
-  right: 0.15rem;
-  animation-delay: 220ms;
-}
-
 @keyframes fall {
   from {
     transform: translateY(0) rotate(0deg);
   }
   to {
     transform: translateY(28rem) rotate(180deg);
+    opacity: 0;
   }
 }
 
@@ -193,8 +173,7 @@
   .bit,
   .stamp,
   .hop,
-  .spark,
-  .dishSpark {
+  .spark {
     animation: none;
   }
 

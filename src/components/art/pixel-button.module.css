@@ -1,0 +1,56 @@
+/* The kit's button skin: 24x24 art with 6 px slices, shown at twice its size. */
+.button {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 3rem;
+  min-height: 3rem;
+  padding: 0 0 4px;
+  border: 12px solid;
+  border-image: url("/art/ui-kit/chrome/button-default.png") 6 fill / 12px stretch;
+  image-rendering: pixelated;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+/* Loads the pressed art early, so the first press doesn't blink. */
+.button::after {
+  content: url("/art/ui-kit/chrome/button-pressed.png");
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.button:active:not(:disabled) {
+  padding: 4px 0 0;
+  border-image-source: url("/art/ui-kit/chrome/button-pressed.png");
+}
+
+.button:disabled {
+  border-image-source: url("/art/ui-kit/chrome/button-disabled.png");
+  color: #6a5752;
+  cursor: default;
+}
+
+.button:disabled > * {
+  opacity: 0.5;
+}
+
+/* Glyphs borrow room from the frame, so the button stays as tall as its neighbors. */
+.button > img {
+  margin-block: -6px;
+}
+
+/* Icon buttons have no room to spare around a 32 px glyph. */
+.icon {
+  width: 3rem;
+  height: 3.25rem;
+}
+
+.icon > img {
+  margin: -8px;
+}

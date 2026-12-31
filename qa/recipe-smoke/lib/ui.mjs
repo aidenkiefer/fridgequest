@@ -13,6 +13,10 @@ const allowedOrigins = (base) => new Set([new URL(base).origin, new URL(API_URL)
  */
 export async function newContext(browser, base, violations, viewport = { width: 390, height: 844 }, options = {}) {
   const context = await browser.newContext({ viewport, serviceWorkers: "block", ...options });
+  // The app starts on Imperial. These scenarios count in grams and milliliters.
+  await context.addInitScript(() => {
+    if (!localStorage.getItem("fridgequest.units")) localStorage.setItem("fridgequest.units", "metric");
+  });
   const allowed = allowedOrigins(base);
   await context.route("**/*", (route) => {
     const url = route.request().url();

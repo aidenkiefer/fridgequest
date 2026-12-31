@@ -246,6 +246,10 @@ Five 16×16 icons typed as grids by Claude Code in [art-source/icons/build.mjs](
 
 `public/art/walls/*.png` are the six patterned kitchen backgrounds: Diner checkerboard, Teal subway tile, Terracotta hexagons, Painted tile, Lemon grove, and Cozy cabin. `art-source/walls/build.mjs` draws them from code as small repeating tiles, with no image generator and no reference pictures. Aiden has not reviewed them yet.
 
+## UI art kit, 2026-12-31
+
+37 images in `public/art/ui-kit/`, drawn by code in [art-source/ui-kit](../art-source/ui-kit/README.md), with no paid generation and no outside reference art. Aiden approved them on 2026-12-31. They cover the reward effects, button skin and glyphs, chef editor tabs, empty screens and rarity backdrops. `node art-source/ui-kit/build.mjs --check` compares the app's copies with the source.
+
 ## For Aiden
 
 - Accept or reject AI-authored grids as FridgeQuest's original art. This includes whether you are comfortable with what can and cannot be claimed about ownership of AI-made work before a launch.

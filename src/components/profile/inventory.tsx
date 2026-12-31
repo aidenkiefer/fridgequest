@@ -186,10 +186,7 @@ export function Inventory({
       const worn = isWorn(id);
       const picture = (left: number) => (
         <>
-          <span className="absolute inset-0 grid place-items-center">
-            <span className="col-start-1 row-start-1 size-[64%] rotate-45 rounded-sm bg-current opacity-60" />
-            <span className="absolute inset-0 grid place-items-center"><ItemSplash id={id} /></span>
-          </span>
+          <span className="absolute inset-0 grid place-items-center"><ItemSplash id={id} /></span>
           {worn && <WornMark />}
           <Count quantity={left} />
         </>

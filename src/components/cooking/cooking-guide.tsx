@@ -10,6 +10,7 @@ import type { CookAlongFriend } from "@/lib/cooking/cook-along";
 import type { Chef } from "@/lib/profile/chef";
 import { MealConfirmation, type CompleteMeal } from "./meal-confirmation";
 import { resetCookingTimers, StepTimers } from "./step-timers";
+import stepCheck from "./step-check.module.css";
 import { button, card, pixel, primaryLink } from "./styles";
 
 export function CookingGuide({
@@ -26,6 +27,8 @@ export function CookingGuide({
   const { steps } = recipe;
   const [index, setIndex] = useState(() => Math.min(getCookingProgress(recipe.id)?.step ?? 0, steps.length - 1));
   const [checked, setChecked] = useState(() => steps.map((_, i) => getCookingProgress(recipe.id)?.checked[i] ?? false));
+  // Only a fresh tick snaps, not one seen again later.
+  const [snapping, setSnapping] = useState(false);
   const [restartCount, setRestartCount] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -36,6 +39,7 @@ export function CookingGuide({
   const last = index === steps.length - 1;
 
   function goTo(next: number) {
+    setSnapping(false);
     setIndex(next);
     if (!saved) saveCookingProgress(recipe.id, { step: next, checked });
     heading.current?.focus({ preventScroll: true });
@@ -124,19 +128,15 @@ export function CookingGuide({
             onClick={() => {
               const next = checked.map((value, i) => (i === index ? !value : value));
               setChecked(next);
+              setSnapping(true);
               saveCookingProgress(recipe.id, { step: index, checked: next });
             }}
           >
-            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 12 12">
-              <path fill="var(--border)" d="M0 0h12v12H0z" />
-              <path fill="var(--card)" d="M1 1h10v10H1z" />
-              {checked[index] && (
-                <path
-                  fill="var(--border)"
-                  d="M2 5h2v2h2V5h2V3h2v3H8v2H6v2H4V8H2z"
-                />
-              )}
-            </svg>
+            {checked[index] ? (
+              <span aria-hidden="true" className={`${stepCheck.tick} ${snapping ? stepCheck.snap : ""}`} />
+            ) : (
+              <span aria-hidden="true" className="m-1 size-6 border-2 border-border bg-card" />
+            )}
             {checked[index] ? "Step done" : "Mark step done"}
           </button>
           <div className="grid grid-cols-[2fr_3fr] gap-3 pb-1">
