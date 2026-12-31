@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isUuid } from "@/lib/friends/friends";
 import { isCosmeticId } from "@/lib/quests/catalog";
 import { parseMonthlySet, parseQuestBoard } from "@/lib/quests/board";
-import { parseLootBox, parseLootPrize, type LootPrize } from "@/lib/quests/loot-box";
+import { parseLootBoxes, parseLootPrize, type LootPrize } from "@/lib/quests/loot-box";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 function refreshKitchen() {
@@ -30,7 +30,7 @@ export async function loadBoard(timeZone: string) {
   const board = parseQuestBoard(data);
   if (!board) return null;
 
-  const [activity, crate, monthly] = await Promise.all([
+  const [activity, crates, monthly] = await Promise.all([
     account.supabase
       .from("crumb_activity")
       .select("source, event_key, amount_hundredths, created_at")
@@ -38,14 +38,14 @@ export async function loadBoard(timeZone: string) {
       .order("created_at", { ascending: false })
       .order("event_key")
       .limit(12),
-    account.supabase.rpc("weekly_crate"),
+    account.supabase.rpc("weekly_crates"),
     account.supabase.rpc("monthly_legendaries"),
   ]);
 
   return {
     ...board,
     activity: activity.data ?? [],
-    lootBox: crate.error ? null : parseLootBox(crate.data),
+    lootBoxes: crates.error ? [] : parseLootBoxes(crates.data),
     monthlySet: monthly.error ? null : parseMonthlySet(monthly.data),
   };
 }
@@ -95,7 +95,7 @@ export async function saveLootBox(boxId: string, requestId: string) {
     return { error: "Not enough crumbs yet.", retry: false };
   }
   if (error?.message.includes("crate_unavailable")) {
-    return { error: "This box has left the shop. Refresh to see the new one.", retry: false };
+    return { error: "This box has left the shop. Refresh to see the new ones.", retry: false };
   }
   if (error) return { error: "Couldn’t buy the box. Try again. You won’t pay twice.", retry: true };
 
@@ -117,6 +117,31 @@ export async function openSavedBox(savedId: string): Promise<LootResult> {
   if (!prize) {
     return { error: "Couldn’t open the box. It’s still yours, so try again.", prize: null };
   }
+
+  refreshKitchen();
+  return { error: null, prize };
+}
+
+/** Retrying with the same request id returns the same prize and uses nothing more. */
+export async function recycleCosmetics(cosmeticIds: string[], requestId: string): Promise<LootResult> {
+  if (!Array.isArray(cosmeticIds) || cosmeticIds.length > 5 || !cosmeticIds.every(isCosmeticId) || !isUuid(requestId)) {
+    return { error: "Those pieces can’t be recycled together.", prize: null };
+  }
+  const account = await getAuthenticatedUser();
+  if (!account) return { error: "Sign in to recycle pieces.", prize: null };
+
+  const { data, error } = await account.supabase.rpc("recycle_cosmetics", {
+    p_cosmetic_ids: cosmeticIds,
+    p_request_id: requestId,
+  });
+  if (error?.message.includes("recycle_unavailable")) {
+    return { error: "You don’t have all of those any more. Refresh to see your inventory.", prize: null };
+  }
+  if (error?.message.includes("invalid_recycle")) {
+    return { error: "Those pieces can’t be recycled together.", prize: null };
+  }
+  const prize = error ? null : parseLootPrize(data);
+  if (!prize) return { error: "Couldn’t recycle those. Try again. You won’t use up more pieces.", prize: null };
 
   refreshKitchen();
   return { error: null, prize };

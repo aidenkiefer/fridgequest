@@ -20,7 +20,7 @@ The flag is not on `profiles` because friends can read each other's profiles.
 | Users | See every account with its email, join date, last sign-in, and Crumbs. Add or remove Crumbs. The change appears in the player's own Crumb activity as "FridgeQuest adjustment", and a balance never goes below zero. |
 | Loot boxes | Tap a box for "See contents", with the chance of every rarity and piece, or "Send to player". Retired versions are listed for their odds only. |
 | Cosmetics | Every piece by rarity, with cost, shape, pattern, colors, legendary set, and the loot boxes that hold it. Any piece except starter clothes can be sent to a player. |
-| Shop | Replace the live weekly offers (1 to 12 pieces), loot box, or legendary set, or go back to the automatic picks. See what the rotation takes next. |
+| Shop | Replace the live weekly offers (1 to 12 pieces), loot boxes (one or two), or legendary set, or go back to the automatic picks. See what the rotation takes next. |
 | Reports | Read each waiting report with the reported content, and mark it reviewed. Removing content or an account still happens in Supabase. |
 
 Colors come from the art and patterns from the piece's id. The database does not record either, and there are no tags yet.

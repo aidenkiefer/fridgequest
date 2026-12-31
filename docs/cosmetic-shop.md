@@ -26,13 +26,22 @@ These are pilot values. Use the activity examples to tune the economy with beta 
 - For earned streak milestones, each day with at least one homemade-equivalent counts. A 3-day milestone earns 8 Crumbs, and a 7-day milestone earns 20, each once per local ISO week. Rewards use verified completions recorded after the rollout. Existing logs still contribute to the visible profile streak, which also preserves credit for tagged cook-alongs. Paying for tagged cooks, streak grace, and travel adjustments need separate rules.
 - Quests and streaks use the IANA time zone captured from the cook's first visit to Quests or the shop, or from a verified meal log. That calendar stays stable across devices so changing a clock or time zone cannot create a second payout window. The shop refreshes on Mondays at midnight in America/Chicago, including daylight saving time.
 
+### Balance notes to watch
+
+Nothing here needs a change yet. Check these against real play before adding pieces or moving odds.
+
+- **Lookalike Commons.** Four pocket-apron and fruit-hat shapes (Stitch Pocket, Market Pocket, Apple Hat, and Little Lemon Beret) make up 96 of the 169 Commons, in the same 24 cloths. Aiden chose on 2026-12-30 to leave them. Watch whether players see a new color as a new piece or as a duplicate.
+- **Commons are crowded and Uncommons are not.** Commons are 41% of the pieces but 25% of box pulls, so one exact Common is about as hard to pull as one exact Legendary. Uncommons are 55% of pulls from 35% of the pieces and cause about 70% of duplicates. Recycling is the answer for now. Prefer it to drawing more of either.
+- **Recycling as a shortcut.** A Legendary takes 5 Rares, 15 Uncommons, or 45 Commons. At shop prices that is 850, 1,275, or 1,350 Crumbs against 375 to buy one, so it pays off only with pieces a player doesn't want. Watch how fast steady box buyers reach Legendaries, and how often the prize is a duplicate.
+- **Legendary duplicates.** They have nowhere to go except a gift. If they pile up, consider a prize that skips pieces the player owns.
+
 ## Six weekly offers
 
 Offer a hat and an apron of each rarity every week: two common, two uncommon, and two rare pieces. Each rarity has one price: common 30 Crumbs, uncommon 85, rare 170. A full week costs 570 Crumbs. Legendary pieces cost 375 and are sold in the [monthly set](#monthly-legendary-set) or won from [loot boxes](#loot-boxes). Purchased cosmetics remain in the inventory even when their offers rotate out.
 
-The shop never sells a piece that this week's loot box can hold, so nobody saves up for a piece and then pulls it from the box. Aiden asked for both rules on 2026-12-30. Kitchen backgrounds are [quest prizes](#kitchen-backgrounds) only.
+The shop never sells a piece that either of this week's loot boxes can hold, so nobody saves up for a piece and then pulls it from the box. Aiden asked for both rules on 2026-12-30. Kitchen backgrounds are [quest prizes](#kitchen-backgrounds) only.
 
-Within each pair, the shop offers pieces it has never shown, then the ones it showed longest ago. New art goes to the front of the line. With today's catalog, a full cycle takes about 31 weeks for common, 62 for uncommon, and 17 for rare. The database records each week's offers, so adding a piece never changes the current shop.
+Within each pair, the shop offers pieces it has never shown, then the ones it showed longest ago. New art goes to the front of the line. With today's catalog, a full cycle takes about 85 weeks for common, 73 for uncommon, and 27 for rare. The database records each week's offers, so adding a piece never changes the current shop.
 
 A week never has more than two pieces of the same shape, across all rarities. Aiden asked for this on 2026-12-30 after a week with four apple hats. Pieces that look alike from a distance count as one shape, such as the Stitch Pocket and Market Pocket aprons. Each piece's shape is in `cosmetics.shape`, and a new piece must set it. A piece whose shape is already full waits for a later week.
 
@@ -62,12 +71,12 @@ Aiden set these four levels on 2026-12-30. Rarity describes how much design a pi
 
 | Rarity | What earns it | Example |
 | --- | --- | --- |
-| Common | Solid colors | Denim Kitchen Overalls |
-| Uncommon | A simple repeating pattern, such as gingham, dots, or stripes | Gingham Knotted Kerchief |
-| Rare | A themed pattern or an ornament | Watermelon Mushroom Cap |
-| Legendary | Placed artwork with a matching ornament, usually on a special shape | Midnight Snack Mushroom Cap |
+| Common | A plain color or a repeating pattern | Sky Gingham Apple Hat |
+| Uncommon | A theme, such as a job, an animal, or a printed picture | Fry Cook’s Uniform |
+| Rare | A special shape or a detailed full costume | Gingerbread House Hat |
+| Legendary | A showpiece: ornate, with something in hand or towering on top, and it moves | Candy Castle Crown |
 
-A shape alone does not raise the rarity, so new shapes can also come in common and uncommon versions. Prices are set separately in the shop catalog.
+Prices are set separately in the shop catalog.
 
 ## Monthly legendary set
 
@@ -77,7 +86,7 @@ The sets take turns from January 2027: Lava Forge, Deep Sea, Midnight Snack, Koi
 
 ## Loot boxes
 
-Aiden set the price and chances on 2026-12-30. The shop sells one box a week, and the boxes take turns.
+Aiden set the price and chances on 2026-12-30. The shop sells two boxes a week. Twelve [themed boxes](loot-box-themes.md) take turns, so each comes back every six weeks.
 
 - A box costs 100 Crumbs and holds one piece: 25% common, 55% uncommon, 12.5% rare, 7.5% legendary. Every piece of the rolled rarity is equally likely. At shop prices, the average prize is worth about 104 Crumbs; keep it between 100 and 115.
 - The shop only sells boxes. A bought box waits unopened in the profile inventory, to open or send to a friend. It keeps the pool and chances it was sold with, even after the box leaves the shop.
@@ -86,18 +95,26 @@ Aiden set the price and chances on 2026-12-30. The shop sells one box a week, an
 - The server rolls the prize and records each opening. Retrying a failed request returns the same prize without paying twice.
 - A pool that changes gets a new ID, such as `garden-2`, and the old one is retired. The shop skips a box whose chances do not add up or that is missing a rarity.
 
-| Box | Colors | Common | Uncommon | Rare | Legendary |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Strawberry Box | Reds and pinks | 11 | 20 | 7 | 2 |
-| Lemon Box | Yellows and oranges | 13 | 18 | 8 | 2 |
-| Garden Box | Greens and teals | 11 | 27 | 4 | 1 |
-| Blueberry Box | Blues, purples, and steel | 13 | 30 | 6 | 5 |
-| Cocoa and Cream Box | Browns, creams, and charcoal | 14 | 29 | 6 | 1 |
-| **All** | | **62** | **124** | **31** | **11** |
+Each hat and apron is in exactly one box on sale. The [contents list](loot-box-contents.md) has every piece. The weeks pair Castle with Beach Day, Outer Space with Breakfast, Laboratory with Jungle, Haunted Kitchen with Sweet Tooth, Ancient Kingdoms with Deep Sea, and Mystic with Odd Jobs.
 
-These are the version 2 boxes, such as `garden-2`. Each hat and apron is in exactly one box on sale. The next art should add legendary pieces to Garden and Cocoa and Cream, and rare pieces to Garden.
+The themed boxes replaced five boxes grouped by color. Color boxes that players saved still open with their own pools.
 
-Twelve [themed boxes](loot-box-themes.md) are planned to replace these five. With them, the shop will sell two boxes a week. The same plan changes the rarity rules above: repeating patterns become Common, and a theme starts at Uncommon.
+## Recycling
+
+Aiden asked for recycling on 2026-12-30, so that duplicates turn into something instead of the catalog growing to avoid them. "Recycle pieces" is under the profile inventory.
+
+| Goes in | Comes out |
+| --- | --- |
+| 3 Commons | 1 Uncommon |
+| 3 Uncommons | 1 Rare |
+| 5 Rares | 1 Legendary |
+
+- Pieces are dragged into the slots, or tapped. The first piece sets the rarity, and every other rarity is greyed out. A Rare opens two more slots.
+- Each use takes one copy, so a stack of three duplicates fills three slots and the rest of the stack stays.
+- The prize is a random hat or apron of the next rarity, all equally likely. It can be one the player already has.
+- Starter clothes and Legendaries can't be recycled. A kitchen background can go in as an Uncommon but is never a prize, because backgrounds come from a quest.
+- A last copy can be recycled. If the chef is wearing it, the page says so first, and the chef goes back to the starter piece.
+- The server checks the pieces, rolls the prize, and records each recycle. Retrying a failed request returns the same prize and uses nothing more.
 
 ## Inventory and gifting
 

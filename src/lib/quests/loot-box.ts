@@ -22,7 +22,7 @@ const isRarity = (value: unknown): value is Rarity => rarities.includes(value as
 const isCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
 
 /**
- * This week's box, or null when there is none. A box with a piece this version
+ * One box, or null when it can't be read. A box with a piece this version
  * can't draw is hidden, because opening it could give a piece with no art.
  */
 export function parseLootBox(value: unknown): LootBox | null {
@@ -40,6 +40,10 @@ export function parseLootBox(value: unknown): LootBox | null {
   if (chances.reduce((sum, chance) => sum + chance.perThousand, 0) !== 1000) return null;
   return { id: row.id, name: row.name, price: row.price, chances };
 }
+
+/** This week's boxes that this version can show. */
+export const parseLootBoxes = (value: unknown) =>
+  Array.isArray(value) ? value.map(parseLootBox).filter((box) => box !== null) : [];
 
 export function parseLootPrize(value: unknown): LootPrize | null {
   const row = value as Record<string, unknown> | null;

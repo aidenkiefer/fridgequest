@@ -1,23 +1,31 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
-import { equipCosmetics, giftCosmetic, giftSavedBox, openSavedBox } from "@/app/quests/actions";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
+import { equipCosmetics, giftCosmetic, giftSavedBox, openSavedBox, recycleCosmetics } from "@/app/quests/actions";
 import { KitchenDialog, quietAction } from "@/components/kitchen-dialog";
 import { button } from "@/components/friends/styles";
 import { ItemSplash, rarityStyle } from "@/components/shop/item-splash";
 import { LootBoxTile } from "@/components/shop/loot-box-art";
-import { LootBoxModal } from "@/components/shop/loot-box-modal";
+import { LootBoxModal, PrizeDialog } from "@/components/shop/loot-box-modal";
 import type { Chef } from "@/lib/profile/chef";
 import type { InventoryItem } from "@/lib/profile/inventory";
 import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
 import { kitchenWall } from "@/lib/quests/kitchen-wall";
-import type { SavedBox } from "@/lib/quests/loot-box";
-import { ChefAvatar } from "./chef-avatar";
+import type { LootPrize, SavedBox } from "@/lib/quests/loot-box";
+import { clearSlot, copiesIn, emptySlots, fillSlot, recycleRates, type RecycleSlots } from "@/lib/quests/recycling";
+import { playSound } from "@/lib/sound";
 import { GiftForm, type GiftFriend } from "./gift-form";
+import { MovingChef } from "./moving-chef";
+import { DragGhost, RecycleMark, Recycler } from "./recycler";
+import { useDrag } from "./use-drag";
 
 /** Fills whole rows at both four and six columns. */
 const page = 12;
+/** Long enough to see the pieces go, even when the answer comes back at once. */
+const recycleMs = 900;
 const slot = "relative block aspect-square w-full overflow-hidden rounded-xl border-[3px] border-border";
+const unusable = "disabled:cursor-default disabled:opacity-40 disabled:shadow-none disabled:grayscale disabled:hover:brightness-100 disabled:active:translate-y-0";
 const tile = `${slot} cursor-pointer shadow-[0_3px_var(--border)] hover:brightness-105 active:translate-y-0.5 active:shadow-none focus-visible:outline-offset-2`;
 
 function Count({ quantity }: { quantity: number }) {
@@ -58,7 +66,15 @@ export function Inventory({
   /** Kept until a gift is confirmed, so a retry can't send a second copy. */
   const giftRequest = useRef<{ key: string; id: string } | null>(null);
   const [pending, startTransition] = useTransition();
-  const { items, boxes } = opening ?? owned;
+  const [recycling, setRecycling] = useState(false);
+  const [slots, setSlots] = useState<RecycleSlots>(emptySlots);
+  /** Holds the shelves still while pieces turn into something new. */
+  const [working, setWorking] = useState<typeof owned | null>(null);
+  const [recycleMessage, setRecycleMessage] = useState("");
+  const [prize, setPrize] = useState<LootPrize | null>(null);
+  /** Kept until a recycle is confirmed, so a retry can't use up more pieces. */
+  const recycleRequest = useRef<{ key: string; id: string } | null>(null);
+  const { items, boxes } = opening ?? working ?? owned;
 
   // Closing a dialog returns focus to its slot. An opened box or a last copy
   // given away leaves no slot, so the heading takes the focus instead.
@@ -68,6 +84,13 @@ export function Inventory({
     if (boxOpen) lostSlot.current = true;
     else if (lostSlot.current && document.activeElement === document.body) heading.current?.focus();
   }, [boxOpen, owned.items, owned.boxes]);
+
+  // Bring the pieces and the slots into view together, once the slots have made room.
+  useEffect(() => {
+    if (!recycling) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    heading.current?.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
+  }, [recycling]);
 
   const isWorn = (id: CosmeticId) => chef[cosmetics[id].slot] === id;
   async function sendPiece(id: CosmeticId, friendId: string) {
@@ -96,6 +119,48 @@ export function Inventory({
     });
   }
 
+  const used = slots.find((id) => id !== null);
+  const recycleRarity = (used && items.find(({ id }) => id === used)?.rarity) ?? null;
+  const canRecycle = ({ id, rarity, quantity }: InventoryItem) =>
+    !working && !cosmetics[id].starter && recycleRates[rarity] !== undefined
+    && (recycleRarity === null || rarity === recycleRarity) && quantity > copiesIn(slots, id);
+  /** Worn pieces whose last copy is in the slots. */
+  const comingOff = items.filter(({ id, quantity }) => isWorn(id) && copiesIn(slots, id) >= quantity);
+
+  const putIn = useCallback((id: CosmeticId, target?: string) => {
+    const rate = recycleRates[owned.items.find((item) => item.id === id)?.rarity ?? "legendary"];
+    if (!rate) return;
+    setRecycleMessage("");
+    playSound("bloop");
+    setSlots((now) => fillSlot(now, id, rate.uses, target === undefined || target === "any" ? undefined : Number(target)));
+  }, [owned.items]);
+  const { start, wasDrag, dragging, over, ghost, area } = useDrag(putIn);
+
+  async function recycle() {
+    const pieces = slots.filter((id) => id !== null);
+    const key = [...pieces].sort().join();
+    if (recycleRequest.current?.key !== key) recycleRequest.current = { key, id: crypto.randomUUID() };
+    setRecycleMessage("");
+    setWorking(owned);
+    try {
+      const [result] = await Promise.all([
+        recycleCosmetics(pieces, recycleRequest.current.id),
+        new Promise((done) => setTimeout(done, recycleMs)),
+      ]);
+      if (result.prize) {
+        recycleRequest.current = null;
+        setSlots(emptySlots);
+        setPrize(result.prize);
+      } else {
+        setRecycleMessage(result.error ?? "");
+      }
+    } catch {
+      setRecycleMessage("Couldn’t reach the kitchen. Try again. You won’t use up more pieces.");
+    } finally {
+      setWorking(null);
+    }
+  }
+
   // Boxes of one kind share a slot and open oldest first.
   const boxKinds = [...new Set(boxes.map((box) => box.boxId))].map((kind) => boxes.filter((box) => box.boxId === kind));
   const cells = [
@@ -105,7 +170,8 @@ export function Inventory({
           type="button"
           aria-haspopup="dialog"
           aria-label={`Open ${group[0].name}${group.length > 1 ? `, you have ${group.length}` : ""}`}
-          className={`${tile} bg-[#e4d4f4]`}
+          disabled={recycling}
+          className={`${tile} ${unusable} bg-[#e4d4f4]`}
           onClick={() => setOpening({ ...owned, box: group[0] })}
         >
           <span className="absolute inset-0 grid place-items-center">
@@ -118,28 +184,49 @@ export function Inventory({
     ...items.map(({ id, rarity, quantity }) => {
       const piece = cosmetics[id];
       const worn = isWorn(id);
+      const picture = (left: number) => (
+        <>
+          <span className="absolute inset-0 grid place-items-center">
+            <span className="col-start-1 row-start-1 size-[64%] rotate-45 rounded-sm bg-current opacity-60" />
+            <span className="absolute inset-0 grid place-items-center"><ItemSplash id={id} /></span>
+          </span>
+          {worn && <WornMark />}
+          <Count quantity={left} />
+        </>
+      );
+      if (recycling) {
+        const left = quantity - copiesIn(slots, id);
+        return (
+          <li key={id}>
+            <button
+              type="button"
+              aria-label={`Recycle ${piece.name}, ${rarity}${worn ? ", wearing now" : ""}${left > 1 ? `, ${left} left` : ""}`}
+              disabled={!canRecycle({ id, rarity, quantity })}
+              className={`${tile} ${unusable} touch-manipulation select-none [-webkit-touch-callout:none] enabled:cursor-grab ${dragging === id ? "opacity-60" : ""} ${rarityStyle[rarity].art}`}
+              onPointerDown={(event) => start(event, id)}
+              onContextMenu={(event) => event.preventDefault()}
+              onClick={() => {
+                if (!wasDrag()) putIn(id);
+              }}
+            >
+              {picture(left)}
+            </button>
+          </li>
+        );
+      }
       return (
         <li key={id}>
           <KitchenDialog
             title={piece.name}
             buttonLabel={`${piece.name}, ${rarity}${worn ? ", wearing now" : ""}${quantity > 1 ? `, you have ${quantity}` : ""}`}
             buttonClass={`${tile} ${rarityStyle[rarity].art}`}
-            buttonText={
-              <>
-                <span className="absolute inset-0 grid place-items-center">
-                  <span className="col-start-1 row-start-1 size-[64%] rotate-45 rounded-sm bg-current opacity-60" />
-                  <span className="absolute inset-0 grid place-items-center"><ItemSplash id={id} /></span>
-                </span>
-                {worn && <WornMark />}
-                <Count quantity={quantity} />
-              </>
-            }
+            buttonText={picture(quantity)}
           >
             <div
               className="grid place-items-center rounded-xl border-[3px] border-border pt-6 pb-3"
               style={kitchenWall(piece.slot === "background" ? id : chef.background)}
             >
-              <ChefAvatar chef={{ ...chef, [piece.slot]: id }} className="h-40 w-auto" />
+              <MovingChef chef={{ ...chef, [piece.slot]: id }} className="h-40 w-auto" />
             </div>
             <p className="flex flex-wrap items-center gap-2 font-semibold">
               <span className={`rounded-lg border-2 border-border px-2 py-0.5 font-bold capitalize ${rarityStyle[rarity].label}`}>
@@ -177,14 +264,14 @@ export function Inventory({
         id="inventory-title"
         ref={heading}
         tabIndex={-1}
-        className="font-[family-name:var(--font-display)] text-3xl outline-none"
+        className="scroll-mt-4 font-[family-name:var(--font-display)] text-3xl outline-none"
       >
         Inventory
       </h2>
       <p role="status" className="rounded-lg bg-[#fff1bf] px-3 py-2 font-semibold empty:sr-only">
         {message?.from === "grid" && message.text}
       </p>
-      <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3">
+      <ul ref={area} className="grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3">
         {shown}
         {Array.from({ length: blanks }, (_, index) => (
           <li key={`blank-${index}`} aria-hidden="true" className={`${slot} border-border/20 bg-card/60`} />
@@ -199,6 +286,56 @@ export function Inventory({
         >
           {showAll ? "Show less" : `Show all ${cells.length}`}
         </button>
+      )}
+      <button
+        type="button"
+        aria-expanded={recycling}
+        aria-controls="recycler"
+        className={`${button} gap-2 justify-self-center ${recycling ? "bg-card" : "bg-[#9be4be]"}`}
+        disabled={working !== null}
+        onClick={() => {
+          setRecycling(!recycling);
+          setSlots(emptySlots);
+          setRecycleMessage("");
+        }}
+      >
+        <RecycleMark /> {recycling ? "Done recycling" : "Recycle pieces"}
+      </button>
+      {recycling && (
+        <Recycler
+          slots={slots}
+          rarity={recycleRarity}
+          over={over}
+          working={working !== null}
+          message={recycleMessage}
+          warning={comingOff.length
+            ? `You’re wearing your only ${comingOff.map(({ id }) => cosmetics[id].name).join(" and ")}. Your chef will go back to the starter look.`
+            : ""}
+          onTake={(at) => {
+            setRecycleMessage("");
+            setSlots(clearSlot(slots, at));
+          }}
+          onRecycle={recycle}
+        />
+      )}
+      {dragging && createPortal(
+        <DragGhost ref={ghost} id={dragging} rarity={items.find(({ id }) => id === dragging)?.rarity ?? "common"} />,
+        document.body,
+      )}
+      {prize && (
+        <PrizeDialog
+          prize={prize}
+          chef={chef}
+          onWear={() => {
+            setPrize(null);
+            setRecycling(false);
+            wear(prize.id, "grid");
+          }}
+          onClose={() => {
+            setPrize(null);
+            heading.current?.focus({ preventScroll: true });
+          }}
+        />
       )}
       {opening && (
         <LootBoxModal

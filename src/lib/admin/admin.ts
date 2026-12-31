@@ -28,7 +28,7 @@ export type LegendarySet = { id: string; name: string; items: CosmeticId[] };
 export type Catalog = { pieces: CatalogPiece[]; boxes: CatalogBox[]; sets: LegendarySet[] };
 
 /** What the shop sells. Null means the automatic pick. */
-export type ShopPicks = { pieces: CosmeticId[] | null; box: string | null; set: string | null };
+export type ShopPicks = { pieces: CosmeticId[] | null; boxes: string[] | null; set: string | null };
 
 export type ShopPlan = {
   weekStart: string;
@@ -110,7 +110,7 @@ function parsePicks(value: unknown): ShopPicks {
   const row = record(value);
   return {
     pieces: Array.isArray(row.pieces) ? row.pieces.filter(isCosmeticId) : null,
-    box: text(row.box),
+    boxes: Array.isArray(row.boxes) ? strings(row.boxes) : null,
     set: text(row.set),
   };
 }

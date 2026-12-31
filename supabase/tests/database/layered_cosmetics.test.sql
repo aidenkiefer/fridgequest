@@ -5,8 +5,8 @@ select plan(12);
 
 select results_eq(
   $$select rarity, min(price), max(price), count(*) from cosmetics where not starter group by rarity order by min(price)$$,
-  $$values ('common', 30, 30, 62::bigint), ('uncommon', 85, 85, 134::bigint), ('rare', 170, 170, 31::bigint),
-    ('legendary', 375, 375, 11::bigint)$$,
+  $$values ('common', 30, 30, 169::bigint), ('uncommon', 85, 85, 154::bigint), ('rare', 170, 170, 50::bigint),
+    ('legendary', 375, 375, 48::bigint)$$,
   'each rarity has one price');
 select is((select count(*) from cosmetics where rarity = 'legendary' and distribution = 'shop'), 0::bigint,
   'legendary pieces stay out of the weekly shop');
@@ -23,8 +23,8 @@ select is((select count(*) from (
     and bool_and(slot in ('hat', 'apron') and rarity <> 'legendary')
 ) as full_weeks), 131::bigint, 'every week has a hat and an apron of each rarity');
 select is((select count(*) from offers join private.cosmetic_crate_loot as loot on loot.cosmetic_id = offers.id
-  where loot.crate_id = private.crate_for_week(date '2030-01-07' + offers.week * 7)), 0::bigint,
-  'no week sells a piece that its loot box can hold');
+  where loot.crate_id = any(private.crates_for_week(date '2030-01-07' + offers.week * 7))), 0::bigint,
+  'no week sells a piece that its loot boxes can hold');
 select is((select private.shop_stock(date '2030-01-07')) , (select array_agg(id order by price, slot desc) from cosmetics
   where id in (select id from offers where week = 0)), 'offers run from common to rare, hat first');
 select is((select max(alike) from (select count(*) as alike from offers group by week, shape) as shapes),

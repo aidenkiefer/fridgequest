@@ -7,7 +7,7 @@ import { buyCosmetic, equipCosmetics, loadBoard, saveLootBox } from "@/app/quest
 import { kitchenTimeZone } from "@/lib/quests/board";
 import { CrumbsIcon } from "@/components/art/crumbs-icon";
 import { CrumbBalance } from "@/components/quests/crumb-balance";
-import { ChefAvatar } from "@/components/profile/chef-avatar";
+import { MovingChef } from "@/components/profile/moving-chef";
 import type { QuestBoard, ShopItem } from "@/lib/quests/board";
 import { kitchenWall } from "@/lib/quests/kitchen-wall";
 import type { Chef } from "@/lib/profile/chef";
@@ -67,7 +67,7 @@ function TryOnDialog({ item, chef, onClose }: { item: ShopItem; chef: Chef; onCl
         className="grid place-items-center rounded-xl border-2 border-border pt-6 pb-3"
         style={kitchenWall(preview.background)}
       >
-        <ChefAvatar chef={preview} className="h-40 w-auto" />
+        <MovingChef chef={preview} className="h-40 w-auto" />
       </div>
       <button type="button" className={`${button} mt-3 w-full bg-[#fff1bf]`} onClick={close}>
         Done
@@ -93,7 +93,7 @@ export function CosmeticShop({
   const [pending, startTransition] = useTransition();
   const look = board.equipped;
   const availableViews = shopViews.filter(([id]) =>
-    (id !== "legendary" || board.monthlySet) && (id !== "loot" || board.lootBox),
+    (id !== "legendary" || board.monthlySet) && (id !== "loot" || board.lootBoxes.length > 0),
   );
   const activeView = availableViews.some(([id]) => id === view) ? view : "weekly";
   const preview = { ...chef, ...look };
@@ -211,18 +211,23 @@ export function CosmeticShop({
         </section>
       )}
 
-      {activeView === "loot" && board.lootBox && (
+      {activeView === "loot" && (
         <section aria-labelledby="loot-boxes" className="grid gap-2.5">
           <div>
             <h2 id="loot-boxes" className={`${pixel.className} text-xl sm:text-2xl`}>This week’s loot boxes</h2>
             {board.shopResetsAt && <ResetTimer at={board.shopResetsAt} />}
           </div>
-          <LootBoxCard
-            box={board.lootBox}
-            disabled={pending || board.crumbs < board.lootBox.price}
-            pixelClass={pixel.className}
-            onBuy={() => buyBox(board.lootBox!)}
-          />
+          <div className="grid items-start gap-3 min-[44rem]:grid-cols-2">
+            {board.lootBoxes.map((box) => (
+              <LootBoxCard
+                key={box.id}
+                box={box}
+                disabled={pending || board.crumbs < box.price}
+                pixelClass={pixel.className}
+                onBuy={() => buyBox(box)}
+              />
+            ))}
+          </div>
         </section>
       )}
 

@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(55);
+select plan(56);
 
 -- 61 is an admin. 62 and 63 are players and friends of each other.
 insert into auth.users (id, email) select ('88888888-0000-4000-8000-0000000000' || n)::uuid, 'cook-' || n || '@example.test'
@@ -64,11 +64,11 @@ select is(admin_adjust_crumbs('88888888-0000-4000-8000-000000000063', 5, gen_ran
 select throws_ok($$select admin_adjust_crumbs(gen_random_uuid(), 5, gen_random_uuid())$$, '22023', 'player_not_found', 'an unknown player is refused');
 
 -- Gifts.
-select lives_ok($$select admin_send_gift('88888888-0000-4000-8000-000000000062', null, 'garden-2', 3, '99999999-0000-4000-8000-000000000063')$$,
+select lives_ok($$select admin_send_gift('88888888-0000-4000-8000-000000000062', null, 'space-1', 3, '99999999-0000-4000-8000-000000000063')$$,
   'boxes go to someone who is not a friend');
-select lives_ok($$select admin_send_gift('88888888-0000-4000-8000-000000000062', null, 'garden-2', 3, '99999999-0000-4000-8000-000000000063')$$,
+select lives_ok($$select admin_send_gift('88888888-0000-4000-8000-000000000062', null, 'space-1', 3, '99999999-0000-4000-8000-000000000063')$$,
   'a retry is accepted');
-select throws_ok($$select admin_send_gift('88888888-0000-4000-8000-000000000062', null, 'garden-2', 4, '99999999-0000-4000-8000-000000000063')$$,
+select throws_ok($$select admin_send_gift('88888888-0000-4000-8000-000000000062', null, 'space-1', 4, '99999999-0000-4000-8000-000000000063')$$,
   '22023', 'request_id_reused', 'but not with other details');
 select admin_send_gift('88888888-0000-4000-8000-000000000062', 'lava-forge-apron', null, 2, '99999999-0000-4000-8000-000000000064');
 select throws_ok($$select admin_send_gift('88888888-0000-4000-8000-000000000062', 'white', null, 1, gen_random_uuid())$$,
@@ -96,30 +96,30 @@ select is(gift_inbox(), '[]'::jsonb, 'nothing is left to claim');
 select is((select crumbs from wallets where user_id = auth.uid()), 150, 'gifts cost nothing');
 
 -- The shop.
-create temp table before on commit drop as select quest_board('UTC') as board, weekly_crate() as box, monthly_legendaries() as month;
+create temp table before on commit drop as select quest_board('UTC') as board, weekly_crates() as boxes, monthly_legendaries() as month;
 set local request.jwt.claims = '{"sub":"88888888-0000-4000-8000-000000000061","is_anonymous":false}';
 create temp table plan_before on commit drop as select admin_shop() as shop;
 reset role;
 create temp table history on commit drop as
   select (select jsonb_agg(offer order by week_start, cosmetic_id) from private.shop_offers as offer) as offers,
-    (select jsonb_agg(one order by week_start) from private.crate_weeks as one) as boxes,
+    (select jsonb_agg(one order by week_start, place) from private.crate_weeks as one) as boxes,
     (select jsonb_agg(one order by month_start) from private.legendary_months as one) as months;
 set local role authenticated;
-select is((select shop -> 'picked' from plan_before), '{"pieces": null, "box": null, "set": null}'::jsonb, 'the shop starts automatic');
+select is((select shop -> 'picked' from plan_before), '{"pieces": null, "boxes": null, "set": null}'::jsonb, 'the shop starts automatic');
 
 create temp table chosen on commit drop as
-  select (select id from jsonb_array_elements_text((select shop -> 'next_boxes' from plan_before)) as id
-      where id <> (select shop -> 'auto' ->> 'box' from plan_before) limit 1) as box,
+  select array(select id from jsonb_array_elements_text((select shop -> 'next_boxes' from plan_before)) as id
+      where not (select shop -> 'auto' -> 'boxes' ? id from plan_before) limit 2) as boxes,
     (select id from jsonb_array_elements_text((select shop -> 'next_sets' from plan_before)) as id
       where id <> (select shop -> 'auto' ->> 'set' from plan_before) limit 1) as item_set;
 select lives_ok($$select admin_save_shop((shop ->> 'week_start')::date, (shop ->> 'month_start')::date,
-  array['night-pantry', 'pitmaster-apron', 'mint'], (select box from chosen), (select item_set from chosen)) from plan_before$$, 'an admin sets the shop');
+  array['night-pantry', 'pitmaster-apron', 'mint'], (select boxes from chosen), (select item_set from chosen)) from plan_before$$, 'an admin sets the shop');
 
 set local request.jwt.claims = '{"sub":"88888888-0000-4000-8000-000000000062","is_anonymous":false}';
 select is((select jsonb_agg(item ->> 'id') from jsonb_array_elements(quest_board('UTC') -> 'shop') as item),
   '["mint", "night-pantry", "pitmaster-apron"]'::jsonb, 'players see the new pieces');
 select is(quest_board('UTC') -> 'shop_resets_at', (select board -> 'shop_resets_at' from before), 'the timer does not move');
-select is(weekly_crate() ->> 'id', (select box from chosen), 'they see the new box');
+select is(jsonb_path_query_array(weekly_crates(), '$[*].id'), (select to_jsonb(boxes) from chosen), 'they see the new boxes');
 select isnt(monthly_legendaries() ->> 'name', (select month ->> 'name' from before), 'and the new set');
 select is(monthly_legendaries() -> 'resets_at', (select month -> 'resets_at' from before), 'with its own timer unmoved');
 select is(buy_cosmetic('mint') ->> 'crumbs', '120', 'a picked piece can be bought at its price');
@@ -128,7 +128,7 @@ select throws_ok($$select buy_cosmetic((select item ->> 'id' from before, jsonb_
 reset role;
 select is((select jsonb_build_array(
     (select jsonb_agg(offer order by week_start, cosmetic_id) from private.shop_offers as offer),
-    (select jsonb_agg(one order by week_start) from private.crate_weeks as one),
+    (select jsonb_agg(one order by week_start, place) from private.crate_weeks as one),
     (select jsonb_agg(one order by month_start) from private.legendary_months as one))),
   (select jsonb_build_array(offers, boxes, months) from history), 'the rotation''s own history does not change');
 
@@ -140,6 +140,8 @@ select throws_ok($$select admin_save_shop((shop ->> 'week_start')::date, (shop -
   '22023', 'invalid_pieces', 'a piece is offered once');
 select throws_ok($$select admin_save_shop((shop ->> 'week_start')::date, (shop ->> 'month_start')::date, '{}', null, null) from plan_before$$,
   '22023', 'invalid_pieces', 'the shop is never empty');
+select throws_ok($$select admin_save_shop((shop ->> 'week_start')::date, (shop ->> 'month_start')::date, null, array['castle-1', 'castle-1'], null) from plan_before$$,
+  '22023', 'invalid_box', 'the two boxes differ');
 select admin_save_shop((shop ->> 'week_start')::date, (shop ->> 'month_start')::date, null, null, null) from plan_before;
 select is(admin_shop(), (select shop from plan_before), 'going back to automatic restores everything');
 

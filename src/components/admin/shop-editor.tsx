@@ -60,10 +60,12 @@ export function ShopEditor({ plan, catalog }: { plan: ShopPlan; catalog: Catalog
   const known = new Map(catalog.pieces.map((piece) => [piece.id, piece]));
   const boxes = catalog.boxes.filter((box) => box.ready);
   const pieces = draft.pieces ?? plan.auto.pieces ?? [];
-  const box = draft.box ?? plan.auto.box;
+  const onSale = draft.boxes ?? plan.auto.boxes ?? [];
   const set = catalog.sets.find(({ id }) => id === (draft.set ?? plan.auto.set));
   const changed = JSON.stringify(draft) !== JSON.stringify(plan.picked);
-  const boxName = (id: string | null) => catalog.boxes.find((one) => one.id === id)?.name ?? "None";
+  /** The automatic boxes two by two, as the coming weeks sell them. */
+  const nextBoxes = Array.from({ length: Math.ceil(plan.nextBoxes.length / 2) }, (_, i) => plan.nextBoxes.slice(i * 2, i * 2 + 2));
+  const boxName = (id: string) => catalog.boxes.find((one) => one.id === id)?.name ?? "None";
   const setName = (id: string | null) => catalog.sets.find((one) => one.id === id)?.name ?? "None";
 
   function edit(change: Partial<ShopPicks>) {
@@ -106,19 +108,19 @@ export function ShopEditor({ plan, catalog }: { plan: ShopPlan; catalog: Catalog
         </button>
       </Section>
 
-      <Section id="weekly-box" title="Loot box" ends={day(plan.weekEndsAt, weekday)} custom={draft.box !== null} onAutomatic={() => edit({ box: null })}>
-        <div className="grid grid-cols-[5rem_1fr] items-center gap-3">
-          {box && (
+      <Section id="weekly-box" title="Loot boxes" ends={day(plan.weekEndsAt, weekday)} custom={draft.boxes !== null} onAutomatic={() => edit({ boxes: null })}>
+        {onSale.map((id, place) => (
+          <div key={place} className="grid grid-cols-[5rem_1fr] items-center gap-3">
             <span className="grid aspect-square place-items-center overflow-hidden rounded-xl border-[3px] border-border bg-[#e4d4f4]">
-              <LootBoxTile id={box} className="w-[86%]" />
+              <LootBoxTile id={id} className="w-[86%]" />
             </span>
-          )}
-          <select aria-label="Loot box on sale" className={`${field} col-start-2`} value={draft.box ?? ""} disabled={saving} onChange={(event) => edit({ box: event.target.value || null })}>
-            <option value="">Automatic ({boxName(plan.auto.box)})</option>
-            {boxes.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-          </select>
-        </div>
-        <ComingUp entries={plan.nextBoxes.map((id, i) => ({ when: day(later(plan.weekStart, { days: 7 * (i + 1) }), weekday), name: boxName(id) }))} />
+            <select aria-label={`Loot box ${place + 1} on sale`} className={field} value={id} disabled={saving}
+              onChange={(event) => edit({ boxes: onSale.map((one, i) => (i === place ? event.target.value : one)) })}>
+              {boxes.filter((box) => box.id === id || !onSale.includes(box.id)).map((box) => <option key={box.id} value={box.id}>{box.name}</option>)}
+            </select>
+          </div>
+        ))}
+        <ComingUp entries={nextBoxes.map((pair, i) => ({ when: day(later(plan.weekStart, { days: 7 * (i + 1) }), weekday), name: pair.map(boxName).join(" and ") }))} />
       </Section>
 
       <Section id="monthly-set" title="Legendary set" ends={day(plan.monthEndsAt, weekday)} custom={draft.set !== null} onAutomatic={() => edit({ set: null })}>

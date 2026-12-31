@@ -39,11 +39,11 @@ test("odds read as percentages", () => {
 test("a shop plan tells automatic picks from an admin's own", () => {
   const plan = parseShopPlan({
     week_start: "2026-12-28", week_ends_at: "2027-01-04T06:00:00Z", month_start: "2026-12-01", month_ends_at: "2027-01-01T06:00:00Z",
-    auto: { pieces: ["mint"], box: "garden-2", set: "lava-forge" },
-    picked: { pieces: null, box: "lemon-2", set: null },
+    auto: { pieces: ["mint"], boxes: ["garden-2", "cocoa-2"], set: "lava-forge" },
+    picked: { pieces: null, boxes: ["lemon-2"], set: null },
     next_boxes: ["lemon-2"], next_sets: [],
   });
-  assert.deepEqual(plan.picked, { pieces: null, box: "lemon-2", set: null });
+  assert.deepEqual(plan.picked, { pieces: null, boxes: ["lemon-2"], set: null });
   assert.deepEqual(plan.auto.pieces, ["mint"]);
   assert.equal(parseShopPlan({ week_start: "2026-12-28" }), null);
 });

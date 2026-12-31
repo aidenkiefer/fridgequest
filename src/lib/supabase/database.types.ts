@@ -931,6 +931,7 @@ export type Database = {
         Args: { p_cosmetic_id: string; p_friend_id: string; p_request_id: string };
         Returns: undefined;
       };
+      recycle_cosmetics: { Args: { p_cosmetic_ids: string[]; p_request_id: string }; Returns: Json };
       list_blocked_cooks: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -971,7 +972,7 @@ export type Database = {
       admin_shop: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_save_shop: {
         Args: {
-          p_box_id: string | null;
+          p_box_ids: string[] | null;
           p_month_start: string;
           p_pieces: string[] | null;
           p_set_id: string | null;
@@ -1008,7 +1009,7 @@ export type Database = {
       tag_cook_along: { Args: { p_friend_id: string; p_meal_id: string }; Returns: undefined };
       unblock_cook: { Args: { p_cook_id: string }; Returns: undefined };
       monthly_legendaries: { Args: Record<PropertyKey, never>; Returns: Json };
-      weekly_crate: { Args: Record<PropertyKey, never>; Returns: Json };
+      weekly_crates: { Args: Record<PropertyKey, never>; Returns: Json };
     };
     Enums: {
       friendship_status: "pending" | "accepted";
