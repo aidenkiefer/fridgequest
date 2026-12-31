@@ -1,9 +1,9 @@
 /* A shop stall for the chef: their own wall, an awning above and a counter floor below. */
 .stage {
   /* Everything in the sheet but the stage, which takes the rest so nothing scrolls. */
-  --rest: 28.5rem;
+  --rest: 29.375rem;
   position: relative;
-  height: clamp(7rem, calc(88dvh - var(--rest) - max(1rem, env(safe-area-inset-bottom))), 24rem);
+  height: clamp(7rem, calc(92dvh - var(--rest) - max(1rem, env(safe-area-inset-bottom))), 24rem);
   isolation: isolate;
   overflow: hidden;
   border: 3px solid var(--border);
@@ -17,6 +17,40 @@
   inset: 0 0 auto;
   width: 100%;
   height: 24px;
+}
+
+/* Two pieces hang on the wall, at the spots wall-decor.ts picked. They stay clear of the awning and floor. */
+.decor {
+  --size: 96px;
+  position: absolute;
+  z-index: -1;
+  top: min(
+    max(24px + var(--size) * var(--reach), var(--y)),
+    100% - 1.75rem - var(--size) * var(--reach)
+  );
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  translate: -50% -50%;
+}
+
+/* Short phones have less wall to hang things on. */
+@media (max-height: 44rem) and (max-width: 39.99rem) {
+  .decor {
+    --size: 72px;
+  }
+}
+
+/* The wide layout has a narrow wall, with room for one piece above the chef. */
+@media (min-width: 40rem) {
+  .decor {
+    top: min(var(--y), 40%);
+    left: 50%;
+  }
+
+  .decor + .decor {
+    display: none;
+  }
 }
 
 .floor {
@@ -42,6 +76,7 @@
 }
 
 .sparkle {
+  z-index: -1;
   animation: twinkle 1.6s steps(2, end) infinite;
 }
 
@@ -220,7 +255,7 @@
 
 @media (min-height: 48rem) {
   .stage {
-    --rest: 30.5rem;
+    --rest: 31.375rem;
   }
 
   .panels {

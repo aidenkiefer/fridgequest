@@ -425,6 +425,22 @@
         "#f6ecdd"
       ]
     },
+    "notepad/binding": {
+      "width": 70,
+      "height": 16,
+      "use": "Spiral along the top of a notepad drawer. Repeats sideways; five rings, 14 px apart",
+      "source": "art-source/ui-kit/binding.mjs",
+      "palette": [
+        "#482835",
+        "#6b4a56",
+        "#8d6b74",
+        "#8fa9b6",
+        "#d5e3e8",
+        "#e4c590",
+        "#fff1bf",
+        "#fffdf2"
+      ]
+    },
     "empty/empty-grocery": {
       "width": 64,
       "height": 64,

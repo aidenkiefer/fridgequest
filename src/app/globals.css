@@ -620,6 +620,21 @@
     scroll-padding-inline: var(--kitchen-gutter);
   }
 
+  /* Five 28px rings a tile, cut to whole rings. The top 10px pokes out above the page. */
+  .notepad-binding {
+    position: absolute;
+    z-index: 20;
+    top: 0;
+    left: 50%;
+    width: calc(100% - 24px);
+    width: round(down, 100% - 24px, 28px);
+    height: 32px;
+    translate: -50%;
+    background: url("/art/ui-kit/notepad/binding.png") 0 0 / 140px 32px repeat-x;
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+
   .kitchen-drawer[open] {
     animation: drawer-down 180ms ease-out;
   }

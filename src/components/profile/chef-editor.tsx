@@ -28,6 +28,7 @@ import {
   type Presentation,
 } from "@/lib/profile/chef";
 import { chefPaths } from "@/lib/profile/chef-pixels";
+import { hangDecor } from "@/lib/profile/wall-decor";
 import { kitchenWall } from "@/lib/quests/kitchen-wall";
 import { playSound } from "@/lib/sound";
 import styles from "./chef-editor.module.css";
@@ -222,6 +223,8 @@ export function ChefEditor({
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
   const [saved, setSaved] = useState(false);
+  // The editor mounts each time its drawer opens, so the wall gets two new pieces.
+  const [decor] = useState(() => hangDecor());
   const stand = useRef<HTMLDivElement>(null);
   const look = lookFor(chef.presentation);
   const nameChars = Array.from(name.trim());
@@ -388,14 +391,23 @@ export function ChefEditor({
         className={`${styles.stage} flex w-full items-end justify-center gap-3 px-3 pt-4 pb-3 sm:flex-col sm:items-center sm:justify-end`}
         style={kitchenWall(chef.background)}
       >
+        <Sparkles
+          className={`${styles.sparkle} absolute bottom-9 left-[7%] w-6 max-sm:[@media(max-height:44rem)]:hidden sm:top-[42%] sm:bottom-auto`}
+        />
+        <Sparkles
+          className={`${styles.sparkle} absolute bottom-11 right-[7%] w-6 rotate-180 max-sm:[@media(max-height:44rem)]:hidden sm:top-[46%] sm:bottom-auto`}
+        />
+        {decor.map(({ name, x, y, reach }) => (
+          <PixelImage
+            key={name}
+            src={`/art/decor/${name}.png`}
+            width={96}
+            className={styles.decor}
+            style={{ "--x": `${x}%`, "--y": `${y}%`, "--reach": reach / 48 } as CSSProperties}
+          />
+        ))}
         <Awning />
         <div className={styles.floor} />
-        <Sparkles
-          className={`${styles.sparkle} absolute top-[34%] left-[7%] w-6`}
-        />
-        <Sparkles
-          className={`${styles.sparkle} absolute top-[46%] right-[7%] w-6 rotate-180`}
-        />
         <div
           className={`relative flex min-h-0 justify-center ${tab === "name" ? "h-[min(100%,9.5rem)] sm:h-auto" : "h-[min(100%,15rem)] sm:h-auto"}`}
         >
@@ -563,7 +575,7 @@ export function ChefEditor({
                     <span
                       className={`${styles.tile} items-center justify-center`}
                       style={{
-                        font: `400 1.25rem/1 ${(value === "fancy" ? pacifico : permanentMarker).style.fontFamily}`,
+                        font: "1.625rem / 1 var(--font-display), monospace",
                       }}
                     >
                       {personalities[value].label}

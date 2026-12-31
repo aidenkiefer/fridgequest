@@ -15,6 +15,22 @@ export function OptionLines() {
   );
 }
 
+/** The bottom sheet on phones, a centered card on wider screens. Holds one NotepadPage. */
+export const notepad =
+  "fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-none flex-col overflow-hidden bg-transparent p-0 pt-[10px] text-foreground open:flex backdrop:bg-[#332036]/50 sm:inset-0 sm:m-auto sm:max-w-xl";
+
+/** A page bound along its top edge. It scrolls under the spiral. */
+export function NotepadPage({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <div aria-hidden="true" className="notepad-binding" />
+      <div className="min-h-0 overflow-auto overscroll-contain rounded-t-2xl border-[3px] border-border bg-card sm:rounded-2xl">
+        {children}
+      </div>
+    </>
+  );
+}
+
 export function KitchenDialog({
   title,
   buttonText,
@@ -28,7 +44,7 @@ export function KitchenDialog({
   buttonText: ReactNode;
   buttonLabel?: string;
   buttonClass?: string;
-  /** "top" drops a half-screen drawer from the top edge. "bottom" is a sheet on phones. */
+  /** "top" drops a half-screen drawer from the top edge. "bottom" is a notepad that sits at the bottom of phones. */
   from?: "top" | "bottom";
   /** Stays in view under a scrolling "top" drawer. */
   footer?: ReactNode;
@@ -45,6 +61,27 @@ export function KitchenDialog({
       element?.close();
     };
   }, []);
+
+  const content = (
+    <>
+      <header className={`sticky top-0 z-10 flex items-center justify-between gap-3 border-b-2 border-border/20 bg-card px-4 sm:px-6 ${from === "top" ? "pt-[max(0.25rem,env(safe-area-inset-top))] pb-1" : "pt-4 pb-1"}`}>
+        <h2 id={titleId} className="min-w-0 wrap-anywhere font-[family-name:var(--font-display)] text-3xl">{title}</h2>
+        <button type="button" className={quietAction} onClick={() => dialog.current?.close()}>
+          Close
+        </button>
+      </header>
+      {opened && (
+        <div className={`grid gap-4 px-4 pt-4 sm:px-6 ${from === "top" ? "min-h-0 flex-1 content-start overflow-y-auto overscroll-contain pb-4" : "pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6"}`}>
+          {children}
+        </div>
+      )}
+      {opened && footer && (
+        <footer className="flex items-center justify-between gap-3 border-t-2 border-border/20 px-4 py-2 sm:px-6">
+          {footer}
+        </footer>
+      )}
+    </>
+  );
 
   return (
     <>
@@ -64,11 +101,11 @@ export function KitchenDialog({
       <dialog
         ref={dialog}
         aria-labelledby={titleId}
-        className={`fixed w-full overscroll-contain border-[3px] border-border bg-card p-0 text-foreground backdrop:bg-[#332036]/50 ${
+        className={
           from === "top"
-            ? "kitchen-drawer inset-x-0 top-0 bottom-auto m-0 mx-auto h-[max(50dvh,22rem)] max-h-dvh max-w-3xl flex-col overflow-hidden rounded-b-2xl border-t-0 open:flex sm:h-auto sm:max-h-[70dvh]"
-            : "inset-x-0 bottom-0 top-auto m-0 max-h-[88dvh] max-w-none overflow-auto rounded-t-2xl sm:inset-0 sm:m-auto sm:max-w-xl sm:rounded-2xl"
-        }`}
+            ? "kitchen-drawer fixed inset-x-0 top-0 bottom-auto m-0 mx-auto h-[max(50dvh,22rem)] max-h-dvh w-full max-w-3xl flex-col overflow-hidden overscroll-contain rounded-b-2xl border-[3px] border-t-0 border-border bg-card p-0 text-foreground backdrop:bg-[#332036]/50 open:flex sm:h-auto sm:max-h-[70dvh]"
+            : notepad
+        }
         onClick={(event) => {
           // A drawer leaves half the page in view, so tapping that half puts it away.
           if (from === "top" && event.target === event.currentTarget) dialog.current?.close();
@@ -78,22 +115,7 @@ export function KitchenDialog({
           trigger.current?.focus();
         }}
       >
-        <header className={`sticky top-0 z-10 flex items-center justify-between gap-3 border-b-2 border-border/20 bg-card px-4 sm:px-6 ${from === "top" ? "pt-[max(0.25rem,env(safe-area-inset-top))] pb-1" : "py-2"}`}>
-          <h2 id={titleId} className="min-w-0 wrap-anywhere font-[family-name:var(--font-display)] text-3xl">{title}</h2>
-          <button type="button" className={quietAction} onClick={() => dialog.current?.close()}>
-            Close
-          </button>
-        </header>
-        {opened && (
-          <div className={`grid gap-4 px-4 pt-4 sm:px-6 ${from === "top" ? "min-h-0 flex-1 content-start overflow-y-auto overscroll-contain pb-4" : "pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6"}`}>
-            {children}
-          </div>
-        )}
-        {opened && footer && (
-          <footer className="flex items-center justify-between gap-3 border-t-2 border-border/20 px-4 py-2 sm:px-6">
-            {footer}
-          </footer>
-        )}
+        {from === "top" ? content : <NotepadPage>{content}</NotepadPage>}
       </dialog>
     </>
   );
