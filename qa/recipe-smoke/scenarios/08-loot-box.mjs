@@ -19,7 +19,8 @@ export async function run(ctx) {
   await openShop();
   await page.getByRole("heading", { name: "This week’s loot boxes" }).waitFor();
   await page.getByText(/^Resets in (less than an hour|(\d days?)? ?(\d+ hours?)?)$/).waitFor();
-  const buy = page.getByRole("button", { name: /^Buy .* Box for 100 Crumbs$/ });
+  // Two boxes are on sale; the first will do.
+  const buy = page.getByRole("button", { name: /^Buy .* Box for 100 Crumbs$/ }).first();
   assert.equal(await buy.isDisabled(), true, "an empty wallet cannot buy a box");
   assert.equal(await page.getByText(/chances|open for/i).count(), 0, "the shop only sells boxes");
 

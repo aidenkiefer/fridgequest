@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { deleteOdds, saveOdds } from "@/app/admin/actions";
-import { CrumbsIcon } from "@/components/art/crumbs-icon";
 import { button } from "@/components/friends/styles";
 import { quietAction } from "@/components/kitchen-dialog";
 import { odds } from "@/lib/admin/admin";
@@ -58,6 +57,7 @@ export function OddsForm({ template, isNew, prices, boxNames, onClose, onDone }:
       <form
         className="grid gap-4"
         noValidate
+        onChange={() => setError("")}
         onSubmit={(event) => {
           event.preventDefault();
           save();
@@ -90,9 +90,9 @@ export function OddsForm({ template, isNew, prices, boxNames, onClose, onDone }:
           })}
         </fieldset>
         <div className={`rounded-lg px-3 py-2 font-semibold ${off ? "bg-[#ffd3dc]" : "bg-[#e6f6dd]"}`}>
-          {off ? `Total ${odds(total)}. ${off > 0 ? `Add ${odds(off)}.` : `Take away ${odds(-off)}.`}` : (
-            <span className="flex flex-wrap items-center gap-1">Total 100%. The average prize is worth {averagePrize(spread, prices)} <CrumbsIcon /></span>
-          )}
+          {off
+            ? `Total ${odds(total)}. ${off > 0 ? `Add ${odds(off)}.` : `Take away ${odds(-off)}.`}`
+            : `Total 100%. The average prize is worth ${averagePrize(spread, prices)} Crumbs.`}
         </div>
         {boxNames.length > 0 && (
           <p>
