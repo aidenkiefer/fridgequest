@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { PixelImage } from "@/components/art/pixel-image";
 import { isThemed, lootBoxLook } from "@/lib/quests/loot-art";
 import styles from "./loot-box-splash.module.css";
@@ -8,14 +8,16 @@ export function LootBoxSplash({ id, className = "" }: { id: string; className?: 
   const look = lootBoxLook(id);
   if (!isThemed(look)) return <PixelImage src={`/art/loot/${look}-splash.png`} width={256} height={192} className={className} />;
 
-  const layer = (name: string, extra: string) => (
-    <PixelImage src={`/art/loot/${look}-${name}.png`} width={256} height={224} className={`max-w-none ${extra}`} />
+  const pieces = (name: "set-a" | "set-b", className: string) => (
+    <div className={className} style={{ "--set": `url("/art/loot/${look}-${name}.png")` } as CSSProperties}>
+      {Array.from({ length: 6 }, (_, i) => <span key={i} className={styles.piece} />)}
+    </div>
   );
   return (
     <div className={`${styles.splash} rounded-xl border-[3px] border-border ${className}`} aria-hidden="true">
-      {layer("splash", "absolute inset-0")}
-      {layer("set-a", styles.first)}
-      {layer("set-b", styles.second)}
+      <PixelImage src={`/art/loot/${look}-splash.png`} width={256} height={224} className="absolute inset-0 max-w-none" />
+      {pieces("set-a", styles.first)}
+      {pieces("set-b", styles.second)}
       <span className={styles.puff} />
     </div>
   );
