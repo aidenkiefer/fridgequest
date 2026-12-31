@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ChefAvatar } from "@/components/profile/chef-avatar";
 import {
   acceptFriend,
   declineFriend,
   removeFriend,
 } from "@/app/friends/actions";
-import { readChef } from "@/lib/profile/chef";
 import { friendProfilePath, type FriendCook } from "@/lib/friends/friends";
+import { FriendPortrait } from "./friend-portrait";
 import { BlockCookControl } from "./moderation-controls";
 import { quietAction } from "@/components/kitchen-dialog";
 import { button, pixel } from "./styles";
@@ -113,9 +112,7 @@ export function FriendsPanel({
 function CookChip({ cook, href }: { cook: FriendCook; href?: string }) {
   const body = (
     <>
-      <div className="h-14 w-12 shrink-0">
-        <ChefAvatar chef={readChef(cook.chef)} />
-      </div>
+      <FriendPortrait cook={cook} />
       <p className={`${pixel.className} text-2xl`}>{cook.name}</p>
     </>
   );

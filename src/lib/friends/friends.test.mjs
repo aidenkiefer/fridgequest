@@ -2,15 +2,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   cookName,
+  friendCookColumns,
   friendProfilePath,
   isKitchenRecipe,
   normalizeFriendCode,
   otherCookId,
   requestFriendResult,
   toFeedMeal,
+  toFriendCook,
   toFriendRecipe,
   visiblePhotoPaths,
 } from "./friends.ts";
+import { readChef } from "../profile/chef.ts";
 
 const meal = {
   id: "a0000000-0000-4000-8000-000000000001",
@@ -101,4 +104,36 @@ test("map friend-request errors without leaking internals", () => {
     requestFriendResult(null, { message: "invalid_friend_code" }),
     "invalid",
   );
+});
+
+test("a friend's chef wears what they have equipped", () => {
+  // Built from the columns the app asks for, so a forgotten one fails here.
+  const saved = {
+    id: meal.user_id,
+    display_name: " Mo ",
+    presentation: "woman",
+    hairstyle: "bun",
+    skin_color: "chocolate",
+    hair_color: "espresso",
+    eye_color: "matcha",
+    expression: "wink",
+    name_color: "purple",
+    personality: "fancy",
+    apron: "ermine-mantle",
+    hat: "royal-crown",
+    kitchen_background: "lemon-grove",
+  };
+  const row = Object.fromEntries(
+    friendCookColumns.split(", ").map((column) => [column, saved[column]]),
+  );
+  const cook = toFriendCook(row, meal.user_id);
+  assert.equal(cook.name, "Mo");
+  assert.deepEqual(readChef(cook.chef), readChef(saved));
+  assert.equal(readChef(cook.chef).hat, "royal-crown");
+  assert.equal(readChef(cook.chef).apron, "ermine-mantle");
+  assert.equal(readChef(cook.chef).background, "lemon-grove");
+
+  const pending = toFriendCook(undefined, meal.user_id);
+  assert.equal(pending.name, "Chef");
+  assert.deepEqual(readChef(pending.chef), readChef(null));
 });
