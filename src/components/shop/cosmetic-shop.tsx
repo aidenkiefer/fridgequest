@@ -162,6 +162,7 @@ export function CosmeticShop({
         <CrumbBalance
           crumbs={board.crumbs}
           activity={board.activity}
+          titles={board.questTitles}
           buttonClass={`${pixel.className} flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-xl border-2 border-[#f8ce73] bg-[#fff1bf] px-2.5 text-[#442336] shadow-[inset_0_-3px_0_#e8b85a] hover:brightness-105`}
           buttonText={<>
             <CrumbsIcon size={32} />

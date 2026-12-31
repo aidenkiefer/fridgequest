@@ -2,43 +2,6 @@ import { wearables } from "./wearables.ts";
 
 export const currencyName = "crumbs";
 
-export const quests = {
-  "cook-meal": {
-    cadence: "daily",
-    title: "Cook a meal today",
-    target: 1,
-    reward: 8,
-  },
-  "quick-meal": {
-    cadence: "daily",
-    title: "Cook a meal under 20 minutes",
-    target: 1,
-    reward: 10,
-  },
-  "rescue-expiring": {
-    cadence: "weekly",
-    title: "Rescue 2 expiring items this week",
-    target: 2,
-    reward: 20,
-  },
-  "cook-three": {
-    cadence: "weekly",
-    title: "Cook 3 meals this week",
-    target: 3,
-    reward: 16,
-  },
-  // Pays a random kitchen background instead of crumbs.
-  "new-recipes": {
-    cadence: "weekly",
-    title: "Try 2 new recipes this week",
-    target: 2,
-    reward: 0,
-  },
-} as const;
-
-export type QuestId = keyof typeof quests;
-export type QuestCadence = (typeof quests)[QuestId]["cadence"];
-
 export const cosmeticSlots = ["apron", "hat", "background"] as const;
 export type CosmeticSlot = (typeof cosmeticSlots)[number];
 
@@ -202,10 +165,6 @@ export const starterLook = {
   hat: "toque",
   background: "cream",
 } as const;
-
-export function isQuestId(value: unknown): value is QuestId {
-  return typeof value === "string" && Object.hasOwn(quests, value);
-}
 
 export function isCosmeticId(value: unknown): value is CosmeticId {
   return typeof value === "string" && Object.hasOwn(cosmetics, value);

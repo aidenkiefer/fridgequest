@@ -1,17 +1,21 @@
 import Link from "next/link";
 import { CrumbBalance } from "@/components/quests/crumb-balance";
 import { homeAccount, homeCalendar } from "@/lib/home/load";
-import { loadQuestBoard } from "@/lib/quests/load";
+import { loadQuestBoard, loadQuestList } from "@/lib/quests/load";
 import { QuestPanel } from "./quest-panel";
 import { QuestStarter } from "./quest-starter";
 import { sectionAction } from "./section-title";
 
-const failed = <QuestPanel note={<p role="alert">Couldn’t load your progress. Refresh to try again.</p>} />;
+const failed = <QuestPanel note={<p role="alert">Couldn’t load your quests. Refresh to try again.</p>} />;
 
 export async function HomeQuests() {
   const account = await homeAccount();
   if (!account) {
-    return <QuestPanel action={<Link href="/login?next=/" className={sectionAction}>Sign in to start</Link>} />;
+    const quests = await loadQuestList();
+    return (
+      <QuestPanel quests={quests ?? []} showProgress={false} note={!quests && <p>Sign in to see today’s quests.</p>}
+        action={<Link href="/login?next=/" className={sectionAction}>Sign in to start</Link>} />
+    );
   }
   const calendar = await homeCalendar().catch(() => undefined);
   if (calendar === undefined) return failed;
@@ -25,6 +29,6 @@ export async function HomeQuests() {
   if (!board) return failed;
   return (
     <QuestPanel quests={board.quests}
-      action={<CrumbBalance crumbs={board.crumbs} activity={activity.data ?? []} />} />
+      action={<CrumbBalance crumbs={board.crumbs} activity={activity.data ?? []} titles={board.questTitles} />} />
   );
 }

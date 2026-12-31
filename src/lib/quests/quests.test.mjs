@@ -4,20 +4,12 @@ import {
   cosmetics,
   isQuickMeal,
   mapCosmetic,
-  quests,
   recipeMinutes,
   starterLook,
 } from "./catalog.ts";
 import { readFileSync } from "node:fs";
 import { parseQuestBoard } from "./board.ts";
 import { kitchenWall } from "./kitchen-wall.ts";
-
-test("daily and weekly quests stay low-pressure and named from the brief", () => {
-  assert.equal(quests["cook-meal"].cadence, "daily");
-  assert.equal(quests["quick-meal"].title, "Cook a meal under 20 minutes");
-  assert.equal(quests["rescue-expiring"].target, 2);
-  assert.equal(quests["cook-three"].cadence, "weekly");
-});
 
 test("starter clothes stay free and shop cosmetics keep a slot", () => {
   assert.equal(cosmetics[starterLook.apron].starter, true);
@@ -62,6 +54,7 @@ test("quest board parser keeps crumbs, shop stock, and quest progress", () => {
         title: "Cook a meal today",
         target: 1,
         reward: 8,
+        shape: "cook-meals",
         progress: 0.55,
         complete: false,
         period: "2026-12-28",
@@ -77,7 +70,12 @@ test("quest board parser keeps crumbs, shop stock, and quest progress", () => {
         period: "2026-W53",
         prize: "lemon-grove",
       },
+      { id: "b", cadence: "special", title: "Box", target: 1, reward: 0, reward_kind: "crate", reward_item: "castle-1", reward_name: "Castle Box", shape: "from-the-future" },
+      { id: "c", cadence: "special", title: "Hat", target: 1, reward: 0, reward_kind: "cosmetic", reward_item: "baker" },
+      { id: "d", cadence: "special", title: "New hat", target: 1, reward: 0, reward_kind: "cosmetic", reward_item: "not-drawn-yet" },
+      { id: "e", cadence: "hourly", title: "No", target: 1, reward: 1 },
     ],
+    quest_titles: { "cook-meal": "Cook a meal today" },
   });
   assert.equal(board?.crumbs, 18);
   assert.equal(board?.equipped.apron, "strawberry");
@@ -86,8 +84,17 @@ test("quest board parser keeps crumbs, shop stock, and quest progress", () => {
   assert.equal(board?.shop[0]?.price, 55);
   assert.equal(board?.quests[0]?.progress, 0.55);
   assert.equal(board?.quests[0]?.complete, false);
-  assert.equal(board?.quests[0]?.prize, null);
-  assert.equal(board?.quests[1]?.prize, "lemon-grove");
+  assert.deepEqual(board?.quests.map(({ pay }) => pay), [
+    { kind: "crumbs", amount: 8 },
+    { kind: "piece", id: "lemon-grove", won: true },
+    { kind: "box", id: "castle-1", name: "Castle Box" },
+    { kind: "piece", id: "baker", won: false },
+    { kind: "surprise", name: "New cosmetic" },
+  ]);
+  assert.deepEqual(board?.quests.map(({ shape }) => shape).slice(0, 3), ["cook-meals", null, null]);
+  assert.equal(board?.questTitles["cook-meal"], "Cook a meal today");
+  assert.deepEqual(parseQuestBoard({ crumbs: 1, today: "2026-12-28", week: "2026-W53", week_start: "2026-12-28", quests: [] })?.quests, [],
+    "a board with every quest turned off still opens the shop");
   assert.equal(parseQuestBoard({ crumbs: 1 }), null);
 });
 

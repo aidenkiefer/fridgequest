@@ -21,6 +21,7 @@ The flag is not on `profiles` because friends can read each other's profiles.
 | Loot boxes | Tap a box for "See contents", with the chance of every rarity and piece, or "Send to player". Retired versions are listed for their odds only. |
 | Cosmetics | Every piece by rarity, with cost, shape, pattern, colors, legendary set, and the loot boxes that hold it. Any piece except starter clothes can be sent to a player. |
 | Shop | Replace the live weekly offers (1 to 12 pieces), loot boxes (one or two), or legendary set, or go back to the automatic picks. See what the rotation takes next. |
+| Quests | Make, edit, turn off, or delete quests: the goal, reward, who gets it, and when. The form suggests a reward for the goal. See [Quests](quests.md). |
 | Reports | Read each waiting report with the reported content, and mark it reviewed. Removing content or an account still happens in Supabase. |
 
 Colors come from the art and patterns from the piece's id. The database does not record either, and there are no tags yet.

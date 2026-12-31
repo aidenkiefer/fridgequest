@@ -86,7 +86,7 @@ export function MealConfirmation({
         />
       );
     }
-    const finished = quests?.quests.filter((quest) => quest.complete) ?? [];
+    const finished = quests?.quests.filter((quest) => quest.complete && quest.fromLastMeal) ?? [];
     return (
       <div
         className="space-y-4 rounded-2xl"
@@ -106,7 +106,7 @@ export function MealConfirmation({
             <ul className="grid gap-1">
               {finished.map((quest) => (
                 <li key={quest.id} className="flex flex-wrap items-center gap-x-3">
-                  {quest.title} <QuestReward reward={quest.reward} prize={quest.prize} />
+                  {quest.title} <QuestReward pay={quest.pay} />
                 </li>
               ))}
             </ul>
