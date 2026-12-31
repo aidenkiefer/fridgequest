@@ -15,7 +15,7 @@ export function LootBoxCard({
   onBuy: () => void;
 }) {
   return (
-    <article className="grid justify-items-center gap-3 rounded-2xl border-[3px] border-border bg-[#ffe9a0] p-4 shadow-[0_4px_var(--border)]">
+    <article className="grid justify-items-center gap-3 rounded-2xl border-[3px] border-border bg-[#ffe9a0] px-2 py-4 shadow-[0_4px_var(--border)]">
       <LootBoxSplash id={box.id} className="max-w-none" />
       <h3 className={`${pixelClass} text-center text-3xl`}>{box.name}</h3>
       <button

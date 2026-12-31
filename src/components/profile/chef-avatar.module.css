@@ -1,0 +1,25 @@
+/* Sixteen frames, 150 ms each. Every frame waits its turn, so no pixel shifts between them. */
+.frame {
+  image-rendering: pixelated;
+  visibility: hidden;
+  animation: turn 2.4s step-end infinite;
+}
+
+@keyframes turn {
+  0% {
+    visibility: visible;
+  }
+  6.25% {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    animation: none;
+  }
+
+  .frame:first-of-type {
+    visibility: visible;
+  }
+}

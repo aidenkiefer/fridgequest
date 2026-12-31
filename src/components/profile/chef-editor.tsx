@@ -19,7 +19,7 @@ import {
   type Presentation,
 } from "@/lib/profile/chef";
 import { kitchenWall } from "@/lib/quests/kitchen-wall";
-import { ChefAvatar } from "./chef-avatar";
+import { MovingChef } from "./moving-chef";
 import { pacifico, permanentMarker } from "./name-tag-fonts";
 import { PixelName } from "./pixel-name";
 import sliderStyles from "./presentation-slider.module.css";
@@ -203,7 +203,7 @@ export function ChefEditor({
         >
           <div className="flex min-h-0 flex-1 items-center justify-center gap-2">
             <Sparkles className="mb-12 w-6 shrink-0 sm:mb-10 sm:w-7" />
-            <ChefAvatar
+            <MovingChef
               chef={chef}
               className="h-auto w-[min(78%,15rem)] sm:w-[min(78%,14rem)]"
             />

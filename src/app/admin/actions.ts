@@ -64,8 +64,8 @@ export async function sendGift(playerId: string, item: Sendable, quantity: numbe
 
 export async function saveShop(weekStart: string, monthStart: string, picks: ShopPicks) {
   if (!isDay(weekStart) || !isDay(monthStart)) return { error: "Refresh and try again." };
-  const { pieces, box, set } = picks;
-  if ((pieces && !pieces.every(isCosmeticId)) || (box && !isId(box)) || (set && !isId(set))) {
+  const { pieces, boxes, set } = picks;
+  if ((pieces && !pieces.every(isCosmeticId)) || (boxes && !boxes.every(isId)) || (set && !isId(set))) {
     return { error: "Refresh and try again." };
   }
   const account = await getAuthenticatedUser();
@@ -74,7 +74,7 @@ export async function saveShop(weekStart: string, monthStart: string, picks: Sho
     p_week_start: weekStart,
     p_month_start: monthStart,
     p_pieces: pieces,
-    p_box_id: box,
+    p_box_ids: boxes,
     p_set_id: set,
   });
   if (error) return { error: explain(error, "Couldn’t update the shop. Try again.") };

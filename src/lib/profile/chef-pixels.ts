@@ -16,6 +16,15 @@ const ink = "#442336";
  */
 export type ChefLayer = { colors: string; rows: string };
 
+/**
+ * One hat or apron. `fx` are loose sparks that go on last, `dye` recolors the chef's own
+ * sleeves, trousers and gloves ("from>to"), and an `open` hat leaves the hair out.
+ */
+export type Garment = ChefLayer & { fx?: ChefLayer; dye?: string; open?: boolean };
+
+/** A legendary mid-movement: its picture, and the sparks around it. */
+export type GarmentFrame = { pixels: Pixels; fx: ChefLayer | null };
+
 export type ChefArt = {
   body: ChefLayer;
   arms: ChefLayer;
@@ -23,7 +32,7 @@ export type ChefArt = {
   hairBack: Partial<Record<Chef["hairstyle"], ChefLayer>>;
   hairFront: Record<Chef["hairstyle"], ChefLayer>;
   face: Record<"light" | "deep" | "deepest", Record<Chef["expression"], ChefLayer>>;
-  clothes: Record<string, ChefLayer>;
+  clothes: Record<string, Garment>;
 };
 
 const letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -60,7 +69,7 @@ function chefColors({ skin, hairColor, eyeColor }: Chef) {
   };
 }
 
-type Pixels = (string | undefined)[];
+export type Pixels = (string | undefined)[];
 
 function stack(
   pixels: Pixels,
@@ -76,30 +85,64 @@ function stack(
     for (const [, length, key] of row.matchAll(/(\d*)(\D)/g)) {
       const end = x + Number(length || 1);
       const start = (y + lift) * chefWidth;
-      if (key !== ".") pixels.fill(colors[letters.indexOf(key)], start + x, start + end);
+      if (key !== ".") {
+        const color = colors[letters.indexOf(key)];
+        pixels.fill(color === "-" ? undefined : color, start + x, start + end);
+      }
       x = end;
     }
   });
 }
 
+const plainColor = (color: string) => color;
+
+/** Every frame of a legendary, from its still picture and the changes in public/art/chef-motion. */
+export function garmentFrames(id: string, changes: readonly (readonly [ChefLayer, ChefLayer | null])[]): GarmentFrame[] {
+  const still = chefArt.clothes[id];
+  const pixels: Pixels = new Array(chefWidth * chefHeight).fill(undefined);
+  stack(pixels, still, plainColor, { lift: 0 });
+  return [
+    { pixels: [...pixels], fx: still.fx ?? null },
+    ...changes.map(([change, fx]) => {
+      stack(pixels, change, plainColor, { lift: 0 });
+      return { pixels: [...pixels], fx };
+    }),
+  ];
+}
+
 /**
  * The finished chef, one color per pixel, or undefined where it is clear. The
- * first `hatLift` rows are above the chef's canvas.
+ * first `hatLift` rows are above the chef's canvas. `moving` swaps in one frame of a piece.
  */
-export function chefPixels(chef: Chef, mood: "idle" | "sweat" = "idle"): Pixels {
+export function chefPixels(
+  chef: Chef,
+  mood: "idle" | "sweat" = "idle",
+  moving: { apron?: GarmentFrame; hat?: GarmentFrame } = {},
+): Pixels {
   const pixels: Pixels = new Array(chefWidth * tall).fill(undefined);
   const colorOf = chefColors(chef);
   const tone = chef.skin === "darkChocolate" ? "deepest" : chef.skin === "chocolate" ? "deep" : "light";
   const add = (layer?: ChefLayer, place?: { lift?: number; from?: number }) =>
     stack(pixels, layer, colorOf, place);
-  add(chefArt.hairBack[chef.hairstyle], { from: crown });
-  add(chefArt.body);
-  add(chefArt.clothes[chef.apron]);
-  add(chefArt.arms);
+  const [apron, hat] = [chefArt.clothes[chef.apron], chefArt.clothes[chef.hat]];
+  const wear = (piece: Garment | undefined, frame: GarmentFrame | undefined, lift: number) => {
+    if (!frame) return add(piece, { lift });
+    frame.pixels.forEach((color, at) => {
+      if (color) pixels[at + lift * chefWidth] = color;
+    });
+  };
+  const dyes = new Map(apron?.dye?.split(" ").map((dye) => dye.split(">") as [string, string]));
+  const dyed = (color: string) => colorOf(dyes.get(color) ?? color);
+  const hair = { from: hat && !hat.open ? crown : 0 };
+
+  add(chefArt.hairBack[chef.hairstyle], hair);
+  stack(pixels, chefArt.body, dyed);
+  wear(apron, moving.apron, hatLift);
+  stack(pixels, chefArt.arms, dyed);
   add(chefArt.head);
   add(chefArt.face[tone][mood === "sweat" ? "wonder" : chef.expression]);
-  add(chefArt.hairFront[chef.hairstyle], { from: crown });
-  add(chefArt.clothes[chef.hat], { lift: 0 });
+  add(chefArt.hairFront[chef.hairstyle], hair);
+  wear(hat, moving.hat, 0);
 
   const filled = (x: number, y: number) =>
     x >= 0 && y >= 0 && x < chefWidth && y < tall && pixels[y * chefWidth + x] !== undefined;
@@ -112,6 +155,9 @@ export function chefPixels(chef: Chef, mood: "idle" | "sweat" = "idle"): Pixels 
   inked((x, y) => !filled(x, y) && sides.every(([a, b]) => filled(x + a, y + b)));
   // The bold outline: two pixels of ink inside the whole silhouette.
   inked((x, y) => filled(x, y) && sides.some(([a, b]) => !filled(x + a, y + b) || !filled(x + 2 * a, y + 2 * b)));
+  // Sparks, smoke and other loose effects sit on top of the outline.
+  add((moving.apron ?? apron)?.fx ?? undefined);
+  add((moving.hat ?? hat)?.fx ?? undefined, { lift: 0 });
   if (mood === "sweat") add(sweat);
   return pixels;
 }

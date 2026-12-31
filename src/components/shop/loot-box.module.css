@@ -63,6 +63,11 @@
   animation: pop-up 600ms steps(8, end) both;
 }
 
+/* With no box to stand in, the chef is in the middle of the rays. */
+.prizeAlone {
+  bottom: 1.5rem;
+}
+
 .rays {
   position: absolute;
   z-index: -1;

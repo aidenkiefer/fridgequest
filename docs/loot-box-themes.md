@@ -1,9 +1,9 @@
 # Themed loot boxes
 
-A plan for twelve themed boxes that replace the five color boxes. Aiden asked for the themes and the rarity changes on 2026-12-30. The art is a first draft and nothing here is on sale yet.
+Twelve themed boxes replace the five color boxes, two a week. Aiden asked for the themes and the rarity changes on 2026-12-30 and approved the art the same day.
 
 - Every piece, box by box, with pictures: [Loot box contents](loot-box-contents.md)
-- The plan as data: `art-source/chef-template/boxes.mjs`
+- The boxes as data: `art-source/chef-template/boxes.mjs`
 - The new costume sets: `art-source/chef-template/sets/`
 
 ![The Haunted Kitchen box, worn](../art-source/chef-template/out/boxes/haunted.png)
@@ -79,9 +79,9 @@ There is also nothing for music, ball sports, pajamas, farming, winter holidays,
 
 ## Light animation for Legendaries
 
-All 48 Legendaries now move a little in the art tools: drifting space cloth, running lava, flames, bubbles, and glints. `node art-source/chef-template/build-motion.mjs` draws them. The loop is 16 frames, and the first frame is the still picture.
+All 48 Legendaries move a little: drifting space cloth, running lava, flames, bubbles, and glints. The loop is 16 frames, and the first frame is the still picture.
 
-The app does not need image files such as GIFs, which could not follow a chef's hair, skin, and mixed outfits. It can keep the still art it has, add only the pixels that change, and switch frames with CSS. That is about 57 KB zipped for all 48 pieces, loaded only when one is worn or previewed. People who ask their device for less motion see the still picture.
+There are no image files such as GIFs, which could not follow a chef's hair, skin, and mixed outfits. `export-app.mjs` writes the pixels that change to `public/art/chef-motion`, one small file for each piece. The app loads a file only when that piece is shown on a large chef: the profile, the chef editor, try-ons, prizes, and the cooking celebration. Small chefs, such as those in the feed, stay still, and so does every chef for people who ask their device for less motion.
 
 ## What each rarity means
 
@@ -107,9 +107,9 @@ Rare keeps 11 older pieces: Arcade Beanie, Arcade Apron, Butter Pat Stockpot Hel
 
 All 11 older Legendaries stay, with new and more detailed art in `art-source/chef-template/sets/legends.mjs`. They keep their names, so anyone who owns one gets the new look.
 
-## What is left before release
+## Release
 
-1. Aiden approves the boxes and the audit.
-2. Draw a box picture for each theme.
-3. Teach the app to dye sleeves, trousers, and gloves to match an outfit, and to leave the hair showing under open headgear such as the tiara. Add the frames for moving Legendaries at the same time. The art tools do all of this already.
-4. Add the new pieces to the app, then run one database update that sets the rarities, adds the boxes, retires the color boxes, and sells two boxes a week. Twelve boxes come around every six weeks.
+The app draws every piece, and `supabase/migrations/20261230032000_costume_sets.sql` adds the pieces, the audit, and the boxes. Release in this order:
+
+1. Deploy the app, which must know every piece before the shop can offer it.
+2. Run the database updates. The color boxes go off sale, and the current week is picked again.

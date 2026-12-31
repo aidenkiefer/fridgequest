@@ -49,7 +49,8 @@ export type QuestBoard = {
   shopResetsAt: string | null;
   inventory: Partial<Record<CosmeticId, number>>;
   activity: CrumbActivity[];
-  lootBox: LootBox | null;
+  /** The boxes on sale this week. */
+  lootBoxes: LootBox[];
   monthlySet: MonthlySet | null;
   owned: CosmeticId[];
   equipped: {
@@ -160,7 +161,7 @@ export function parseQuestBoard(value: unknown): QuestBoard | null {
     shopResetsAt: typeof row.shop_resets_at === "string" ? row.shop_resets_at : null,
     inventory,
     activity: [],
-    lootBox: null,
+    lootBoxes: [],
     monthlySet: null,
     owned: owned.length ? owned : [starterLook.apron, starterLook.hat, starterLook.background],
     equipped: {

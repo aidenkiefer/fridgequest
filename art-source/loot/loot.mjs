@@ -2,7 +2,8 @@
 // closed boxes share every base pixel and one drawing gives all five colors.
 import { bounds, blit, clone, getPixel, makeCanvas, overlay, alphaAt, setPixel } from "../cosmetics/tools/lib/canvas.mjs";
 import { hexToRgb } from "../cosmetics/tools/lib/palettes.mjs";
-import { PIECES } from "../chef-template/export-app.mjs";
+// The color boxes keep the art they were sold with, before the Legendaries were redrawn.
+import { PIECES } from "../chef-template/pieces.mjs";
 import { drawApron, drawHat } from "../chef-template/template.mjs";
 
 export const INK = "#442336";

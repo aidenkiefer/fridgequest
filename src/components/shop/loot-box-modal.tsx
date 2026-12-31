@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Pixelify_Sans } from "next/font/google";
 import type { LootResult } from "@/app/quests/actions";
-import { ChefAvatar } from "@/components/profile/chef-avatar";
+import { MovingChef } from "@/components/profile/moving-chef";
 import type { Chef } from "@/lib/profile/chef";
 import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
 import { kitchenWall } from "@/lib/quests/kitchen-wall";
@@ -56,7 +56,66 @@ function Prize({ prize, chef }: { prize: LootPrize; chef: Chef }) {
       />
     );
   }
-  return <ChefAvatar chef={{ ...chef, [piece.slot]: prize.id }} className="h-40 w-auto" />;
+  return <MovingChef chef={{ ...chef, [piece.slot]: prize.id }} className="h-40 w-auto" />;
+}
+
+function PrizeNote({ prize }: { prize: LootPrize }) {
+  return (
+    <p className="flex flex-wrap items-center justify-center gap-2 font-bold">
+      <span className="rounded-lg border-2 border-border px-2 py-0.5 capitalize" style={{ background: party[prize.rarity].badge }}>
+        {prize.rarity}
+      </span>
+      {prize.isNew ? "New in your inventory!" : `You had this one, so now you have a spare to gift${prize.rarity === "legendary" ? "" : " or recycle"}.`}
+    </p>
+  );
+}
+
+/** Shows off a piece that did not come from a box. */
+export function PrizeDialog({ prize, chef, onWear, onClose }: {
+  prize: LootPrize;
+  chef: Chef;
+  onWear: () => void;
+  onClose: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const look = party[prize.rarity];
+
+  useEffect(() => {
+    const modal = dialog.current!;
+    modal.showModal();
+    playSound("chime");
+    return () => modal.close();
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-labelledby="prize-title"
+      className={styles.dialog}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+    >
+      <div className={styles.stage}>
+        <h2 id="prize-title" tabIndex={-1} autoFocus className={`${pixel.className} text-3xl leading-tight outline-none`}>
+          {cosmetics[prize.id].name}
+        </h2>
+        <div className={styles.scene} style={{ "--glow": look.glow } as CSSProperties}>
+          <span className={styles.rays} aria-hidden="true" />
+          <Confetti count={look.confetti} />
+          <div className={`${styles.prize} ${styles.prizeAlone}`}>
+            <Prize prize={prize} chef={chef} />
+          </div>
+        </div>
+        <PrizeNote prize={prize} />
+        <div className="grid w-full gap-3">
+          <button type="button" className={`${button} bg-[#9be4be]`} onClick={onWear}>Wear it</button>
+          <button type="button" className={`${button} bg-card`} onClick={onClose}>Done</button>
+        </div>
+      </div>
+    </dialog>
+  );
 }
 
 /** Opens a box the cook already has. */
@@ -160,17 +219,7 @@ export function LootBoxModal({
           </LootBoxArt>
         </div>
 
-        {prize && look && (
-          <p className="flex flex-wrap items-center justify-center gap-2 font-bold">
-            <span
-              className="rounded-lg border-2 border-border px-2 py-0.5 capitalize"
-              style={{ background: look.badge }}
-            >
-              {prize.rarity}
-            </span>
-            {prize.isNew ? "New in your inventory!" : "You had this one, so now you have a spare to gift."}
-          </p>
-        )}
+        {prize && <PrizeNote prize={prize} />}
 
         <p role="status" className={prize ? "sr-only" : "min-h-6 font-semibold"}>
           {opening ? "Opening…" : error || (prize ? "" : "It’s yours to open whenever you like.")}

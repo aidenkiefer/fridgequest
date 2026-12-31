@@ -8,7 +8,7 @@ import { FriendsPanel } from "@/components/friends/friends-panel";
 import { FriendRecipes } from "@/components/friends/friend-recipes";
 import { KitchenDialog, KitchenOptions, quietAction } from "@/components/kitchen-dialog";
 import { PixelImage } from "@/components/art/pixel-image";
-import { ChefAvatar } from "@/components/profile/chef-avatar";
+import { MovingChef } from "@/components/profile/moving-chef";
 import { ChefEditor } from "@/components/profile/chef-editor";
 import { Inventory } from "@/components/profile/inventory";
 import { KitchenStats } from "@/components/profile/kitchen-stats";
@@ -92,7 +92,7 @@ async function ProfileContent() {
             className="flex h-24 w-20 shrink-0 items-end justify-center rounded-xl border-[3px] border-border sm:h-32 sm:w-28"
             style={kitchenWall(chef.background)}
           >
-            <ChefAvatar chef={chef} className="h-[84%] w-auto" />
+            <MovingChef chef={chef} className="h-[84%] w-auto" />
           </div>
           <div className="grid min-w-0 flex-1 gap-1">
             <div className="flex items-start justify-between gap-2">

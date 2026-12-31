@@ -79,12 +79,12 @@ values ('crate-apron-test', 'Crate apron', 'apron', 0, false, 'crate', 'rare', '
 insert into private.cosmetic_crates (id, name, position, price, available) values ('crate-test-v1', 'Test Box', 0, 17, true);
 insert into private.cosmetic_crate_chances (crate_id, rarity, per_thousand) values ('crate-test-v1', 'rare', 1000);
 insert into private.cosmetic_crate_loot (crate_id, cosmetic_id) values ('crate-test-v1', 'crate-apron-test');
-insert into private.crate_weeks (week_start, crate_id) values (private.shop_week_at(now()), 'crate-test-v1')
-  on conflict (week_start) do update set crate_id = excluded.crate_id;
+delete from private.crate_weeks where week_start = private.shop_week_at(now());
+insert into private.crate_weeks (week_start, crate_id) values (private.shop_week_at(now()), 'crate-test-v1');
 select ok(private.apply_crumb_event('77777777-0000-4000-8000-000000000001', 'quest', 'test-credit', 5000), 'add test balance');
 
 set local role authenticated;
-select is(weekly_crate() -> 'chances', '[{"rarity": "rare", "per_thousand": 1000, "items": ["crate-apron-test"]}]'::jsonb,
+select is(weekly_crates() -> 0 -> 'chances', '[{"rarity": "rare", "per_thousand": 1000, "items": ["crate-apron-test"]}]'::jsonb,
   'public odds are derived from the same pool');
 select throws_ok($$select buy_cosmetic('crate-apron-test')$$, '22023', 'not_in_shop', 'crate-only loot cannot be bought directly');
 select throws_ok($$select open_cosmetic_crate('absent', '99999999-0000-4000-8000-000000000009')$$,
