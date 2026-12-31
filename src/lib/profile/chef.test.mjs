@@ -8,6 +8,7 @@ import {
   tagName,
   withPresentation,
 } from "./chef.ts";
+import { chefPixels } from "./chef-pixels.ts";
 
 function profileForm(name = "  Mo  ") {
   const form = new FormData();
@@ -208,4 +209,12 @@ test("missing and unsupported choices cannot be saved", () => {
   mismatched.set("hairstyle", "braids");
   assert.equal(parseProfile(mismatched), null);
   assert.equal(Object.hasOwn(options.skin, "fair"), false);
+});
+
+test("a chef without a hat shows the hair a hat would cover", () => {
+  const chef = { ...readChef(null), presentation: "man", hairstyle: "fauxhawk" };
+  const painted = (look) => chefPixels(look).slice(0, 80 * 27).filter(Boolean);
+  const cocoa = "#7e4241";
+  assert.ok(!painted(chef).includes(cocoa));
+  assert.ok(painted({ ...chef, hat: null }).includes(cocoa));
 });
