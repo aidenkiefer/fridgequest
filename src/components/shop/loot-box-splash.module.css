@@ -1,0 +1,69 @@
+/*
+ * Two sets of pieces take turns every 3.5 seconds. A puff of smoke, eight frames of 80ms,
+ * covers each switch: the old set goes on its third frame and the new one shows on its fifth.
+ * Starting a second in means the first set is already out.
+ */
+.splash {
+  --turn: 3.5s;
+  position: relative;
+  box-sizing: content-box;
+  flex-shrink: 0;
+  width: 256px;
+  height: 224px;
+  overflow: hidden;
+}
+
+.first,
+.second,
+.puff {
+  position: absolute;
+  inset: 0;
+}
+
+.first {
+  animation: first calc(var(--turn) * 2) step-end -1s infinite;
+}
+
+.second {
+  opacity: 0;
+  animation: second calc(var(--turn) * 2) step-end -1s infinite;
+}
+
+.puff {
+  opacity: 0;
+  background: url("/art/loot/puff.png") 0 0 / 2048px 224px no-repeat;
+  image-rendering: pixelated;
+  animation: puff var(--turn) step-end -1s infinite;
+}
+
+@keyframes first {
+  0% { opacity: 0; }
+  4.571% { opacity: 1; }
+  52.286% { opacity: 0; }
+}
+
+@keyframes second {
+  0% { opacity: 1; }
+  2.286% { opacity: 0; }
+  54.571% { opacity: 1; }
+}
+
+@keyframes puff {
+  0% { opacity: 1; background-position: 0 0; }
+  2.286% { opacity: 1; background-position: -256px 0; }
+  4.571% { opacity: 1; background-position: -512px 0; }
+  6.857% { opacity: 1; background-position: -768px 0; }
+  9.143% { opacity: 1; background-position: -1024px 0; }
+  11.429% { opacity: 1; background-position: -1280px 0; }
+  13.714% { opacity: 1; background-position: -1536px 0; }
+  16% { opacity: 1; background-position: -1792px 0; }
+  18.286% { opacity: 0; background-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .first,
+  .second,
+  .puff {
+    animation: none;
+  }
+}

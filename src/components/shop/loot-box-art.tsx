@@ -1,10 +1,24 @@
 import type { ReactNode } from "react";
 import { PixelImage } from "@/components/art/pixel-image";
-import { lootBoxLook } from "@/lib/quests/loot-art";
+import { isThemed, lootBoxLook } from "@/lib/quests/loot-art";
+import styles from "./loot-box-splash.module.css";
 
-/** The open box with a few of the pieces it can give. */
-export function LootBoxSplash({ id, className }: { id: string; className?: string }) {
-  return <PixelImage src={`/art/loot/${lootBoxLook(id)}-splash.png`} width={256} height={192} className={className} />;
+/** The open box with a few of the pieces it can give. Themed boxes take turns with twelve. */
+export function LootBoxSplash({ id, className = "" }: { id: string; className?: string }) {
+  const look = lootBoxLook(id);
+  if (!isThemed(look)) return <PixelImage src={`/art/loot/${look}-splash.png`} width={256} height={192} className={className} />;
+
+  const layer = (name: string, extra: string) => (
+    <PixelImage src={`/art/loot/${look}-${name}.png`} width={256} height={224} className={`max-w-none ${extra}`} />
+  );
+  return (
+    <div className={`${styles.splash} rounded-xl border-[3px] border-border ${className}`} aria-hidden="true">
+      {layer("splash", "absolute inset-0")}
+      {layer("set-a", styles.first)}
+      {layer("set-b", styles.second)}
+      <span className={styles.puff} />
+    </div>
+  );
 }
 
 /**
@@ -45,13 +59,16 @@ export function LootBoxArt({
 
 /** The closed box, cropped to fill a square slot. */
 export function LootBoxTile({ id, className = "" }: { id: string; className?: string }) {
+  const look = lootBoxLook(id);
+  // Themed boxes are wider and taller, so they need a looser crop.
+  const crop = isThemed(look) ? "top-[-27.3%] left-[-4.5%] w-[109.1%]" : "top-[-43.6%] left-[-11.5%] w-[123%]";
   return (
     <span className={`relative block aspect-square ${className}`}>
       <PixelImage
-        src={`/art/loot/${lootBoxLook(id)}-closed.png`}
+        src={`/art/loot/${look}-closed.png`}
         width={96}
         height={116}
-        className="absolute top-[-43.6%] left-[-11.5%] h-auto w-[123%] max-w-none"
+        className={`absolute h-auto max-w-none ${crop}`}
       />
     </span>
   );
