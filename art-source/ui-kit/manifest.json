@@ -487,6 +487,17 @@
         "#fffdf2"
       ]
     },
+    "badges/shiny": {
+      "width": 12,
+      "height": 12,
+      "use": "Corner mark on every Shiny piece",
+      "source": "art-source/ui-kit/grids.mjs",
+      "palette": [
+        "#482835",
+        "#ffd44f",
+        "#fffdf2"
+      ]
+    },
     "item-splash/item-splash-common": {
       "width": 128,
       "height": 96,
@@ -530,6 +541,19 @@
         "#fbde8f",
         "#fce399",
         "#fff1b2"
+      ]
+    },
+    "item-splash/item-splash-shiny": {
+      "width": 128,
+      "height": 96,
+      "use": "Behind shiny items",
+      "source": "art-source/ui-kit/kit.mjs",
+      "palette": [
+        "#ffab60",
+        "#ffc488",
+        "#ffd09c",
+        "#ffddb0",
+        "#ffe9c4"
       ]
     }
   }

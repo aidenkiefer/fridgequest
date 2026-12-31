@@ -20,4 +20,5 @@ export const rarity = {
   uncommon: { base: "#a8d9b1", accent: "#e6f6d4", label: "#e6f6dd", ink: "#254f39" },
   rare: { base: "#a4cdec", accent: "#e0efff", label: "#e2f2ff", ink: "#254766" },
   legendary: { base: "#f8ce73", accent: "#fff1b2", label: "#fff1b8", ink: "#664019" },
+  shiny: { base: "#ffab60", accent: "#ffe9c4", label: "#ffd3a1", ink: "#6b2c10" },
 };

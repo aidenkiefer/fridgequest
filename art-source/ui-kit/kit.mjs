@@ -68,7 +68,7 @@ function button(state) {
 }
 
 // ---- 128x96 rarity backdrops -----------------------------------------------
-// One center for all four, between pixels 63/64 and 47/48. Everything is 2-pixel steps.
+// One center for all five, between pixels 63/64 and 47/48. Everything is 2-pixel steps.
 const DIAMOND = 30;
 /** A four-point star with arms this long. */
 const star = (reach) => (x, y, [cx, cy]) => {
@@ -102,6 +102,16 @@ const backdrops = {
     if (ax + ay < DIAMOND + 6) return null;
     const turn = (Math.atan2(y, x) / (Math.PI * 2) + 1 + 1 / 32) % 1;
     return Math.floor(turn * 16) % 2 ? 0.45 : null;
+  },
+  shiny(x, y) {
+    // Big curved sparkles, and a second diamond around the first with light streaming off it.
+    const sparkle = (reach) => ([cx, cy]) => Math.sqrt(Math.abs(x - cx)) + Math.sqrt(Math.abs(y - cy)) <= Math.sqrt(reach);
+    if ([[-43, -27], [43, 27]].some(sparkle(17)) || [[37, -35], [-37, 35], [55, -9], [-55, 9]].some(sparkle(10))) return 1;
+    const far = Math.abs(x) + Math.abs(y);
+    if (far < DIAMOND + 6) return null;
+    if (far < DIAMOND + 12) return 0.8;
+    const turn = (Math.atan2(y, x) / (Math.PI * 2) + 1 + 1 / 48) % 1;
+    return Math.floor(turn * 24) % 2 ? 0.4 : null;
   },
 };
 function backdrop(name) {
@@ -156,6 +166,7 @@ export function kit() {
   put1("empty/empty-grocery", empty.grocery(), "Empty Grocery list");
   put1("empty/empty-ready-recipes", empty.readyRecipes(), "No ready recipes for these filters");
   put1("empty/empty-gift-inbox", empty.giftInbox(), "Empty gift inbox");
+  put1("badges/shiny", drawGrid(grids.shinyMark), "Corner mark on every Shiny piece");
   for (const name of Object.keys(rarity)) put1(`item-splash/item-splash-${name}`, backdrop(name), `Behind ${name} items`);
   return out;
 }
