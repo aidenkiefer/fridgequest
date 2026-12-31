@@ -4,9 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { button, card, pixel } from "@/components/friends/styles";
 import { quietAction } from "@/components/kitchen-dialog";
-import { ChefAvatar } from "@/components/profile/chef-avatar";
+import { FriendPortrait } from "@/components/friends/friend-portrait";
 import type { FriendCook } from "@/lib/friends/friends";
-import { readChef } from "@/lib/profile/chef";
 import { createClient } from "@/lib/supabase/client";
 import { useTradePoll } from "@/lib/trade/poll";
 import { readLobby, tradeError, tradeItemName, tradeList, type TradeAsset, type TradeChange, type TradeLobby, type TradeSlot } from "@/lib/trade/types";
@@ -45,7 +44,7 @@ function OfferGrid({ player, own, offer, locked, enabled, select }: {
   return (
     <section className={`${card} min-w-0 bg-[#fff8df] p-3`}>
       <header className="mb-3 flex items-center gap-2">
-        <ChefAvatar chef={readChef(player.chef)} className="h-16 w-auto shrink-0" />
+        <FriendPortrait cook={player} />
         <div className="min-w-0">
           <h2 className={`${pixel.className} wrap-anywhere text-3xl leading-none`}>{own ? "Your offer" : player.name}</h2>
           <p className="text-sm font-semibold text-muted">{locked ? "Locked" : "Editing"} · Value {total.toLocaleString()}</p>

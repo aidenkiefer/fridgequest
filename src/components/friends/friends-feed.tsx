@@ -1,9 +1,7 @@
 import Link from "next/link";
-import { ChefAvatar } from "@/components/profile/chef-avatar";
 import { DishPlaceholder } from "@/components/profile/dish-art";
 import { CloneRecipeButton } from "@/components/recipes/clone-recipe-button";
 import { formatCookedAt } from "@/lib/profile/meals";
-import { readChef } from "@/lib/profile/chef";
 import type { MealCheer } from "@/lib/friends/cheers";
 import {
   friendProfilePath,
@@ -13,6 +11,7 @@ import {
 import { MealCheers } from "./meal-cheers";
 import { KitchenOptions } from "@/components/kitchen-dialog";
 import { AddFriend } from "./add-friend";
+import { FriendPortrait } from "./friend-portrait";
 import { BlockCookControl, ReportControl } from "./moderation-controls";
 import { card, pixel } from "./styles";
 
@@ -46,9 +45,7 @@ export function FriendsFeed({ meals, showInvite }: { meals: FeedEntry[]; showInv
                 href={friendProfilePath(meal.cook.id)}
                 className="flex min-h-11 items-center gap-3"
               >
-                <div className="h-14 w-12 shrink-0">
-                  <ChefAvatar chef={readChef(meal.cook.chef)} />
-                </div>
+                <FriendPortrait cook={meal.cook} />
                 <div className="min-w-0">
                   <p className={`${pixel.className} text-2xl leading-none`}>
                     {meal.cook.name}

@@ -8,9 +8,10 @@ import {
 } from "@/components/friends/friend-profile";
 import { FriendsSignInNotice } from "@/components/friends/sign-in-notice";
 import {
-  cookName,
+  friendCookColumns,
   isUuid,
   toFeedMeals,
+  toFriendCook,
   toFriendRecipes,
   visiblePhotoPaths,
 } from "@/lib/friends/friends";
@@ -21,9 +22,6 @@ export const metadata = { title: "Friend | FridgeQuest" };
 
 // Dynamic cook IDs leave the shared shell's usePathname() unknown at prerender.
 export const instant = false;
-
-const chefSelect =
-  "id, display_name, presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality";
 
 async function signedPhotoUrls(
   supabase: NonNullable<
@@ -78,7 +76,7 @@ async function FriendProfileContent({ cookId }: { cookId: string }) {
   const [profileResult, mealsResult, recipesResult] = await Promise.all([
     account.supabase
       .from("profiles")
-      .select(chefSelect)
+      .select(friendCookColumns)
       .eq("id", cookId)
       .maybeSingle(),
     account.supabase
@@ -121,24 +119,10 @@ async function FriendProfileContent({ cookId }: { cookId: string }) {
     account.supabase,
     visiblePhotoPaths(meals),
   );
-  const profile = profileResult.data;
 
   return (
     <FriendProfile
-      cook={{
-        id: cookId,
-        name: cookName(profile.display_name),
-        chef: {
-          presentation: profile.presentation,
-          hairstyle: profile.hairstyle,
-          skin_color: profile.skin_color,
-          hair_color: profile.hair_color,
-          eye_color: profile.eye_color,
-          expression: profile.expression,
-          name_color: profile.name_color,
-          personality: profile.personality,
-        },
-      }}
+      cook={toFriendCook(profileResult.data, cookId)}
       meals={meals.map((meal) => ({
         id: meal.id,
         title: meal.title,

@@ -5,9 +5,10 @@ import {
   tagName,
   type Chef,
 } from "@/lib/profile/chef";
-import { ChefAvatar } from "@/components/profile/chef-avatar";
+import { MovingChef } from "@/components/profile/moving-chef";
 import { pacifico, permanentMarker } from "@/components/profile/name-tag-fonts";
 import { PixelName } from "@/components/profile/pixel-name";
+import { kitchenWall } from "@/lib/quests/kitchen-wall";
 
 export function FriendChefCard({
   chef,
@@ -23,14 +24,17 @@ export function FriendChefCard({
       : permanentMarker.style.fontFamily;
 
   return (
-    <div className="flex h-[16.5rem] w-full flex-col items-center justify-between gap-2 overflow-hidden rounded-xl border-3 border-border bg-[#bcf1df] bg-[repeating-conic-gradient(#ffffff40_0%_25%,transparent_0%_50%)] bg-size-[32px_32px] px-2 py-3 sm:h-[18rem] sm:py-4">
+    <div
+      className="flex h-80 w-full flex-col items-center justify-between gap-2 overflow-hidden rounded-xl border-3 border-border px-2 pt-6 pb-3"
+      style={kitchenWall(chef.background)}
+    >
       <div className="flex min-h-0 flex-1 items-center justify-center">
-        <ChefAvatar
+        <MovingChef
           chef={chef}
-          className="h-auto w-[min(72%,9.5rem)] sm:w-[min(78%,11rem)]"
+          className="h-full w-auto"
         />
       </div>
-      <div className="flex h-[6.5rem] w-[min(100%,18.9rem)] shrink-0 -rotate-1 flex-col items-center justify-center overflow-hidden rounded-sm border-3 border-border bg-[#fff4c4] px-3 py-1.5 text-center shadow-[3px_3px_0_var(--border)]">
+      <div className="flex h-20 w-[min(100%,18.9rem)] shrink-0 -rotate-1 flex-col items-center justify-center overflow-hidden rounded-sm border-3 border-border bg-[#fff4c4] px-3 py-1.5 text-center shadow-[3px_3px_0_var(--border)]">
         <p
           className="text-sm tracking-[0.22em] text-muted"
           style={{ fontFamily: "var(--font-display), monospace" }}

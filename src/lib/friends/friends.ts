@@ -6,19 +6,34 @@ const photoPath =
 
 export type FriendshipStatus = "pending" | "accepted";
 
+/** What a friend's chef looks like, including the apron, hat and wall they have equipped. */
+type FriendChef = {
+  presentation?: string | null;
+  hairstyle?: string | null;
+  expression?: string | null;
+  skin_color?: string | null;
+  hair_color?: string | null;
+  eye_color?: string | null;
+  name_color?: string | null;
+  personality?: string | null;
+  apron?: string | null;
+  hat?: string | null;
+  kitchen_background?: string | null;
+};
+
 export type FriendCook = {
   id: string;
   name: string;
-  chef: {
-    presentation?: string | null;
-    hairstyle?: string | null;
-    expression?: string | null;
-    skin_color?: string | null;
-    hair_color?: string | null;
-    eye_color?: string | null;
-    name_color?: string | null;
-    personality?: string | null;
-  };
+  chef: FriendChef;
+};
+
+/** The profile columns to load for `toFriendCook`. */
+export const friendCookColumns =
+  "id, display_name, presentation, hairstyle, skin_color, hair_color, eye_color, expression, name_color, personality, apron, hat, kitchen_background";
+
+export type FriendCookRow = Required<FriendChef> & {
+  id: string;
+  display_name: string | null;
 };
 
 export type FriendshipRow = {
@@ -61,6 +76,16 @@ export function isUuid(value: unknown): value is string {
 export function cookName(displayName: string | null | undefined) {
   const name = displayName?.trim();
   return name ? name : "Chef";
+}
+
+/** Friends whose profile can't be read yet, such as pending requests, get the starter chef. */
+export function toFriendCook(
+  row: FriendCookRow | null | undefined,
+  id: string,
+): FriendCook {
+  if (!row) return { id, name: cookName(null), chef: {} };
+  const { display_name, ...chef } = row;
+  return { id, name: cookName(display_name), chef };
 }
 
 export function friendProfilePath(cookId: string) {
