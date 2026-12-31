@@ -113,7 +113,7 @@ async function ProfileContent() {
         <div className="grid grid-cols-3 gap-2 sm:gap-3">
           <KitchenDialog title="Edit chef" buttonClass={`${chefButton} bg-[#ffe9a0]`}
             buttonText={<><PixelImage src="/art/icons/pencil.png" width={32} /> Edit chef</>}>
-            <ChefEditor key={JSON.stringify([name, chef])} initialName={name ?? ""} initialChef={chef} />
+            <ChefEditor initialName={name ?? ""} initialChef={chef} />
           </KitchenDialog>
           <KitchenDialog title="Friends" buttonClass={`${chefButton} bg-[#cfeefa]`}
             buttonLabel={requests ? `${friendCount}, ${requests} pending ${requests === 1 ? "request" : "requests"}` : undefined}

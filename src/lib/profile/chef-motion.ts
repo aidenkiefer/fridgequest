@@ -1,7 +1,7 @@
 // How Legendary clothes move. Each has a file of changes in public/art/chef-motion,
 // written by art-source/chef-template/export-app.mjs.
 import { cosmetics } from "../quests/catalog.ts";
-import type { Chef } from "./chef.ts";
+import type { DrawnChef } from "./chef.ts";
 import { chefHeight, chefPixels, chefWidth, garmentFrames, hatLift, type ChefLayer, type GarmentFrame, type Pixels } from "./chef-pixels.ts";
 
 const frameCount = 16;
@@ -9,9 +9,11 @@ const loaded = new Map<string, Promise<GarmentFrame[]>>();
 const pictures = new Map<string, Promise<string[]>>();
 
 /** The worn pieces that move. */
-export function movingPieces(chef: Pick<Chef, "apron" | "hat">) {
+export function movingPieces(chef: Pick<DrawnChef, "apron" | "hat">) {
   return (["apron", "hat"] as const).filter((slot) => {
-    const piece = cosmetics[chef[slot]];
+    const id = chef[slot];
+    if (!id) return false;
+    const piece = cosmetics[id];
     return "rarity" in piece && piece.rarity === "legendary";
   });
 }
@@ -45,13 +47,13 @@ function picture(pixels: Pixels) {
 }
 
 /** Sixteen pictures of the chef, as tall as the canvas plus its hat room. Recent looks are kept. */
-export function chefFrames(chef: Chef) {
+export function chefFrames(chef: DrawnChef) {
   const { skin, hairColor, eyeColor, hairstyle, expression, apron, hat } = chef;
   const key = [skin, hairColor, eyeColor, hairstyle, expression, apron, hat].join();
   let frames = pictures.get(key);
   if (!frames) {
     const slots = movingPieces(chef);
-    frames = Promise.all(slots.map((slot) => loadGarment(chef[slot]))).then((garments) =>
+    frames = Promise.all(slots.map((slot) => loadGarment(chef[slot]!))).then((garments) =>
       Array.from({ length: frameCount }, (_, frame) =>
         picture(chefPixels(chef, "idle", Object.fromEntries(slots.map((slot, i) => [slot, garments[i][frame]])))),
       ),

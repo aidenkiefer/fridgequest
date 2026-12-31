@@ -1,4 +1,4 @@
-import { options, type Chef } from "@/lib/profile/chef";
+import { options, type DrawnChef } from "@/lib/profile/chef";
 import { chefHeight, chefPaths, chefWidth, hatLift } from "@/lib/profile/chef-pixels";
 import { cosmetics } from "@/lib/quests/catalog";
 import styles from "./chef-avatar.module.css";
@@ -10,14 +10,14 @@ export function ChefAvatar({
   mood = "idle",
   frames,
 }: {
-  chef: Chef;
+  chef: DrawnChef;
   className?: string;
   mood?: "idle" | "sweat";
   /** Pictures to play in place of the still chef. See MovingChef. */
   frames?: readonly string[];
 }) {
   const { skin, hairColor, hairstyle, expression, eyeColor } = chef;
-  const label = `Chef: ${options.skin[skin]} skin, ${options.hairColor[hairColor]} ${options.hairstyle[hairstyle]} hair, ${options.eyeColor[eyeColor]} eyes, ${cosmetics[chef.apron].name}, ${cosmetics[chef.hat].name}, ${mood === "sweat" ? "sweating" : options.expression[expression]}`;
+  const label = `Chef: ${options.skin[skin]} skin, ${options.hairColor[hairColor]} ${options.hairstyle[hairstyle]} hair, ${options.eyeColor[eyeColor]} eyes, ${cosmetics[chef.apron].name}, ${chef.hat ? cosmetics[chef.hat].name : "no hat"}, ${mood === "sweat" ? "sweating" : options.expression[expression]}`;
 
   return (
     <svg

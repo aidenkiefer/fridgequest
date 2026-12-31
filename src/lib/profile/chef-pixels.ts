@@ -1,6 +1,6 @@
 // Stacks the chef's layers into pixels. The art comes from
 // art-source/chef-template; run its export-app.mjs after changing a design.
-import { eyeColors, hairColors, skins, type Chef } from "./chef.ts";
+import { eyeColors, hairColors, skins, type Chef, type DrawnChef } from "./chef.ts";
 import { chefArt } from "./chef-art.ts";
 
 export const chefWidth = 80;
@@ -51,7 +51,7 @@ function blend(from: string, to: string, share: number) {
   return `#${channel(1)}${channel(3)}${channel(5)}`;
 }
 
-function chefColors({ skin, hairColor, eyeColor }: Chef) {
+function chefColors({ skin, hairColor, eyeColor }: DrawnChef) {
   const { face, shade, hand, blush } = skins[skin];
   const { hair, shine, shade: hairShade } = hairColors[hairColor];
   const named: Record<string, string> = {
@@ -115,7 +115,7 @@ export function garmentFrames(id: string, changes: readonly (readonly [ChefLayer
  * first `hatLift` rows are above the chef's canvas. `moving` swaps in one frame of a piece.
  */
 export function chefPixels(
-  chef: Chef,
+  chef: DrawnChef,
   mood: "idle" | "sweat" = "idle",
   moving: { apron?: GarmentFrame; hat?: GarmentFrame } = {},
 ): Pixels {
@@ -124,7 +124,7 @@ export function chefPixels(
   const tone = chef.skin === "darkChocolate" ? "deepest" : chef.skin === "chocolate" ? "deep" : "light";
   const add = (layer?: ChefLayer, place?: { lift?: number; from?: number }) =>
     stack(pixels, layer, colorOf, place);
-  const [apron, hat] = [chefArt.clothes[chef.apron], chefArt.clothes[chef.hat]];
+  const [apron, hat] = [chefArt.clothes[chef.apron], chef.hat ? chefArt.clothes[chef.hat] : undefined];
   const wear = (piece: Garment | undefined, frame: GarmentFrame | undefined, lift: number) => {
     if (!frame) return add(piece, { lift });
     frame.pixels.forEach((color, at) => {
@@ -189,7 +189,7 @@ export function pixelPaths(pixels: Pixels) {
 const drawn = new Map<string, ReturnType<typeof pixelPaths>>();
 
 /** The chef as SVG paths. Recent looks are kept, since most screens redraw the same chef. */
-export function chefPaths(chef: Chef, mood: "idle" | "sweat" = "idle") {
+export function chefPaths(chef: DrawnChef, mood: "idle" | "sweat" = "idle") {
   const { skin, hairColor, eyeColor, hairstyle, expression, apron, hat } = chef;
   const key = [skin, hairColor, eyeColor, hairstyle, expression, apron, hat, mood].join();
   const saved = drawn.get(key);
