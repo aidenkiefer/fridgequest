@@ -1005,6 +1005,13 @@ export type Database = {
         Returns: undefined;
       };
       admin_catalog: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_loot_odds: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_save_loot_odds: {
+        Args: { p_common: number; p_id: string; p_legendary: number; p_name: string; p_rare: number; p_uncommon: number };
+        Returns: undefined;
+      };
+      admin_use_loot_odds: { Args: { p_box_id: string; p_odds_id: string }; Returns: undefined };
+      admin_delete_loot_odds: { Args: { p_id: string }; Returns: undefined };
       admin_reports: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_review_report: { Args: { p_report_id: string }; Returns: undefined };
       admin_quests: { Args: Record<PropertyKey, never>; Returns: Json };

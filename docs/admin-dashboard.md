@@ -18,7 +18,7 @@ The flag is not on `profiles` because friends can read each other's profiles.
 | Page | What an admin can do |
 | --- | --- |
 | Users | See every account with its email, join date, last sign-in, and Crumbs. Add or remove Crumbs. The change appears in the player's own Crumb activity as "FridgeQuest adjustment", and a balance never goes below zero. |
-| Loot boxes | Tap a box for "See contents", with the chance of every rarity and piece, or "Send to player". Retired versions are listed for their odds only. |
+| Loot boxes | Tap a box for "See contents", with the chance of every rarity and piece, "Change odds", or "Send to player". Make and edit [odds templates](#odds-templates). Retired versions are listed for their odds only. |
 | Cosmetics | Every piece by rarity, with cost, shape, pattern, colors, legendary set, and the loot boxes that hold it. Any piece except starter clothes can be sent to a player. |
 | Shop | Replace the live weekly offers (1 to 12 pieces), loot boxes (one or two), or legendary set, or go back to the automatic picks. See what the rotation takes next. |
 | Quests | Make, edit, turn off, or delete quests: the goal, reward, who gets it, and when. The form suggests a reward for the goal. See [Quests](quests.md). |
@@ -37,7 +37,17 @@ An admin's picks sit on top of the rotation, in `private.shop_week_picks` and `p
 - A piece that an admin adds can still come up in the rotation soon after.
 - A piece that an admin removes counts as offered, so it waits for its next turn.
 
-Prices, odds, and box contents are not editable here. They change through migrations, because saved boxes keep the odds they were sold with.
+Prices and box contents are not editable here. They change through migrations.
+
+## Odds templates
+
+Aiden asked for these on 2026-12-31. A template has a name, the rarities a box can hold, and the exact chance of each, to 0.1%. The chances must add up to 100%. "Standard" is the starting one, on every box.
+
+- "Change odds" on a box puts a template on it. Editing a template changes every box that uses it. Both are live at once.
+- A box takes its odds when it reaches a player's inventory: bought, claimed as a gift or trade, or won from a quest. Later changes never touch it. A gift that is still waiting in an inbox gets the box's odds on the day it is claimed.
+- The price does not follow the odds. The form shows the average prize at shop prices to compare with the box's price.
+- A box needs a piece of every rarity it can roll. A template in use cannot be deleted, and a retired box keeps its odds.
+- The app does not show players the odds, in line with the [shop rules](cosmetic-shop.md#loot-boxes). Templates live in `private.loot_odds`.
 
 ## Later
 

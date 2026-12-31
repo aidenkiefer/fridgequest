@@ -24,6 +24,7 @@ export async function run(ctx) {
     delete from private.shop_week_picks;
     delete from private.shop_month_picks;
     delete from private.admin_gifts;
+    delete from private.loot_odds where name = 'Starter mix';
     delete from private.cosmetic_gifts;
     delete from private.cosmetic_crate_purchases where user_id = ${lit(player.id)};
     delete from public.owned_cosmetics where user_id = ${lit(player.id)} and cosmetic_id in ('lava-forge-apron', 'pitmaster-apron');
@@ -81,6 +82,43 @@ export async function run(ctx) {
   await page.screenshot({ path: join(ctx.evidenceDir, "16-send.png") });
   await dialog.getByRole("button", { name: "Send", exact: true }).click();
   await page.getByText(`Sent 3 × Castle Box to ${player.name}.`).waitFor();
+
+  // Odds templates: made, put on a box, and gone from it again.
+  const chances = () => sql("select rarity, per_thousand from private.cosmetic_crate_chances where crate_id = 'castle-1' order by per_thousand desc");
+  const putOdds = async (template) => {
+    await page.getByRole("button", { name: "Castle Box", exact: true }).click();
+    await page.getByRole("button", { name: "Change odds" }).click();
+    await dialog.getByRole("radio", { name: template }).check();
+  };
+  await page.getByRole("button", { name: "New odds" }).click();
+  await dialog.getByLabel("Name").fill("Starter mix");
+  await dialog.getByRole("checkbox", { name: "uncommon" }).check();
+  await dialog.getByLabel("Chance of uncommon, percent").fill("12.5");
+  await dialog.getByText("Total 112.5%. Take away 12.5%.").waitFor();
+  await dialog.getByRole("button", { name: "Save odds" }).click();
+  await dialog.getByText("The chances must add up to 100%.").waitFor();
+  await dialog.getByLabel("Chance of common, percent").fill("87.5");
+  await dialog.getByText("Total 100%.").waitFor();
+  await page.screenshot({ path: join(ctx.evidenceDir, "16-odds-form.png") });
+  await dialog.getByRole("button", { name: "Save odds" }).click();
+  await page.getByText("“Starter mix” is ready to use on a box.").waitFor();
+  await putOdds(/Starter mix/);
+  await page.screenshot({ path: join(ctx.evidenceDir, "16-odds-choose.png") });
+  await dialog.getByRole("button", { name: "Use these odds" }).click();
+  await page.getByText("Castle Box now uses “Starter mix”.").waitFor();
+  assert.deepEqual(chances(), [{ rarity: "common", per_thousand: 875 }, { rarity: "uncommon", per_thousand: 125 }]);
+  await shot(page, "16-odds.png");
+  await page.getByRole("button", { name: "Edit Starter mix" }).click();
+  await dialog.getByText(/^Castle Box will change as soon as you save/).waitFor();
+  assert.equal(await dialog.getByRole("button", { name: "Delete these odds" }).count(), 0);
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await putOdds(/Standard/);
+  await dialog.getByRole("button", { name: "Use these odds" }).click();
+  await page.getByText("Castle Box now uses “Standard”.").waitFor();
+  assert.equal(chances().length, 4);
+  await page.getByRole("button", { name: "Edit Starter mix" }).click();
+  await dialog.getByRole("button", { name: "Delete these odds" }).click();
+  await page.getByText("“Starter mix” is deleted.").waitFor();
 
   // Cosmetics.
   await nav.getByRole("link", { name: "Cosmetics" }).click();
