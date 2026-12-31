@@ -902,6 +902,27 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      cancel_trade: { Args: { p_lobby_id: string }; Returns: undefined };
+      claim_trade: { Args: { p_lobby_id: string }; Returns: undefined };
+      invite_trade: { Args: { p_friend_id: string }; Returns: string };
+      pending_trade_invites: { Args: Record<PropertyKey, never>; Returns: Json };
+      respond_trade: { Args: { p_accept: boolean; p_lobby_id: string }; Returns: undefined };
+      send_trade_message: { Args: { p_body: string; p_lobby_id: string }; Returns: undefined };
+      trade_inbox: { Args: Record<PropertyKey, never>; Returns: Json };
+      trade_inventory: { Args: { p_lobby_id: string }; Returns: Json };
+      trade_lobby: { Args: { p_lobby_id: string }; Returns: Json };
+      update_trade: {
+        Args: {
+          p_amount?: number;
+          p_command: string;
+          p_key?: string;
+          p_kind?: string;
+          p_lobby_id: string;
+          p_revision: number;
+          p_slot?: number;
+        };
+        Returns: undefined;
+      };
       accept_friend: { Args: { p_friendship_id: string }; Returns: undefined };
       add_recipe_missing_to_grocery: {
         Args: { p_recipe_id: string; p_today: string };

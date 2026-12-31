@@ -1,5 +1,6 @@
 import { KitchenOptions } from "@/components/kitchen-dialog";
 import Link from "next/link";
+import { TradeButton } from "@/components/trade/trade-entry";
 import { DishPlaceholder } from "@/components/profile/dish-art";
 import { RecipePot } from "@/components/recipes/recipe-art";
 import type { FriendCook, FriendRecipe } from "@/lib/friends/friends";
@@ -56,10 +57,13 @@ export function FriendProfile({
             Friend
           </p>
           <h1 className={`${pixel.className} text-4xl sm:text-5xl`}>{cook.name}</h1>
-          <KitchenOptions label={`Profile options for ${cook.name}`}>
-            <ReportControl kind="profile" targetId={cook.id} />
-            <BlockCookControl cookId={cook.id} name={cook.name} />
-          </KitchenOptions>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <TradeButton friendId={cook.id} />
+            <KitchenOptions label={`Profile options for ${cook.name}`}>
+              <ReportControl kind="profile" targetId={cook.id} />
+              <BlockCookControl cookId={cook.id} name={cook.name} />
+            </KitchenOptions>
+          </div>
         </div>
       </header>
 

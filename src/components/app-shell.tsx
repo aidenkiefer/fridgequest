@@ -4,6 +4,7 @@ import { BottomNav } from "@/components/bottom-nav";
 import { KitchenNavTransition } from "@/components/kitchen-nav-transition";
 import { NavigationSprite } from "@/components/navigation-sprite";
 import { HelpLink } from "@/components/help-link";
+import { TradeInviteBanner } from "@/components/trade/trade-entry";
 import { SettingsGear } from "@/components/settings-gear";
 
 // Keep the existing brand and staple illustrations in the header.
@@ -97,6 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main id="main" tabIndex={-1} className="kitchen-width flex flex-1 flex-col">
+        <Suspense fallback={null}><TradeInviteBanner /></Suspense>
         <Suspense
           fallback={
             <div className="kitchen-stage">
