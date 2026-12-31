@@ -58,7 +58,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <>
       <a className="kitchen-skip" href="#main">Skip to content</a>
-      <div className="kitchen-status-bar" aria-hidden="true" />
       <header className="kitchen-header">
         <div className="kitchen-width flex items-center justify-between">
           <Link href="/" className="kitchen-logo">
