@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(37);
+select plan(39);
 
 insert into auth.users (id) values
   ('aa000000-0000-4000-8000-000000000001'),
@@ -95,7 +95,10 @@ select throws_ok($$select update_trade((select id from second_trade), 'edit', 1,
   'cc000000-0000-4000-8000-000000000001')$$, '22023', 'trade_asset_unavailable', 'a crate cannot occupy two slots');
 select update_trade(id, 'lock', 1) from second_trade;
 set local request.jwt.claims = '{"sub":"aa000000-0000-4000-8000-000000000001","is_anonymous":false}';
-select update_trade(id, 'edit', 1, 1, 'cosmetic', 'mint') from second_trade;
+select lives_ok($$select update_trade((select id from second_trade), 'edit', 0, 1, 'cosmetic', 'mint')$$,
+  'a partner’s edit does not invalidate a simultaneous edit');
+select throws_ok($$select update_trade((select id from second_trade), 'edit', 0, 1)$$,
+  '22023', 'trade_offer_changed', 'a stale view cannot overwrite a change to the same offer');
 select throws_ok($$select update_trade((select id from second_trade), 'edit', 2, 2, 'cosmetic', 'mint')$$,
   '22023', 'trade_asset_unavailable', 'the equipped copy cannot be offered alongside its spare');
 select update_trade(id, 'lock', 2) from second_trade;

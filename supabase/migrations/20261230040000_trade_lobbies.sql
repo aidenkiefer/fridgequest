@@ -6,6 +6,8 @@ create table private.trade_lobbies (
   status text not null default 'pending'
     check (status in ('pending', 'open', 'declined', 'cancelled', 'completed')),
   revision integer not null default 0,
+  initiator_offer_revision integer not null default 0,
+  recipient_offer_revision integer not null default 0,
   locked_by uuid[] not null default '{}',
   confirmed_by uuid[] not null default '{}',
   created_at timestamptz not null default now(),

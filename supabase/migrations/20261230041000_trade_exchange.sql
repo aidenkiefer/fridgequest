@@ -258,6 +258,7 @@ declare
   own_value bigint;
   other_value bigint;
   quantity integer;
+  own_revision integer;
 begin
   select * into lobby from private.trade_lobbies where id = p_lobby_id and cook in (initiator_id, recipient_id);
   if not found then raise exception 'trade_not_found' using errcode = '42501'; end if;
@@ -269,7 +270,11 @@ begin
   if lobby.status <> 'open' or lobby.updated_at <= now() - interval '24 hours' then
     raise exception 'trade_unavailable' using errcode = '42501';
   end if;
-  if lobby.revision is distinct from p_revision then
+  own_revision := case cook when lobby.initiator_id then lobby.initiator_offer_revision
+    else lobby.recipient_offer_revision end;
+  -- Both chefs can edit in parallel. Confirmations always cover the whole snapshot.
+  if p_revision is null or p_revision > lobby.revision or p_revision < own_revision
+    or (p_command = 'confirm' and p_revision <> lobby.revision) then
     raise exception 'trade_offer_changed' using errcode = '22023';
   end if;
 
@@ -331,6 +336,10 @@ begin
     else raise exception 'invalid_trade_command' using errcode = '22023';
   end case;
   update private.trade_lobbies set status = lobby.status, revision = lobby.revision,
+    initiator_offer_revision = case when cook = lobby.initiator_id and p_command in ('edit', 'unlock')
+      then lobby.revision else lobby.initiator_offer_revision end,
+    recipient_offer_revision = case when cook = lobby.recipient_id and p_command in ('edit', 'unlock')
+      then lobby.revision else lobby.recipient_offer_revision end,
     locked_by = lobby.locked_by, confirmed_by = lobby.confirmed_by, updated_at = now()
     where id = p_lobby_id;
 end;
