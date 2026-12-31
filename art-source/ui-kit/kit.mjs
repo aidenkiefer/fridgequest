@@ -104,9 +104,9 @@ const backdrops = {
     return Math.floor(turn * 16) % 2 ? 0.45 : null;
   },
   shiny(x, y) {
-    // Big curved sparkles, and a second diamond around the first with light streaming off it.
+    // Curved sparkles that square tiles show whole, and a second diamond around the first with light streaming off it.
     const sparkle = (reach) => ([cx, cy]) => Math.sqrt(Math.abs(x - cx)) + Math.sqrt(Math.abs(y - cy)) <= Math.sqrt(reach);
-    if ([[-43, -27], [43, 27]].some(sparkle(17)) || [[37, -35], [-37, 35], [55, -9], [-55, 9]].some(sparkle(10))) return 1;
+    if ([[-27, -27], [27, 27], [51, -27], [-51, 27]].some(sparkle(9)) || [[-29, 25], [53, 9], [-53, -9]].some(sparkle(7))) return 1;
     const far = Math.abs(x) + Math.abs(y);
     if (far < DIAMOND + 6) return null;
     if (far < DIAMOND + 12) return 0.8;

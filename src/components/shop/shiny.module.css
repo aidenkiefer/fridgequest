@@ -1,0 +1,64 @@
+/* The frame around every Shiny piece: orange where the other rarities have plum, with a soft glow. */
+.tile {
+  border-color: #ee7a1b;
+  box-shadow: 0 0 9px 2px #ff9638a6;
+}
+
+/* Tiles that can be pressed keep their lower lip. */
+button.tile {
+  box-shadow: 0 3px #b04c10, 0 1px 10px 3px #ff9638a6;
+}
+
+button.tile:active,
+button.tile:disabled {
+  box-shadow: none;
+}
+
+/* The light also falls inside the frame, and breathes slowly. */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 10px 1px #fff3d6;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tile::after {
+    animation: breathe 2.8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.35;
+  }
+}
+
+/* 12 pixels of art in the top right corner, at a whole multiple that suits the tile. */
+.mark {
+  position: absolute;
+  top: 3%;
+  right: 3%;
+  width: clamp(12px, 30%, 48px);
+  width: round(down, clamp(12px, 34%, 48px), 12px);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.label {
+  border-color: #b04c10;
+  background: #ffd3a1;
+  color: #6b2c10;
+  box-shadow: 0 0 6px 1px #ff963880;
+}
+
+.label::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 0.3em;
+  background: url(/art/ui-kit/badges/shiny.png) center / 12px;
+  image-rendering: pixelated;
+}
