@@ -55,13 +55,13 @@ export function ShinyPicker({ id, chef, owned, onPick, onClose }: {
         <h2 id="shiny-title" tabIndex={-1} autoFocus className="font-[family-name:var(--font-display)] text-3xl leading-tight outline-none">
           Pick your Shiny
         </h2>
-        <div className={styles.scene} style={{ "--glow": "#ffd44f" } as CSSProperties}>
+        <div className={styles.scene} style={{ "--glow": "#ff9638" } as CSSProperties}>
           <span className={styles.rays} aria-hidden="true" />
           <div className={`relative ${working ? "motion-safe:animate-pulse" : ""}`}>
             <MovingChef chef={{ ...chef, [shiny.slot]: chosen }} className="h-40 w-auto" />
           </div>
         </div>
-        <fieldset disabled={working} className="grid w-full grid-cols-5 gap-2">
+        <fieldset disabled={working} className="grid w-full grid-cols-5 gap-1">
           <legend className="sr-only">Shiny colors for {cosmetics[id].name}</legend>
           {choices.map((choice) => (
             <label key={choice} className="relative cursor-pointer">
@@ -76,10 +76,11 @@ export function ShinyPicker({ id, chef, owned, onPick, onClose }: {
                   setChosen(choice);
                 }}
               />
-              <span
-                className={`relative block aspect-square overflow-hidden rounded-xl border-[3px] border-border/40 peer-checked:border-border peer-checked:shadow-[0_3px_var(--border)] peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-border ${rarityStyle.shiny.art}`}
-              >
-                <span className="absolute inset-0 grid place-items-center"><ItemSplash id={choice} /></span>
+              {/* The tile keeps its orange frame, so the chosen one gets a second frame around it. */}
+              <span className="block rounded-2xl border-[3px] border-transparent p-0.5 peer-checked:border-border peer-checked:bg-[#fff1bf] peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-border">
+                <span className={`relative block aspect-square overflow-hidden rounded-xl border-[3px] ${rarityStyle.shiny.art}`}>
+                  <span className="absolute inset-0 grid place-items-center"><ItemSplash id={choice} /></span>
+                </span>
               </span>
             </label>
           ))}

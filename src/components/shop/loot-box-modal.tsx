@@ -9,6 +9,7 @@ import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
 import { kitchenWall } from "@/lib/quests/kitchen-wall";
 import { boxRarities, rarities, type BoxRarity, type LootPrize, type Rarity } from "@/lib/quests/loot-box";
 import { playSound } from "@/lib/sound";
+import { rarityStyle } from "./item-splash";
 import { LootBoxArt } from "./loot-box-art";
 import styles from "./loot-box.module.css";
 
@@ -28,7 +29,7 @@ const party: Record<Rarity, { glow: string; badge: string; confetti: number }> =
   uncommon: { glow: "#c5e88a", badge: "#9be4be", confetti: 22 },
   rare: { glow: "#8fd0f0", badge: "#8fd0f0", confetti: 32 },
   legendary: { glow: "#ffd44f", badge: "#ffd44f", confetti: 36 },
-  shiny: { glow: "#ffad5c", badge: "#ffad5c", confetti: 36 },
+  shiny: { glow: "#ff9638", badge: "#ffd3a1", confetti: 40 },
 };
 const colors = ["#ff695b", "#ffd44f", "#6acaff", "#5ed8a2", "#ff9638", "#a866a8"];
 
@@ -57,12 +58,12 @@ const glints: Record<Rarity, [number, number][]> = {
   uncommon: [[4.5, -4], [-4.75, -1]],
   rare: [[-4.75, -4], [5, 2.5], [5, -3.5], [-5, 3]],
   legendary: [[-5, -4.5], [5, 3], [5.25, -4], [-5.25, 3.25], [0, -6.25], [-6.5, -0.5], [6.5, -0.75]],
-  shiny: [],
+  shiny: [[-5, -4.5], [5, 3], [5.25, -4], [-5.25, 3.25], [0, -6.25], [-6.5, -0.5], [6.5, -0.75], [-2.75, -5.75], [3, 5]],
 };
 
-function Glints({ rarity }: { rarity: Rarity }) {
+function Glints({ rarity, className = "" }: { rarity: Rarity; className?: string }) {
   return (
-    <div className={styles.glints} aria-hidden="true">
+    <div className={`${styles.glints} ${className}`} aria-hidden="true">
       {glints[rarity].map(([x, y], i) => (
         <span
           key={i}
@@ -93,7 +94,7 @@ function PrizeNote({ prize }: { prize: LootPrize }) {
     : "a spare to gift or recycle";
   return (
     <p className="flex flex-wrap items-center justify-center gap-2 font-bold">
-      <span className="rounded-lg border-2 border-border px-2 py-0.5 capitalize" style={{ background: party[prize.rarity].badge }}>
+      <span className={`rounded-lg border-2 border-border px-2 py-0.5 capitalize ${prize.rarity === "shiny" ? rarityStyle.shiny.label : ""}`} style={{ background: party[prize.rarity].badge }}>
         {prize.rarity}
       </span>
       {prize.isNew ? "New in your inventory!" : `You had this one, so now you have ${spare}.`}
@@ -114,7 +115,7 @@ export function PrizeDialog({ prize, chef, onWear, onClose }: {
   useEffect(() => {
     const modal = dialog.current!;
     modal.showModal();
-    playSound(prize.rarity === "shiny" ? "fanfare" : "chime");
+    playSound(prize.rarity === "shiny" ? "shiny" : "chime");
     return () => modal.close();
   }, [prize.rarity]);
 
@@ -135,6 +136,7 @@ export function PrizeDialog({ prize, chef, onWear, onClose }: {
         <div className={styles.scene} style={{ "--glow": look.glow } as CSSProperties}>
           <span className={styles.rays} aria-hidden="true" />
           <Confetti count={look.confetti} />
+          {prize.rarity === "shiny" && <Glints rarity="shiny" className={styles.glintsAlone} />}
           <div className={`${styles.prize} ${styles.prizeAlone}`}>
             <Prize prize={prize} chef={chef} />
           </div>

@@ -67,7 +67,7 @@ There are ten: Butter tile, Mint check, Berry kitchen, Night pantry, Diner check
 
 ## Rarity
 
-Aiden set these four levels on 2026-12-30. Rarity describes how much design a piece carries. It never changes pantry stock, recipes, timers, or rewards.
+Aiden set the first four levels on 2026-12-30 and added Shiny on 2026-12-31. Rarity describes how much design a piece carries. It never changes pantry stock, recipes, timers, or rewards.
 
 | Rarity | What earns it | Example |
 | --- | --- | --- |
@@ -75,6 +75,7 @@ Aiden set these four levels on 2026-12-30. Rarity describes how much design a pi
 | Uncommon | A theme, such as a job, an animal, or a printed picture | Fry Cook’s Uniform |
 | Rare | A special shape or a detailed full costume | Gingerbread House Hat |
 | Legendary | A showpiece: ornate, with something in hand or towering on top, and it moves | Candy Castle Crown |
+| Shiny | A Legendary in one of its five other colors, made only by [recycling](#shinies) | Shark Bite Hood (Abyss) |
 
 Prices are set separately in the shop catalog.
 
@@ -127,6 +128,7 @@ Aiden asked for Shinies on 2026-12-31. Shiny is a rarity above Legendary. Each o
 - Recycling is the only way to make a Shiny. They are never in the shop, a box, or a random prize, and an admin can't put one in the shop or a quest. Players can gift and trade them.
 - Each Shiny is its own piece, with an id like `shark-bite-hood-shiny-abyss`. Players own these ids, so never rename one. In a trade it is worth three Legendaries.
 - The art is the Legendary with some colors swapped, still and moving. `src/lib/profile/shiny-art.ts` has the swaps, and `art-source/chef-template/shiny-rows.mjs` writes the database rows from it.
+- A Shiny tile has an orange glowing frame, its own backdrop and two sparkles in the top right corner. The frame, mark and label are in `src/components/shop/shiny.module.css`; the backdrop and mark come from `art-source/ui-kit`.
 
 ## Inventory and gifting
 
