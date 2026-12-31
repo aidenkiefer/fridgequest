@@ -85,6 +85,18 @@ Rules:
 - Do not commit or push unless the assignment says to.
 - Do not change app code during a docs-only assignment.
 
+## Testing
+
+Do not run the full browser suite (`qa/recipe-smoke`) before pushing, opening a PR, or merging. Aiden does the full testing and QA before a release.
+
+- Always run `npm run typecheck`, `npx eslint` on the files you changed, and the unit tests that cover them. CI runs lint, types, every unit test, and the build on each PR, so don't repeat all of that locally.
+- For a change to a user flow, run only the one to three browser scenarios that cover it: `cd qa/recipe-smoke && node run.mjs --only=8,10`. The numbers are the file names in `scenarios/`. Skip this for docs, copy, art, and small style changes.
+- After rebasing, rerun only what the incoming changes touch.
+- If you change a label or flow that a scenario uses, update that scenario, even if you don't run it.
+- In the PR, list what you ran and what Aiden should check by hand.
+
+Run the full suite only when Aiden asks for it.
+
 ## Next.js
 
 This app uses a current Next.js version. Read the relevant guide in `node_modules/next/dist/docs/` before writing app code. Heed deprecation notices.
