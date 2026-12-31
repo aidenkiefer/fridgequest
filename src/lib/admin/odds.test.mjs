@@ -13,9 +13,9 @@ test("a template must cover the whole box", () => {
   assert.ok(!isSpread(null));
 });
 
-test("templates keep their odds and boxes, without any that can't be read", () => {
-  assert.deepEqual(parseOdds([{ id: "one", name: "Standard", ...standard, boxes: ["castle-1", 2] }, { id: "two", name: "Broken" }, null]), [
-    { id: "one", name: "Standard", spread: standard, boxes: ["castle-1"] },
+test("templates keep their odds, without any that can't be read", () => {
+  assert.deepEqual(parseOdds([{ id: "one", name: "Standard", ...standard }, { id: "two", name: "Broken" }, null]), [
+    { id: "one", name: "Standard", spread: standard },
   ]);
   assert.deepEqual(parseOdds(null), []);
 });

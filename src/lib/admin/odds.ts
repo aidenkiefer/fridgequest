@@ -3,7 +3,7 @@ import type { CatalogPiece } from "./admin.ts";
 
 /** Chances out of 1,000 for each rarity. Zero leaves the rarity out of the box. */
 export type OddsSpread = Record<Rarity, number>;
-export type OddsTemplate = { id: string; name: string; spread: OddsSpread; boxes: string[] };
+export type OddsTemplate = { id: string; name: string; spread: OddsSpread };
 
 export const newSpread = (): OddsSpread => ({ common: 1000, uncommon: 0, rare: 0, legendary: 0 });
 
@@ -21,8 +21,7 @@ export function parseOdds(value: unknown): OddsTemplate[] {
   return value.flatMap((row) => {
     const spread = Object.fromEntries(rarities.map((rarity) => [rarity, row?.[rarity]]));
     if (typeof row?.id !== "string" || typeof row.name !== "string" || !isSpread(spread)) return [];
-    const boxes = Array.isArray(row.boxes) ? row.boxes.filter((id: unknown) => typeof id === "string") : [];
-    return [{ id: row.id, name: row.name, spread, boxes }];
+    return [{ id: row.id, name: row.name, spread }];
   });
 }
 

@@ -76,20 +76,7 @@ export async function run(ctx) {
   await dialog.getByRole("region", { name: "legendary" }).getByText("7.5%").first().waitFor();
   await page.screenshot({ path: join(ctx.evidenceDir, "16-box-contents.png") });
   await dialog.getByRole("button", { name: "Close" }).click();
-  await page.getByRole("button", { name: "Send to player" }).click();
-  await dialog.getByLabel("Player").selectOption(player.id);
-  await dialog.getByLabel("Quantity").fill("3");
-  await page.screenshot({ path: join(ctx.evidenceDir, "16-send.png") });
-  await dialog.getByRole("button", { name: "Send", exact: true }).click();
-  await page.getByText(`Sent 3 × Castle Box to ${player.name}.`).waitFor();
-
-  // Odds templates: made, put on a box, and gone from it again.
-  const chances = () => sql("select rarity, per_thousand from private.cosmetic_crate_chances where crate_id = 'castle-1' order by per_thousand desc");
-  const putOdds = async (template) => {
-    await page.getByRole("button", { name: "Castle Box", exact: true }).click();
-    await page.getByRole("button", { name: "Change odds" }).click();
-    await dialog.getByRole("radio", { name: template }).check();
-  };
+  // Odds templates: made, sent with some boxes, then deleted.
   await page.getByRole("button", { name: "New odds" }).click();
   await dialog.getByLabel("Name").fill("Starter mix");
   await dialog.getByRole("checkbox", { name: "uncommon" }).check();
@@ -101,21 +88,17 @@ export async function run(ctx) {
   await dialog.getByText("Total 100%.").waitFor();
   await page.screenshot({ path: join(ctx.evidenceDir, "16-odds-form.png") });
   await dialog.getByRole("button", { name: "Save odds" }).click();
-  await page.getByText("“Starter mix” is ready to use on a box.").waitFor();
-  await putOdds(/Starter mix/);
-  await page.screenshot({ path: join(ctx.evidenceDir, "16-odds-choose.png") });
-  await dialog.getByRole("button", { name: "Use these odds" }).click();
-  await page.getByText("Castle Box now uses “Starter mix”.").waitFor();
-  assert.deepEqual(chances(), [{ rarity: "common", per_thousand: 875 }, { rarity: "uncommon", per_thousand: 125 }]);
+  await page.getByText("“Starter mix” is ready to send with a box.").waitFor();
+  await page.getByRole("button", { name: "Castle Box", exact: true }).click();
+  await page.getByRole("button", { name: "Send to player" }).click();
+  await dialog.getByLabel("Player").selectOption(player.id);
+  await dialog.getByLabel("Quantity").fill("3");
+  await dialog.getByLabel("Odds").selectOption({ label: "Starter mix" });
+  await dialog.getByText("87.5%").waitFor();
+  await page.screenshot({ path: join(ctx.evidenceDir, "16-send.png") });
+  await dialog.getByRole("button", { name: "Send", exact: true }).click();
+  await page.getByText(`Sent 3 × Castle Box to ${player.name} with “Starter mix” odds.`).waitFor();
   await shot(page, "16-odds.png");
-  await page.getByRole("button", { name: "Edit Starter mix" }).click();
-  await dialog.getByText(/^Castle Box will change as soon as you save/).waitFor();
-  assert.equal(await dialog.getByRole("button", { name: "Delete these odds" }).count(), 0);
-  await dialog.getByRole("button", { name: "Close" }).click();
-  await putOdds(/Standard/);
-  await dialog.getByRole("button", { name: "Use these odds" }).click();
-  await page.getByText("Castle Box now uses “Standard”.").waitFor();
-  assert.equal(chances().length, 4);
   await page.getByRole("button", { name: "Edit Starter mix" }).click();
   await dialog.getByRole("button", { name: "Delete these odds" }).click();
   await page.getByText("“Starter mix” is deleted.").waitFor();
@@ -146,6 +129,8 @@ export async function run(ctx) {
   await open(cook, ctx.base, "/profile");
   await cook.getByRole("button", { name: "Open Castle Box, you have 3" }).waitFor();
   assert.equal(crumbs(), 75, "gifts are free");
+  assert.deepEqual(sql(`select distinct odds from private.cosmetic_crate_purchases where user_id = ${lit(player.id)} and crate_id = 'castle-1'`),
+    [{ odds: { common: 875, uncommon: 125 } }], "the boxes have the odds they were sent with");
 
   // The live shop.
   const shopNow = async () => JSON.parse((await callAs(ctx, player.email, "quest_board", {})).body);
