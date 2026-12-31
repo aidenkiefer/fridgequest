@@ -2,7 +2,8 @@
 // closed boxes share every base pixel and one drawing gives all five colors.
 import { bounds, blit, clone, getPixel, makeCanvas, overlay, alphaAt, setPixel } from "../cosmetics/tools/lib/canvas.mjs";
 import { hexToRgb } from "../cosmetics/tools/lib/palettes.mjs";
-import { WEARABLES } from "../chef-template/boxes.mjs";
+// The color boxes keep the art they were sold with, before the Legendaries were redrawn.
+import { PIECES } from "../chef-template/pieces.mjs";
 import { drawApron, drawHat } from "../chef-template/template.mjs";
 
 export const INK = "#442336";
@@ -33,23 +34,23 @@ const MOTIFS = {
   cocoa: ["l.l", ".l."],
 };
 
-const noise = (x, y, seed = 0) => {
+export const noise = (x, y, seed = 0) => {
   let h = Math.imul(x + 11, 374761393) ^ Math.imul(y + 7, 668265263) ^ Math.imul(seed + 3, 2246822519);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 2 ** 32;
 };
-const put = (c, x, y, hex) => {
+export const put = (c, x, y, hex) => {
   if (x >= 0 && y >= 0 && x < c.width && y < c.height) setPixel(c, x, y, hexToRgb(hex));
 };
 /** Paint every pixel the test accepts. The test returns a color or nothing. */
-function draw(c, test) {
+export function draw(c, test) {
   for (let y = 0; y < c.height; y += 1) for (let x = 0; x < c.width; x += 1) {
     const hex = test(x, y);
     if (hex) put(c, x, y, hex);
   }
   return c;
 }
-const stamp = (c, rows, left, top, inks) =>
+export const stamp = (c, rows, left, top, inks) =>
   rows.forEach((row, y) => [...row].forEach((key, x) => key !== "." && put(c, left + x, top + y, inks[key])));
 
 /** Add an ink edge outside the shape, with corners rounded off. */
@@ -77,7 +78,7 @@ function shift(source, dx, dy) {
 }
 
 /** Turn a layer around a point. Outline it afterwards, so the edge stays clean. */
-function turn(source, degrees, cx, cy, dx = 0, dy = 0) {
+export function turn(source, degrees, cx, cy, dx = 0, dy = 0) {
   const c = makeCanvas(source.width, source.height);
   const [cos, sin] = [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)];
   for (let y = 0; y < c.height; y += 1) for (let x = 0; x < c.width; x += 1) {
@@ -209,7 +210,7 @@ function bow(look) {
   return c;
 }
 
-const under = (bottom, top) => {
+export const under = (bottom, top) => {
   const c = clone(bottom);
   overlay(c, top);
   return c;
@@ -276,7 +277,7 @@ const TILT = 16;
 /** Hats are drawn bigger than aprons, so bring the two closer together. */
 const SCALE = { hats: 0.85, aprons: 1.25 };
 
-const crop = (image) => {
+export const crop = (image) => {
   const [l, t, r, b] = bounds(image);
   const cut = makeCanvas(r - l + 1, b - t + 1);
   blit(cut, image, -l, -t);
@@ -298,7 +299,7 @@ function double(source) {
 }
 
 /** Resize and tilt a finished piece. Working at eight times its size keeps the lines whole. */
-function pose(piece, scale, degrees = 0) {
+export function pose(piece, scale, degrees = 0) {
   const big = double(double(double(piece)));
   const size = Math.ceil(Math.hypot(piece.width, piece.height) * scale) + 2;
   const c = makeCanvas(size, size);
@@ -325,8 +326,8 @@ function pose(piece, scale, degrees = 0) {
  * A hat or apron on its own. The chef's chin and arms hide the top of an apron, so
  * here it gets the rest of its bib, a neck loop and waist ties. Overalls get straps.
  */
-function gear(slug) {
-  const design = WEARABLES.find((piece) => piece.slug === slug);
+const gear = (slug) => hangUp(PIECES.find((piece) => piece.slug === slug));
+export function hangUp(design) {
   if (design.slot === "hat") return crop(drawHat(design));
   const worn = crop(drawApron(design));
   const overalls = design.shape.endsWith("overalls");
