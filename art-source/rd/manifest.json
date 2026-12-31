@@ -636,6 +636,54 @@
       "cost": "$0.10 estimated for 2 images; billed to plan usage, no balance charged",
       "prompt": "Single pair of kitchen overalls, square bib with a pocket, two wide shoulder straps with two big round gold buttons, short legs, front view, large clean cloth shapes, empty garment laid flat by itself, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
       "note": "Issue #125. Same palette, reference sheet and remove_bg as common."
+    },
+    {
+      "key": "decor/pans",
+      "files": "pans-*",
+      "style": "rd_lite__default",
+      "size": "48x48",
+      "batch": "decor",
+      "date": "2026-12-31",
+      "request_id": "9ee875db-3f17-4537-8b1c-c6517e890469",
+      "cost": "$0.10 estimated for 2 images; billed to plan usage, no balance charged",
+      "prompt": "a short wooden wall rail with three hooks, holding a hanging copper frying pan, a small hanging steel saucepan and a wooden spoon, front view, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
+      "note": "Chef editor wall decor. FridgeQuest palette and remove_bg, no reference sheet."
+    },
+    {
+      "key": "decor/shelf",
+      "files": "shelf-*",
+      "style": "rd_lite__default",
+      "size": "48x48",
+      "batch": "decor",
+      "date": "2026-12-31",
+      "request_id": "8e53eb5a-7b69-4f6f-bff8-a15af88422bb",
+      "cost": "$0.10 estimated for 2 images; billed to plan usage, no balance charged",
+      "prompt": "a small wooden wall shelf with two brackets, holding a red spice jar, a yellow honey jar and a little potted basil plant, front view, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
+      "note": "Chef editor wall decor. FridgeQuest palette and remove_bg, no reference sheet."
+    },
+    {
+      "key": "decor/window",
+      "files": "window-*",
+      "style": "rd_lite__default",
+      "size": "48x48",
+      "batch": "decor",
+      "date": "2026-12-31",
+      "request_id": "a9cb4b4a-7477-40c9-84a8-39ee73c81d60",
+      "cost": "$0.10 estimated for 2 images; billed to plan usage, no balance charged",
+      "prompt": "a small cottage kitchen window with a toast brown wooden frame, blue sky and one cloud outside, short red gingham curtains, and a planter box of green herbs on the sill, front view, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
+      "note": "Chef editor wall decor. FridgeQuest palette and remove_bg, no reference sheet."
+    },
+    {
+      "key": "decor/garlic",
+      "files": "garlic-*",
+      "style": "rd_lite__default",
+      "size": "48x48",
+      "batch": "decor",
+      "date": "2026-12-31",
+      "request_id": "b914003e-fcc4-46df-9824-5c4caa64e912",
+      "cost": "$0.10 estimated for 2 images; billed to plan usage, no balance charged",
+      "prompt": "a hanging braid of garlic bulbs, red chili peppers and green herbs tied with a rope loop at the top, front view, centered, cozy retro handheld kitchen game item, one pixel dark plum outline, flat colors with one highlight and one shade, light from upper left, chunky rounded silhouette, on a plain white background",
+      "note": "Chef editor wall decor. FridgeQuest palette and remove_bg, no reference sheet."
     }
   ],
   "picks": {
@@ -705,7 +753,11 @@
     "cosmetics/stockpot-helmet": "cosmetics/stockpot-helmet/lite-0",
     "cosmetics/knotted-kerchief": "cosmetics/knotted-kerchief/lite-0",
     "cosmetics/ruffle-cafe-apron": "cosmetics/ruffle-cafe-apron/lite-1",
-    "cosmetics/kitchen-overalls": "cosmetics/kitchen-overalls/lite-1"
+    "cosmetics/kitchen-overalls": "cosmetics/kitchen-overalls/lite-1",
+    "decor/pans": "decor/pans-0",
+    "decor/shelf": "decor/shelf-0",
+    "decor/window": "decor/window-0",
+    "decor/garlic": "decor/garlic-1"
   },
   "pick_notes": {
     "ingredients/egg-plants": "Aiden chose to reuse the long-squash pick (ingredients/long-squash/lite-0) in purple instead of either generated eggplant. recolor-0.png is that file recolored by hand-written color mapping, no generation: body and shade #70407a, highlight #a866a8, stem green. In the app this can be a purple look on the long-squash template with a green stem.",

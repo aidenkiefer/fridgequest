@@ -6,6 +6,7 @@ Shared pixel art for rewards, buttons, tabs, empty screens and rarity backdrops.
 | --- | --- |
 | `palette.mjs` | Color letters and the rarity colors |
 | `grids.mjs` | Hand-drawn grids: glyphs, tabs, sparkle, confetti, steam, ribbon |
+| `binding.mjs` | The spiral along the top of the notepad drawers |
 | `empty.mjs` | The three empty-screen pictures, drawn from shapes |
 | `kit.mjs` | Ring, stamp plate, button skin, backdrops, and the list of every export |
 | `motion.md` | When to use each reward moment. Their data is `src/components/art/reward-moments.ts` |

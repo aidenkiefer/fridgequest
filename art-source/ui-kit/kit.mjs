@@ -1,6 +1,7 @@
 // Every image in the kit, by export name, with the notes the manifest prints.
 import { alphaAt, fill, getPixel, makeCanvas } from "../cosmetics/tools/lib/canvas.mjs";
 import { hexToRgb } from "../cosmetics/tools/lib/palettes.mjs";
+import { notepadBinding } from "./binding.mjs";
 import * as empty from "./empty.mjs";
 import * as grids from "./grids.mjs";
 import { colors, rarity } from "./palette.mjs";
@@ -163,6 +164,7 @@ export function kit() {
   effect("ribbon-unfurl", grids.ribbon.map((grid) => drawGrid(grid, colors, { mirror: true })), "Gift ribbon opening. Frame 4 is the still");
 
   for (const state of ["default", "pressed", "disabled"]) put1(`chrome/button-${state}`, button(state), `Button skin, ${state}; 6 px slices`);
+  put1("notepad/binding", notepadBinding(), "Spiral along the top of a notepad drawer. Repeats sideways; five rings, 14 px apart");
   put1("empty/empty-grocery", empty.grocery(), "Empty Grocery list");
   put1("empty/empty-ready-recipes", empty.readyRecipes(), "No ready recipes for these filters");
   put1("empty/empty-gift-inbox", empty.giftInbox(), "Empty gift inbox");

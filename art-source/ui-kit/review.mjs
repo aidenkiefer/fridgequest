@@ -23,7 +23,7 @@ const size = (name) => art[name].image;
 
 // ---- Manifest --------------------------------------------------------------
 const hex = (rgb) => "#" + [...rgb].slice(0, 3).map((v) => v.toString(16).padStart(2, "0")).join("");
-const sourceOf = (name) => name.startsWith("empty/") ? "empty.mjs" : /item-splash|chrome|impact-ring|stamp-plate/.test(name) ? "kit.mjs" : "grids.mjs";
+const sourceOf = (name) => name.startsWith("empty/") ? "empty.mjs" : name.startsWith("notepad/") ? "binding.mjs" : /item-splash|chrome|impact-ring|stamp-plate/.test(name) ? "kit.mjs" : "grids.mjs";
 const manifest = {
   made: "Drawn by hand and by script for this kit. No generated images.",
   root: "public/art/ui-kit",

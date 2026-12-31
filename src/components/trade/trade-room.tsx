@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { button, card, pixel } from "@/components/friends/styles";
-import { quietAction } from "@/components/kitchen-dialog";
+import { notepad, NotepadPage, quietAction } from "@/components/kitchen-dialog";
 import { FriendPortrait } from "@/components/friends/friend-portrait";
 import type { FriendCook } from "@/lib/friends/friends";
 import { createClient } from "@/lib/supabase/client";
@@ -26,12 +26,14 @@ function TradeModal({ title, children, close }: { title: string; children: React
   }, []);
   return (
     <dialog ref={dialog} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); close(); }}
-      className="fixed inset-x-0 bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-auto rounded-t-2xl border-3 border-border bg-card p-4 text-foreground backdrop:bg-[#332036]/55 sm:inset-0 sm:m-auto sm:max-w-xl sm:rounded-2xl">
+      className={notepad}>
+      <NotepadPage><div className="p-4">
       <header className="mb-3 flex items-center justify-between gap-2">
         <h2 id={titleId} className={`${pixel.className} text-3xl`}>{title}</h2>
         <button type="button" className={quietAction} onClick={close}>Close</button>
       </header>
       {children}
+      </div></NotepadPage>
     </dialog>
   );
 }

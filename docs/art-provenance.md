@@ -250,6 +250,13 @@ Five 16×16 icons typed as grids by Claude Code in [art-source/icons/build.mjs](
 
 37 images in `public/art/ui-kit/`, drawn by code in [art-source/ui-kit](../art-source/ui-kit/README.md), with no paid generation and no outside reference art. Aiden approved them on 2026-12-31. They cover the reward effects, button skin and glyphs, chef editor tabs, empty screens and rarity backdrops. `node art-source/ui-kit/build.mjs --check` compares the app's copies with the source.
 
+## Notepad drawers and chef wall decor, 2026-12-31
+
+- **Spiral binding:** `public/art/ui-kit/notepad/binding.png`, drawn by code in `art-source/ui-kit/binding.mjs`, with no paid generation. It runs along the top of the drawers that open from the bottom of the screen.
+- **Wall decor:** `window.png`, `shelf.png`, `pans.png` and `garlic.png` in `public/art/decor/`, unedited Retro Diffusion output at 48×48. The chef editor hangs two at random each time it opens, at random spots within the limits in `src/lib/profile/wall-decor.ts`. Prompts and request ids are in `art-source/rd/manifest.json`; both candidates of each are in `art-source/rd/decor/`.
+
+Claude Code picked the candidates. Aiden has not reviewed them yet.
+
 ## For Aiden
 
 - Accept or reject AI-authored grids as FridgeQuest's original art. This includes whether you are comfortable with what can and cannot be claimed about ownership of AI-made work before a launch.
