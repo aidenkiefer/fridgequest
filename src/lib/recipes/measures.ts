@@ -1,10 +1,11 @@
 import type { Enums } from "../supabase/database.types";
+import type { UnitSystem } from "../units";
 
 /** Everything is stored as a count, grams or milliliters, so it can match the pantry. */
 export type StoredUnit = Enums<"quantity_unit">;
 
 const storedUnits = ["count", "g", "ml"] as const satisfies readonly StoredUnit[];
-const mlPer = { tsp: 5, tbsp: 15, cup: 240 } as const;
+const mlPer = { tsp: 5, tbsp: 15, floz: 30, cup: 240, gal: 3840 } as const;
 const gramsPer = { oz: 28.3495, lb: 453.592 } as const;
 
 export type MeasureUnit = StoredUnit | keyof typeof mlPer | keyof typeof gramsPer;
@@ -17,6 +18,8 @@ export const measureGroups: Readonly<
     ["tsp", "Teaspoons"],
     ["tbsp", "Tablespoons"],
     ["cup", "Cups"],
+    ["floz", "Fluid ounces (fl oz)"],
+    ["gal", "Gallons"],
     ["ml", "Milliliters (ml)"],
   ],
   Weight: [
@@ -118,4 +121,93 @@ export function toStored(
     stored = { quantity: Math.round(amount * 10_000) / 10_000, unit };
   }
   return stored.quantity > 0 && stored.quantity < 10_000_000_000 ? stored : null;
+}
+
+/** The units to offer for typing an amount. Metric is exactly what gets saved. */
+export function unitChoices(
+  system: UnitSystem,
+  item?: { id: string; default_unit: StoredUnit },
+): readonly (readonly [MeasureUnit, string])[] {
+  if (system === "metric") {
+    return [["count", "Count"], ["g", "Grams (g)"], ["ml", "Milliliters (ml)"]];
+  }
+  const { Pieces, Volume, Weight } = measureGroups;
+  const cook = [...Volume, ...Weight].filter(([unit]) => unit !== "g" && unit !== "ml");
+  // Skip units that would save as something recipes don't use for this ingredient.
+  return [
+    ...Pieces,
+    ...cook.filter(
+      ([unit]) =>
+        !item || item.default_unit === "count" || toStored(item.id, 1, unit)?.unit === item.default_unit,
+    ),
+  ];
+}
+
+/** The unit an amount starts in for an ingredient saved in `unit`. */
+export function usualUnit(system: UnitSystem, unit: StoredUnit): MeasureUnit {
+  if (system === "metric" || unit === "count") return unit;
+  return unit === "g" ? "oz" : "cup";
+}
+
+/** A saved amount in the units a cook would measure it with. */
+export function fromStored(
+  quantity: number,
+  unit: StoredUnit,
+  system: UnitSystem,
+  ingredientId?: string | null,
+): { amount: number; unit: MeasureUnit } {
+  if (system === "metric" || unit === "count") return { amount: quantity, unit };
+  const cupWeight =
+    ingredientId && has(gramsPerCup, ingredientId) ? gramsPerCup[ingredientId] : null;
+  const pounds = quantity / gramsPer.lb;
+  let measure: MeasureUnit;
+  let amount: number;
+  // Cups for a known dry good, and pounds once there is a bag of it.
+  if (unit === "g" && (cupWeight === null || pounds >= 0.98)) {
+    measure = pounds >= 0.98 ? "lb" : "oz";
+    amount = quantity / gramsPer[measure];
+  } else {
+    const ml = unit === "g" ? (quantity / cupWeight!) * mlPer.cup : quantity;
+    measure =
+      ml >= mlPer.gal * 0.96 ? "gal" : ml >= 57 ? "cup" : ml >= 14.25 ? "tbsp" : "tsp";
+    amount = ml / mlPer[measure];
+  }
+  return { amount: Number(amount.toPrecision(3)), unit: measure };
+}
+
+const cookFractions = [
+  [0, ""],
+  [1 / 4, "¼"],
+  [1 / 3, "⅓"],
+  [1 / 2, "½"],
+  [2 / 3, "⅔"],
+  [3 / 4, "¾"],
+  [1, ""],
+] as const;
+
+/** The nearest amount a measuring cup or spoon has. Never zero. */
+function cookAmount(amount: number) {
+  if (amount < 0.19) return "⅛";
+  const whole = Math.floor(amount);
+  const [part, glyph] = cookFractions.reduce((best, next) =>
+    Math.abs(amount - whole - next[0]) < Math.abs(amount - whole - best[0]) ? next : best,
+  );
+  return `${whole + Math.floor(part) || ""}${glyph}`;
+}
+
+/** "250 g" in metric, "1½ cups" in imperial. Rounded, so only for reading. */
+export function formatMeasure(
+  quantity: number,
+  unit: StoredUnit,
+  system: UnitSystem,
+  ingredientId?: string | null,
+): string {
+  if (system === "metric" || unit === "count") return `${quantity} ${unit}`;
+  const measure = fromStored(quantity, unit, system, ingredientId);
+  if (measure.unit === "lb" || measure.unit === "gal") {
+    return `${Number(measure.amount.toFixed(1))} ${measure.unit}`;
+  }
+  const text = cookAmount(measure.amount);
+  const one = text === "1" || !/\d/.test(text);
+  return `${text} ${measure.unit === "cup" && !one ? "cups" : measure.unit}`;
 }

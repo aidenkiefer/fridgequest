@@ -7,6 +7,7 @@ import type { Chef } from "@/lib/profile/chef";
 import { kitchenTimeZone, type QuestBoard } from "@/lib/quests/board";
 import { CrumbsIcon } from "@/components/art/crumbs-icon";
 import { QuestReward } from "@/components/quests/quest-reward";
+import { Measure } from "@/components/units/measure";
 import { currencyName } from "@/lib/quests/catalog";
 import { MealCelebration } from "./meal-celebration";
 import { MealPhoto } from "./meal-photo";
@@ -134,7 +135,7 @@ export function MealConfirmation({
       <ul className="list-inside list-disc">
         {recipe.ingredients.map(({ ingredientId, name, quantity, unit }, i) => (
           <li key={`${ingredientId}-${i}`}>
-            {name}: {quantity} {unit}
+            {name}: <Measure quantity={quantity} unit={unit} ingredientId={ingredientId} />
           </li>
         ))}
       </ul>

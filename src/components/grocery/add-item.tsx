@@ -3,6 +3,8 @@
 import { useActionState, useEffect, useState } from "react";
 import { addCatalogGroceryItem, readGroceryCatalog } from "@/app/grocery/actions";
 import { KitchenDialog } from "@/components/kitchen-dialog";
+import { useUnitSystem } from "@/components/units/measure";
+import { unitChoices, usualUnit } from "@/lib/recipes/measures";
 
 const field = "min-h-11 min-w-0 rounded-lg border-2 border-border bg-background px-2";
 
@@ -17,7 +19,10 @@ export function AddGroceryItem() {
 
 function GroceryForm() {
   const [catalog, setCatalog] = useState<Awaited<ReturnType<typeof readGroceryCatalog>>>();
-  const [unit, setUnit] = useState("count");
+  const system = useUnitSystem();
+  const [chosen, setChosen] = useState<string>();
+  const [unit, setUnit] = useState<string>("count");
+  const item = catalog?.find(({ id }) => id === chosen);
   const [result, submit, pending] = useActionState(addCatalogGroceryItem, null);
 
   useEffect(() => {
@@ -37,7 +42,11 @@ function GroceryForm() {
       <label className="grid gap-1 font-semibold">
         Ingredient
         <select className={field} name="ingredient" defaultValue="" required
-          onChange={(event) => setUnit(catalog.find((item) => item.id === event.target.value)?.default_unit ?? "count")}>
+          onChange={(event) => {
+            const next = catalog.find(({ id }) => id === event.target.value);
+            setChosen(next?.id);
+            setUnit(usualUnit(system, next?.default_unit ?? "count"));
+          }}>
           <option value="" disabled>Choose an ingredient</option>
           {catalog.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
@@ -51,9 +60,7 @@ function GroceryForm() {
         <label className="grid min-w-0 gap-1 font-semibold">
           Unit
           <select className={field} name="unit" value={unit} onChange={(event) => setUnit(event.target.value)}>
-            <option value="count">Count</option>
-            <option value="g">Grams</option>
-            <option value="ml">Milliliters</option>
+            {unitChoices(system, item).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
       </div>

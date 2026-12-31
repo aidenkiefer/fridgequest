@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { IngredientTagChips, PairingChips } from "@/components/tags/tag-chips";
+import { Measure } from "@/components/units/measure";
 import { categories, isQuickKind, kindLabels, shelfText, type PantryEntry } from "./inventory";
 import { FoodTile } from "./pantry-tile";
 import styles from "./pantry.module.css";
@@ -56,7 +57,11 @@ export function ItemDetails({ entry, names, canLog, onChoose, onClose }: {
         </div>
         <dl className={styles.facts}>
           <dt>Amount</dt>
-          <dd>{item.quantity}{item.unit !== "count" && ` ${item.unit}`}</dd>
+          <dd>
+            {item.unit === "count" ? item.quantity : (
+              <Measure quantity={item.quantity} unit={item.unit} ingredientId={item.ingredient_id} />
+            )}
+          </dd>
           <dt>Type</dt>
           <dd>{kindLabels[item.pantry_kind]}</dd>
           <dt>Category</dt>

@@ -99,10 +99,15 @@ export function KitchenDialog({
   );
 }
 
-export function KitchenOptions({ label, children }: { label: string; children: ReactNode }) {
+export function KitchenOptions({ label, iconOnly = false, children }: {
+  label: string;
+  iconOnly?: boolean;
+  children: ReactNode;
+}) {
   return (
     <KitchenDialog title={label} buttonLabel={label}
-      buttonText={<><OptionLines /> <span>Options</span></>}>
+      buttonClass={iconOnly ? `${quietAction} min-w-11 justify-center` : quietAction}
+      buttonText={iconOnly ? <OptionLines /> : <><OptionLines /> <span>Options</span></>}>
       {children}
     </KitchenDialog>
   );

@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { isMeasureUnit, measureGroups, parseAmount, toStored } from "./measures.ts";
+import {
+  formatMeasure,
+  fromStored,
+  isMeasureUnit,
+  measureGroups,
+  parseAmount,
+  toStored,
+  unitChoices,
+} from "./measures.ts";
 
 test("reads decimals and fractions, and nothing else", () => {
   for (const [text, amount] of [
@@ -51,4 +59,47 @@ test("weights are listed only for ingredients the catalog weighs in grams", () =
   const ids = [...table.matchAll(/^\s+"?([a-z-]+)"?:/gm)].map((m) => m[1]);
   assert.ok(ids.length > 20);
   for (const id of ids) assert.ok(weighed.has(id), id);
+});
+
+test("metric shows the saved amount as it is", () => {
+  assert.equal(formatMeasure(250, "g", "metric", "flour"), "250 g");
+  assert.equal(formatMeasure(3, "count", "metric"), "3 count");
+  assert.deepEqual(fromStored(250, "g", "metric"), { amount: 250, unit: "g" });
+});
+
+test("imperial shows the measure a cook would reach for", () => {
+  for (const [quantity, unit, id, text] of [
+    [3, "count", "eggs", "3 count"],
+    [240, "ml", "milk", "1 cup"],
+    [360, "ml", "milk", "1½ cups"],
+    [60, "ml", "oil", "¼ cup"],
+    [15, "ml", "oil", "1 tbsp"],
+    [5, "ml", "oil", "1 tsp"],
+    [0.1, "ml", "oil", "⅛ tsp"],
+    [3785, "ml", "milk", "1 gal"],
+    [180, "g", "flour", "1½ cups"],
+    [6, "g", "salt", "1 tsp"],
+    [1000, "g", "rice", "2.2 lb"],
+    [100, "g", "beef", "3½ oz"],
+    [453.59, "g", "beef", "1 lb"],
+    [450, "g", null, "1 lb"],
+  ]) {
+    assert.equal(formatMeasure(quantity, unit, "imperial", id), text);
+  }
+});
+
+test("typing back an imperial amount saves close to the original", () => {
+  for (const [id, quantity, unit] of [["milk", 1000, "ml"], ["rice", 1000, "g"], ["flour", 37, "g"], ["beef", 200, "g"]]) {
+    const shown = fromStored(quantity, unit, "imperial", id);
+    const saved = toStored(id, shown.amount, shown.unit);
+    assert.equal(saved.unit, unit);
+    assert.ok(Math.abs(saved.quantity - quantity) / quantity < 0.005, id);
+  }
+});
+
+test("imperial only offers units that save the way recipes use the ingredient", () => {
+  const offered = (id, default_unit) => unitChoices("imperial", { id, default_unit }).map(([unit]) => unit);
+  assert.deepEqual(offered("milk", "ml"), ["count", "tsp", "tbsp", "cup", "floz", "gal"]);
+  assert.deepEqual(offered("beef", "g"), ["count", "oz", "lb"]);
+  assert.ok(offered("flour", "g").includes("cup") && offered("flour", "g").includes("lb"));
 });

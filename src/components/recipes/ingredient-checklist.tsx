@@ -3,6 +3,8 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { addPantryItem, removePantryItem } from "@/app/pantry/actions";
 import { IngredientTagChips } from "@/components/tags/tag-chips";
+import { useUnitSystem } from "@/components/units/measure";
+import { formatMeasure } from "@/lib/recipes/measures";
 import { stockKey, type ChecklistLine, type PantryLot } from "@/lib/recipes/matching";
 import type { IngredientTags } from "@/lib/tags/types";
 
@@ -39,6 +41,7 @@ export function IngredientChecklist({
   onAdded: Dispatch<SetStateAction<AddedLots>>;
   fixture?: boolean;
 }) {
+  const system = useUnitSystem();
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -61,7 +64,7 @@ export function IngredientChecklist({
     if ("error" in result) return setError(result.error);
     const lot = { ingredientId, customKey, unit, quantity };
     onAdded((current) => ({ ...current, [stockKey(line)]: { id: result.item.id, lot } }));
-    setMessage(`Added ${quantity} ${unit} ${line.name} to your pantry. Untick it to undo.`);
+    setMessage(`Added ${formatMeasure(quantity, unit, system, ingredientId)} ${line.name} to your pantry. Untick it to undo.`);
   }
 
   async function undo(line: Line) {
@@ -98,7 +101,7 @@ export function IngredientChecklist({
         {lines.map((line) => {
           const key = stockKey(line);
           const mine = Boolean(added[key]);
-          const total = `${line.quantity} ${line.unit}`;
+          const total = formatMeasure(line.quantity, line.unit, system, line.ingredientId);
           if (!mine && !line.missing) {
             return (
               <li key={key} className={`${row} bg-[#d9f6e6]`}>
@@ -138,7 +141,7 @@ export function IngredientChecklist({
                       : mine
                         ? "Added to your pantry"
                         : line.available
-                          ? `I have it · ${line.missing} ${line.unit} short`
+                          ? `I have it · ${formatMeasure(line.missing, line.unit, system, line.ingredientId)} short`
                           : "I have it"}
                   </span>
                 </span>
