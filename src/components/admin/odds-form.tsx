@@ -10,12 +10,10 @@ import { rarities, type Rarity } from "@/lib/quests/loot-box";
 import { AdminDialog, RarityTag, field } from "./parts";
 
 /** Makes or changes an odds template: which rarities a box can hold, and how likely each is. */
-export function OddsForm({ template, isNew, prices, boxNames, onClose, onDone }: {
+export function OddsForm({ template, isNew, prices, onClose, onDone }: {
   template: OddsTemplate;
   isNew: boolean;
   prices: OddsSpread;
-  /** The boxes that use it now. */
-  boxNames: readonly string[];
   onClose: () => void;
   onDone: (message: string) => void;
 }) {
@@ -49,7 +47,7 @@ export function OddsForm({ template, isNew, prices, boxNames, onClose, onDone }:
     const unclear = included.find((rarity) => !perThousand(percents[rarity]));
     if (unclear) return setError(`Give ${unclear} a chance from 0.1% to 100%, with one decimal at most, or untick it.`);
     if (off) return setError("The chances must add up to 100%.");
-    run(() => saveOdds({ id: template.id, name, spread }), isNew ? `“${name.trim()}” is ready to use on a box.` : `“${name.trim()}” is updated.`);
+    run(() => saveOdds({ id: template.id, name, spread }), isNew ? `“${name.trim()}” is ready to send with a box.` : `“${name.trim()}” is updated.`);
   }
 
   return (
@@ -94,14 +92,9 @@ export function OddsForm({ template, isNew, prices, boxNames, onClose, onDone }:
             ? `Total ${odds(total)}. ${off > 0 ? `Add ${odds(off)}.` : `Take away ${odds(-off)}.`}`
             : `Total 100%. The average prize is worth ${averagePrize(spread, prices)} Crumbs.`}
         </div>
-        {boxNames.length > 0 && (
-          <p>
-            {boxNames.length === 1 ? boxNames[0] : `${boxNames.length} boxes (${boxNames.join(", ")})`} will change as soon as you save. Boxes
-            already in a player’s inventory keep their odds.
-          </p>
-        )}
+        {!isNew && <p>Boxes you already sent keep the odds they had.</p>}
         <button type="submit" className={`${button} bg-[#9be4be]`} disabled={saving}>{saving ? "Saving…" : "Save odds"}</button>
-        {!isNew && !boxNames.length && (
+        {!isNew && (
           <button type="button" className={`${quietAction} underline`} disabled={saving}
             onClick={() => run(() => deleteOdds(template.id), `“${template.name}” is deleted.`)}>
             Delete these odds

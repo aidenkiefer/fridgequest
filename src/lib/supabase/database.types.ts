@@ -987,6 +987,7 @@ export type Database = {
         Args: {
           p_cosmetic_id: string | null;
           p_crate_id: string | null;
+          p_odds_id?: string;
           p_player_id: string;
           p_quantity: number;
           p_request_id: string;
@@ -1010,7 +1011,6 @@ export type Database = {
         Args: { p_common: number; p_id: string; p_legendary: number; p_name: string; p_rare: number; p_uncommon: number };
         Returns: undefined;
       };
-      admin_use_loot_odds: { Args: { p_box_id: string; p_odds_id: string }; Returns: undefined };
       admin_delete_loot_odds: { Args: { p_id: string }; Returns: undefined };
       admin_reports: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_review_report: { Args: { p_report_id: string }; Returns: undefined };

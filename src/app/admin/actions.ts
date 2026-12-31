@@ -36,8 +36,7 @@ function explain(error: { message: string }, fallback: string) {
     invalid_odds: "Give the odds a name of up to 40 characters and chances that add up to 100%.",
     odds_name_taken: "Another template has that name. Choose a different one.",
     odds_not_found: "Those odds no longer exist. Refresh and choose others.",
-    odds_in_use: "A box still uses these odds. Give it others first.",
-    odds_without_pieces: "A box has no pieces of one of those rarities, so it can’t use these odds.",
+    odds_without_pieces: "This box has no pieces of one of those rarities, so it can’t have these odds.",
   };
   return Object.entries(known).find(([code]) => error.message.includes(code))?.[1] ?? fallback;
 }
@@ -60,10 +59,10 @@ export async function adjustCrumbs(playerId: string, amount: number, requestId: 
 }
 
 /** Retrying with the same request id never sends twice. */
-export async function sendGift(playerId: string, item: Sendable, quantity: number, requestId: string) {
+export async function sendGift(playerId: string, item: Sendable, quantity: number, requestId: string, oddsId: string | null = null) {
   if (!isUuid(playerId)) return { error: "Choose a player." };
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) return { error: "Send between 1 and 50." };
-  if (!isId(item?.id) || !isUuid(requestId)) return { error: "That can’t be sent." };
+  if (!isId(item?.id) || !isUuid(requestId) || (oddsId !== null && !isUuid(oddsId))) return { error: "That can’t be sent." };
   const account = await getAuthenticatedUser();
   if (!account) return { error: "Sign in again to continue." };
   const { error } = await account.supabase.rpc("admin_send_gift", {
@@ -72,6 +71,7 @@ export async function sendGift(playerId: string, item: Sendable, quantity: numbe
     p_crate_id: item.kind === "box" ? item.id : null,
     p_quantity: quantity,
     p_request_id: requestId,
+    ...(oddsId && { p_odds_id: oddsId }),
   });
   return { error: error ? explain(error, "Couldn’t send that. Try again. It won’t be sent twice.") : null };
 }
@@ -140,7 +140,7 @@ export async function deleteQuest(questId: string) {
   return { error: null };
 }
 
-/** Adds an odds template or replaces the one with the same id, along with the boxes that use it. */
+/** Adds an odds template or replaces the one with the same id. Boxes already sent keep their odds. */
 export async function saveOdds({ id, name, spread }: Pick<OddsTemplate, "id" | "name" | "spread">) {
   if (!isUuid(id)) return { error: "Refresh and try again." };
   if (typeof name !== "string" || !name.trim() || name.trim().length > 40) return { error: "Give the odds a name of up to 40 characters." };
@@ -153,12 +153,6 @@ export async function saveOdds({ id, name, spread }: Pick<OddsTemplate, "id" | "
     p_rare: spread.rare,
     p_legendary: spread.legendary,
   }));
-}
-
-/** Puts a template on a box, live at once. */
-export async function applyOdds(boxId: string, oddsId: string) {
-  if (!isId(boxId) || !isUuid(oddsId)) return { error: "Refresh and try again." };
-  return changeOdds((supabase) => supabase.rpc("admin_use_loot_odds", { p_box_id: boxId, p_odds_id: oddsId }));
 }
 
 export async function deleteOdds(oddsId: string) {
