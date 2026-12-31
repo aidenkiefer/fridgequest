@@ -1,8 +1,9 @@
-import { chefArt } from "@/lib/profile/chef-art";
-import { chefHeight, chefWidth, hatLift, pixelPaths } from "@/lib/profile/chef-pixels";
+import { chefHeight, chefWidth, garmentArt, hatLift, pixelPaths } from "@/lib/profile/chef-pixels";
 import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
 import { kitchenWall } from "@/lib/quests/kitchen-wall";
 import type { Rarity } from "@/lib/quests/loot-box";
+import { isShiny } from "@/lib/quests/shinies";
+import shiny from "./shiny.module.css";
 
 // 128x96 art, centered. Set --plate to a larger whole multiple where the box is wider than that.
 const plate = "bg-center bg-[length:var(--plate,128px_96px)] [image-rendering:pixelated]";
@@ -13,12 +14,14 @@ export const rarityStyle: Record<Rarity, { art: string; label: string }> = {
   uncommon: { art: `bg-[#a8d9b1] bg-[url(/art/ui-kit/item-splash/item-splash-uncommon.png)] ${plate}`, label: "bg-[#e6f6dd] text-[#254f39]" },
   rare: { art: `bg-[#a4cdec] bg-[url(/art/ui-kit/item-splash/item-splash-rare.png)] ${plate}`, label: "bg-[#e2f2ff] text-[#254766]" },
   legendary: { art: `bg-[#f8ce73] bg-[url(/art/ui-kit/item-splash/item-splash-legendary.png)] ${plate}`, label: "bg-[#fff1b8] text-[#664019]" },
+  // The module adds the orange frame, its glow and the label's sparkle.
+  shiny: { art: `${shiny.tile} bg-[#ffab60] bg-[url(/art/ui-kit/item-splash/item-splash-shiny.png)] ${plate}`, label: shiny.label },
 };
 
 const paletteKeys = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 function WearableSplash({ id }: { id: CosmeticId }) {
-  const layer = chefArt.clothes[id];
+  const layer = garmentArt(id);
   if (!layer) return null;
 
   // Crop the catalog's registered layer to the garment for the standalone splash.
@@ -60,7 +63,7 @@ function WearableSplash({ id }: { id: CosmeticId }) {
 /** One cosmetic on its own, without a chef. */
 export function ItemSplash({ id }: { id: CosmeticId }) {
   const piece = cosmetics[id];
-  if (piece.slot !== "background") return <WearableSplash id={id} />;
+  if (piece.slot !== "background") return <><WearableSplash id={id} />{isShiny(id) && <span aria-hidden="true" className={shiny.mark} />}</>;
 
   return (
     <span

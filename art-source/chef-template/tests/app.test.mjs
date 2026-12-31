@@ -6,12 +6,14 @@ import { chefArt } from "../../../src/lib/profile/chef-art.ts";
 import { chefPaths, chefPixels, garmentFrames } from "../../../src/lib/profile/chef-pixels.ts";
 import { parseMonthlySet, parseQuestBoard } from "../../../src/lib/quests/board.ts";
 import { cosmetics, mapCosmetic } from "../../../src/lib/quests/catalog.ts";
+import { isShiny } from "../../../src/lib/quests/shinies.ts";
 import { wearables } from "../../../src/lib/quests/wearables.ts";
 import { CLASSIC_DESIGNS } from "../classics.mjs";
 import { BOXES, WEARABLES } from "../boxes.mjs";
 import { clock } from "../costume-kit.mjs";
 import { LEGENDARIES, artFile, catalogFile, motionFile } from "../export-app.mjs";
 import { shopShape } from "../pieces.mjs";
+import { shinyRows } from "../shiny-rows.mjs";
 import { EYES, HAIRS, SKINS, drawChef } from "../heads.mjs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -39,6 +41,10 @@ test("the database rows match the pieces the app can draw", () => {
   // The rarity audit changed some of them later.
   const audit = new Map([...sql.matchAll(/^  \('([^']+)', '(common|uncommon|rare|legendary)'\)/gm)].map(([, id, rarity]) => [id, rarity]));
   assert.deepEqual(Object.fromEntries(rows.map(([, id, slot, name, , rarity]) => [id, { slot, name, starter: false, rarity: audit.get(id) ?? rarity }])), wearables);
+});
+
+test("the database has a row for every Shiny", () => {
+  assert.ok(shinyRows() === read("../../../supabase/migrations/20261231041000_shiny_catalog.sql"), "Run shiny-rows.mjs into a new migration");
 });
 
 test("the database sells the twelve planned boxes", () => {
@@ -71,7 +77,7 @@ test("the exported art is up to date", () => {
 });
 
 test("every hat and apron has its own art", () => {
-  const clothes = Object.keys(cosmetics).filter((id) => cosmetics[id].slot !== "background");
+  const clothes = Object.keys(cosmetics).filter((id) => cosmetics[id].slot !== "background" && !isShiny(id));
   assert.deepEqual(Object.keys(chefArt.clothes).sort(), clothes.sort());
   assert.equal(new Set(ids.map((id) => JSON.stringify(chefArt.clothes[id]))).size, ids.length);
 });

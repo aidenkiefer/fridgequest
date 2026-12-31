@@ -5,6 +5,7 @@ import { isUuid } from "@/lib/friends/friends";
 import { isCosmeticId } from "@/lib/quests/catalog";
 import { parseMonthlySet, parseQuestBoard } from "@/lib/quests/board";
 import { parseLootBoxes, parseLootPrize, type LootPrize } from "@/lib/quests/loot-box";
+import { isShiny } from "@/lib/quests/shinies";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 function refreshKitchen() {
@@ -117,6 +118,27 @@ export async function openSavedBox(savedId: string): Promise<LootResult> {
   if (!prize) {
     return { error: "Couldn’t open the box. It’s still yours, so try again.", prize: null };
   }
+
+  refreshKitchen();
+  return { error: null, prize };
+}
+
+/** Turns three copies of a Legendary into one of its Shinies. Retrying is as safe as it is below. */
+export async function unlockShiny(shinyId: string, requestId: string): Promise<LootResult> {
+  if (!isShiny(shinyId) || !isUuid(requestId)) return { error: "That Shiny isn’t available.", prize: null };
+  const account = await getAuthenticatedUser();
+  if (!account) return { error: "Sign in to make a Shiny.", prize: null };
+
+  const { data, error } = await account.supabase.rpc("unlock_shiny", { p_shiny_id: shinyId, p_request_id: requestId });
+  if (error?.message.includes("recycle_unavailable")) {
+    return { error: "You don’t have three of those any more. Refresh to see your inventory.", prize: null };
+  }
+  // An earlier try with another color went through, but its answer was lost.
+  if (error?.message.includes("request_id_reused")) {
+    return { error: "Your first pick already went through. Refresh to see your new Shiny.", prize: null };
+  }
+  const prize = error ? null : parseLootPrize(data);
+  if (!prize) return { error: "Couldn’t make that Shiny. Try again. You won’t use up more pieces.", prize: null };
 
   refreshKitchen();
   return { error: null, prize };

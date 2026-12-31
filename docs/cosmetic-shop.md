@@ -33,7 +33,7 @@ Nothing here needs a change yet. Check these against real play before adding pie
 - **Lookalike Commons.** Four pocket-apron and fruit-hat shapes (Stitch Pocket, Market Pocket, Apple Hat, and Little Lemon Beret) make up 96 of the 169 Commons, in the same 24 cloths. Aiden chose on 2026-12-30 to leave them. Watch whether players see a new color as a new piece or as a duplicate.
 - **Commons are crowded and Uncommons are not.** Commons are 41% of the pieces but 25% of box pulls, so one exact Common is about as hard to pull as one exact Legendary. Uncommons are 55% of pulls from 35% of the pieces and cause about 70% of duplicates. Recycling is the answer for now. Prefer it to drawing more of either.
 - **Recycling as a shortcut.** A Legendary takes 5 Rares, 15 Uncommons, or 45 Commons. At shop prices that is 850, 1,275, or 1,350 Crumbs against 375 to buy one, so it pays off only with pieces a player doesn't want. Watch how fast steady box buyers reach Legendaries, and how often the prize is a duplicate.
-- **Legendary duplicates.** They have nowhere to go except a gift. If they pile up, consider a prize that skips pieces the player owns.
+- **Legendary duplicates.** They can be gifted, or saved up three at a time for a [Shiny](#shinies). Three of one exact Legendary is a long wait from boxes alone, so watch whether anyone gets there without buying the monthly set again.
 
 ## Six weekly offers
 
@@ -67,7 +67,7 @@ There are ten: Butter tile, Mint check, Berry kitchen, Night pantry, Diner check
 
 ## Rarity
 
-Aiden set these four levels on 2026-12-30. Rarity describes how much design a piece carries. It never changes pantry stock, recipes, timers, or rewards.
+Aiden set the first four levels on 2026-12-30 and added Shiny on 2026-12-31. Rarity describes how much design a piece carries. It never changes pantry stock, recipes, timers, or rewards.
 
 | Rarity | What earns it | Example |
 | --- | --- | --- |
@@ -75,6 +75,7 @@ Aiden set these four levels on 2026-12-30. Rarity describes how much design a pi
 | Uncommon | A theme, such as a job, an animal, or a printed picture | Fry Cook’s Uniform |
 | Rare | A special shape or a detailed full costume | Gingerbread House Hat |
 | Legendary | A showpiece: ornate, with something in hand or towering on top, and it moves | Candy Castle Crown |
+| Shiny | A Legendary in one of its five other colors, made only by [recycling](#shinies) | Shark Bite Hood (Abyss) |
 
 Prices are set separately in the shop catalog.
 
@@ -110,13 +111,24 @@ Aiden asked for recycling on 2026-12-30, so that duplicates turn into something 
 | 3 Commons | 1 Uncommon |
 | 3 Uncommons | 1 Rare |
 | 5 Rares | 1 Legendary |
+| 3 of the same Legendary | 1 Shiny of it, in a color the player picks |
 
 - Pieces are dragged into the slots, or tapped. The first piece sets the rarity, and every other rarity is greyed out. A Rare opens two more slots.
 - Each use takes one copy, so a stack of three duplicates fills three slots and the rest of the stack stays.
 - The prize is a random hat or apron of the next rarity, all equally likely. It can be one the player already has.
-- Starter clothes and Legendaries can't be recycled. A kitchen background can go in as an Uncommon but is never a prize, because backgrounds come from a quest.
+- Starter clothes and Shinies can't be recycled. A kitchen background can go in as an Uncommon but is never a prize, because backgrounds come from a quest.
 - A last copy can be recycled. If the chef is wearing it, the page says so first, and the chef goes back to the starter piece.
 - The server checks the pieces, rolls the prize, and records each recycle. Retrying a failed request returns the same prize and uses nothing more.
+
+### Shinies
+
+Aiden asked for Shinies on 2026-12-31. Shiny is a rarity above Legendary. Each of the 48 Legendaries has five Shiny colors, and a hat and apron that match have matching colors.
+
+- The three copies must be the same Legendary. Recycling them opens a color picker, and nothing is used up until the player confirms a color, so closing it loses nothing.
+- Recycling is the only way to make a Shiny. They are never in the shop, a box, or a random prize, and an admin can't put one in the shop or a quest. Players can gift and trade them.
+- Each Shiny is its own piece, with an id like `shark-bite-hood-shiny-abyss`. Players own these ids, so never rename one. In a trade it is worth three Legendaries.
+- The art is the Legendary with some colors swapped, still and moving. `src/lib/profile/shiny-art.ts` has the swaps, and `art-source/chef-template/shiny-rows.mjs` writes the database rows from it.
+- A Shiny tile has an orange glowing frame, its own backdrop and two sparkles in the top right corner. The frame, mark and label are in `src/components/shop/shiny.module.css`; the backdrop and mark come from `art-source/ui-kit`.
 
 ## Inventory and gifting
 

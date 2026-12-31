@@ -356,6 +356,11 @@
   left: 50%;
 }
 
+/* Around a chef with no box underneath. */
+.glintsAlone {
+  bottom: 6.5rem;
+}
+
 .glint {
   position: absolute;
   width: 8px;

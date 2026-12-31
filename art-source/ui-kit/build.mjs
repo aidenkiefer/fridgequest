@@ -24,7 +24,7 @@ for (const [name, { image }] of Object.entries(kit())) {
 }
 
 // ---- Checks on the art itself ----------------------------------------------
-const sizes = { actions: [16, 16], "chef-tabs": [16, 16], chrome: [24, 24], empty: [64, 64], "item-splash": [128, 96] };
+const sizes = { actions: [16, 16], badges: [12, 12], "chef-tabs": [16, 16], chrome: [24, 24], empty: [64, 64], "item-splash": [128, 96] };
 const light = (rgb) => [...rgb].slice(0, 3).map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
 const contrast = (a, b) => { const [low, high] = [light(a), light(b)].sort((x, y) => x - y); return (high + 0.05) / (low + 0.05); };
 for (const [name, { image, frames = 1 }] of Object.entries(kit())) {

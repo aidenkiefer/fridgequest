@@ -94,6 +94,7 @@ export type Database = {
           price: number;
           rarity: string;
           shape: string;
+          shiny_of: string | null;
           slot: string;
           starter: boolean;
         };
@@ -105,6 +106,7 @@ export type Database = {
           price: number;
           rarity?: string;
           shape: string;
+          shiny_of?: string | null;
           slot: string;
           starter?: boolean;
         };
@@ -115,6 +117,7 @@ export type Database = {
           price?: number;
           rarity?: string;
           shape?: string;
+          shiny_of?: string | null;
           slot?: string;
           starter?: boolean;
         };
@@ -955,6 +958,7 @@ export type Database = {
         Args: { p_cosmetic_id: string; p_friend_id: string; p_request_id: string };
         Returns: undefined;
       };
+      unlock_shiny: { Args: { p_request_id: string; p_shiny_id: string }; Returns: Json };
       recycle_cosmetics: { Args: { p_cosmetic_ids: string[]; p_request_id: string }; Returns: Json };
       list_blocked_cooks: {
         Args: Record<PropertyKey, never>;

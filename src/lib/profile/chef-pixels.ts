@@ -1,6 +1,7 @@
 // Stacks the chef's layers into pixels. The art comes from
 // art-source/chef-template; run its export-app.mjs after changing a design.
 import { eyeColors, hairColors, skins, type Chef, type DrawnChef } from "./chef.ts";
+import { isShiny, shinies } from "../quests/shinies.ts";
 import { chefArt } from "./chef-art.ts";
 
 export const chefWidth = 80;
@@ -96,16 +97,40 @@ function stack(
 
 const plainColor = (color: string) => color;
 
+/** Reads "from>to from>to". */
+const colorChanges = (list = "") => new Map(list.split(" ").map((change) => change.split(">") as [string, string]));
+
+export function recolor<Layer extends ChefLayer>(layer: Layer, swap: string): Layer {
+  const changes = colorChanges(swap);
+  return { ...layer, colors: layer.colors.split(" ").map((color) => changes.get(color) ?? color).join(" ") };
+}
+
+/** Swaps the colors of a whole piece: its picture, its sparks, and what it dyes the chef's clothes. */
+export function recolorGarment(piece: Garment, swap: string): Garment {
+  const changes = colorChanges(swap);
+  return {
+    ...recolor(piece, swap),
+    fx: piece.fx && recolor(piece.fx, swap),
+    dye: piece.dye?.split(" ").map((dye) => dye.split(">")).map(([from, to]) => `${from}>${changes.get(to) ?? to}`).join(" "),
+  };
+}
+
+/** The art for a hat or apron, Shinies included. */
+export function garmentArt(id: string): Garment | undefined {
+  return isShiny(id) ? recolorGarment(chefArt.clothes[shinies[id].shinyOf], shinies[id].swap) : chefArt.clothes[id];
+}
+
 /** Every frame of a legendary, from its still picture and the changes in public/art/chef-motion. */
 export function garmentFrames(id: string, changes: readonly (readonly [ChefLayer, ChefLayer | null])[]): GarmentFrame[] {
-  const still = chefArt.clothes[id];
+  const still = garmentArt(id)!;
+  const swap = isShiny(id) ? shinies[id].swap : "";
   const pixels: Pixels = new Array(chefWidth * chefHeight).fill(undefined);
   stack(pixels, still, plainColor, { lift: 0 });
   return [
     { pixels: [...pixels], fx: still.fx ?? null },
     ...changes.map(([change, fx]) => {
-      stack(pixels, change, plainColor, { lift: 0 });
-      return { pixels: [...pixels], fx };
+      stack(pixels, recolor(change, swap), plainColor, { lift: 0 });
+      return { pixels: [...pixels], fx: fx && recolor(fx, swap) };
     }),
   ];
 }
@@ -124,14 +149,14 @@ export function chefPixels(
   const tone = chef.skin === "darkChocolate" ? "deepest" : chef.skin === "chocolate" ? "deep" : "light";
   const add = (layer?: ChefLayer, place?: { lift?: number; from?: number }) =>
     stack(pixels, layer, colorOf, place);
-  const [apron, hat] = [chefArt.clothes[chef.apron], chef.hat ? chefArt.clothes[chef.hat] : undefined];
+  const [apron, hat] = [garmentArt(chef.apron), chef.hat ? garmentArt(chef.hat) : undefined];
   const wear = (piece: Garment | undefined, frame: GarmentFrame | undefined, lift: number) => {
     if (!frame) return add(piece, { lift });
     frame.pixels.forEach((color, at) => {
       if (color) pixels[at + lift * chefWidth] = color;
     });
   };
-  const dyes = new Map(apron?.dye?.split(" ").map((dye) => dye.split(">") as [string, string]));
+  const dyes = colorChanges(apron?.dye);
   const dyed = (color: string) => colorOf(dyes.get(color) ?? color);
   const hair = { from: hat && !hat.open ? crown : 0 };
 

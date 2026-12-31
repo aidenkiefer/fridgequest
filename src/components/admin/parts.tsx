@@ -6,7 +6,7 @@ import { ItemSplash, rarityStyle } from "@/components/shop/item-splash";
 import { odds } from "@/lib/admin/admin";
 import type { OddsSpread } from "@/lib/admin/odds";
 import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
-import { rarities, type Rarity } from "@/lib/quests/loot-box";
+import { boxRarities, type Rarity } from "@/lib/quests/loot-box";
 
 export const field = "min-h-12 w-full min-w-0 rounded-xl border-2 border-border bg-background px-3 font-normal";
 /** A summary that keeps its arrow. */
@@ -66,7 +66,7 @@ export function RarityTag({ rarity }: { rarity: Rarity }) {
 export function Spread({ spread }: { spread: OddsSpread }) {
   return (
     <span className="flex flex-wrap gap-x-3 gap-y-2 text-sm font-semibold">
-      {rarities.filter((rarity) => spread[rarity]).map((rarity) => (
+      {boxRarities.filter((rarity) => spread[rarity]).map((rarity) => (
         <span key={rarity} className="flex items-center gap-1.5"><RarityTag rarity={rarity} /> {odds(spread[rarity])}</span>
       ))}
     </span>

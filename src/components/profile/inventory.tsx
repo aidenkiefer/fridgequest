@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { equipCosmetics, giftCosmetic, giftSavedBox, openSavedBox, recycleCosmetics } from "@/app/quests/actions";
+import { equipCosmetics, giftCosmetic, giftSavedBox, openSavedBox, recycleCosmetics, unlockShiny, type LootResult } from "@/app/quests/actions";
 import { KitchenDialog, quietAction } from "@/components/kitchen-dialog";
 import { button } from "@/components/friends/styles";
 import { ItemSplash, rarityStyle } from "@/components/shop/item-splash";
@@ -13,11 +13,12 @@ import type { InventoryItem } from "@/lib/profile/inventory";
 import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
 import { kitchenWall } from "@/lib/quests/kitchen-wall";
 import type { LootPrize, SavedBox } from "@/lib/quests/loot-box";
-import { clearSlot, copiesIn, emptySlots, fillSlot, recycleRates, type RecycleSlots } from "@/lib/quests/recycling";
+import { canAdd, clearSlot, copiesIn, emptySlots, fillSlot, recycleRates, type RecycleSlots } from "@/lib/quests/recycling";
 import { playSound } from "@/lib/sound";
 import { GiftForm, type GiftFriend } from "./gift-form";
 import { MovingChef } from "./moving-chef";
 import { DragGhost, RecycleMark, Recycler } from "./recycler";
+import { ShinyPicker } from "./shiny-picker";
 import { useDrag } from "./use-drag";
 
 /** Fills whole rows at both four and six columns. */
@@ -72,6 +73,8 @@ export function Inventory({
   const [working, setWorking] = useState<typeof owned | null>(null);
   const [recycleMessage, setRecycleMessage] = useState("");
   const [prize, setPrize] = useState<LootPrize | null>(null);
+  /** The Legendary whose Shiny color is being picked. */
+  const [picking, setPicking] = useState<CosmeticId | null>(null);
   /** Kept until a recycle is confirmed, so a retry can't use up more pieces. */
   const recycleRequest = useRef<{ key: string; id: string } | null>(null);
   const { items, boxes } = opening ?? working ?? owned;
@@ -119,46 +122,49 @@ export function Inventory({
     });
   }
 
+  function putIn(id: CosmeticId, target?: string) {
+    const rarity = owned.items.find((item) => item.id === id)?.rarity ?? "shiny";
+    if (rarity === "shiny") return;
+    const { uses } = recycleRates[rarity];
+    setRecycleMessage("");
+    playSound("bloop");
+    setSlots((now) => fillSlot(now, id, uses, target === undefined || target === "any" ? undefined : Number(target)));
+  }
+  const { start, wasDrag, dragging, over, ghost, area } = useDrag(putIn);
+
   const used = slots.find((id) => id !== null);
-  const recycleRarity = (used && items.find(({ id }) => id === used)?.rarity) ?? null;
-  const canRecycle = ({ id, rarity, quantity }: InventoryItem) =>
-    !working && !cosmetics[id].starter && recycleRates[rarity] !== undefined
-    && (recycleRarity === null || rarity === recycleRarity) && quantity > copiesIn(slots, id);
+  const recycleRarity = items.find(({ id }) => id === used)?.rarity ?? null;
   /** Worn pieces whose last copy is in the slots. */
   const comingOff = items.filter(({ id, quantity }) => isWorn(id) && copiesIn(slots, id) >= quantity);
 
-  const putIn = useCallback((id: CosmeticId, target?: string) => {
-    const rate = recycleRates[owned.items.find((item) => item.id === id)?.rarity ?? "legendary"];
-    if (!rate) return;
-    setRecycleMessage("");
-    playSound("bloop");
-    setSlots((now) => fillSlot(now, id, rate.uses, target === undefined || target === "any" ? undefined : Number(target)));
-  }, [owned.items]);
-  const { start, wasDrag, dragging, over, ghost, area } = useDrag(putIn);
-
-  async function recycle() {
+  /** Uses up the pieces in the slots. Gives back what went wrong, if anything did. */
+  async function spend(send: (pieces: CosmeticId[], requestId: string) => Promise<LootResult>) {
     const pieces = slots.filter((id) => id !== null);
     const key = [...pieces].sort().join();
     if (recycleRequest.current?.key !== key) recycleRequest.current = { key, id: crypto.randomUUID() };
-    setRecycleMessage("");
     setWorking(owned);
     try {
       const [result] = await Promise.all([
-        recycleCosmetics(pieces, recycleRequest.current.id),
+        send(pieces, recycleRequest.current.id),
         new Promise((done) => setTimeout(done, recycleMs)),
       ]);
-      if (result.prize) {
-        recycleRequest.current = null;
-        setSlots(emptySlots);
-        setPrize(result.prize);
-      } else {
-        setRecycleMessage(result.error ?? "");
-      }
+      if (!result.prize) return result.error ?? "";
+      recycleRequest.current = null;
+      setSlots(emptySlots);
+      setPicking(null);
+      setPrize(result.prize);
+      return "";
     } catch {
-      setRecycleMessage("Couldn’t reach the kitchen. Try again. You won’t use up more pieces.");
+      return "Couldn’t reach the kitchen. Try again. You won’t use up more pieces.";
     } finally {
       setWorking(null);
     }
+  }
+
+  async function recycle() {
+    setRecycleMessage("");
+    if (used && recycleRarity === "legendary") setPicking(used);
+    else setRecycleMessage(await spend(recycleCosmetics));
   }
 
   // Boxes of one kind share a slot and open oldest first.
@@ -198,7 +204,7 @@ export function Inventory({
             <button
               type="button"
               aria-label={`Recycle ${piece.name}, ${rarity}${worn ? ", wearing now" : ""}${left > 1 ? `, ${left} left` : ""}`}
-              disabled={!canRecycle({ id, rarity, quantity })}
+              disabled={working !== null || !canAdd({ id, rarity, quantity }, slots, recycleRarity)}
               className={`${tile} ${unusable} touch-manipulation select-none [-webkit-touch-callout:none] enabled:cursor-grab ${dragging === id ? "opacity-60" : ""} ${rarityStyle[rarity].art}`}
               onPointerDown={(event) => start(event, id)}
               onContextMenu={(event) => event.preventDefault()}
@@ -318,6 +324,15 @@ export function Inventory({
       {dragging && createPortal(
         <DragGhost ref={ghost} id={dragging} rarity={items.find(({ id }) => id === dragging)?.rarity ?? "common"} />,
         document.body,
+      )}
+      {picking && (
+        <ShinyPicker
+          id={picking}
+          chef={chef}
+          owned={items.map((item) => item.id)}
+          onPick={(id) => spend((_, requestId) => unlockShiny(id, requestId))}
+          onClose={() => setPicking(null)}
+        />
       )}
       {prize && (
         <PrizeDialog

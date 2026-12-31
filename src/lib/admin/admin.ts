@@ -1,6 +1,6 @@
-import { chefArt } from "../profile/chef-art.ts";
+import { garmentArt } from "../profile/chef-pixels.ts";
 import { cosmetics, isCosmeticId, type CosmeticId } from "../quests/catalog.ts";
-import { parseLootBox, rarities, type LootBox, type Rarity } from "../quests/loot-box.ts";
+import { boxRarities, parseLootBox, type LootBox, type Rarity } from "../quests/loot-box.ts";
 
 export type Player = {
   id: string;
@@ -83,7 +83,8 @@ export function parseCatalog(value: unknown): Catalog {
   const row = record(value);
   return {
     pieces: rows(row.pieces).flatMap((piece) => {
-      const rarity = rarities.find((one) => one === piece.rarity);
+      const rarity = boxRarities.find((one) => one === piece.rarity);
+      // Players make Shinies themselves, so none can go in the shop or a quest.
       if (!isCosmeticId(piece.id) || !rarity) return [];
       return [{
         id: piece.id,
@@ -185,7 +186,7 @@ export function pieceLook(id: CosmeticId) {
   const piece = cosmetics[id];
   const colors = piece.slot === "background"
     ? [piece.fill, ...("check" in piece ? [piece.check.slice(0, 7)] : [])]
-    : (chefArt.clothes[id]?.colors ?? "").split(" ").filter((color) => /^#[0-9a-f]{6}$/i.test(color) && color !== "#442336");
+    : (garmentArt(id)?.colors ?? "").split(" ").filter((color) => /^#[0-9a-f]{6}$/i.test(color) && color !== "#442336");
   // "picnic-boater" is a hat shape, not a pattern.
   const words = id.replace("picnic-boater", "").split("-");
   return { colors: [...new Set(colors)], pattern: words.map((word) => patterns[word]).find(Boolean) ?? null };

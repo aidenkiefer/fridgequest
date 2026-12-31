@@ -97,6 +97,8 @@ dir) and `FQ_EVIDENCE_DIR` (screenshots and `app.log`, default `qa/recipe-smoke/
    320, 390, 820 and 1180 px.
 17. Quests: an admin makes a special for one player and a weekly for everyone, lowers a
    goal, turns quests off and deletes one; the player sees, finishes and is paid for them.
+18. Shinies: three copies of a Legendary become the color the cook picks; it is worn, sorted
+   first and gifted, and can't be recycled; 320, 390, 820 and 1180 px.
 
 ## Known product issues (reported, not asserted as correct)
 
