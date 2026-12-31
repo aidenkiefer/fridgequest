@@ -194,6 +194,9 @@ export type Chef = {
   background: CosmeticId;
 };
 
+/** A chef as drawn. No hat leaves the whole hairstyle showing. */
+export type DrawnChef = Omit<Chef, "hat"> & { hat: CosmeticId | null };
+
 type ChefRow = {
   presentation?: string | null;
   hairstyle?: string | null;
