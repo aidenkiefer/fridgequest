@@ -89,7 +89,8 @@ The sets take turns from January 2027: Lava Forge, Deep Sea, Midnight Snack, Koi
 Aiden set the price and chances on 2026-12-30. The shop sells two boxes a week. Twelve [themed boxes](loot-box-themes.md) take turns, so each comes back every six weeks.
 
 - A box costs 100 Crumbs and holds one piece: 25% common, 55% uncommon, 12.5% rare, 7.5% legendary. Every piece of the rolled rarity is equally likely. At shop prices, the average prize is worth about 104 Crumbs; keep it between 100 and 115.
-- The shop only sells boxes. A bought box waits unopened in the profile inventory, to open or send to a friend. It keeps the pool and chances it was sold with, even after the box leaves the shop.
+- Those are the standard odds. An admin can put other odds on a box with an [odds template](admin-dashboard.md#odds-templates).
+- The shop only sells boxes. A bought box waits unopened in the profile inventory, to open or send to a friend. It keeps the pool and chances it was sold with, even after the box leaves the shop. A gifted or traded box takes the box's current chances when it is claimed.
 - Aiden removed the odds and the list of pieces from the shop on 2026-12-30 to keep it simple. Show them again before any box can be bought with real money. Keep boxes funded solely by earned Crumbs.
 - A duplicate becomes a spare.
 - The server rolls the prize and records each opening. Retrying a failed request returns the same prize without paying twice.

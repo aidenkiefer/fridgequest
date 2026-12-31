@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { ShopPicks } from "@/lib/admin/admin";
+import { isSpread, type OddsTemplate } from "@/lib/admin/odds";
 import { questRow, type QuestDraft } from "@/lib/admin/quests";
 import { isUuid } from "@/lib/friends/friends";
 import { isCosmeticId } from "@/lib/quests/catalog";
@@ -32,6 +33,11 @@ function explain(error: { message: string }, fallback: string) {
     no_players: "Choose at least one player.",
     shape_fixed: "A quest keeps its kind of goal. Make a new quest instead.",
     quest_started: "Players have already started this quest, so turn it off instead.",
+    invalid_odds: "Give the odds a name of up to 40 characters and chances that add up to 100%.",
+    odds_name_taken: "Another template has that name. Choose a different one.",
+    odds_not_found: "Those odds no longer exist. Refresh and choose others.",
+    odds_in_use: "A box still uses these odds. Give it others first.",
+    odds_without_pieces: "A box has no pieces of one of those rarities, so it can’t use these odds.",
   };
   return Object.entries(known).find(([code]) => error.message.includes(code))?.[1] ?? fallback;
 }
@@ -131,5 +137,42 @@ export async function deleteQuest(questId: string) {
   revalidatePath("/admin/quests");
   revalidatePath("/");
   revalidatePath("/quests");
+  return { error: null };
+}
+
+/** Adds an odds template or replaces the one with the same id, along with the boxes that use it. */
+export async function saveOdds({ id, name, spread }: Pick<OddsTemplate, "id" | "name" | "spread">) {
+  if (!isUuid(id)) return { error: "Refresh and try again." };
+  if (typeof name !== "string" || !name.trim() || name.trim().length > 40) return { error: "Give the odds a name of up to 40 characters." };
+  if (!isSpread(spread)) return { error: "The chances must add up to 100%." };
+  return changeOdds((supabase) => supabase.rpc("admin_save_loot_odds", {
+    p_id: id,
+    p_name: name,
+    p_common: spread.common,
+    p_uncommon: spread.uncommon,
+    p_rare: spread.rare,
+    p_legendary: spread.legendary,
+  }));
+}
+
+/** Puts a template on a box, live at once. */
+export async function applyOdds(boxId: string, oddsId: string) {
+  if (!isId(boxId) || !isUuid(oddsId)) return { error: "Refresh and try again." };
+  return changeOdds((supabase) => supabase.rpc("admin_use_loot_odds", { p_box_id: boxId, p_odds_id: oddsId }));
+}
+
+export async function deleteOdds(oddsId: string) {
+  if (!isUuid(oddsId)) return { error: "Refresh and try again." };
+  return changeOdds((supabase) => supabase.rpc("admin_delete_loot_odds", { p_id: oddsId }));
+}
+
+type Client = NonNullable<Awaited<ReturnType<typeof getAuthenticatedUser>>>["supabase"];
+
+async function changeOdds(change: (supabase: Client) => PromiseLike<{ error: { message: string } | null }>) {
+  const account = await getAuthenticatedUser();
+  if (!account) return { error: "Sign in again to continue." };
+  const { error } = await change(account.supabase);
+  if (error) return { error: explain(error, "Couldn’t save the odds. Try again.") };
+  revalidatePath("/admin/loot");
   return { error: null };
 }
