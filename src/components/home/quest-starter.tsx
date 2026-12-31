@@ -24,5 +24,5 @@ export function QuestStarter() {
     return () => { active = false; };
   }, [router]);
 
-  return <QuestPanel note={failed && <p role="alert">Couldn’t load your progress. Refresh to try again.</p>} />;
+  return <QuestPanel note={failed && <p role="alert">Couldn’t load your quests. Refresh to try again.</p>} />;
 }

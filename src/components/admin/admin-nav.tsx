@@ -8,6 +8,7 @@ const pages = [
   ["/admin/loot", "Loot boxes"],
   ["/admin/cosmetics", "Cosmetics"],
   ["/admin/shop", "Shop"],
+  ["/admin/quests", "Quests"],
   ["/admin/reports", "Reports"],
 ] as const;
 

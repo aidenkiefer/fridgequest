@@ -93,6 +93,8 @@ dir) and `FQ_EVIDENCE_DIR` (screenshots and `app.log`, default `qa/recipe-smoke/
    player's Crumbs, reads a box's odds, sends boxes and pieces that the player claims,
    changes the live shop without moving its timer, and reviews a reported photo;
    320, 390, 820 and 1180 px.
+17. Quests: an admin makes a special for one player and a weekly for everyone, lowers a
+   goal, turns quests off and deletes one; the player sees, finishes and is paid for them.
 
 ## Known product issues (reported, not asserted as correct)
 

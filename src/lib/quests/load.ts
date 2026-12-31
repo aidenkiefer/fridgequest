@@ -1,5 +1,5 @@
-import { getAuthenticatedUser } from "@/lib/supabase/server";
-import { parseQuestBoard, type QuestBoard } from "./board";
+import { createClient, getAuthenticatedUser } from "@/lib/supabase/server";
+import { parseQuestBoard, parseQuests, type QuestBoard } from "./board";
 
 export async function loadQuestBoard(
   timeZone = "UTC",
@@ -11,4 +11,12 @@ export async function loadQuestBoard(
   });
   if (error) return null;
   return parseQuestBoard(data);
+}
+
+/** The quests everyone gets, for someone who hasn't signed in. */
+export async function loadQuestList() {
+  const supabase = await createClient();
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc("quest_list");
+  return error ? null : parseQuests(data);
 }

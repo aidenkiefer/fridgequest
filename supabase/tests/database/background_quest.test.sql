@@ -5,9 +5,9 @@ select plan(16);
 
 select is((select count(*) from cosmetics where slot = 'background' and distribution = 'reward' and rarity = 'uncommon'),
   10::bigint, 'ten backgrounds are quest prizes');
-select ok(not has_function_privilege('authenticated', 'private.bump_new_recipes(uuid,text)', 'execute'), 'a cook cannot call the prize function');
-select throws_ok($$insert into quest_progress (user_id, quest_id, period_key, target, reward)
-  values (gen_random_uuid(), 'cook-meal', '2030-W01', 1, 0)$$, '23514', null, 'every other quest still pays crumbs');
+select ok(not has_function_privilege('authenticated', 'private.pay_quest(uuid,private.quests,text)', 'execute'), 'a cook cannot call the prize function');
+select throws_ok($$update private.quests set reward_kind = 'crumbs' where id = 'new-recipes'$$, '23514', null,
+  'a quest that pays Crumbs has to say how many');
 
 insert into auth.users (id) values ('77777777-0000-4000-8000-000000000031');
 insert into ingredients (id, name, category, icon_key, default_unit) values ('wall-eggs', 'Wall eggs', 'protein', 'egg', 'count');
@@ -32,8 +32,9 @@ $$;
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"77777777-0000-4000-8000-000000000031","is_anonymous":false}';
-select is(pg_temp.quest() - 'period', '{"id": "new-recipes", "cadence": "weekly", "title": "Try 2 new recipes this week",
-  "target": 2, "reward": 0, "progress": 0, "complete": false, "prize": null}'::jsonb, 'the quest starts empty');
+select is(pg_temp.quest() - 'period', '{"id": "new-recipes", "shape": "new-recipes", "cadence": "weekly",
+  "title": "Try 2 new recipes this week", "target": 2, "progress": 0, "complete": false, "from_last_meal": false,
+  "ends_on": null, "reward": 0, "reward_kind": "background", "reward_item": null, "reward_name": null, "prize": null}'::jsonb, 'the quest starts empty');
 select pg_temp.cook(1, '99999999-0000-4000-8000-000000000031');
 select is((pg_temp.quest() ->> 'progress')::integer, 1, 'a first cook counts');
 select pg_temp.cook(1, '99999999-0000-4000-8000-000000000031');
@@ -53,9 +54,12 @@ select is(pg_temp.walls(), 1::bigint, 'a third new recipe wins nothing more this
 -- Later weeks: every background once, then spares.
 reset role;
 create function pg_temp.later_week(p_week integer) returns void language plpgsql as $$
+declare
+  quest private.quests;
 begin
-  perform private.bump_new_recipes('77777777-0000-4000-8000-000000000031', '2031-W' || lpad(p_week::text, 2, '0'));
-  perform private.bump_new_recipes('77777777-0000-4000-8000-000000000031', '2031-W' || lpad(p_week::text, 2, '0'));
+  select * into quest from private.quests where id = 'new-recipes';
+  perform private.advance_quest('77777777-0000-4000-8000-000000000031', quest, 1, date '2031-01-01' + 7 * p_week);
+  perform private.advance_quest('77777777-0000-4000-8000-000000000031', quest, 1, date '2031-01-01' + 7 * p_week);
 end;
 $$;
 select pg_temp.later_week(week) from generate_series(1, 9) as week;

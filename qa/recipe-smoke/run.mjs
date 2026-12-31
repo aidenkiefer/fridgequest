@@ -38,6 +38,7 @@ const scenarioFiles = [
   "14-recipe-meals",
   "15-background-quest",
   "16-admin",
+  "17-quests",
 ];
 
 function log(message) {

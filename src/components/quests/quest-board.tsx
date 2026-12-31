@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
 import type { QuestBoard } from "@/lib/quests/board";
 import { CrumbBalance } from "./crumb-balance";
-import { QuestReward } from "./quest-reward";
+import { QuestGroups } from "./quest-groups";
 
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
 const card =
@@ -35,8 +35,6 @@ export function QuestNotice({
 
 export function QuestList({ board }: { board: QuestBoard }) {
   const ordered = [...board.quests].sort((a, b) => Number(a.complete) - Number(b.complete));
-  const daily = ordered.filter((quest) => quest.cadence === "daily");
-  const weekly = ordered.filter((quest) => quest.cadence === "weekly");
 
   return (
     <section className="mx-auto grid w-full max-w-3xl gap-4">
@@ -47,11 +45,11 @@ export function QuestList({ board }: { board: QuestBoard }) {
           </p>
           <h1 className={`${pixel.className} text-4xl sm:text-5xl`}>Quests</h1>
         </div>
-        <CrumbBalance crumbs={board.crumbs} activity={board.activity} />
+        <CrumbBalance crumbs={board.crumbs} activity={board.activity} titles={board.questTitles} />
       </header>
 
-      <QuestGroup title="Today" quests={daily} />
-      <QuestGroup title="This week" quests={weekly} />
+      <h2 className="sr-only">Your quests</h2>
+      <QuestGroups quests={ordered} />
 
       <div className="flex flex-wrap justify-center gap-3">
         <Link href="/shop" className={`${button} bg-[#9be4be]`}>
@@ -61,48 +59,6 @@ export function QuestList({ board }: { board: QuestBoard }) {
           Cook a meal
         </Link>
       </div>
-    </section>
-  );
-}
-
-function QuestGroup({
-  title,
-  quests,
-}: {
-  title: string;
-  quests: QuestBoard["quests"];
-}) {
-  return (
-    <section className="grid gap-3">
-      <h2 className={`${pixel.className} text-3xl`}>{title}</h2>
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {quests.map((quest) => (
-          <li key={quest.id}>
-            <article className={`${card} grid gap-2 p-4`}>
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="text-lg font-bold">{quest.title}</h3>
-                <QuestReward reward={quest.reward} prize={quest.prize} />
-              </div>
-              <div
-                className="h-3 overflow-hidden rounded-full border-2 border-border bg-[#fffdf5]"
-                aria-hidden="true"
-              >
-                <div
-                  className="h-full bg-[#4fb781]"
-                  style={{
-                    width: `${Math.min(100, (quest.progress / quest.target) * 100)}%`,
-                  }}
-                />
-              </div>
-              <p className="text-sm font-semibold text-muted">
-                {quest.complete
-                  ? "Quest complete"
-                  : `${quest.progress} of ${quest.target}`}
-              </p>
-            </article>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

@@ -55,6 +55,7 @@ Do not invent product facts, recipe records, or account data. Do not scrape reci
 | `docs/cosmetic-shop.md` | Live shop and Crumbs economy pilot |
 | `docs/cosmetic-art-production.md` | Cosmetic templates and asset production |
 | `docs/beta-security.md` | Supabase security work to finish before the beta |
+| `docs/quests.md` | Quest shapes, rewards, suggested values, and how to add a shape |
 | `docs/admin-dashboard.md` | Admin access, what the dashboard does, and later ideas |
 | `docs/campaign-roadmap.md` | Story campaign and first-chapter draft |
 

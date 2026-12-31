@@ -1,26 +1,34 @@
 import {
   cosmetics,
   isCosmeticId,
-  isQuestId,
   mapCosmetic,
   starterLook,
   type CosmeticId,
-  type QuestCadence,
-  type QuestId,
 } from "./catalog.ts";
 import type { LootBox } from "./loot-box.ts";
+import { isCadence, isShape, type QuestCadence, type QuestShape } from "./shapes.ts";
+
+/** What a quest pays. `surprise` is anything that has no picture yet, such as a random background. */
+export type QuestPay =
+  | { kind: "crumbs"; amount: number }
+  | { kind: "piece"; id: CosmeticId; won: boolean }
+  | { kind: "box"; id: string; name: string }
+  | { kind: "surprise"; name: string };
 
 export type QuestCard = {
-  id: QuestId;
+  id: string;
+  /** Null when this version doesn't know the shape. The quest still works. */
+  shape: QuestShape | null;
   cadence: QuestCadence;
   title: string;
   target: number;
-  reward: number;
+  pay: QuestPay;
   progress: number;
   complete: boolean;
-  period: string;
-  /** The cosmetic this quest paid, when it pays one instead of crumbs. */
-  prize: CosmeticId | null;
+  /** Finished by the meal the cook logged last. */
+  fromLastMeal: boolean;
+  /** The last day it can be done, as a calendar date. */
+  endsOn: string | null;
 };
 
 export type ShopItem = {
@@ -60,6 +68,8 @@ export type QuestBoard = {
   };
   shop: ShopItem[];
   quests: QuestCard[];
+  /** Names by id, for quests in the Crumb activity. */
+  questTitles: Record<string, string>;
 };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -70,6 +80,42 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 
 function asInt(value: unknown) {
   return typeof value === "number" && Number.isInteger(value) ? value : null;
+}
+
+function parsePay(entry: Record<string, unknown>): QuestPay {
+  const { reward, reward_kind: kind, reward_item: item, reward_name: name, prize } = entry;
+  if (isCosmeticId(prize)) return { kind: "piece", id: prize, won: true };
+  if (typeof reward === "number" && reward > 0) return { kind: "crumbs", amount: reward };
+  if (kind === "crate" && typeof item === "string") {
+    return { kind: "box", id: item, name: typeof name === "string" ? name : "Loot box" };
+  }
+  if (kind === "cosmetic") {
+    return isCosmeticId(item) ? { kind: "piece", id: item, won: false } : { kind: "surprise", name: "New cosmetic" };
+  }
+  return { kind: "surprise", name: "Random background" };
+}
+
+export function parseQuests(value: unknown): QuestCard[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    const entry = asRecord(item);
+    if (!entry || typeof entry.id !== "string" || typeof entry.title !== "string" || !isCadence(entry.cadence)) return [];
+    const target = asInt(entry.target);
+    if (!target || target < 1) return [];
+    const progress = typeof entry.progress === "number" && entry.progress >= 0 ? entry.progress : 0;
+    return [{
+      id: entry.id,
+      shape: isShape(entry.shape) ? entry.shape : null,
+      cadence: entry.cadence,
+      title: entry.title,
+      target,
+      pay: parsePay(entry),
+      progress,
+      complete: entry.complete === true,
+      fromLastMeal: entry.from_last_meal !== false,
+      endsOn: typeof entry.ends_on === "string" ? entry.ends_on : null,
+    }];
+  });
 }
 
 /** The pieces this version can draw, each with the price the database charges. */
@@ -103,7 +149,7 @@ export function parseQuestBoard(value: unknown): QuestBoard | null {
   const crumbs = asInt(row.crumbs);
   if (crumbs === null || crumbs < 0) return null;
   if (typeof row.today !== "string" || typeof row.week !== "string") return null;
-  if (typeof row.week_start !== "string") return null;
+  if (typeof row.week_start !== "string" || !Array.isArray(row.quests)) return null;
 
   const owned = Array.isArray(row.owned)
     ? row.owned.filter(isCosmeticId)
@@ -111,42 +157,6 @@ export function parseQuestBoard(value: unknown): QuestBoard | null {
   const equippedRow = asRecord(row.equipped) ?? {};
   // Each rarity is a row: its hat, then its apron.
   const shop = parseShopItems(row.shop, owned)?.sort((a, b) => a.price - b.price || b.slot.localeCompare(a.slot));
-  const quests = Array.isArray(row.quests)
-    ? row.quests.flatMap((item) => {
-        const entry = asRecord(item);
-        if (!entry || !isQuestId(entry.id)) return [];
-        const progress =
-          typeof entry.progress === "number" && Number.isFinite(entry.progress) && entry.progress >= 0
-            ? entry.progress
-            : 0;
-        const target = asInt(entry.target);
-        const reward = asInt(entry.reward);
-        const cadence: QuestCadence | null =
-          entry.cadence === "daily" || entry.cadence === "weekly"
-            ? entry.cadence
-            : null;
-        if (target === null || reward === null || cadence === null) return [];
-        if (typeof entry.title !== "string" || typeof entry.period !== "string") {
-          return [];
-        }
-        return [
-          {
-            id: entry.id,
-            cadence,
-            title: entry.title,
-            target,
-            reward,
-            progress,
-            complete: entry.complete === true || progress >= target,
-            period: entry.period,
-            prize: isCosmeticId(entry.prize) ? entry.prize : null,
-          },
-        ];
-      })
-    : [];
-
-  if (!quests.length) return null;
-
   const inventoryRow = asRecord(row.inventory) ?? {};
   const inventory: QuestBoard["inventory"] = {};
   for (const id of owned) {
@@ -170,7 +180,10 @@ export function parseQuestBoard(value: unknown): QuestBoard | null {
       background: mapCosmetic("background", equippedRow.background),
     },
     shop,
-    quests,
+    quests: parseQuests(row.quests),
+    questTitles: Object.fromEntries(
+      Object.entries(asRecord(row.quest_titles) ?? {}).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
+    ),
   };
 }
 

@@ -689,6 +689,7 @@ export type Database = {
           completed_at: string | null;
           period_key: string;
           prize: string | null;
+          prize_crate: string | null;
           progress: number;
           quest_id: string;
           reward: number;
@@ -701,6 +702,7 @@ export type Database = {
           completed_at?: string | null;
           period_key: string;
           prize?: string | null;
+          prize_crate?: string | null;
           progress?: number;
           quest_id: string;
           reward: number;
@@ -712,6 +714,7 @@ export type Database = {
           completed_at?: string | null;
           period_key?: string;
           prize?: string | null;
+          prize_crate?: string | null;
           progress?: number;
           quest_id?: string;
           reward?: number;
@@ -1004,8 +1007,12 @@ export type Database = {
       admin_catalog: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_reports: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_review_report: { Args: { p_report_id: string }; Returns: undefined };
+      admin_quests: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_save_quest: { Args: { p_player_ids: string[] | null; p_quest: Json }; Returns: undefined };
+      admin_delete_quest: { Args: { p_quest_id: string }; Returns: undefined };
       gift_inbox: { Args: Record<PropertyKey, never>; Returns: Json };
       saved_crates: { Args: Record<PropertyKey, never>; Returns: Json };
+      quest_list: { Args: Record<PropertyKey, never>; Returns: Json };
       quest_board: { Args: { p_time_zone?: string }; Returns: Json };
       read_shared_grocery_list: {
         Args: { p_token: string };

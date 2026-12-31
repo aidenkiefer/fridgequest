@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import type { ShopPicks } from "@/lib/admin/admin";
+import { questRow, type QuestDraft } from "@/lib/admin/quests";
 import { isUuid } from "@/lib/friends/friends";
 import { isCosmeticId } from "@/lib/quests/catalog";
+import { isCadence, isShape } from "@/lib/quests/shapes";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 // The database checks that the caller is an admin on every one of these.
@@ -24,6 +26,12 @@ function explain(error: { message: string }, fallback: string) {
     invalid_pieces: "Choose between 1 and 12 different pieces.",
     invalid_box: "That box has been retired. Refresh and choose another.",
     invalid_set: "That set no longer exists. Refresh and choose another.",
+    invalid_quest: "Something in this quest doesn’t add up. Check the goal, reward and dates.",
+    invalid_goal: "That ingredient or recipe no longer exists. Choose another.",
+    invalid_reward: "That reward can’t be given any more. Choose another.",
+    no_players: "Choose at least one player.",
+    shape_fixed: "A quest keeps its kind of goal. Make a new quest instead.",
+    quest_started: "Players have already started this quest, so turn it off instead.",
   };
   return Object.entries(known).find(([code]) => error.message.includes(code))?.[1] ?? fallback;
 }
@@ -90,5 +98,38 @@ export async function reviewReport(reportId: string) {
   const { error } = await account.supabase.rpc("admin_review_report", { p_report_id: reportId });
   if (error) return { error: explain(error, "Couldn’t close that report. Try again.") };
   revalidatePath("/admin/reports");
+  return { error: null };
+}
+
+/** Adds a quest or replaces the one with the same id, live at once. */
+export async function saveQuest(quest: QuestDraft) {
+  if (!isId(quest?.id) || !isShape(quest.shape) || !isCadence(quest.cadence) || !Array.isArray(quest.players) || !quest.players.every(isUuid)) {
+    return { error: "Refresh and try again." };
+  }
+  if (typeof quest.title !== "string" || !quest.title.trim() || quest.title.length > 80) {
+    return { error: "Give the quest a title of up to 80 characters." };
+  }
+  const account = await getAuthenticatedUser();
+  if (!account) return { error: "Sign in again to continue." };
+  const { error } = await account.supabase.rpc("admin_save_quest", {
+    p_quest: questRow(quest),
+    p_player_ids: quest.everyone ? null : quest.players,
+  });
+  if (error) return { error: explain(error, "Couldn’t save the quest. Try again.") };
+  revalidatePath("/admin/quests");
+  revalidatePath("/");
+  revalidatePath("/quests");
+  return { error: null };
+}
+
+export async function deleteQuest(questId: string) {
+  if (!isId(questId)) return { error: "That quest no longer exists." };
+  const account = await getAuthenticatedUser();
+  if (!account) return { error: "Sign in again to continue." };
+  const { error } = await account.supabase.rpc("admin_delete_quest", { p_quest_id: questId });
+  if (error) return { error: explain(error, "Couldn’t delete the quest. Try again.") };
+  revalidatePath("/admin/quests");
+  revalidatePath("/");
+  revalidatePath("/quests");
   return { error: null };
 }

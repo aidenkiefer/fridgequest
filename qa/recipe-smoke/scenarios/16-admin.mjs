@@ -8,7 +8,7 @@ import { WIDTHS, newContext, noOverflow, open } from "../lib/ui.mjs";
 
 export const name = "16. Admin: hidden from players; Crumbs, gifts, live shop and reports";
 
-const pages = ["/admin", "/admin/loot", "/admin/cosmetics", "/admin/shop", "/admin/reports"];
+const pages = ["/admin", "/admin/loot", "/admin/cosmetics", "/admin/shop", "/admin/quests", "/admin/reports"];
 const pixel = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
 
 export async function run(ctx) {
@@ -69,7 +69,7 @@ export async function run(ctx) {
   // Loot boxes.
   const nav = page.getByRole("navigation", { name: "Admin" });
   await nav.getByRole("link", { name: "Loot boxes" }).click();
-  await page.getByRole("button", { name: "Garden Box", exact: true }).click();
+  await page.getByRole("button", { name: "Castle Box", exact: true }).click();
   await shot(page, "16-box-menu.png");
   await page.getByRole("button", { name: "See contents" }).click();
   await dialog.getByRole("region", { name: "legendary" }).getByText("7.5%").first().waitFor();
@@ -80,7 +80,7 @@ export async function run(ctx) {
   await dialog.getByLabel("Quantity").fill("3");
   await page.screenshot({ path: join(ctx.evidenceDir, "16-send.png") });
   await dialog.getByRole("button", { name: "Send", exact: true }).click();
-  await page.getByText(`Sent 3 × Garden Box to ${player.name}.`).waitFor();
+  await page.getByText(`Sent 3 × Castle Box to ${player.name}.`).waitFor();
 
   // Cosmetics.
   await nav.getByRole("link", { name: "Cosmetics" }).click();
@@ -88,7 +88,7 @@ export async function run(ctx) {
   await shot(page, "16-cosmetics.png");
   await page.getByLabel("Find a cosmetic").fill("lava forge");
   await page.getByRole("button", { name: "Lava Forge Apron" }).click();
-  await dialog.getByText("Cocoa and Cream Box (7.5%)").waitFor();
+  await dialog.getByText(/Ancient Kingdoms Box \(\d/).waitFor();
   await page.screenshot({ path: join(ctx.evidenceDir, "16-piece.png") });
   await dialog.getByRole("button", { name: "Send to player" }).click();
   await dialog.getByLabel("Player").selectOption(player.id);
@@ -99,14 +99,14 @@ export async function run(ctx) {
   await open(cook, ctx.base, "/");
   await cook.getByRole("link", { name: "Gift inbox 2 to claim" }).click();
   await cook.waitForURL("**/profile/inbox");
-  await cook.getByRole("button", { name: "Claim 3 × Garden Box from FridgeQuest" }).waitFor();
+  await cook.getByRole("button", { name: "Claim 3 × Castle Box from FridgeQuest" }).waitFor();
   await shot(cook, "16-inbox.png");
-  await cook.getByRole("button", { name: "Claim 3 × Garden Box from FridgeQuest" }).click();
-  await cook.getByText("3 × Garden Box are in your inventory!").waitFor();
+  await cook.getByRole("button", { name: "Claim 3 × Castle Box from FridgeQuest" }).click();
+  await cook.getByText("3 × Castle Box are in your inventory!").waitFor();
   await cook.getByRole("button", { name: "Claim Lava Forge Apron from FridgeQuest" }).click();
   await cook.getByText("Lava Forge Apron is in your inventory!").waitFor();
   await open(cook, ctx.base, "/profile");
-  await cook.getByRole("button", { name: "Open Garden Box, you have 3" }).waitFor();
+  await cook.getByRole("button", { name: "Open Castle Box, you have 3" }).waitFor();
   assert.equal(crumbs(), 75, "gifts are free");
 
   // The live shop.
@@ -121,7 +121,9 @@ export async function run(ctx) {
   await offers.getByRole("button", { name: "Add a piece" }).click();
   await dialog.getByLabel("Find a cosmetic").fill("pitmaster");
   await dialog.getByRole("button", { name: "Pitmaster Apron" }).click();
-  await page.getByLabel("Loot box on sale").selectOption({ label: "Lemon Box" });
+  // Any box that isn’t on sale already.
+  const newBox = await page.getByLabel("Loot box 1 on sale").evaluate((select) => [...select.options].find(({ selected }) => !selected).value);
+  await page.getByLabel("Loot box 1 on sale").selectOption(newBox);
   await page.getByLabel("Legendary set on sale").selectOption({ label: "Koi Pond" });
   await page.getByText("You have changes that aren’t live yet.").waitFor();
   assert.deepEqual((await shopNow()).shop, before.shop, "nothing is live before the update");
@@ -134,7 +136,7 @@ export async function run(ctx) {
   assert.ok(ids(after).includes("pitmaster-apron"));
   assert.equal(ids(before).filter((id) => !ids(after).includes(id)).length, 1);
   assert.equal(after.shop_resets_at, before.shop_resets_at);
-  assert.equal(JSON.parse((await callAs(ctx, player.email, "weekly_crate", {})).body).name, "Lemon Box");
+  assert.equal(JSON.parse((await callAs(ctx, player.email, "weekly_crates", {})).body)[0].id, newBox);
   assert.equal(JSON.parse((await callAs(ctx, player.email, "monthly_legendaries", {})).body).name, "Koi Pond");
   await open(cook, ctx.base, "/shop");
   await cook.getByRole("button", { name: /legendary apron/ }).first().waitFor();

@@ -95,6 +95,10 @@ export function isEffortTier(value: unknown): value is EffortTier {
   return value === "quick" || value === "standard" || value === "weekend";
 }
 
+export function isFlavor(value: unknown): value is FlavorKey {
+  return flavorKeys.some((key) => key === value);
+}
+
 export function isKitchenTag(value: unknown): value is KitchenTag {
   return (
     typeof value === "string" &&
