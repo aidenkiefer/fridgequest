@@ -10,7 +10,7 @@ node art-source/loot/build.mjs   # Node 24, writes out/
 | --- | --- | --- |
 | Crumbs ¢ icon | `crumbs-16.png`, `crumbs-32.png` | 16×16 beside prices, 32×32 for larger spots |
 | Shop splash, color boxes | `<box>-splash.png` | 256×192 |
-| Shop splash, themed boxes | `<box>-splash.png`, `<box>-set-a.png`, `<box>-set-b.png`, shared `puff.png` | 256×224, puff is 8 frames wide |
+| Shop splash, themed boxes | `<box>-splash.png`, `<box>-set-a.png`, `<box>-set-b.png`, shared `puff.png` | 280×256, puff is 8 frames wide |
 | Closed and open box | `<box>-closed.png`, `<box>-open.png` | 96×116 |
 | Animation parts | `<box>-base`, `-lid`, `-mouth`, `-open-base`, `-lid-off` | 96×116 |
 

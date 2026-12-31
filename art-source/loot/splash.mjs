@@ -7,15 +7,15 @@ import { drawApron, drawHat } from "../chef-template/template.mjs";
 import { INK, crop, draw, hangUp, noise, outline, pose, put, stamp, under } from "./loot.mjs";
 import { THEMED, themedParts } from "./themed.mjs";
 
-export const SCENE = [256, 224];
+export const SCENE = [280, 256];
 const [W, H] = SCENE;
 const [CX, CY] = [W / 2 - 0.5, H / 2 - 0.5];
 const TILT = 16;
 
 /** Middle of each spot, the most room a piece may take there, and its tilt. */
 const SPOTS = {
-  hats: [{ x: 127.5, y: 28, w: 92, h: 48, tilt: 0 }, { x: 41, y: 71, w: 74, h: 60, tilt: -TILT }, { x: 214, y: 71, w: 74, h: 60, tilt: TILT }],
-  clothes: [{ x: 127.5, y: 196, w: 92, h: 48, tilt: 0 }, { x: 41, y: 153, w: 74, h: 60, tilt: -TILT }, { x: 214, y: 153, w: 74, h: 60, tilt: TILT }],
+  hats: [{ x: 139.5, y: 44, w: 92, h: 48, tilt: 0 }, { x: 53, y: 87, w: 74, h: 60, tilt: -TILT }, { x: 226, y: 87, w: 74, h: 60, tilt: TILT }],
+  clothes: [{ x: 139.5, y: 212, w: 92, h: 48, tilt: 0 }, { x: 53, y: 169, w: 74, h: 60, tilt: -TILT }, { x: 226, y: 169, w: 74, h: 60, tilt: TILT }],
 };
 
 // ---- which pieces ---------------------------------------------------------
@@ -175,7 +175,7 @@ export function scene(id) {
   const [, top, , bottom] = bounds(box);
   blit(c, box, W / 2 - box.width / 2, Math.round(CY - (top + bottom) / 2));
   const inks = { w: sky.spark };
-  for (const [size, x, y] of [["big", 77, 9], ["big", 173, 9], ["charm", 12, 14], ["charm", 239, 14], ["small", 46, 22], ["small", 207, 22], ["small", 5, 111], ["small", 248, 111], ["big", 72, 206], ["big", 177, 206], ["charm", 12, 206], ["charm", 239, 206], ["small", 46, 203], ["small", 207, 203]]) stamp(c, size === "charm" ? CHARMS[id] : SPARKLES[size], x, y, inks);
+  for (const [size, x, y] of [["big", 80, 14], ["big", 194, 14], ["charm", 14, 16], ["charm", 261, 16], ["small", 50, 30], ["small", 227, 30], ["small", 8, 127], ["small", 269, 127], ["big", 80, 235], ["big", 194, 235], ["charm", 14, 235], ["charm", 261, 235], ["small", 50, 224], ["small", 227, 224]]) stamp(c, size === "charm" ? CHARMS[id] : SPARKLES[size], x, y, inks);
   return c;
 }
 

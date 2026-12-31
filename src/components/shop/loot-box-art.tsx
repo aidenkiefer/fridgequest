@@ -15,10 +15,12 @@ export function LootBoxSplash({ id, className = "" }: { id: string; className?: 
   );
   return (
     <div className={`${styles.splash} rounded-xl border-[3px] border-border ${className}`} aria-hidden="true">
-      <PixelImage src={`/art/loot/${look}-splash.png`} width={256} height={224} className="absolute inset-0 max-w-none" />
-      {pieces("set-a", styles.first)}
-      {pieces("set-b", styles.second)}
-      <span className={styles.puff} />
+      <div className={styles.stage}>
+        <PixelImage src={`/art/loot/${look}-splash.png`} width={280} height={256} className="absolute inset-0 max-w-none" />
+        {pieces("set-a", styles.first)}
+        {pieces("set-b", styles.second)}
+        <span className={styles.puff} />
+      </div>
     </div>
   );
 }
