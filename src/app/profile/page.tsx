@@ -44,7 +44,7 @@ async function ProfileContent() {
     return <ProfileSignInNotice />;
   }
 
-  const [{ data, error }, insights, directory, recent, owned, boxes, inbox] = await Promise.all([
+  const [{ data, error }, insights, directory, recent, owned, boxes, inbox, trades] = await Promise.all([
     auth.supabase
       .from("profiles")
       .select(
@@ -59,6 +59,7 @@ async function ProfileContent() {
     auth.supabase.from("owned_cosmetics").select("cosmetic_id, quantity, cosmetics(rarity)").eq("user_id", auth.user.id),
     auth.supabase.rpc("saved_crates"),
     auth.supabase.rpc("gift_inbox"),
+    auth.supabase.rpc("trade_inbox"),
   ]);
 
   if (error) {
@@ -80,7 +81,8 @@ async function ProfileContent() {
 
   const chef = readChef(data);
   const name = data?.display_name;
-  const gifts = parseGifts(inbox.data).filter((gift) => gift.received).length;
+  const unclaimed = parseGifts(inbox.data).filter((gift) => gift.received).length
+    + (Array.isArray(trades.data) ? trades.data.length : 0);
   const requests = directory?.incoming.length ?? 0;
   const friendCount = directory ? `Friends (${directory.friends.length})` : "Friends";
   return (
@@ -98,9 +100,9 @@ async function ProfileContent() {
             <div className="flex items-start justify-between gap-2">
               {name ? <p className="pt-1 font-semibold text-muted">My chef</p> : <span />}
               <Link href="/profile/inbox" className={`${chefButton} bg-[#e4d4f4] px-2`}
-                aria-label={gifts ? `Gift inbox, ${gifts} to claim` : "Gift inbox"}>
+                aria-label={unclaimed ? `Inbox, ${unclaimed} to claim` : "Inbox"}>
                 <PixelImage src="/art/icons/inbox.png" width={32} /> Inbox
-                {gifts > 0 && <Badge count={gifts} />}
+                {unclaimed > 0 && <Badge count={unclaimed} />}
               </Link>
             </div>
             <h1 className="font-[family-name:var(--font-display)] text-[clamp(1.625rem,9vw,3rem)] leading-none wrap-anywhere">

@@ -10,6 +10,9 @@ import { LootBoxTile } from "@/components/shop/loot-box-art";
 import { cosmetics } from "@/lib/quests/catalog";
 import type { GiftItem, WaitingGift } from "@/lib/quests/gifts";
 
+import { TradeDeliveries } from "@/components/trade/trade-deliveries";
+import type { TradeDelivery } from "@/lib/trade/types";
+
 export type NamedGift = WaitingGift & { friend: string };
 
 const itemName = ({ item, quantity }: WaitingGift) =>
@@ -27,7 +30,12 @@ function GiftArt({ item }: { item: GiftItem }) {
   );
 }
 
-export function GiftInbox({ gifts }: { gifts: readonly NamedGift[] }) {
+export function GiftInbox({ gifts, deliveries, tradesUnavailable, giftsUnavailable }: {
+  gifts: readonly NamedGift[];
+  deliveries: TradeDelivery[];
+  tradesUnavailable: boolean;
+  giftsUnavailable: boolean;
+}) {
   const status = useRef<HTMLParagraphElement>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -64,9 +72,11 @@ export function GiftInbox({ gifts }: { gifts: readonly NamedGift[] }) {
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-4">
       <header className="flex items-center justify-between gap-2">
-        <h1 className={`${pixel.className} text-4xl`}>Gift inbox</h1>
+        <h1 className={`${pixel.className} text-4xl`}>Inbox</h1>
         <Link href="/profile#inventory" className={quietAction}>Inventory</Link>
       </header>
+      <TradeDeliveries deliveries={deliveries} unavailable={tradesUnavailable} />
+      {giftsUnavailable && <p role="alert">Couldn’t load your gifts. Refresh to try again.</p>}
       <p
         ref={status}
         role="status"
