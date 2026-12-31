@@ -7,12 +7,12 @@ import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
 import type { Rarity } from "@/lib/quests/loot-box";
 import { recycleRates, type RecycleSlots } from "@/lib/quests/recycling";
 
-const plural: Record<Rarity, string> = { common: "Commons", uncommon: "Uncommons", rare: "Rares", legendary: "Legendaries" };
-const single: Record<Rarity, string> = { common: "a Common", uncommon: "an Uncommon", rare: "a Rare", legendary: "a Legendary" };
+const plural: Record<Rarity, string> = { common: "Commons", uncommon: "Uncommons", rare: "Rares", legendary: "Legendaries", shiny: "Shinies" };
+const single: Record<Rarity, string> = { common: "a Common", uncommon: "an Uncommon", rare: "a Rare", legendary: "a Legendary", shiny: "a Shiny" };
 
 export const RecycleMark = () => <PixelImage src="/art/ui-kit/actions/recycle-pieces.png" width={32} />;
 
-/** The slots under the inventory. Three pieces of one rarity fill them, or five Rares. */
+/** The slots under the inventory. Three pieces of one rarity fill them, five Rares, or three of one Legendary. */
 export function Recycler({
   slots,
   rarity,
@@ -34,10 +34,13 @@ export function Recycler({
   onTake: (at: number) => void;
   onRecycle: () => void;
 }) {
-  const rate = rarity && recycleRates[rarity];
+  const rate = rarity && rarity !== "shiny" ? recycleRates[rarity] : null;
   const left = slots.filter((id) => !id).length;
-  const hint = !rate
-    ? "Drag pieces of one rarity here, or tap them. 3 Commons make an Uncommon, 3 Uncommons make a Rare, and 5 Rares make a Legendary."
+  const used = slots.find((id) => id !== null);
+  const hint = !rarity || !rate || !used
+    ? "Drag pieces of one rarity here, or tap them. 3 Commons make an Uncommon, 3 Uncommons make a Rare, and 5 Rares make a Legendary. 3 of the same Legendary make a Shiny, in a color you pick."
+    : rarity === "legendary"
+      ? left ? `3 of the same Legendary make a Shiny. Add ${left} more ${cosmetics[used].name}.` : "Ready! Next, pick your Shiny’s color."
     : left
       ? `${rate.uses} ${plural[rarity]} make ${single[rate.makes]}. Add ${left} more.`
       : `Ready! You’ll get a random ${rate.makes} hat or apron.`;

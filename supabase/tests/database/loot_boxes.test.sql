@@ -11,7 +11,7 @@ select is((select count(*) from private.cosmetic_crates as crate where
 select ok((select sum(chance.per_thousand * item.price) / 1000.0 from private.cosmetic_crate_chances as chance
   join (select distinct rarity, price from cosmetics where not starter) as item using (rarity) where chance.crate_id = 'castle-1')
   between 100 and 115, 'a box is worth slightly more than it costs');
-select is((select count(*) from cosmetics as item where not starter and slot <> 'background'
+select is((select count(*) from cosmetics as item where not starter and slot <> 'background' and rarity <> 'shiny'
   and (select count(*) from private.cosmetic_crate_loot as loot join private.cosmetic_crates as crate on crate.id = loot.crate_id
     where cosmetic_id = item.id and crate.available) <> 1), 0::bigint,
   'each hat and apron is in exactly one box');

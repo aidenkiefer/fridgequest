@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { shapeName, slotNames, type CatalogPiece } from "@/lib/admin/admin";
 import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
-import { rarities } from "@/lib/quests/loot-box";
+import { boxRarities } from "@/lib/quests/loot-box";
 import { PieceArt, RarityTag, field, pieceName } from "./parts";
 
 /** Every piece in sections by rarity, with a search. */
@@ -27,7 +27,7 @@ export function PieceGrid({ pieces, onPick }: { pieces: readonly CatalogPiece[];
         </select>
       </div>
       {!shown.length && <p>Nothing matches.</p>}
-      {rarities.map((rarity) => {
+      {boxRarities.map((rarity) => {
         const group = shown.filter((piece) => piece.rarity === rarity);
         if (!group.length) return null;
         return (

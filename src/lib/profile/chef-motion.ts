@@ -1,6 +1,7 @@
 // How Legendary clothes move. Each has a file of changes in public/art/chef-motion,
 // written by art-source/chef-template/export-app.mjs.
 import { cosmetics } from "../quests/catalog.ts";
+import { isShiny, shinies } from "../quests/shinies.ts";
 import type { DrawnChef } from "./chef.ts";
 import { chefHeight, chefPixels, chefWidth, garmentFrames, hatLift, type ChefLayer, type GarmentFrame, type Pixels } from "./chef-pixels.ts";
 
@@ -14,14 +15,14 @@ export function movingPieces(chef: Pick<DrawnChef, "apron" | "hat">) {
     const id = chef[slot];
     if (!id) return false;
     const piece = cosmetics[id];
-    return "rarity" in piece && piece.rarity === "legendary";
+    return "rarity" in piece && (piece.rarity === "legendary" || piece.rarity === "shiny");
   });
 }
 
 function loadGarment(id: string) {
   let frames = loaded.get(id);
   if (!frames) {
-    frames = fetch(`/art/chef-motion/${id}.json`).then(async (response) => {
+    frames = fetch(`/art/chef-motion/${isShiny(id) ? shinies[id].shinyOf : id}.json`).then(async (response) => {
       if (!response.ok) throw new Error(`No motion for ${id}`);
       return garmentFrames(id, (await response.json()) as [ChefLayer, ChefLayer | null][]);
     });

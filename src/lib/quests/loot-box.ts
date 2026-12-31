@@ -1,6 +1,9 @@
 import { isCosmeticId, type CosmeticId } from "./catalog.ts";
 
-export const rarities = ["common", "uncommon", "rare", "legendary"] as const;
+/** What a box can hold. Players make Shinies themselves, out of Legendaries. */
+export const boxRarities = ["common", "uncommon", "rare", "legendary"] as const;
+export type BoxRarity = (typeof boxRarities)[number];
+export const rarities = [...boxRarities, "shiny"] as const;
 export type Rarity = (typeof rarities)[number];
 
 export type LootBox = {
@@ -8,7 +11,7 @@ export type LootBox = {
   name: string;
   price: number;
   /** Every rarity in the box, with its chance out of 1,000 and its pieces. */
-  chances: { rarity: Rarity; perThousand: number; items: CosmeticId[] }[];
+  chances: { rarity: BoxRarity; perThousand: number; items: CosmeticId[] }[];
 };
 
 export type LootPrize = {
@@ -19,6 +22,7 @@ export type LootPrize = {
 };
 
 const isRarity = (value: unknown): value is Rarity => rarities.includes(value as Rarity);
+const isBoxRarity = (value: unknown): value is BoxRarity => boxRarities.includes(value as BoxRarity);
 const isCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
 
 /**
@@ -33,7 +37,7 @@ export function parseLootBox(value: unknown): LootBox | null {
 
   const chances: LootBox["chances"] = [];
   for (const chance of row.chances) {
-    if (!isRarity(chance?.rarity) || !isCount(chance.per_thousand)) return null;
+    if (!isBoxRarity(chance?.rarity) || !isCount(chance.per_thousand)) return null;
     if (!Array.isArray(chance.items) || !chance.items.length || !chance.items.every(isCosmeticId)) return null;
     chances.push({ rarity: chance.rarity, perThousand: chance.per_thousand, items: chance.items });
   }

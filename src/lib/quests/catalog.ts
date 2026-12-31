@@ -1,3 +1,4 @@
+import { shinies, type Shiny, type ShinyId } from "./shinies.ts";
 import { wearables } from "./wearables.ts";
 
 export const currencyName = "crumbs";
@@ -156,7 +157,7 @@ const classicCosmetics = {
   },
 } as const;
 
-export const cosmetics = { ...classicCosmetics, ...wearables };
+export const cosmetics: typeof classicCosmetics & typeof wearables & Record<ShinyId, Shiny> = { ...classicCosmetics, ...wearables, ...shinies };
 
 export type CosmeticId = keyof typeof cosmetics;
 

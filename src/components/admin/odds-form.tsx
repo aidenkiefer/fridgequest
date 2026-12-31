@@ -6,7 +6,7 @@ import { button } from "@/components/friends/styles";
 import { quietAction } from "@/components/kitchen-dialog";
 import { odds } from "@/lib/admin/admin";
 import { averagePrize, oddsTotal, perThousand, type OddsSpread, type OddsTemplate } from "@/lib/admin/odds";
-import { rarities, type Rarity } from "@/lib/quests/loot-box";
+import { boxRarities, type BoxRarity } from "@/lib/quests/loot-box";
 import { AdminDialog, RarityTag, field } from "./parts";
 
 /** Makes or changes an odds template: which rarities a box can hold, and how likely each is. */
@@ -18,14 +18,14 @@ export function OddsForm({ template, isNew, prices, onClose, onDone }: {
   onDone: (message: string) => void;
 }) {
   const [name, setName] = useState(template.name);
-  const [included, setIncluded] = useState<Rarity[]>(rarities.filter((rarity) => template.spread[rarity]));
+  const [included, setIncluded] = useState<BoxRarity[]>(boxRarities.filter((rarity) => template.spread[rarity]));
   const [percents, setPercents] = useState(
-    () => Object.fromEntries(rarities.map((rarity) => [rarity, template.spread[rarity] ? String(template.spread[rarity] / 10) : ""])) as Record<Rarity, string>,
+    () => Object.fromEntries(boxRarities.map((rarity) => [rarity, template.spread[rarity] ? String(template.spread[rarity] / 10) : ""])) as Record<BoxRarity, string>,
   );
   const [error, setError] = useState("");
   const [saving, startSaving] = useTransition();
 
-  const share = (rarity: Rarity) => (included.includes(rarity) ? perThousand(percents[rarity]) ?? 0 : 0);
+  const share = (rarity: BoxRarity) => (included.includes(rarity) ? perThousand(percents[rarity]) ?? 0 : 0);
   const spread: OddsSpread = { common: share("common"), uncommon: share("uncommon"), rare: share("rare"), legendary: share("legendary") };
   const total = oddsTotal(spread);
   const off = 1000 - total;
@@ -67,7 +67,7 @@ export function OddsForm({ template, isNew, prices, onClose, onDone }: {
         </label>
         <fieldset className="grid gap-2">
           <legend className="mb-1 font-bold">Rarities in the box</legend>
-          {rarities.map((rarity) => {
+          {boxRarities.map((rarity) => {
             const on = included.includes(rarity);
             return (
               <div key={rarity} className="grid min-h-12 grid-cols-[1fr_8rem] items-center gap-3">

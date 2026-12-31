@@ -7,7 +7,7 @@ import { MovingChef } from "@/components/profile/moving-chef";
 import type { Chef } from "@/lib/profile/chef";
 import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
 import { kitchenWall } from "@/lib/quests/kitchen-wall";
-import { rarities, type LootPrize, type Rarity } from "@/lib/quests/loot-box";
+import { boxRarities, rarities, type BoxRarity, type LootPrize, type Rarity } from "@/lib/quests/loot-box";
 import { playSound } from "@/lib/sound";
 import { LootBoxArt } from "./loot-box-art";
 import styles from "./loot-box.module.css";
@@ -28,6 +28,7 @@ const party: Record<Rarity, { glow: string; badge: string; confetti: number }> =
   uncommon: { glow: "#c5e88a", badge: "#9be4be", confetti: 22 },
   rare: { glow: "#8fd0f0", badge: "#8fd0f0", confetti: 32 },
   legendary: { glow: "#ffd44f", badge: "#ffd44f", confetti: 36 },
+  shiny: { glow: "#ffad5c", badge: "#ffad5c", confetti: 36 },
 };
 const colors = ["#ff695b", "#ffd44f", "#6acaff", "#5ed8a2", "#ff9638", "#a866a8"];
 
@@ -56,6 +57,7 @@ const glints: Record<Rarity, [number, number][]> = {
   uncommon: [[4.5, -4], [-4.75, -1]],
   rare: [[-4.75, -4], [5, 2.5], [5, -3.5], [-5, 3]],
   legendary: [[-5, -4.5], [5, 3], [5.25, -4], [-5.25, 3.25], [0, -6.25], [-6.5, -0.5], [6.5, -0.75]],
+  shiny: [],
 };
 
 function Glints({ rarity }: { rarity: Rarity }) {
@@ -86,12 +88,15 @@ function Prize({ prize, chef }: { prize: LootPrize; chef: Chef }) {
 }
 
 function PrizeNote({ prize }: { prize: LootPrize }) {
+  const spare = prize.rarity === "shiny" ? "a spare to gift"
+    : prize.rarity === "legendary" ? "a spare to gift, or to save until you have 3 for a Shiny"
+    : "a spare to gift or recycle";
   return (
     <p className="flex flex-wrap items-center justify-center gap-2 font-bold">
       <span className="rounded-lg border-2 border-border px-2 py-0.5 capitalize" style={{ background: party[prize.rarity].badge }}>
         {prize.rarity}
       </span>
-      {prize.isNew ? "New in your inventory!" : `You had this one, so now you have a spare to gift${prize.rarity === "legendary" ? "" : " or recycle"}.`}
+      {prize.isNew ? "New in your inventory!" : `You had this one, so now you have ${spare}.`}
     </p>
   );
 }
@@ -109,9 +114,9 @@ export function PrizeDialog({ prize, chef, onWear, onClose }: {
   useEffect(() => {
     const modal = dialog.current!;
     modal.showModal();
-    playSound("chime");
+    playSound(prize.rarity === "shiny" ? "fanfare" : "chime");
     return () => modal.close();
-  }, []);
+  }, [prize.rarity]);
 
   return (
     <dialog
@@ -164,7 +169,7 @@ export function LootBoxModal({
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const [phase, setPhase] = useState<Phase>("idle");
-  const [tier, setTier] = useState<Rarity>("common");
+  const [tier, setTier] = useState<BoxRarity>("common");
   const [prize, setPrize] = useState<LootPrize | null>(null);
   const [error, setError] = useState("");
 
@@ -215,7 +220,7 @@ export function LootBoxModal({
     ]);
     if (result.prize) {
       if (!calm) {
-        for (const step of rarities.slice(1, rarities.indexOf(result.prize.rarity) + 1)) {
+        for (const step of boxRarities.slice(1, rarities.indexOf(result.prize.rarity) + 1)) {
           setTier(step);
           await pause(230);
         }
