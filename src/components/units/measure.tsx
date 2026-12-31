@@ -2,11 +2,11 @@
 
 import { useSyncExternalStore } from "react";
 import { formatMeasure, type StoredUnit } from "@/lib/recipes/measures";
-import { readUnitSystem, watchUnitSystem, type UnitSystem } from "@/lib/units";
+import { defaultUnitSystem, readUnitSystem, watchUnitSystem, type UnitSystem } from "@/lib/units";
 
-/** This device's choice. The server doesn't know it, so the first paint is metric. */
+/** This device's choice. The server doesn't know it, so the first paint uses the default. */
 export function useUnitSystem(): UnitSystem {
-  return useSyncExternalStore(watchUnitSystem, readUnitSystem, () => "metric");
+  return useSyncExternalStore(watchUnitSystem, readUnitSystem, () => defaultUnitSystem);
 }
 
 /** A saved amount in the units this device uses. */

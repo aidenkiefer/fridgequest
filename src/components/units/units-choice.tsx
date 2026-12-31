@@ -5,8 +5,8 @@ import { writeUnitSystem, type UnitSystem } from "@/lib/units";
 import { useUnitSystem } from "./measure";
 
 const choices: readonly { value: UnitSystem; name: string; example: string }[] = [
-  { value: "metric", name: "Metric", example: "g, ml" },
   { value: "imperial", name: "Imperial", example: "oz, lb, cups" },
+  { value: "metric", name: "Metric", example: "g, ml" },
 ];
 
 export function UnitsChoice() {
