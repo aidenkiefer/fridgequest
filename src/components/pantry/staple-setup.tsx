@@ -39,11 +39,9 @@ export function StapleSetup({
           const checked = Boolean(selected[staple.id]);
           const start = fromStored(staple.defaultQuantity, staple.unit, system, staple.id);
           const key = `${system}-${staple.id}`;
-          const typed = quantities[key];
-          const saved =
-            typed === undefined
-              ? staple.defaultQuantity
-              : (toStored(staple.id, Number(typed), start.unit)?.quantity ?? "");
+          // The suggestion is rounded, so imperial starts at 2 cups and not 2.08.
+          const typed = quantities[key] ?? String(Math.round(start.amount));
+          const saved = toStored(staple.id, Number(typed), start.unit)?.quantity ?? "";
           return (
             <li
               key={staple.id}
@@ -81,7 +79,7 @@ export function StapleSetup({
                   min={staple.unit === "count" ? 1 : 0.01}
                   step={staple.unit === "count" ? 1 : "any"}
                   inputMode="decimal"
-                  value={typed ?? start.amount}
+                  value={typed}
                   disabled={already || !checked || pending}
                   onChange={(event) =>
                     setQuantities((current) => ({

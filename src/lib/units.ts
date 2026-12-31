@@ -1,15 +1,17 @@
 /** Which units amounts are shown and typed in. Saved amounts never change. */
 export type UnitSystem = "metric" | "imperial";
 
+export const defaultUnitSystem: UnitSystem = "imperial";
+
 const key = "fridgequest.units";
 const changed = "fridgequest:units";
 
 export function readUnitSystem(): UnitSystem {
   try {
-    return localStorage.getItem(key) === "imperial" ? "imperial" : "metric";
+    return localStorage.getItem(key) === "metric" ? "metric" : defaultUnitSystem;
   } catch {
-    // Storage can be blocked. Metric is what the pantry saves.
-    return "metric";
+    // Storage can be blocked.
+    return defaultUnitSystem;
   }
 }
 
