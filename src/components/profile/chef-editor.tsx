@@ -1,10 +1,18 @@
 "use client";
 
-import { type FormEvent, type KeyboardEvent, useId, useState, useTransition } from "react";
+import {
+  type CSSProperties,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { saveProfile } from "@/app/profile/actions";
 import { PixelImage } from "@/components/art/pixel-image";
 import {
-  eyeColors,
   hairColors,
   lookFor,
   nameColors,
@@ -12,7 +20,6 @@ import {
   options,
   personalities,
   presentations,
-  skins,
   tagName,
   withPresentation,
   type Chef,
@@ -20,31 +27,27 @@ import {
   type Personality,
   type Presentation,
 } from "@/lib/profile/chef";
+import { chefPaths } from "@/lib/profile/chef-pixels";
 import { kitchenWall } from "@/lib/quests/kitchen-wall";
+import { playSound } from "@/lib/sound";
+import styles from "./chef-editor.module.css";
 import { MovingChef } from "./moving-chef";
 import { pacifico, permanentMarker } from "./name-tag-fonts";
 import { PixelName } from "./pixel-name";
 import sliderStyles from "./presentation-slider.module.css";
 
 const tabs = [
-  { id: "presentation", label: "Presentation", icon: "/art/ui-kit/chef-tabs/chef-tab-presentation.png" },
-  { id: "skin", label: "Skin color", icon: "/art/ui-kit/chef-tabs/chef-tab-head.png" },
-  { id: "hair", label: "Hairstyle and hair color", icon: "/art/ui-kit/chef-tabs/chef-tab-hair.png" },
-  { id: "eyeColor", label: "Eye color", icon: "/art/ui-kit/chef-tabs/chef-tab-eye.png" },
-  { id: "expression", label: "Expression", icon: "/art/ui-kit/chef-tabs/chef-tab-expression.png" },
-  { id: "name", label: "Name and personality", icon: "/art/icons/pencil.png" },
+  { id: "presentation", label: "Presentation", icon: "/art/ui-kit/chef-tabs/chef-tab-presentation.png", tint: "#ffd3dc" },
+  { id: "skin", label: "Skin color", icon: "/art/ui-kit/chef-tabs/chef-tab-head.png", tint: "#ffcea3" },
+  { id: "hair", label: "Hairstyle and hair color", icon: "/art/ui-kit/chef-tabs/chef-tab-hair.png", tint: "#ffe9a0" },
+  { id: "eyeColor", label: "Eye color", icon: "/art/ui-kit/chef-tabs/chef-tab-eye.png", tint: "#b6e6f7" },
+  { id: "expression", label: "Expression", icon: "/art/ui-kit/chef-tabs/chef-tab-expression.png", tint: "#ace7c8" },
+  { id: "name", label: "Name and personality", icon: "/art/icons/pencil.png", tint: "#e4d4f4" },
 ] as const;
 type Tab = (typeof tabs)[number]["id"];
+type Look = "skin" | "hairstyle" | "hairColor" | "eyeColor" | "expression";
 
-const swatches = {
-  skin: Object.fromEntries(
-    Object.entries(skins).map(([key, value]) => [key, value.face]),
-  ),
-  hairColor: Object.fromEntries(
-    Object.entries(hairColors).map(([key, value]) => [key, value.hair]),
-  ),
-  eyeColor: eyeColors,
-};
+const confetti = ["#ff695b", "#ffdf74", "#75dfb9", "#b6e6f7", "#e4d4f4", "#ffb569"];
 
 const presentationStops: Record<
   Presentation,
@@ -106,54 +109,100 @@ function GenderMarks({ presentation }: { presentation: Presentation }) {
   );
 }
 
+/** Red and cream stripes with a scalloped edge, like the shop's. */
+function Awning() {
+  const id = useId();
+  return (
+    <svg aria-hidden="true" className={styles.awning} shapeRendering="crispEdges">
+      <pattern id={id} width="48" height="24" patternUnits="userSpaceOnUse">
+        <path fill="#482835" d="M0 0h48v18h-3v3h-3v3H30v-3h-3v-3h-6v3h-3v3H6v-3H3v-3H0z" />
+        <path fill="#ff695b" d="M0 0h24v15h-3v3h-3v3H6v-3H3v-3H0z" />
+        <path fill="#fffdf2" d="M24 0h24v15h-3v3h-3v3H30v-3h-3v-3h-3z" />
+        <path fill="#48283526" d="M0 0h48v3H0z" />
+      </pattern>
+      <rect width="100%" height="24" fill={`url(#${id})`} />
+    </svg>
+  );
+}
+
+function Check() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 8 8"
+      className="size-3"
+      shapeRendering="crispEdges"
+    >
+      <path
+        fill="currentColor"
+        d="M6 1h2v2H7v1H6v1H5v1H4v1H3V6H2V5H1V4H0V3h2v1h1v1h1V4h1V3h1z"
+      />
+    </svg>
+  );
+}
+
+/** Part of the chef being edited. `fill` covers its box and trims what is left over. */
+function CloseUp({
+  chef,
+  viewBox,
+  fill = false,
+  className,
+}: {
+  chef: DrawnChef;
+  viewBox: string;
+  fill?: boolean;
+  className: string;
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox={viewBox}
+      preserveAspectRatio={fill ? "xMidYMid slice" : undefined}
+      shapeRendering="crispEdges"
+      className={className}
+    >
+      {chefPaths(chef).map(({ fill: color, d }) => (
+        <path key={color} fill={color} d={d} />
+      ))}
+    </svg>
+  );
+}
+
 function Choice({
   name,
   value,
   text,
   checked,
-  swatch,
+  art,
+  className = "",
   onChange,
 }: {
   name: string;
   value: string;
   text: string;
   checked: boolean;
-  swatch?: string;
+  art: ReactNode;
+  className?: string;
   onChange: () => void;
 }) {
   return (
-    <label className="cursor-pointer">
+    <label className={`relative min-w-0 cursor-pointer ${className}`}>
       <input
         type="radio"
         name={name}
         value={value}
         checked={checked}
         onChange={onChange}
-        className="peer sr-only"
+        className="sr-only"
       />
-      <span className={`flex min-h-11 items-center justify-center rounded-lg border-2 border-border bg-[#fffdf5] px-1 text-center text-sm leading-tight font-semibold ${swatch ? "flex-col gap-0.5 py-0.5" : "gap-1"} shadow-[0_2px_0_var(--border)] peer-checked:translate-y-0.5 peer-checked:bg-[#ffdf80] peer-checked:shadow-none peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#244e92] active:translate-y-0.5`}>
-        {(swatch || checked) && (
-          <span className="flex items-center gap-1">
-            {swatch && (
-              <span
-                aria-hidden="true"
-                className="h-3 w-3 shrink-0 rounded-sm border border-border"
-                style={{ backgroundColor: swatch }}
-              />
-            )}
-            {checked && (
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 9 7"
-                className="w-3 shrink-0"
-                fill="currentColor"
-              >
-                <path d="M0 3h2v1h1v1h1V3h1V2h1V1h1V0h2v2H8v1H7v1H6v1H5v1H4v1H2V6H1V5H0z" />
-              </svg>
-            )}
+      <span className={styles.tile}>
+        <span className={styles.art}>{art}</span>
+        {text}
+        {checked && (
+          <span className={styles.badge}>
+            <Check />
           </span>
         )}
-        {text}
       </span>
     </label>
   );
@@ -173,6 +222,7 @@ export function ChefEditor({
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
   const [saved, setSaved] = useState(false);
+  const stand = useRef<HTMLDivElement>(null);
   const look = lookFor(chef.presentation);
   const nameChars = Array.from(name.trim());
   const nameTooLong = nameChars.length > nameLimit;
@@ -185,6 +235,20 @@ export function ChefEditor({
   // Most hats cover the hair, so the chef takes theirs off while it is being picked.
   const bareheaded: DrawnChef = { ...chef, hat: null };
   const shown = tab === "hair" ? bareheaded : chef;
+
+  function hop(times = 1) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    stand.current?.animate(
+      { translate: ["0 0", "0 -8px", "0 0"] },
+      { duration: 240, iterations: times, easing: "steps(4, end)" },
+    );
+  }
+
+  function pick(next: Partial<Chef>) {
+    setChef({ ...chef, ...next });
+    playSound("bloop");
+    hop();
+  }
 
   function moveTab(event: KeyboardEvent<HTMLDivElement>) {
     const at = tabs.findIndex(({ id }) => id === tab);
@@ -207,37 +271,78 @@ export function ChefEditor({
     role: "tabpanel",
     id: `${tabId}-${id}-panel`,
     "aria-labelledby": `${tabId}-${id}`,
-    className: `col-start-1 row-start-1 grid min-w-0 content-start gap-3 ${tab === id ? "" : "invisible"}`,
+    className: `col-start-1 row-start-1 flex min-w-0 flex-col gap-2 ${tab === id ? "" : "invisible"}`,
   });
 
-  const choices = (
-    field: "skin" | "hairColor" | "eyeColor" | "hairstyle" | "expression",
-    label: string,
-  ) => {
-    const list: Record<string, string> =
+  // The pictures try each option on this chef, so only the open tab draws them.
+  const picture = (field: Look, value: string) => {
+    if (field === "hairColor") {
+      return (
+        <span
+          className="size-full shadow-[inset_0_3px_#ffffff59]"
+          style={{ backgroundColor: hairColors[value as Chef["hairColor"]].hair }}
+        />
+      );
+    }
+    if (tab !== (field === "hairstyle" ? "hair" : field)) return null;
+    const wearer = { ...bareheaded, [field]: value };
+    if (field === "hairstyle" || field === "skin") {
+      return (
+        <CloseUp
+          chef={wearer}
+          viewBox={field === "skin" ? "8 4 64 56" : "0 4 80 56"}
+          className="absolute inset-0 size-full"
+        />
+      );
+    }
+    return (
+      <CloseUp
+        chef={wearer}
+        viewBox={field === "eyeColor" ? "18 24 44 30" : "18 30 44 28"}
+        fill
+        className="absolute inset-0 size-full"
+      />
+    );
+  };
+
+  const choices = (field: Look, label: string, hideLabel = false) => {
+    const list: [string, string][] = Object.entries(
       field === "hairstyle" || field === "expression"
         ? look[field]
-        : options[field];
-    const colors: Record<string, string> | undefined =
-      field === "hairstyle" || field === "expression"
-        ? undefined
-        : swatches[field];
+        : options[field],
+    );
     return (
       <fieldset
-        className={`grid min-w-0 gap-2 ${field === "skin" ? "grid-cols-4 sm:grid-cols-3" : "grid-cols-3"}`}
+        className={`flex min-w-0 flex-col ${field === "hairColor" ? "" : "flex-1"}`}
       >
-        <legend className="mb-1 font-bold">{label}</legend>
-        {Object.entries(list).map(([value, text]) => (
-          <Choice
-            key={value}
-            name={field}
-            value={value}
-            text={text}
-            checked={chef[field] === value}
-            swatch={colors?.[value]}
-            onChange={() => setChef({ ...chef, [field]: value })}
-          />
-        ))}
+        <legend className={hideLabel ? "sr-only" : styles.heading}>{label}</legend>
+        <div
+          className={field === "hairColor" ? "flex gap-1 text-xs" : `grid flex-1 auto-rows-fr gap-2 text-[0.8125rem] ${field === "skin" ? "grid-cols-12" : "grid-cols-6"}`}
+        >
+          {list.map(([value, text], at) => (
+            <Choice
+              key={value}
+              name={field}
+              value={value}
+              text={text}
+              checked={chef[field] === value}
+              art={picture(field, value)}
+              // Seven skins fill two rows, with room for the longer names. Five eye colors sit three over two.
+              className={
+                field === "skin"
+                  ? at < 5
+                    ? "col-span-3"
+                    : at === 5
+                      ? "col-span-4"
+                      : "col-span-5"
+                  : field === "hairColor"
+                    ? "flex-auto"
+                    : `col-span-2 ${list.length === 5 && at === 3 ? "col-start-2" : ""}`
+              }
+              onChange={() => pick({ [field]: value })}
+            />
+          ))}
+        </div>
       </fieldset>
     );
   };
@@ -258,6 +363,8 @@ export function ChefEditor({
           setName(name.trim());
           setMessage("");
           setSaved(true);
+          playSound("chime");
+          hop(3);
         }
       } catch {
         setMessage(
@@ -271,28 +378,39 @@ export function ChefEditor({
     <form
       method="post"
       onSubmit={save}
-      className="grid gap-3 sm:grid-cols-[5fr_8fr] sm:gap-4"
+      className="grid gap-3 sm:grid-cols-[1fr_2fr] sm:gap-4"
       onChange={() => {
         setMessage("");
         setSaved(false);
       }}
     >
       <div
-        className="flex h-[clamp(8rem,calc(88dvh-27.5rem-max(1rem,env(safe-area-inset-bottom))),24rem)] w-full items-center justify-between gap-2 overflow-hidden rounded-xl border-3 border-border px-2 py-3 sm:h-full sm:flex-col"
+        className={`${styles.stage} flex w-full items-end justify-center gap-3 px-3 pt-4 pb-3 sm:flex-col sm:items-center sm:justify-end`}
         style={kitchenWall(chef.background)}
       >
-        <div className="flex h-full min-h-0 min-w-0 flex-1 items-center justify-center gap-2 sm:w-full">
-          <Sparkles className={`mb-12 w-6 shrink-0 ${tab === "name" ? "max-sm:hidden" : ""}`} />
-          <MovingChef
-            chef={shown}
-            className="h-full max-h-60 w-auto min-w-0"
-          />
-          <Sparkles className={`mt-12 w-6 shrink-0 rotate-180 ${tab === "name" ? "max-sm:hidden" : ""}`} />
+        <Awning />
+        <div className={styles.floor} />
+        <Sparkles
+          className={`${styles.sparkle} absolute top-[34%] left-[7%] w-6`}
+        />
+        <Sparkles
+          className={`${styles.sparkle} absolute top-[46%] right-[7%] w-6 rotate-180`}
+        />
+        <div
+          className={`relative flex min-h-0 justify-center ${tab === "name" ? "h-[min(100%,9.5rem)] sm:h-auto" : "h-[min(100%,15rem)] sm:h-auto"}`}
+        >
+          <div className={styles.shadow} />
+          <div ref={stand} className="flex h-full">
+            <MovingChef
+              chef={shown}
+              className="h-full w-auto sm:h-auto sm:w-36"
+            />
+          </div>
         </div>
         {tab === "name" && (
-          <div className="flex h-24 w-[56%] shrink-0 sm:w-full -rotate-1 flex-col items-center justify-center overflow-hidden rounded-sm border-3 border-border bg-[#fff4c4] px-3 py-1 text-center shadow-[3px_3px_0_var(--border)]">
+          <div className="mb-5 flex h-[min(5rem,70%)] min-w-0 flex-1 -rotate-2 flex-col items-center justify-center overflow-hidden rounded-md border-3 border-border bg-[#fff4c4] px-3 py-1 text-center shadow-[inset_0_3px_#fffdf2,3px_3px_0_var(--border)] sm:mb-2 sm:h-20 sm:w-full sm:flex-none">
             <p
-              className="text-sm tracking-[0.22em] text-muted"
+              className="text-sm tracking-[0.22em] text-muted max-sm:[@media(max-height:44rem)]:hidden"
               style={{ fontFamily: "var(--font-display), monospace" }}
             >
               HELLO, CHEF
@@ -305,15 +423,30 @@ export function ChefEditor({
             />
           </div>
         )}
+        {saved &&
+          Array.from({ length: 14 }, (_, i) => (
+            <i
+              key={i}
+              aria-hidden="true"
+              className={styles.bit}
+              style={
+                {
+                  left: `${4 + ((i * 37) % 92)}%`,
+                  "--bit": confetti[i % confetti.length],
+                  "--delay": `${(i * 90) % 520}ms`,
+                } as CSSProperties
+              }
+            />
+          ))}
       </div>
-      <fieldset disabled={pending} className="grid min-w-0 gap-3">
+      <fieldset disabled={pending} className="min-w-0">
         <div
           role="tablist"
           aria-label="Chef options"
-          className="grid grid-cols-6 gap-1 border-b-3 border-border"
+          className={styles.tabs}
           onKeyDown={moveTab}
         >
-          {tabs.map(({ id, label, icon }) => (
+          {tabs.map(({ id, label, icon, tint }) => (
             <button
               key={id}
               type="button"
@@ -324,21 +457,36 @@ export function ChefEditor({
               aria-controls={`${tabId}-${id}-panel`}
               tabIndex={tab === id ? 0 : -1}
               onClick={() => setTab(id)}
-              className="flex h-12 min-w-0 cursor-pointer items-center justify-center overflow-hidden rounded-t-lg border-2 border-b-0 border-border bg-[#fffdf5] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#244e92] aria-selected:bg-[#ffdf80]"
+              className={styles.tab}
+              style={{ "--tint": tint } as CSSProperties}
             >
               <PixelImage src={icon} width={32} />
             </button>
           ))}
         </div>
-        <div className="grid min-w-0">
+        <div
+          className={styles.panels}
+          style={
+            {
+              "--tint": tabs.find(({ id }) => id === tab)?.tint,
+            } as CSSProperties
+          }
+        >
           <div {...panel("presentation")}>
-            <fieldset className="grid gap-2">
+            <fieldset className="my-auto">
               <legend className="sr-only">Presentation</legend>
               <input type="hidden" name="presentation" value={chef.presentation} />
-              <div className="grid gap-1">
+              <div>
                 <div className="grid grid-cols-3 place-items-center">
                   {presentations.map((stop) => (
-                    <GenderMarks key={stop} presentation={stop} />
+                    <div key={stop} className="grid w-full place-items-center gap-1">
+                      <CloseUp
+                        chef={{ ...withPresentation(chef, stop), hat: null }}
+                        viewBox="0 4 80 56"
+                        className={`h-20 w-full max-w-28 ${chef.presentation === stop ? "" : "opacity-50"}`}
+                      />
+                      <GenderMarks presentation={stop} />
+                    </div>
                   ))}
                 </div>
                 <div className={sliderStyles.wrap}>
@@ -358,7 +506,7 @@ export function ChefEditor({
                     aria-label="Presentation"
                     onChange={(event) => {
                       const next = presentations[Number(event.target.value)];
-                      if (next) setChef(withPresentation(chef, next));
+                      if (next) pick(withPresentation(chef, next));
                     }}
                     className={sliderStyles.slider}
                   />
@@ -369,15 +517,15 @@ export function ChefEditor({
           <div {...panel("skin")}>{choices("skin", "Skin color")}</div>
           <div {...panel("hair")}>
             {choices("hairstyle", "Hairstyle")}
-            {choices("hairColor", "Hair color")}
+            {choices("hairColor", "Hair color", true)}
           </div>
           <div {...panel("eyeColor")}>{choices("eyeColor", "Eye color")}</div>
           <div {...panel("expression")}>
             {choices("expression", "Expression")}
           </div>
           <div {...panel("name")}>
-            <label className="grid gap-1 font-bold">
-              Chef name
+            <label className="relative block">
+              <span className={styles.heading}>Chef name</span>
               <input
                 type="text"
                 name="display_name"
@@ -385,7 +533,12 @@ export function ChefEditor({
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 maxLength={nameTooLong ? undefined : nameLimit}
-                className="min-h-11 w-full rounded-lg border-2 border-border bg-[#fffdf5] px-3 font-normal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#244e92]"
+                className="min-h-11 w-full rounded-xl border-3 border-border bg-card pr-12 pl-3 font-semibold shadow-[inset_0_3px_#48283514] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2056b5]"
+              />
+              <PixelImage
+                src="/art/icons/pencil.png"
+                width={32}
+                className="pointer-events-none absolute right-2 bottom-1.5"
               />
             </label>
             {nameTooLong && (
@@ -395,60 +548,79 @@ export function ChefEditor({
               </p>
             )}
             <fieldset>
-              <legend className="mb-1 font-bold">Personality</legend>
+              <legend className={styles.heading}>Personality</legend>
               <div className="grid grid-cols-2 gap-2">
                 {(Object.keys(personalities) as Personality[]).map((value) => (
-                  <label key={value} className="cursor-pointer">
+                  <label key={value} className="relative cursor-pointer">
                     <input
                       type="radio"
                       name="personality"
                       value={value}
                       checked={chef.personality === value}
-                      onChange={() => setChef({ ...chef, personality: value })}
-                      className="peer sr-only"
+                      onChange={() => pick({ personality: value })}
+                      className="sr-only"
                     />
-                    <span className="flex min-h-11 items-center justify-center rounded-lg border-2 border-border bg-[#fffdf5] px-3 text-sm font-semibold shadow-[0_2px_0_var(--border)] peer-checked:translate-y-0.5 peer-checked:bg-[#ffdf80] peer-checked:shadow-none peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#244e92]">
+                    <span
+                      className={`${styles.tile} items-center justify-center`}
+                      style={{
+                        font: `400 1.25rem/1 ${(value === "fancy" ? pacifico : permanentMarker).style.fontFamily}`,
+                      }}
+                    >
                       {personalities[value].label}
+                      {chef.personality === value && (
+                        <span className={styles.badge}>
+                          <Check />
+                        </span>
+                      )}
                     </span>
                   </label>
                 ))}
               </div>
             </fieldset>
-            <fieldset className="flex gap-2">
+            <fieldset>
               <legend className="sr-only">Name color</legend>
-              {(Object.keys(nameColors) as Array<keyof typeof nameColors>).map(
-                (value) => (
-                  <label key={value} className="cursor-pointer">
-                    <input
-                      type="radio"
-                      name="name_color"
-                      value={value}
-                      checked={chef.nameColor === value}
-                      aria-label={nameColors[value].label}
-                      onChange={() => setChef({ ...chef, nameColor: value })}
-                      className="peer sr-only"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="block h-7 w-7 rounded-sm border-2 border-border shadow-[0_2px_0_var(--border)] peer-checked:translate-y-0.5 peer-checked:shadow-none peer-checked:outline-3 peer-checked:outline-offset-2 peer-checked:outline-[#244e92] peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#244e92]"
-                      style={{ backgroundColor: nameColors[value].fill }}
-                    />
-                  </label>
-                ),
-              )}
+              <div className="grid grid-cols-5 gap-2 pt-1">
+                {(Object.keys(nameColors) as Array<keyof typeof nameColors>).map(
+                  (value) => (
+                    <label key={value} className="relative cursor-pointer">
+                      <input
+                        type="radio"
+                        name="name_color"
+                        value={value}
+                        checked={chef.nameColor === value}
+                        aria-label={nameColors[value].label}
+                        onChange={() => pick({ nameColor: value })}
+                        className="sr-only"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={styles.swatch}
+                        style={{ backgroundColor: nameColors[value].fill }}
+                      >
+                        {chef.nameColor === value && <Check />}
+                      </span>
+                    </label>
+                  ),
+                )}
+              </div>
             </fieldset>
           </div>
         </div>
         <p
           role="status"
-          className={message && !pending ? "text-center font-semibold" : "sr-only"}
+          className={message && !pending ? "mt-3 text-center font-semibold" : "sr-only"}
         >
           {pending ? "" : saved ? "Chef saved!" : message}
         </p>
         <button
           type="submit"
-          className="min-h-12 cursor-pointer rounded-xl border-3 border-border bg-[#75dfb9] font-mono text-lg font-bold shadow-[0_4px_0_var(--border)] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#244e92] active:translate-y-1 active:shadow-none disabled:cursor-wait"
+          data-saved={saved || undefined}
+          className={`${styles.save} mt-3.5 w-full`}
         >
+          <PixelImage
+            src={saved ? "/art/status/ready.png" : "/art/nav/profile.png"}
+            width={32}
+          />
           {pending ? "Saving…" : saved ? "Chef saved!" : "Save chef"}
         </button>
       </fieldset>
