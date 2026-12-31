@@ -111,6 +111,5 @@ All 11 older Legendaries stay, with new and more detailed art in `art-source/che
 
 The app draws every piece, and `supabase/migrations/20261230032000_costume_sets.sql` adds the pieces, the audit, and the boxes. Release in this order:
 
-1. Merge the box pictures. Until then, a themed box shows the strawberry box.
-2. Deploy the app, which must know every piece before the shop can offer it.
-3. Run the database updates. The color boxes go off sale, and the current week is picked again.
+1. Deploy the app, which must know every piece before the shop can offer it.
+2. Run the database updates. The color boxes go off sale, and the current week is picked again.
