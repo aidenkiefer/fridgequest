@@ -2,7 +2,7 @@
 // Shapes are written as math on the pixel grid. dx is the distance from the center line.
 import { alphaAt, getPixel, makeCanvas, setPixel } from "../cosmetics/tools/lib/canvas.mjs";
 import { hexToRgb } from "../cosmetics/tools/lib/palettes.mjs";
-import { H, HAT_LIFT, INK, W, drawApron, drawArms, drawBody, drawHat } from "./template.mjs";
+import { H, HAT_LIFT, INK, W, drawApron, drawArms, drawBody, drawHat, wearColors } from "./template.mjs";
 
 export const SKINS = {
   milk: { face: "#fff4e4", shade: "#e6d0b6", hand: "#f7ead8", blush: "#f0b4aa" },
@@ -331,13 +331,23 @@ export function drawNewHead({ skin, hair, eye, hairstyle, expression }, { hat = 
 
 // The picture starts HAT_LIFT rows above the template, so tall hats fit.
 export function drawChef(look, outfit = {}, { line = 2 } = {}) {
-  const { back, head, front } = drawNewHead(look, { hat: Boolean(outfit.hat) });
-  const layers = [back, drawBody(1), outfit.apron && drawApron(outfit.apron), drawArms(null, 1, SKINS[look.skin].hand), head, front];
+  const { back, head, front } = drawNewHead(look, { hat: Boolean(outfit.hat) && !outfit.hat.open });
+  const { hand } = SKINS[look.skin];
+  const dyes = new Map(Object.entries(wearColors(outfit.apron?.wear, hand)).map(([from, to]) => [hexToRgb(from).join(), hexToRgb(to)]));
+  const worn = (layer) => {
+    for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) {
+      const color = alphaAt(layer, x, y) && dyes.get(getPixel(layer, x, y).slice(0, 3).join());
+      if (color) setPixel(layer, x, y, color);
+    }
+    return layer;
+  };
+  const layers = [back, worn(drawBody(1)), outfit.apron && drawApron(outfit.apron), worn(drawArms(null, 1, hand)), head, front];
   const tall = H + HAT_LIFT;
   const out = makeCanvas(W, tall);
   const add = (layer, lift) => { for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) if (alphaAt(layer, x, y)) setPixel(out, x, y + lift, getPixel(layer, x, y).slice(0, 3)); };
   for (const layer of layers) if (layer) add(layer, HAT_LIFT);
-  if (outfit.hat) add(drawHat(outfit.hat), 0);
+  const hat = outfit.hat && drawHat(outfit.hat);
+  if (hat) add(hat, 0);
   const clear = (x, y) => x < 0 || y < 0 || x >= W || y >= tall || !alphaAt(out, x, y);
   const ink = (test) => {
     const found = [];
@@ -349,5 +359,8 @@ export function drawChef(look, outfit = {}, { line = 2 } = {}) {
   ink((x, y) => clear(x, y) && sides.every(([a, b]) => !clear(x + a, y + b)));
   // Aiden chose the bold outline: one extra pixel of ink inside the whole silhouette.
   if (line === 2) ink((x, y) => !clear(x, y) && sides.some(([a, b]) => clear(x + a, y + b) || clear(x + 2 * a, y + 2 * b)));
+  // Sparks, smoke and other loose effects sit on top of the outline.
+  if (layers[2]?.fx) add(layers[2].fx, HAT_LIFT);
+  if (hat?.fx) add(hat.fx, 0);
   return out;
 }

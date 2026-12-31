@@ -1,10 +1,28 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { PixelImage } from "@/components/art/pixel-image";
-import { lootBoxLook } from "@/lib/quests/loot-art";
+import { isThemed, lootBoxLook } from "@/lib/quests/loot-art";
+import styles from "./loot-box-splash.module.css";
 
-/** The open box with a few of the pieces it can give. */
-export function LootBoxSplash({ id, className }: { id: string; className?: string }) {
-  return <PixelImage src={`/art/loot/${lootBoxLook(id)}-splash.png`} width={256} height={192} className={className} />;
+/** The open box with a few of the pieces it can give. Themed boxes take turns with twelve. */
+export function LootBoxSplash({ id, className = "" }: { id: string; className?: string }) {
+  const look = lootBoxLook(id);
+  if (!isThemed(look)) return <PixelImage src={`/art/loot/${look}-splash.png`} width={256} height={192} className={className} />;
+
+  const pieces = (name: "set-a" | "set-b", className: string) => (
+    <div className={className} style={{ "--set": `url("/art/loot/${look}-${name}.png")` } as CSSProperties}>
+      {Array.from({ length: 6 }, (_, i) => <span key={i} className={styles.piece} />)}
+    </div>
+  );
+  return (
+    <div className={`${styles.splash} rounded-xl border-[3px] border-border ${className}`} aria-hidden="true">
+      <div className={styles.stage}>
+        <PixelImage src={`/art/loot/${look}-splash.png`} width={280} height={256} className="absolute inset-0 max-w-none" />
+        {pieces("set-a", styles.first)}
+        {pieces("set-b", styles.second)}
+        <span className={styles.puff} />
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -45,13 +63,16 @@ export function LootBoxArt({
 
 /** The closed box, cropped to fill a square slot. */
 export function LootBoxTile({ id, className = "" }: { id: string; className?: string }) {
+  const look = lootBoxLook(id);
+  // Themed boxes are wider and taller, so they need a looser crop.
+  const crop = isThemed(look) ? "top-[-27.3%] left-[-4.5%] w-[109.1%]" : "top-[-43.6%] left-[-11.5%] w-[123%]";
   return (
     <span className={`relative block aspect-square ${className}`}>
       <PixelImage
-        src={`/art/loot/${lootBoxLook(id)}-closed.png`}
+        src={`/art/loot/${look}-closed.png`}
         width={96}
         height={116}
-        className="absolute top-[-43.6%] left-[-11.5%] h-auto w-[123%] max-w-none"
+        className={`absolute h-auto max-w-none ${crop}`}
       />
     </span>
   );

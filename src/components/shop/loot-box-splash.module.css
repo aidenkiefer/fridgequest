@@ -1,0 +1,108 @@
+/*
+ * Two sets of pieces take turns every 5 seconds. A puff of smoke, eight frames of 80ms,
+ * covers each switch: the old set goes on its third frame and the new one shows on its fifth.
+ * Starting a second in means the first set is already out.
+ */
+.splash {
+  --turn: 5s;
+  position: relative;
+  box-sizing: content-box;
+  flex-shrink: 0;
+  /* On the narrowest phones the sides lose some empty background instead of the card growing. */
+  width: min(280px, 100vw - 60px);
+  height: 256px;
+  overflow: hidden;
+}
+
+.stage {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 140px);
+  width: 280px;
+  height: 256px;
+}
+
+.first,
+.second,
+.puff {
+  position: absolute;
+  inset: 0;
+}
+
+.first {
+  animation: first calc(var(--turn) * 2) step-end -1s infinite;
+}
+
+.second {
+  opacity: 0;
+  animation: second calc(var(--turn) * 2) step-end -1s infinite;
+}
+
+/* Each piece is its own window onto the set's picture, so it can float by itself. */
+.piece {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: 78px;
+  height: 64px;
+  background: var(--set) calc(var(--x) * -1) calc(var(--y) * -1) / 280px 256px no-repeat;
+  image-rendering: pixelated;
+  will-change: transform;
+  animation: float var(--drift) ease-in-out var(--start) infinite;
+}
+
+/* The windows match SPOTS in art-source/loot/splash.mjs. */
+.piece:nth-child(1) { --x: 92px; --y: 18px; --drift: 3.1s; --start: -0.4s; width: 96px; height: 52px; }
+.piece:nth-child(2) { --x: 14px; --y: 55px; --drift: 2.7s; --start: -1.9s; }
+.piece:nth-child(3) { --x: 188px; --y: 55px; --drift: 2.9s; --start: -1.1s; }
+.piece:nth-child(4) { --x: 92px; --y: 186px; --drift: 2.8s; --start: -2.2s; width: 96px; height: 52px; }
+.piece:nth-child(5) { --x: 14px; --y: 137px; --drift: 3.2s; --start: -0.9s; }
+.piece:nth-child(6) { --x: 188px; --y: 137px; --drift: 2.6s; --start: -1.6s; }
+
+.puff {
+  opacity: 0;
+  background: url("/art/loot/puff.png") 0 0 / 2240px 256px no-repeat;
+  image-rendering: pixelated;
+  animation: puff var(--turn) step-end -1s infinite;
+}
+
+/* Up like a balloon, with a little bob at the top. */
+@keyframes float {
+  0%, 100% { transform: translateY(3px); }
+  44% { transform: translateY(-4px); }
+  58% { transform: translateY(-2px); }
+  70% { transform: translateY(-3px); }
+}
+
+@keyframes first {
+  0% { opacity: 0; }
+  3.2% { opacity: 1; }
+  51.6% { opacity: 0; }
+}
+
+@keyframes second {
+  0% { opacity: 1; }
+  1.6% { opacity: 0; }
+  53.2% { opacity: 1; }
+}
+
+@keyframes puff {
+  0% { opacity: 1; background-position: 0 0; }
+  1.6% { opacity: 1; background-position: -280px 0; }
+  3.2% { opacity: 1; background-position: -560px 0; }
+  4.8% { opacity: 1; background-position: -840px 0; }
+  6.4% { opacity: 1; background-position: -1120px 0; }
+  8% { opacity: 1; background-position: -1400px 0; }
+  9.6% { opacity: 1; background-position: -1680px 0; }
+  11.2% { opacity: 1; background-position: -1960px 0; }
+  12.8% { opacity: 0; background-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .first,
+  .second,
+  .piece,
+  .puff {
+    animation: none;
+  }
+}
