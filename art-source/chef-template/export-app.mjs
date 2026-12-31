@@ -1,27 +1,16 @@
 // Writes the chef, every hairstyle and expression, and every hat and apron into the app.
 //   node art-source/chef-template/export-app.mjs
 // Run it after changing a design. Skin, hair and eye colors are exported as names,
-// because the app fills them in for each chef.
-import { writeFileSync } from "node:fs";
-import { alphaAt, blit, fill, getPixel, makeCanvas, scaleNearest } from "../cosmetics/tools/lib/canvas.mjs";
+// because the app fills them in for each chef. It also writes how each legendary moves.
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { alphaAt, blit, fill, getPixel, makeCanvas, scaleNearest, setPixel } from "../cosmetics/tools/lib/canvas.mjs";
 import { hexToRgb } from "../cosmetics/tools/lib/palettes.mjs";
 import { encodePng } from "../cosmetics/tools/lib/png.mjs";
-import { CLASSIC_DESIGNS, NAMED_DESIGNS, VARIATION_DESIGNS } from "./classics.mjs";
-import { GEAR_DESIGNS } from "./gear.mjs";
+import { WEARABLES } from "./boxes.mjs";
+import { CLASSIC_DESIGNS } from "./classics.mjs";
+import { clock } from "./costume-kit.mjs";
 import { EXPRESSIONS, HAIRSTYLES, drawChef, drawFace, drawSkull, mix } from "./heads.mjs";
-import { SHAPE_DESIGNS } from "./shapes.mjs";
-import { SUMMER_DESIGNS } from "./summer.mjs";
-import { H, W, drawApron, drawArms, drawBody, drawHat } from "./template.mjs";
-
-export const PIECES = [...VARIATION_DESIGNS, ...NAMED_DESIGNS, ...GEAR_DESIGNS, ...SHAPE_DESIGNS, ...SUMMER_DESIGNS];
-
-// The shape name the shop uses to keep a week varied (cosmetics.shape in the database).
-// Pieces that look the same from a distance share one.
-const LOOKALIKES = {
-  "stitch-pocket-apron": "pocket-apron", "market-pocket-apron": "pocket-apron",
-  "classic-apron": "bib-apron", "novelty-apron": "bib-apron", "badge-overalls": "kitchen-overalls",
-};
-export const shopShape = ({ shape }) => LOOKALIKES[shape] ?? shape;
+import { H, W, drawApron, drawArms, drawBody, drawHat, wearColors } from "./template.mjs";
 
 // Stand-in colors that no piece uses, so each one can be recognized after drawing.
 const skin = { face: "#0000f0", shade: "#0001f0", hand: "#0002f0", blush: "#0003f0" };
@@ -60,6 +49,41 @@ const drawn = (draw) => {
 const each = (table, make) => Object.fromEntries(Object.keys(table).map((key) => [key, make(key)]));
 const face = (tone) => each(EXPRESSIONS, (key) => drawn((c) => drawFace(c, key, { ...skin, tone }, EYE)));
 
+const draw = (design) => (design.slot === "hat" ? drawHat : drawApron)(design);
+/** A hat or apron: its picture, plus loose sparks, dyed sleeves and hats that leave the hair out. */
+function garment(design) {
+  const art = draw(design);
+  const named = (color) => names.get(color) ?? color;
+  const dye = Object.entries(wearColors(design.wear, skin.hand)).map(([from, to]) => `${named(from)}>${to}`).join(" ");
+  return { ...encode(art), ...(art.fx && { fx: encode(art.fx) }), ...(dye && { dye }), ...(design.open && { open: true }) };
+}
+
+const GONE = "#fe00fe";
+names.set(GONE, "-");
+/**
+ * How a legendary moves. Each frame after the still picture holds the pixels that changed
+ * since the frame before ("-" is cleared), then the loose sparks, if it has any.
+ */
+export function motionOf(design) {
+  clock.frame = 0;
+  let last = draw(design);
+  const frames = [];
+  for (clock.frame = 1; clock.frame < clock.frames; clock.frame += 1) {
+    const now = draw(design);
+    const change = makeCanvas(W, H);
+    for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) {
+      const [a, b] = [last, now].map((c) => (alphaAt(c, x, y) ? getPixel(c, x, y).slice(0, 3).join() : ""));
+      if (a !== b) setPixel(change, x, y, b ? getPixel(now, x, y).slice(0, 3) : hexToRgb(GONE));
+    }
+    frames.push([encode(change), now.fx ? encode(now.fx) : null]);
+    last = now;
+  }
+  clock.frame = 0;
+  return frames;
+}
+export const motionFile = (design) => `${JSON.stringify(motionOf(design))}\n`;
+export const LEGENDARIES = WEARABLES.filter(({ rarity }) => rarity === "legendary");
+
 export function exportArt() {
   return {
     body: encode(drawBody(1)),
@@ -69,11 +93,11 @@ export function exportArt() {
     hairFront: each(HAIRSTYLES, (key) => drawn((c) => HAIRSTYLES[key].front(c, hair, skin))),
     // Deep skin tones use darker lines, and the deepest adds a lighter lid.
     face: { light: face(), deep: face("deep"), deepest: face("deepest") },
-    clothes: Object.fromEntries([...CLASSIC_DESIGNS, ...PIECES].map((design) => [design.slug, encode((design.slot === "hat" ? drawHat : drawApron)(design))])),
+    clothes: Object.fromEntries([...CLASSIC_DESIGNS, ...WEARABLES].map((design) => [design.slug, garment(design)])),
   };
 }
 
-const layerText = ({ colors, rows }) => `{ colors: ${JSON.stringify(colors)}, rows: ${JSON.stringify(rows)} }`;
+const layerText = ({ fx, ...layer }) => `{ ${Object.entries(layer).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join(", ")}${fx ? `, fx: ${layerText(fx)}` : ""} }`;
 const text = (value, indent = "  ") => typeof value.rows === "string"
   ? layerText(value)
   : `{\n${Object.entries(value).map(([key, inner]) => `${indent}${/^\w+$/.test(key) ? key : JSON.stringify(key)}: ${text(inner, `${indent}  `)},\n`).join("")}${indent.slice(2)}}`;
@@ -88,13 +112,13 @@ export const catalogFile = () => `// Generated by art-source/chef-template/expor
 // Every layered hat and apron. Its art is in src/lib/profile/chef-art.ts.
 // Rarities follow docs/cosmetic-shop.md.
 export const wearables = {
-${PIECES.map(({ slug, slot, name, rarity }) => `  "${slug}": { slot: "${slot}", name: "${name}", starter: false, rarity: "${rarity}" },`).join("\n")}
+${WEARABLES.map(({ slug, slot, name, rarity }) => `  "${slug}": { slot: "${slot}", name: "${name}", starter: false, rarity: "${rarity}" },`).join("\n")}
 } as const;
 `;
 
 // Every piece worn, in catalog order, for review.
 function sheet() {
-  const all = [...CLASSIC_DESIGNS, ...PIECES];
+  const all = [...CLASSIC_DESIGNS, ...WEARABLES];
   const [apron, hat] = ["white", "toque"].map((slug) => all.find((design) => design.slug === slug));
   const out = makeCanvas(18 * 84, Math.ceil(all.length / 18) * 98);
   fill(out, hexToRgb("#fff8e4"));
@@ -109,6 +133,10 @@ if (import.meta.main) {
   const app = new URL("../../src/lib/", import.meta.url);
   writeFileSync(new URL("profile/chef-art.ts", app), artFile());
   writeFileSync(new URL("quests/wearables.ts", app), catalogFile());
+  const motion = new URL("../../public/art/chef-motion/", import.meta.url);
+  rmSync(motion, { recursive: true, force: true });
+  mkdirSync(motion, { recursive: true });
+  for (const design of LEGENDARIES) writeFileSync(new URL(`${design.slug}.json`, motion), motionFile(design));
   writeFileSync(new URL("out/gear/sheet-every-piece.png", import.meta.url), encodePng(sheet()));
-  console.log(`${PIECES.length} pieces and ${CLASSIC_DESIGNS.length} original clothes`);
+  console.log(`${WEARABLES.length} pieces and ${CLASSIC_DESIGNS.length} original clothes`);
 }

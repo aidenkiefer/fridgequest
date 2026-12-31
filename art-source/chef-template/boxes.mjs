@@ -1,7 +1,7 @@
-// The twelve themed loot boxes, and the rarity every piece should have. This is a plan:
-// nothing here is on sale until a migration copies it into the database.
+// The twelve themed loot boxes, and the rarity every piece has. The
+// database holds a copy, so a change here needs a migration too. The tests compare them.
 import { CLASSIC_DESIGNS } from "./classics.mjs";
-import { PIECES } from "./export-app.mjs";
+import { PIECES } from "./pieces.mjs";
 import { COSTUME_SETS } from "./sets/index.mjs";
 import { LEGENDS } from "./sets/legends.mjs";
 
@@ -50,6 +50,8 @@ export const NEW = [
   ...Object.entries(COSTUME_SETS).flatMap(([set, pieces]) => pieces.map((piece) => ({ ...piece, set }))),
   ...LEGENDS.filter(({ name }) => !today.some((piece) => piece.name === name)).map((piece) => ({ ...piece, set: "Odd Jobs" })),
 ];
+/** Everything the app needs to draw, apart from the first clothes, which it already names. */
+export const WEARABLES = [...EXISTING.filter(({ slug }) => !FIRST[slug]), ...NEW];
 /** New pieces that finish a look the game already had half of: hat, then clothes. */
 export const PAIRS = {
   "Spaghetti Colander": "Pasta Reactor Vest", "Gladiator Champion’s Helm": "Six-Pack Apron", "Snorkel Set": "Reef Explorer Wetsuit",

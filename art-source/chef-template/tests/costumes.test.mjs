@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { BOXES, EXISTING, NEW, ODDS, PAIRS, RARITIES, tier } from "../boxes.mjs";
-import { PIECES, encode } from "../export-app.mjs";
+import { encode } from "../export-app.mjs";
+import { PIECES } from "../pieces.mjs";
 import { clock } from "../costume-kit.mjs";
 import { COSTUME_SETS } from "../sets/index.mjs";
 import { LEGENDS } from "../sets/legends.mjs";

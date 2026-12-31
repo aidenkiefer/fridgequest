@@ -2,7 +2,7 @@
 // closed boxes share every base pixel and one drawing gives all five colors.
 import { bounds, blit, clone, getPixel, makeCanvas, overlay, alphaAt, setPixel } from "../cosmetics/tools/lib/canvas.mjs";
 import { hexToRgb } from "../cosmetics/tools/lib/palettes.mjs";
-import { PIECES } from "../chef-template/export-app.mjs";
+import { WEARABLES } from "../chef-template/boxes.mjs";
 import { drawApron, drawHat } from "../chef-template/template.mjs";
 
 export const INK = "#442336";
@@ -326,7 +326,7 @@ function pose(piece, scale, degrees = 0) {
  * here it gets the rest of its bib, a neck loop and waist ties. Overalls get straps.
  */
 function gear(slug) {
-  const design = PIECES.find((piece) => piece.slug === slug);
+  const design = WEARABLES.find((piece) => piece.slug === slug);
   if (design.slot === "hat") return crop(drawHat(design));
   const worn = crop(drawApron(design));
   const overalls = design.shape.endsWith("overalls");
