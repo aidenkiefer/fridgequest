@@ -3,6 +3,7 @@ import { io } from "next/cache";
 import { Suspense } from "react";
 import { Pixelify_Sans } from "next/font/google";
 import { KitchenLoader } from "@/components/kitchen-loader";
+import { Measure } from "@/components/units/measure";
 import { loadSharedGroceryList } from "@/lib/grocery/load";
 
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
@@ -54,7 +55,7 @@ async function SharedGrocery({
             <li key={`${item.name}:${item.unit}`} className={`${panel} flex justify-between gap-4 p-4`}>
               <span className="font-bold">{item.name}</span>
               <strong>
-                {item.quantity} {item.unit}
+                <Measure quantity={item.quantity} unit={item.unit} />
               </strong>
             </li>
           ))}

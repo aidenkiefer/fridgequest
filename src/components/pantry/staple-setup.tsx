@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 import { saveStaples } from "@/app/pantry/setup/actions";
 import { IngredientTagChips } from "@/components/tags/tag-chips";
+import { useUnitSystem } from "@/components/units/measure";
+import { fromStored, toStored } from "@/lib/recipes/measures";
 import type { StapleOption } from "@/lib/pantry/staples";
 
 const button =
@@ -20,11 +22,9 @@ export function StapleSetup({
 }) {
   const owned = useMemo(() => new Set(ownedIds), [ownedIds]);
   const [selected, setSelected] = useState<Record<string, boolean>>({});
-  const [quantities, setQuantities] = useState<Record<string, string>>(() =>
-    Object.fromEntries(
-      staples.map((staple) => [staple.id, String(staple.defaultQuantity)]),
-    ),
-  );
+  const system = useUnitSystem();
+  // Typed amounts by unit system and staple. A staple left alone keeps its default.
+  const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [feedback, submit, pending] = useActionState(saveStaples, null);
   const chosen = staples.filter(
     (staple) => selected[staple.id] && !owned.has(staple.id),
@@ -37,6 +37,13 @@ export function StapleSetup({
         {staples.map((staple) => {
           const already = owned.has(staple.id);
           const checked = Boolean(selected[staple.id]);
+          const start = fromStored(staple.defaultQuantity, staple.unit, system, staple.id);
+          const key = `${system}-${staple.id}`;
+          const typed = quantities[key];
+          const saved =
+            typed === undefined
+              ? staple.defaultQuantity
+              : (toStored(staple.id, Number(typed), start.unit)?.quantity ?? "");
           return (
             <li
               key={staple.id}
@@ -66,20 +73,20 @@ export function StapleSetup({
                 </span>
               </label>
               <label className="mt-3 block text-sm font-semibold">
-                Amount ({staple.unit})
+                Amount ({start.unit})
+                <input type="hidden" name={`quantity-${staple.id}`} value={saved} disabled={already || !checked || pending} />
                 <input
                   className="mt-1 min-h-11 w-full rounded-xl border-2 border-border bg-card px-3 font-normal focus:outline-3 focus:outline-offset-2 focus:outline-border disabled:opacity-60"
                   type="number"
-                  name={`quantity-${staple.id}`}
-                  min={staple.unit === "count" ? 1 : 0.1}
+                  min={staple.unit === "count" ? 1 : 0.01}
                   step={staple.unit === "count" ? 1 : "any"}
                   inputMode="decimal"
-                  value={quantities[staple.id] ?? ""}
+                  value={typed ?? start.amount}
                   disabled={already || !checked || pending}
                   onChange={(event) =>
                     setQuantities((current) => ({
                       ...current,
-                      [staple.id]: event.target.value,
+                      [key]: event.target.value,
                     }))
                   }
                   required={checked && !already}

@@ -3,11 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { isRecipeId } from "@/lib/recipes/snapshot-map";
 import {
-  asGroceryUnit,
   groceryErrorMessage,
   isGroceryItemId,
   isKitchenDate,
 } from "@/lib/grocery/list";
+import { isMeasureUnit, toStored } from "@/lib/recipes/measures";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
 export type GrocerySaveResult = { error: string } | { ok: true; added?: number; token?: string };
@@ -96,12 +96,14 @@ export async function readGroceryCatalog() {
 export async function addCatalogGroceryItem(_previous: GrocerySaveResult | null, form: FormData): Promise<GrocerySaveResult> {
   const ingredient = form.get("ingredient");
   const amount = form.get("quantity");
-  const unit = asGroceryUnit(form.get("unit"));
+  const unit = form.get("unit");
   if (typeof ingredient !== "string" || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(ingredient) ||
       typeof amount !== "string" || !/^\d{1,10}(\.\d{1,4})?$/.test(amount) ||
-      Number(amount) <= 0 || !unit) {
+      Number(amount) <= 0 || !isMeasureUnit(unit)) {
     return { error: "Choose an ingredient, quantity, and unit." };
   }
+  const stored = toStored(ingredient, Number(amount), unit);
+  if (!stored) return { error: "Choose an ingredient, quantity, and unit." };
   const account = await requireAccount();
   if ("error" in account) return account;
 
@@ -113,7 +115,7 @@ export async function addCatalogGroceryItem(_previous: GrocerySaveResult | null,
   if (list.error || !list.data) return { error: "Couldn’t open your list." };
 
   const { error } = await supabase.from("grocery_items").insert({
-    list_id: list.data.id, user_id: user.id, ingredient_id: ingredient, quantity: Number(amount), unit,
+    list_id: list.data.id, user_id: user.id, ingredient_id: ingredient, ...stored,
   });
   if (error?.code === "23505") return { error: "That ingredient and unit are already on your list." };
   if (error?.code === "23503") return { error: "Choose an ingredient from the catalog." };

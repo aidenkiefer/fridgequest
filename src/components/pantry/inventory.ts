@@ -3,7 +3,6 @@ import { resolveIngredientTags } from "../../lib/tags/resolve.ts";
 import type { IngredientTags, KitchenTag } from "@/lib/tags/types";
 import type { Enums, Tables } from "@/lib/supabase/database.types";
 
-export const units = { count: "Count", g: "Grams (g)", ml: "Milliliters (ml)" };
 export const categories = {
   produce: "Produce",
   dairy: "Dairy",
@@ -57,7 +56,7 @@ export type PantryDraft = (
     }
 ) & {
   quantity: number;
-  unit: keyof typeof units;
+  unit: Enums<"quantity_unit">;
   expires_on: string | null;
   pantry_kind?: Enums<"pantry_kind">;
   recipe_usage?: Enums<"recipe_usage">;

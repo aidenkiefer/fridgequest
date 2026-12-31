@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
 import { MealIcon } from "@/components/pantry/pixel-art";
+import { Measure } from "@/components/units/measure";
 import type { QuickMealOption } from "@/lib/recipes/quick-meals";
 
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
@@ -28,8 +29,8 @@ export function QuickMealsList({ meals }: { meals: readonly QuickMealOption[] })
               <span className="min-w-0 wrap-anywhere">
                 <strong className="block">{meal.name}</strong>
                 <span className="text-sm text-muted">
-                  {meal.pantryKind === "leftover" ? "Leftover" : "Quick meal"} · {meal.quantity}{" "}
-                  {meal.unit} ·{" "}
+                  {meal.pantryKind === "leftover" ? "Leftover" : "Quick meal"} ·{" "}
+                  <Measure quantity={meal.quantity} unit={meal.unit} /> ·{" "}
                   {meal.expiresOn
                     ? `Use by ${shortDate.format(new Date(meal.expiresOn))}`
                     : "No date"}

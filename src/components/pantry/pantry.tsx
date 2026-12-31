@@ -1,5 +1,7 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { Pixelify_Sans } from "next/font/google";
+import { PixelImage } from "@/components/art/pixel-image";
 import { KitchenDialog, KitchenOptions, quietAction } from "@/components/kitchen-dialog";
 import type { Chef } from "@/lib/profile/chef";
 import { seasonFor } from "@/lib/pantry/season";
@@ -23,8 +25,9 @@ import { ItemDetails } from "./item-details";
 import { ItemEditor } from "./item-editor";
 import { PantryTile } from "./pantry-tile";
 import { EmptyShelf } from "./pixel-art";
-import { SeasonMark } from "./season-mark";
 import styles from "./pantry.module.css";
+
+const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
 
 function watchDate(refresh: () => void) {
   const clock = window.setInterval(refresh, 60_000);
@@ -120,7 +123,9 @@ export function Pantry({
       data-tone="primary"
       onClick={() => open({ show: "editor", item: null })}
     >
-      <span aria-hidden>+</span> Add item
+      <span aria-hidden>+</span> Add
+      {/* In the heading row on a phone, the title needs the space. */}
+      <span className={items.length ? "sr-only sm:not-sr-only" : ""}> item</span>
     </button>
   );
 
@@ -131,14 +136,14 @@ export function Pantry({
       aria-labelledby="pantry-heading"
       suppressHydrationWarning
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className={styles.title} id="pantry-heading">
-          <SeasonMark season={season} />
+      <div className={styles.heading}>
+        <h1 className={pixel.className} id="pantry-heading">
+          <PixelImage src="/art/brand/mark-fridge.png" width={64} className={styles.mark} />
           My pantry
         </h1>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="-mr-2 flex shrink-0 items-center">
           {items.length > 0 && add}
-          {!temporary && <KitchenOptions label="Pantry options">
+          {!temporary && <KitchenOptions label="Pantry options" iconOnly>
             <Link href="/pantry/setup" className={quietAction}>Stock staples</Link>
             <Link href="/grocery" className={quietAction}>Grocery list</Link>
           </KitchenOptions>}
@@ -213,7 +218,7 @@ export function Pantry({
                   </button>
                 )}
               </KitchenDialog>
-              <p className={`${styles.note} ml-auto font-bold`} aria-live="polite">
+              <p className="sr-only" aria-live="polite">
                 {narrowed && `${visible.length} of `}
                 {items.length} {items.length === 1 ? "item" : "items"}
               </p>

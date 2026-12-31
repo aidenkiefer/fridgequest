@@ -1,3 +1,6 @@
+import { formatMeasure } from "../recipes/measures.ts";
+import type { UnitSystem } from "../units";
+
 export type GroceryUnit = "count" | "g" | "ml";
 
 export type GroceryLine = {
@@ -49,12 +52,12 @@ export function asQuantity(value: unknown) {
 }
 
 export function groceryListText(
-  items: readonly Pick<GroceryLine, "name" | "quantity" | "unit">[],
+  items: readonly (Pick<GroceryLine, "name" | "quantity" | "unit"> & { ingredientId?: string | null })[],
+  system: UnitSystem = "metric",
 ) {
   if (!items.length) return "Grocery list";
-  return ["Grocery list", ...items.map((item) => `- ${item.name}: ${item.quantity} ${item.unit}`)].join(
-    "\n",
-  );
+  return ["Grocery list", ...items.map(({ name, quantity, unit, ingredientId }) =>
+    `- ${name}: ${formatMeasure(quantity, unit, system, ingredientId)}`)].join("\n");
 }
 
 export function groceryErrorMessage(code: string | undefined, message: string | undefined) {

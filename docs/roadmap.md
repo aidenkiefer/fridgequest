@@ -18,7 +18,7 @@ MVP, v1, v2, and v3 are release checkpoints. The foundation, quality-of-life, ga
 | MVP | The solo cooking loop has merged. Real-device expiry reminders and locked-phone timer behavior still need verification. |
 | v1 | Friends-only social, shared groceries, cook-alongs, quests, the first shop, profile streaks, seasonal visuals, and UI sounds have merged. |
 | v2 | Tags, broader chef customization, pantry kinds, Recipe improvements, and iPad layouts have merged. Both ingredient art batches are in the app. Other original art replacement continues. |
-| v3 closed beta | Core product and moderation rules have merged. Finish current-base accessibility review, signed-in Recipe QA, production feedback, and physical-device QA before handoff. |
+| v3 closed beta | Core product and moderation rules have merged. Finish current-base accessibility review, signed-in Recipe QA, production feedback, and physical-device QA before handoff. Work through the [Supabase security list](beta-security.md) before inviting anyone. |
 | Public launch and later | Confirm art provenance and recipe-provider readiness separately. Game design can be tested in small slices before launch. Native packages, offline use, and the optional experimental chef remain backlog. |
 
 ## Progress through 29 December 2026

@@ -11,6 +11,8 @@ import {
 import { KitchenOptions, quietAction } from "@/components/kitchen-dialog";
 import { AddGroceryItem } from "./add-item";
 import { IngredientIcon } from "@/components/pantry/pixel-art";
+import { useUnitSystem } from "@/components/units/measure";
+import { formatMeasure } from "@/lib/recipes/measures";
 import { groceryListText, type GroceryLine } from "@/lib/grocery/list";
 
 const pixel = Pixelify_Sans({ subsets: ["latin"], weight: "700" });
@@ -25,6 +27,7 @@ export function GroceryList({
   shareToken: string | null;
 }) {
   const [pending, setPending] = useState<{ id: string; kind: "stock" | "remove" } | null>(null);
+  const system = useUnitSystem();
   const heading = useRef<HTMLHeadingElement>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [token, setToken] = useState(shareToken);
@@ -68,7 +71,7 @@ export function GroceryList({
             <button
               type="button"
               className={`${button} bg-[#ffd476]`}
-              onClick={() => copy(groceryListText(items), "List copied.")}
+              onClick={() => copy(groceryListText(items, system), "List copied.")}
             >
               Copy list
             </button>
@@ -130,7 +133,7 @@ export function GroceryList({
               <div className="min-w-0 flex-1">
                 <p className="font-bold wrap-anywhere">{item.name}</p>
                 <p className="text-sm font-semibold text-muted">
-                  {item.quantity} {item.unit}
+                  {formatMeasure(item.quantity, item.unit, system, item.ingredientId)}
                 </p>
               </div>
               <KitchenOptions label={`Options for ${item.name}`}>

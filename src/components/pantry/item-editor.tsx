@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { formatLook, parseLook } from "@/components/art/ingredient-families";
 import { IngredientTagChips, PairingChips } from "@/components/tags/tag-chips";
 import { catalogIngredientLabel, matchesCatalogName } from "@/lib/pantry/catalog-names";
+import { useUnitSystem } from "@/components/units/measure";
+import { fromStored, toStored, unitChoices, usualUnit, type MeasureUnit } from "@/lib/recipes/measures";
 import { resolveIngredientTags } from "@/lib/tags/resolve";
 import {
   categories,
@@ -9,7 +11,6 @@ import {
   isQuickKind,
   kindLabels,
   suggestedLeftoverDate,
-  units,
   usageForKind,
   type PantryItem,
   type PantryKind,
@@ -53,7 +54,12 @@ export function ItemEditor({
   const ingredientTags =
     !custom && ingredient ? resolveIngredientTags(ingredient, links) : null;
   const catalogNames = new Map(catalog.map((entry) => [entry.id, entry.name]));
-  const [unit, setUnit] = useState(item?.unit ?? "count");
+  const system = useUnitSystem();
+  const saved = item && fromStored(item.quantity, item.unit, system, item.ingredient_id);
+  const [unit, setUnit] = useState<MeasureUnit>(saved?.unit ?? "count");
+  const offered = unitChoices(system, custom ? undefined : ingredient);
+  // An item may already be kept in a unit that isn't offered for it.
+  const choices = offered.some(([value]) => value === unit) ? offered : [...offered, [unit, unit] as const];
   const [kind, setKind] = useState<PantryKind>(item?.pantry_kind ?? defaultKind);
   const [usage, setUsage] = useState(item?.recipe_usage ?? defaultUsage(defaultKind));
   // null until the cook touches the date, so a cleared date stays cleared.
@@ -94,7 +100,10 @@ export function ItemEditor({
     const quantity = Number(form.get("quantity"));
     const category = form.get("category") as keyof typeof categories;
     if (loggingMeal && item && onLogMeal) {
-      const portion = Number(form.get("portion"));
+      const eaten = Number(form.get("portion"));
+      const portion = eaten === saved?.amount
+        ? item.quantity
+        : Math.round((eaten / saved!.amount) * item.quantity * 10_000) / 10_000;
       if (!Number.isFinite(portion) || portion <= 0 || portion > item.quantity) {
         return setError("Enter an amount from this pantry item.");
       }
@@ -113,12 +122,18 @@ export function ItemEditor({
       }
       return;
     }
+    // An amount left alone keeps its exact value, not one rounded for showing.
+    const stored =
+      item && quantity === saved?.amount && unit === saved.unit && ingredientId === (item.ingredient_id ?? "")
+        ? { quantity: item.quantity, unit: item.unit }
+        : toStored(custom ? "" : ingredientId, quantity, unit);
     if (!confirming) {
       if (custom && !name) return setError("Enter an item name.");
       if (!custom && !ingredient) return setError("Choose an ingredient.");
       if (!Number.isFinite(quantity) || quantity <= 0) {
         return setError("Enter a quantity greater than zero.");
       }
+      if (!stored) return setError("Enter a smaller quantity.");
     }
     setBusy(true);
     setError("");
@@ -142,8 +157,7 @@ export function ItemEditor({
               custom_category: null,
               ...(customLooks ? { custom_look: null } : {}),
             }),
-        quantity,
-        unit,
+        ...stored!,
         expires_on: expires || null,
         pantry_kind: kind,
         recipe_usage: usage,
@@ -255,7 +269,7 @@ export function ItemEditor({
                 onChange={(event) => {
                   const id = event.target.value;
                   setIngredientId(id);
-                  setUnit(catalog.find((entry) => entry.id === id)?.default_unit ?? "count");
+                  setUnit(usualUnit(system, catalog.find((entry) => entry.id === id)?.default_unit ?? "count"));
                 }}
               >
                 <option value="" disabled>
@@ -312,7 +326,7 @@ export function ItemEditor({
                 min="0.0001"
                 step="0.0001"
                 max="9999999999.9999"
-                defaultValue={item?.quantity ?? 1}
+                defaultValue={saved?.amount ?? 1}
                 required
               />
             </label>
@@ -320,9 +334,9 @@ export function ItemEditor({
               Unit
               <select
                 value={unit}
-                onChange={(event) => setUnit(event.target.value as keyof typeof units)}
+                onChange={(event) => setUnit(event.target.value as MeasureUnit)}
               >
-                {Object.entries(units).map(([value, label]) => (
+                {choices.map(([value, label]) => (
                   <option value={value} key={value}>
                     {label}
                   </option>
@@ -362,16 +376,16 @@ export function ItemEditor({
         </fieldset>
         {loggingMeal && item && (
           <label>
-            Amount eaten ({item.unit})
+            Amount eaten ({saved?.unit})
             <input
               ref={mealInput}
               name="portion"
               type="number"
               inputMode="decimal"
               min="0.0001"
-              max={item.quantity}
+              max={saved?.amount}
               step="0.0001"
-              defaultValue={item.unit === "count" ? Math.min(item.quantity, 1) : item.quantity}
+              defaultValue={item.unit === "count" ? Math.min(item.quantity, 1) : saved?.amount}
               disabled={busy}
               required
             />

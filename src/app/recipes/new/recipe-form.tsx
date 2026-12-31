@@ -2,7 +2,8 @@
 
 import { useRef, useState, useTransition } from "react";
 import { IngredientTagChips } from "@/components/tags/tag-chips";
-import { measureGroups, parseAmount, toStored, type MeasureUnit } from "@/lib/recipes/measures";
+import { useUnitSystem } from "@/components/units/measure";
+import { fromStored, measureGroups, parseAmount, toStored, usualUnit, type MeasureUnit } from "@/lib/recipes/measures";
 import { resolveIngredientTags } from "@/lib/tags/resolve";
 import { saveRecipe } from "./actions";
 import { IngredientPicker, type Choice } from "./ingredient-picker";
@@ -16,7 +17,10 @@ import {
 } from "./recipe";
 import styles from "./recipe.module.css";
 
-const unitNames = { count: "pieces", g: "grams", ml: "milliliters" } as const;
+const unitNames = {
+  metric: { count: "pieces", g: "grams", ml: "milliliters" },
+  imperial: { count: "pieces", g: "ounces or pounds", ml: "cups or spoons" },
+} as const;
 
 type Props = {
   owner: string;
@@ -79,8 +83,12 @@ function IngredientFields({
     const item = catalog.find(({ id }) => id === initial?.ingredient_id);
     return item && { item };
   });
-  const [amount, setAmount] = useState(initial ? String(initial.quantity) : "");
-  const [unit, setUnit] = useState<MeasureUnit>(initial?.unit ?? "count");
+  const system = useUnitSystem();
+  // Null until the cook changes it, because the unit system is only known in the browser.
+  const [changed, setChanged] = useState<{ amount: string; unit: MeasureUnit } | null>(null);
+  const start = initial && fromStored(initial.quantity, initial.unit, system, initial.ingredient_id);
+  const { amount, unit } =
+    changed ?? { amount: start ? String(start.amount) : "", unit: start?.unit ?? "count" };
   const item = chosen?.item;
   const tags = item ? resolveIngredientTags(item) : null;
   const typed = parseAmount(amount);
@@ -98,7 +106,7 @@ function IngredientFields({
         onChoose={(choice) => {
           setChosen(choice);
           const usual = choice?.item?.default_unit ?? ownItem(own, choice?.custom)?.units[0];
-          if (usual) setUnit(usual);
+          if (usual) setChanged({ amount, unit: usualUnit(system, usual) });
         }}
       />
       <label>
@@ -110,7 +118,7 @@ function IngredientFields({
           autoComplete="off"
           placeholder="1 1/2"
           value={amount}
-          onChange={(event) => setAmount(event.target.value)}
+          onChange={(event) => setChanged({ amount: event.target.value, unit })}
         />
       </label>
       <label>
@@ -118,7 +126,7 @@ function IngredientFields({
         <select
           name="unit"
           value={unit}
-          onChange={(event) => setUnit(event.target.value as MeasureUnit)}
+          onChange={(event) => setChanged({ amount, unit: event.target.value as MeasureUnit })}
         >
           {Object.entries(measureGroups).map(([group, units]) => (
             <optgroup key={group} label={group}>
@@ -134,7 +142,7 @@ function IngredientFields({
       {chosen && (
         <div className={styles.notes}>
           {tags && <IngredientTagChips tags={tags} compact />}
-          {stored && stored.unit !== unit && (
+          {system === "metric" && stored && stored.unit !== unit && (
             <p className={styles.hint}>
               Saves as {stored.quantity} {stored.unit}.
             </p>
@@ -144,8 +152,8 @@ function IngredientFields({
               {item
                 ? `${item.name} is usually kept in`
                 : `Your pantry has ${chosen.custom} in`}{" "}
-              {kept.map((value) => unitNames[value]).join(" and ")}. This only matches pantry items
-              kept in {unitNames[stored.unit]}.
+              {kept.map((value) => unitNames[system][value]).join(" and ")}. This only matches pantry items
+              kept in {unitNames[system][stored.unit]}.
             </p>
           )}
           {!item && !kept.length && (

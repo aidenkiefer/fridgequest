@@ -8,6 +8,7 @@ import { SignOutForm } from "@/app/login/account-form";
 import { quietAction } from "@/components/kitchen-dialog";
 import { PushPermission } from "@/components/notifications/push-permission";
 import { SoundToggle } from "@/components/sound/sound-toggle";
+import { UnitsChoice } from "@/components/units/units-choice";
 import { cookName } from "@/lib/friends/friends";
 
 const section = "grid gap-2 border-b border-border/20 pb-3 last:border-0";
@@ -105,6 +106,11 @@ export function SettingsPanel({ rootPage = false }: { rootPage?: boolean }) {
       <section className={section}>
         <Heading className={heading}>Sound</Heading>
         <SoundToggle />
+      </section>
+      <section className={section}>
+        <Heading className={heading}>Units</Heading>
+        <UnitsChoice />
+        <p className="text-sm text-muted">For pantry, recipe and grocery amounts on this device.</p>
       </section>
       {accountError && <p role="alert">Couldn’t load account settings.</p>}
       {account === undefined && !accountError && <p role="status">Loading account settings…</p>}
