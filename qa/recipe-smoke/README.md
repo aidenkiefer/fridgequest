@@ -8,6 +8,8 @@ folder).
 
 ## Run it
 
+Agents: run only the scenarios your change touches, with `--only`. Aiden runs the full suite. See Testing in [AGENTS.md](../../AGENTS.md).
+
 Needs Node 22+ (24 recommended), the repo's own `npm ci` done, and no Docker.
 
 ```sh
