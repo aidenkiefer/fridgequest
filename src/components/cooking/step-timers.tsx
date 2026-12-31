@@ -1,5 +1,6 @@
 import { useSearchParams } from "next/navigation";
 import { useCallback, useRef, useSyncExternalStore } from "react";
+import { PixelImage } from "@/components/art/pixel-image";
 import { formatTime, remainingMs, toggleTimer } from "@/lib/cooking/timer";
 import { createTimerSession, emptyTimerSnapshot } from "@/lib/cooking/timer-session";
 import { showKitchenNotification } from "@/lib/notifications/browser";
@@ -74,18 +75,19 @@ export function StepTimers({
       {seconds && seconds > 0 ? (
         <div className="rounded-2xl border-[3px] border-border bg-[#d6eff8] p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2">
-            <span className="font-mono font-bold">
+            <span className="flex items-center gap-2 font-mono font-bold">
+              <PixelImage src="/art/ui-kit/actions/timer.png" width={32} />
               {timer && "pausedMs" in timer ? "Paused" : "Step timer"}
             </span>
             <span role="timer" className="font-mono text-3xl font-black">
               {formatTime(timer ? left : seconds * 1000)}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-3 pb-1">
+          <div className="grid grid-cols-2 gap-3 min-[360px]:grid-cols-[3fr_2fr] pb-1">
             <button
               ref={startButton}
               type="button"
-              className={`${button} bg-[#ffcc73]`}
+              className={`${button} gap-1 bg-[#ffcc73] px-1!`}
               onClick={() => {
                 const at = Date.now();
                 if (
@@ -99,6 +101,7 @@ export function StepTimers({
                 onTimerActivity?.();
               }}
             >
+              <PixelImage src={`/art/ui-kit/actions/${label === "Pause" ? "timer-pause" : "timer-start"}.png`} width={32} className="max-[359px]:hidden" />
               {label}
             </button>
             <button
@@ -120,7 +123,8 @@ export function StepTimers({
       ) : null}
       <div role="alert" className="space-y-2 empty:hidden">
         {expired.map(([index]) => (
-          <p className="rounded-xl bg-[#ffcebd] p-3 font-bold" key={index}>
+          <p className="flex items-center gap-2 rounded-xl bg-[#ffcebd] p-3 font-bold" key={index}>
+            <PixelImage src="/art/ui-kit/actions/timer-done.png" width={32} />
             Time’s up for step {index + 1}!
           </p>
         ))}

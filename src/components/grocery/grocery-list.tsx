@@ -9,6 +9,8 @@ import {
   stockGroceryItem,
 } from "@/app/grocery/actions";
 import { KitchenOptions, quietAction } from "@/components/kitchen-dialog";
+import { PixelImage } from "@/components/art/pixel-image";
+import skin from "@/components/art/pixel-button.module.css";
 import { AddGroceryItem } from "./add-item";
 import { IngredientIcon } from "@/components/pantry/pixel-art";
 import { useUnitSystem } from "@/components/units/measure";
@@ -73,7 +75,7 @@ export function GroceryList({
               className={`${button} bg-[#ffd476]`}
               onClick={() => copy(groceryListText(items, system), "List copied.")}
             >
-              Copy list
+              <PixelImage src="/art/ui-kit/actions/copy-code.png" width={32} /> Copy list
             </button>
             <button
               type="button"
@@ -96,7 +98,7 @@ export function GroceryList({
                 await copy(url, "Share link copied.");
               }}
             >
-              Copy share link
+              <PixelImage src="/art/ui-kit/actions/copy-code.png" width={32} /> Copy share link
             </button>
             <p role="status" className="text-sm font-semibold empty:hidden">{notice}</p>
           </KitchenOptions>
@@ -110,6 +112,7 @@ export function GroceryList({
 
       {items.length === 0 ? (
         <div className={`${panel} grid justify-items-center gap-3 px-6 py-10 text-center`}>
+          <PixelImage src="/art/ui-kit/empty/empty-grocery.png" width={128} />
           <p>Your grocery list is empty.</p>
           <Link href="/recipes" className={`${button} bg-[#ffd476]`}>
             Find a recipe
@@ -119,16 +122,6 @@ export function GroceryList({
         <ul className="tablet-grocery-items grid gap-3">
           {items.map((item) => (
             <li key={item.id} className={`${panel} flex items-center gap-3 p-3`}>
-              <label className="flex min-h-12 min-w-12 items-center justify-center">
-                <input
-                  type="checkbox"
-                  className="size-6 accent-[#246842]"
-                  checked={pending?.id === item.id && pending.kind === "stock"}
-                  disabled={Boolean(pending)}
-                  aria-label={`Move ${item.name} into the pantry`}
-                  onChange={() => void changeItem(item, "stock")}
-                />
-              </label>
               <IngredientIcon id={item.iconKey} name={item.name} />
               <div className="min-w-0 flex-1">
                 <p className="font-bold wrap-anywhere">{item.name}</p>
@@ -136,6 +129,15 @@ export function GroceryList({
                   {formatMeasure(item.quantity, item.unit, system, item.ingredientId)}
                 </p>
               </div>
+              <button
+                type="button"
+                className={`${skin.button} ${skin.icon}`}
+                disabled={Boolean(pending)}
+                aria-label={`Move ${item.name} into the pantry`}
+                onClick={() => void changeItem(item, "stock")}
+              >
+                <PixelImage src="/art/ui-kit/actions/move-to-pantry.png" width={32} />
+              </button>
               <KitchenOptions label={`Options for ${item.name}`}>
                 <button
                   type="button"

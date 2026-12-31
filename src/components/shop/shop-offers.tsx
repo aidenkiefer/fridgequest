@@ -31,10 +31,9 @@ export function ShopOffers({
                 type="button"
                 aria-label={`Try on ${label}`}
                 aria-haspopup="dialog"
-                className={`relative grid h-[clamp(5.5rem,26vw,10rem)] w-full cursor-pointer place-items-center overflow-hidden focus-visible:-outline-offset-4 ${style.art}`}
+                className={`relative grid h-[clamp(5.5rem,26vw,10rem)] w-full cursor-pointer place-items-center overflow-hidden [--plate:256px_192px] focus-visible:-outline-offset-4 sm:[--plate:512px_384px] ${style.art}`}
                 onClick={() => onPreview(item)}
               >
-                <span className="absolute size-[64%] rotate-45 rounded-sm bg-current opacity-60" aria-hidden="true" />
                 <ItemSplash id={item.id} />
               </button>
               <p className={`${pixelClass} border-y-2 border-border py-0.5 text-center text-sm leading-5 tracking-wide uppercase ${style.label}`}>

@@ -68,7 +68,7 @@ export async function run(ctx) {
   assert.equal(owned(to, "sunset-rodeo-hat"), 0, "a gift waits until it is claimed");
 
   // Take the apron back.
-  await page.getByRole("link", { name: "Gift inbox" }).click();
+  await page.getByRole("link", { name: "Inbox", exact: true }).click();
   await page.waitForURL("**/profile/inbox");
   await page.getByRole("heading", { name: "Waiting for friends" }).waitFor();
   await page.locator(".kitchen-loader").first().waitFor({ state: "detached" });
@@ -83,7 +83,7 @@ export async function run(ctx) {
   await shot(friend, "11-home.png");
   await open(friend, ctx.base, "/profile");
   await shot(friend, "11-profile.png");
-  await friend.getByRole("link", { name: "Gift inbox, 2 to claim" }).click();
+  await friend.getByRole("link", { name: "Inbox, 2 to claim" }).click();
   await friend.waitForURL("**/profile/inbox");
   await friend.getByRole("button", { name: `Claim Sunset Rodeo Hat from ${from.name}` }).waitFor();
   await friend.locator(".kitchen-loader").first().waitFor({ state: "detached" });
@@ -106,6 +106,7 @@ export async function run(ctx) {
   await friend.waitForURL("**/profile#inventory");
   await friend.getByRole("button", { name: "Open Garden Box" }).click();
   await friend.getByRole("dialog").getByRole("button", { name: "Open it" }).click();
+  await friend.getByRole("dialog").getByRole("button", { name: "Tap to Open" }).click();
   await friend.getByRole("dialog").getByRole("button", { name: "Done" }).click();
 
   // A taken-back gift can't be claimed from a page that was already open.

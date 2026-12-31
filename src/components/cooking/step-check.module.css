@@ -1,0 +1,30 @@
+/* The tick lands, snaps past its size, then rests on the last frame. */
+.tick {
+  width: 2rem;
+  height: 2rem;
+  background: url("/art/ui-kit/actions/step-check-strip.png") -64px 0 / 96px 32px;
+  image-rendering: pixelated;
+}
+
+.snap {
+  animation: snap 240ms steps(1, end);
+}
+
+@keyframes snap {
+  0% {
+    background-position-x: 0;
+  }
+  33% {
+    background-position-x: -32px;
+  }
+  66%,
+  100% {
+    background-position-x: -64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snap {
+    animation: none;
+  }
+}

@@ -3,6 +3,8 @@
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { claimGift, takeBackGift } from "@/app/quests/actions";
+import { PixelImage } from "@/components/art/pixel-image";
+import { RewardMoment } from "@/components/art/reward-moment";
 import { button, card, pixel } from "@/components/friends/styles";
 import { quietAction } from "@/components/kitchen-dialog";
 import { ItemSplash, rarityStyle } from "@/components/shop/item-splash";
@@ -38,6 +40,8 @@ export function GiftInbox({ gifts, deliveries, tradesUnavailable, giftsUnavailab
 }) {
   const status = useRef<HTMLParagraphElement>(null);
   const [message, setMessage] = useState("");
+  /** The gift that was just claimed, shown opening above the lists. */
+  const [opened, setOpened] = useState<NamedGift | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const received = gifts.filter((gift) => gift.received);
@@ -45,10 +49,13 @@ export function GiftInbox({ gifts, deliveries, tradesUnavailable, giftsUnavailab
 
   function act(gift: NamedGift, action: (id: string) => Promise<{ error: string | null }>, done: string) {
     setBusy(gift.id);
+    setOpened(null);
     startTransition(async () => {
       let result = "Couldn’t reach the kitchen. Try again.";
       try {
-        result = (await action(gift.id)).error ?? done;
+        const { error } = await action(gift.id);
+        result = error ?? done;
+        if (!error && gift.received) setOpened(gift);
       } catch {}
       setMessage(result);
       setBusy(null);
@@ -77,14 +84,22 @@ export function GiftInbox({ gifts, deliveries, tradesUnavailable, giftsUnavailab
       </header>
       <TradeDeliveries deliveries={deliveries} unavailable={tradesUnavailable} />
       {giftsUnavailable && <p role="alert">Couldn’t load your gifts. Refresh to try again.</p>}
-      <p
-        ref={status}
-        role="status"
-        tabIndex={-1}
-        className="rounded-lg bg-[#fff1bf] px-3 py-2 font-semibold outline-none empty:sr-only"
-      >
-        {message}
-      </p>
+      <div className={opened ? `${card} flex items-center gap-4 px-4 pt-9 pb-4` : ""}>
+        {opened && (
+          <span className="relative">
+            <GiftArt item={opened.item} />
+            <RewardMoment key={opened.id} name="gift-claimed" />
+          </span>
+        )}
+        <p
+          ref={status}
+          role="status"
+          tabIndex={-1}
+          className="min-w-0 rounded-lg bg-[#fff1bf] px-3 py-2 font-semibold wrap-anywhere outline-none empty:sr-only"
+        >
+          {message}
+        </p>
+      </div>
 
       <section aria-label="Gifts for you" className="grid gap-3">
         {received.length ? (
@@ -95,18 +110,22 @@ export function GiftInbox({ gifts, deliveries, tradesUnavailable, giftsUnavailab
                 `From ${gift.friend}`,
                 <button
                   type="button"
-                  className={`${button} shrink-0 bg-[#9be4be]`}
+                  className={`${button} shrink-0 gap-2 bg-[#9be4be] px-3`}
                   aria-label={`Claim ${itemName(gift)} from ${gift.friend}`}
                   disabled={pending}
                   onClick={() => act(gift, claimGift, `${itemName(gift)} ${gift.quantity > 1 ? "are" : "is"} in your inventory!`)}
                 >
+                  <PixelImage src="/art/ui-kit/actions/gift-claim.png" width={32} className="max-[359px]:hidden" />
                   {busy === gift.id ? "Claiming…" : "Claim"}
                 </button>,
               ),
             )}
           </ul>
         ) : (
-          <p className={`${card} p-4`}>No gifts to claim right now. To send one, tap anything in your inventory.</p>
+          <div className={`${card} grid justify-items-center gap-3 p-6 text-center`}>
+            <PixelImage src="/art/ui-kit/empty/empty-gift-inbox.png" width={128} />
+            <p>No gifts to claim right now. To send one, tap anything in your inventory.</p>
+          </div>
         )}
       </section>
 

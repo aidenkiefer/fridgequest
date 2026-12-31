@@ -6,12 +6,13 @@ import type { CookAlongFriend } from "@/lib/cooking/cook-along";
 import type { Chef } from "@/lib/profile/chef";
 import { kitchenTimeZone, type QuestBoard } from "@/lib/quests/board";
 import { CrumbsIcon } from "@/components/art/crumbs-icon";
+import { RewardMoment } from "@/components/art/reward-moment";
 import { QuestReward } from "@/components/quests/quest-reward";
 import { Measure } from "@/components/units/measure";
 import { currencyName } from "@/lib/quests/catalog";
 import { MealCelebration } from "./meal-celebration";
 import { MealPhoto } from "./meal-photo";
-import { button } from "./styles";
+import { button, pixel } from "./styles";
 
 export type CompleteMeal = (request: {
   recipeId: string;
@@ -102,7 +103,12 @@ export function MealConfirmation({
       >
         {finished.length > 0 && (
           <section className="space-y-2 rounded-2xl border-[3px] border-border bg-[#ffe9a0] p-4">
-            <p className="font-bold">Quest complete</p>
+            <div className="relative mt-10 h-20">
+              <p className="sr-only">Quest complete</p>
+              <span className={`${pixel.className} text-lg leading-none text-accent`}>
+                <RewardMoment name="quest-completed" label="Quest done" delay={150} />
+              </span>
+            </div>
             <ul className="grid gap-1">
               {finished.map((quest) => (
                 <li key={quest.id} className="flex flex-wrap items-center gap-x-3">

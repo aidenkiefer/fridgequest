@@ -1,5 +1,6 @@
 "use client";
 
+import { PixelImage } from "@/components/art/pixel-image";
 import { button } from "@/components/friends/styles";
 import { ItemSplash, rarityStyle } from "@/components/shop/item-splash";
 import { cosmetics, type CosmeticId } from "@/lib/quests/catalog";
@@ -9,13 +10,7 @@ import { recycleRates, type RecycleSlots } from "@/lib/quests/recycling";
 const plural: Record<Rarity, string> = { common: "Commons", uncommon: "Uncommons", rare: "Rares", legendary: "Legendaries" };
 const single: Record<Rarity, string> = { common: "a Common", uncommon: "an Uncommon", rare: "a Rare", legendary: "a Legendary" };
 
-export function RecycleMark({ className = "size-5" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 12 12" className={className} shapeRendering="crispEdges" aria-hidden="true">
-      <path fill="currentColor" d="M4 0h4v1h1v1h1V0h2v5H7V3h1V2H4v1H3v1H2v1H0V3h1V2h1V1h2zM0 7h5v2H4v1h4V9h1V8h1V7h2v2h-1v1h-1v1H8v1H4v-1H3v-1H2v2H0z" />
-    </svg>
-  );
-}
+export const RecycleMark = () => <PixelImage src="/art/ui-kit/actions/recycle-pieces.png" width={32} />;
 
 /** The slots under the inventory. Three pieces of one rarity fill them, or five Rares. */
 export function Recycler({

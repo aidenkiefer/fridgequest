@@ -49,10 +49,7 @@ export function AdminDialog({ title, onClose, children }: { title: string; onClo
 export const PieceArt = memo(function PieceArt({ id, rarity }: { id: CosmeticId; rarity: Rarity }) {
   return (
     <span className={`relative block aspect-square w-full overflow-hidden rounded-xl border-[3px] border-border ${rarityStyle[rarity].art}`}>
-      <span className="absolute inset-0 grid place-items-center">
-        <span className="col-start-1 row-start-1 size-[64%] rotate-45 rounded-sm bg-current opacity-60" />
-        <span className="absolute inset-0 grid place-items-center"><ItemSplash id={id} /></span>
-      </span>
+      <span className="absolute inset-0 grid place-items-center"><ItemSplash id={id} /></span>
     </span>
   );
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { PixelImage } from "@/components/art/pixel-image";
 import { IngredientIcon } from "@/components/pantry/pixel-art";
 import { KitchenDialog, quietAction } from "@/components/kitchen-dialog";
 import {
@@ -96,7 +97,7 @@ export function RecipeFilters({ view, choices, count, onChange, buttonClass }: {
       from="top"
       title="Filters"
       buttonClass={buttonClass}
-      buttonText={active ? `Filters · ${active}` : "Filters"}
+      buttonText={<><PixelImage src="/art/ui-kit/actions/filter.png" width={32} />{active ? `Filters · ${active}` : "Filters"}</>}
       footer={
         <>
           <button type="button" className={quietAction} disabled={!active}

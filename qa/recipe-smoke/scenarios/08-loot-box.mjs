@@ -43,6 +43,7 @@ export async function run(ctx) {
   await page.getByRole("region", { name: "Inventory" }).getByRole("button", { name: /^Open .* Box$/ }).click();
   const modal = page.getByRole("dialog");
   await modal.getByRole("button", { name: "Open it" }).click();
+  await modal.getByRole("button", { name: "Tap to Open" }).click();
   await modal.getByText("Opening…").waitFor();
   await modal.getByRole("button", { name: "Done" }).waitFor();
   await page.waitForTimeout(500);

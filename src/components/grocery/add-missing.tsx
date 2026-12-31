@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
+import { PixelImage } from "@/components/art/pixel-image";
 import { addMissingFromRecipe } from "@/app/grocery/actions";
 import { kitchenLocalDate } from "@/lib/recipes/snapshot-map";
 
@@ -33,6 +34,7 @@ export function AddMissingButton({ recipeId }: { recipeId: string }) {
           setAdded(true);
         }}
       >
+        <PixelImage src={`/art/ui-kit/actions/${added ? "step-check" : "add-to-list"}.png`} width={32} />
         {added ? "On grocery list" : pending ? "Adding…" : "Add missing to list"}
       </button>
       {added && (

@@ -2,6 +2,8 @@
 
 import { memo, useDeferredValue, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import skin from "@/components/art/pixel-button.module.css";
+import { PixelImage } from "@/components/art/pixel-image";
 import { freshness } from "@/components/pantry/inventory";
 import { KitchenOptions, quietAction } from "@/components/kitchen-dialog";
 import { DishPlaceholder } from "@/components/profile/dish-art";
@@ -198,7 +200,7 @@ function RecipeList({
         <>
           <div className="flex flex-wrap items-center gap-2">
             <RecipeFilters view={view} choices={choices} count={results.length} onChange={setView}
-              buttonClass="min-h-12 cursor-pointer rounded-xl border-[3px] border-border bg-[#ffd476] px-3 font-extrabold shadow-[0_3px_var(--border)] active:translate-y-[3px] active:shadow-none" />
+              buttonClass={`${skin.button} font-extrabold`} />
             <div className="filter-chips">
               <button type="button" aria-pressed={view.filters.pantry?.[0] === "ready"} className="min-h-12!"
                 onClick={() => setView(toggleFilter(view, "pantry", "ready"))}>Ready now</button>
@@ -224,6 +226,7 @@ function RecipeList({
           </div>
           {results.length === 0 ? (
             <div className={`${panel} grid justify-items-center gap-4 p-6 text-center`}>
+              {shown.filters.pantry?.[0] === "ready" && <PixelImage src="/art/ui-kit/empty/empty-ready-recipes.png" width={128} />}
               <p>
                 {!narrowed
                   ? "No recipes for this meal yet."

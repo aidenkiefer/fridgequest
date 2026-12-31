@@ -2,6 +2,7 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Pixelify_Sans } from "next/font/google";
 import { PixelImage } from "@/components/art/pixel-image";
+import skin from "@/components/art/pixel-button.module.css";
 import { KitchenDialog, KitchenOptions, quietAction } from "@/components/kitchen-dialog";
 import type { Chef } from "@/lib/profile/chef";
 import { seasonFor } from "@/lib/pantry/season";
@@ -199,8 +200,8 @@ export function Pantry({
               >
                 {keysOf(sortLabels).map((key) => <option key={key} value={key}>{sortLabels[key]}</option>)}
               </select>
-              <KitchenDialog title="Pantry filters" buttonClass={styles.button}
-                buttonText={filterCount ? `Filters · ${filterCount}` : "Filters"}>
+              <KitchenDialog title="Pantry filters" buttonClass={`${skin.button} font-extrabold`}
+                buttonText={<><PixelImage src="/art/ui-kit/actions/filter.png" width={32} />{filterCount ? `Filters · ${filterCount}` : "Filters"}</>}>
                 <FilterGroup title="Type" labels={kindLabels} chosen={view.kinds}
                   options={keysOf(kindLabels).filter((kind) => items.some((item) => item.pantry_kind === kind))}
                   onToggle={(kind) => setView({ ...view, kinds: toggled(view.kinds, kind) })} />
