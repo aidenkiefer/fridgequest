@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Jersey_10, Nunito } from "next/font/google";
 import { AppShell } from "@/components/app-shell";
 import { RegisterWorker } from "@/components/notifications/register-worker";
+import { PointerFocus } from "@/components/pointer-focus";
 import { SoundProvider } from "@/components/sound/sound-provider";
 import "./globals.css";
 import "./pixel-frame.css";
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <RegisterWorker />
+        <PointerFocus />
         <SoundProvider>
           <AppShell>{children}</AppShell>
         </SoundProvider>

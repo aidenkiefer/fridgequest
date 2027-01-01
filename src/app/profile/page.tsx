@@ -89,25 +89,27 @@ async function ProfileContent() {
     <div className="mx-auto grid w-full max-w-2xl gap-4">
       {insights && <KitchenStats streak={insights.streak} takeoutUsd={insights.takeoutUsd} showGraveyard={false} />}
       <header className="kitchen-card grid gap-3 p-3 sm:p-5">
-        <div className="flex items-center gap-3 sm:gap-5">
+        <div className="flex gap-3 sm:gap-5">
           <div
-            className="flex h-24 w-20 shrink-0 items-end justify-center rounded-xl border-[3px] border-border sm:h-32 sm:w-28"
+            className="flex aspect-[5/6] w-[46%] max-w-56 shrink-0 items-end justify-center rounded-xl border-[3px] border-border"
             style={kitchenWall(chef.background)}
           >
             <MovingChef chef={chef} className="h-[84%] w-auto" />
           </div>
-          <div className="grid min-w-0 flex-1 gap-1">
-            <div className="flex items-start justify-between gap-2">
-              {name ? <p className="pt-1 font-semibold text-muted">My chef</p> : <span />}
-              <Link href="/profile/inbox" className={`${chefButton} bg-[#e4d4f4] px-2`}
-                aria-label={unclaimed ? `Inbox, ${unclaimed} to claim` : "Inbox"}>
-                <PixelImage src="/art/icons/inbox.png" width={32} /> Inbox
-                {unclaimed > 0 && <Badge count={unclaimed} />}
-              </Link>
+          <div className="@container flex min-w-0 flex-1 flex-col gap-3">
+            <div className="my-auto">
+              {name && <p className="font-semibold text-muted">My chef</p>}
+              {/* Short names grow to fill the line. Twelve letters still fit on one. */}
+              <h1 className="font-[family-name:var(--font-display)] leading-none wrap-anywhere"
+                style={{ fontSize: `clamp(1.5rem, ${Math.round(228 / (name || "My chef").length)}cqw, 3.5rem)` }}>
+                {name || "My chef"}
+              </h1>
             </div>
-            <h1 className="font-[family-name:var(--font-display)] text-[clamp(1.625rem,9vw,3rem)] leading-none wrap-anywhere">
-              {name || "My chef"}
-            </h1>
+            <Link href="/profile/inbox" className={`${chefButton} bg-[#e4d4f4]`}
+              aria-label={unclaimed ? `Inbox, ${unclaimed} to claim` : "Inbox"}>
+              <PixelImage src="/art/icons/inbox.png" width={32} /> Inbox
+              {unclaimed > 0 && <Badge count={unclaimed} />}
+            </Link>
           </div>
         </div>
         <div className="grid grid-cols-3 gap-2 sm:gap-3">

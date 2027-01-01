@@ -59,6 +59,13 @@
   }
 }
 
+/* A tap or click leaves no focus ring, on a control or on the tile drawn for it. Fields being typed in keep theirs. */
+html[data-pointer] :focus-visible:not(:read-write),
+html[data-pointer] :focus-visible:not(:read-write) ~ *,
+html[data-pointer] label:has(:focus-visible:not(:read-write)) {
+  outline: none !important;
+}
+
 @layer components {
   .kitchen-width {
     width: 100%;

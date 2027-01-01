@@ -29,10 +29,11 @@ import {
 } from "@/lib/profile/chef";
 import { chefPaths } from "@/lib/profile/chef-pixels";
 import { hangDecor } from "@/lib/profile/wall-decor";
+import { starterLook } from "@/lib/quests/catalog";
 import { kitchenWall } from "@/lib/quests/kitchen-wall";
 import { playSound } from "@/lib/sound";
+import { ChefAvatar } from "./chef-avatar";
 import styles from "./chef-editor.module.css";
-import { MovingChef } from "./moving-chef";
 import { pacifico, permanentMarker } from "./name-tag-fonts";
 import { PixelName } from "./pixel-name";
 import sliderStyles from "./presentation-slider.module.css";
@@ -235,9 +236,8 @@ export function ChefEditor({
       ? pacifico.style.fontFamily
       : permanentMarker.style.fontFamily;
 
-  // Most hats cover the hair, so the chef takes theirs off while it is being picked.
-  const bareheaded: DrawnChef = { ...chef, hat: null };
-  const shown = tab === "hair" ? bareheaded : chef;
+  // Hats and outfits cover the features being picked, so the chef wears only a plain apron here.
+  const plain: DrawnChef = { ...chef, apron: starterLook.apron, hat: null };
 
   function hop(times = 1) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -288,7 +288,7 @@ export function ChefEditor({
       );
     }
     if (tab !== (field === "hairstyle" ? "hair" : field)) return null;
-    const wearer = { ...bareheaded, [field]: value };
+    const wearer = { ...plain, [field]: value };
     if (field === "hairstyle" || field === "skin") {
       return (
         <CloseUp
@@ -413,8 +413,8 @@ export function ChefEditor({
         >
           <div className={styles.shadow} />
           <div ref={stand} className="flex h-full">
-            <MovingChef
-              chef={shown}
+            <ChefAvatar
+              chef={plain}
               className="h-full w-auto sm:h-auto sm:w-36"
             />
           </div>
@@ -493,7 +493,7 @@ export function ChefEditor({
                   {presentations.map((stop) => (
                     <div key={stop} className="grid w-full place-items-center gap-1">
                       <CloseUp
-                        chef={{ ...withPresentation(chef, stop), hat: null }}
+                        chef={{ ...withPresentation(chef, stop), apron: plain.apron, hat: null }}
                         viewBox="0 4 80 56"
                         className={`h-20 w-full max-w-28 ${chef.presentation === stop ? "" : "opacity-50"}`}
                       />
